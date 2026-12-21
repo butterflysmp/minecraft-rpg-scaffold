@@ -171,6 +171,80 @@ class ShatterStepOwnScoreTest {
         assertEquals(100.0, 1000 - victim.health, EPS, "40 at the own 250");
     }
 
+    // --- 2026-12-20, the seat's ruling on T10 (a): a DASH'S on_land is the other list a damage can be authored in ---------
+
+    private static final Vec3 LANDING = new Vec3(5, 0, 0);
+
+    private static AbilityDefinition slamDash(List<EffectSpec> onHit, List<EffectSpec> onLand) {
+        return new AbilityDefinition("slam_step", "Slam Step", "kinetic", 160, ResourceCost.FREE,
+                new CastSpec.Dash(5, 1.1, 0.5, CastSpec.DashDirection.FACING, false, onLand), onHit);
+    }
+
+    private static EffectSpec.Burst landingBurst(EffectSpec.ScoredBy scoredBy) {
+        return new EffectSpec.Burst(3.0, List.of(new EffectSpec.Damage(40, "kinetic", scoredBy)));
+    }
+
+    /** A caster (own 250, held 333) and a mob beside where the leap will come down. No such content ships. */
+    private static Run slamRun(AbilityDefinition def) {
+        var world = new FakeWorld();
+        var caster = new FakeWorld.Dummy(Vec3.ZERO);
+        var victim = new FakeWorld.Dummy(new Vec3(5.5, 0, 0));
+        victim.health = 1000;
+        world.entities.add(caster);
+        world.entities.add(victim);
+        caster.ownScore = 250;
+        caster.triggerScore = 333;
+        cast(world, caster, def);
+        return new Run(world, caster, victim);
+    }
+
+    /**
+     * A dash whose {@code on_hit} has no own damage and whose {@code on_land} nests one in a burst: the own score is
+     * read ONCE, at the cast, and the landing is priced by it (40 at 250 is 100). Until this row's change
+     * {@code ownScoreFor} asked about {@code on_hit} alone, so this landing dealt 40: the baseline score, 100.
+     */
+    @Test
+    void anOwnDamageInADashsLandingIsReadOnceAndPricesTheLanding() {
+        Run r = slamRun(slamDash(List.of(new EffectSpec.Visual("solar_detonation")),
+                List.of(landingBurst(EffectSpec.ScoredBy.OWN))));
+        assertEquals(1, r.world().ownScoreReads, "read at the cast, for the landing's sake");
+        assertEquals(1000.0, r.victim().health, EPS, "CONTROL: nothing is struck before the leap comes down");
+        r.caster().ownScore = 100;   // AFTER the cast: the landing must still be priced by the cast's frozen score
+        r.caster().landingHook.landed(LANDING, io.github.butterflysmp.rpg.core.build.Touchdown.LANDED);
+        assertEquals(100.0, 1000 - r.victim().health, EPS, "40 at the own 250; the baseline would deal 40, the held 333 133.2");
+        assertEquals(1, r.world().ownScoreReads, "and never again at the landing");
+    }
+
+    /** A landing that reads only the held item never asks for the own score: the walk of his inventory is not paid. */
+    @Test
+    void aDashsLandingWithNoOwnDamageNeverReadsTheOwnScore() {
+        Run r = slamRun(slamDash(List.of(), List.of(landingBurst(EffectSpec.ScoredBy.HELD))));
+        r.caster().landingHook.landed(LANDING, io.github.butterflysmp.rpg.core.build.Touchdown.LANDED);
+        assertEquals(0, r.world().ownScoreReads);
+        assertEquals(40 * 3.33, 1000 - r.victim().health, 1e-6, "the landing is priced by the held 333, as before");
+    }
+
+    /**
+     * AN ASPECT'S {@code add_on_land} IS SEEN: {@code ability} is the DERIVED definition, so an own damage that only an
+     * aspect appends to the landing makes the cast read the own score, and prices that burst by it. The dash's own
+     * landing burst (held) lands beside it: 40 at the held 333 and 40 at the own 250.
+     */
+    @Test
+    void anAspectsLandingAppendMakesTheCastReadIt() {
+        AbilityDefinition base = slamDash(List.of(), List.of(landingBurst(EffectSpec.ScoredBy.HELD)));
+        var aspect = new io.github.butterflysmp.rpg.core.build.AspectDefinition("aftershock", "Aftershock", List.of(),
+                "slam_step", List.of(), List.of(), List.of(), null, null, List.of(landingBurst(EffectSpec.ScoredBy.OWN)));
+        AbilityDefinition derived = io.github.butterflysmp.rpg.core.build.AspectApplication.deriveUncached(base,
+                List.of(aspect));
+        assertEquals(2, ((CastSpec.Dash) derived.cast()).onLand().size(), "CONTROL: the aspect's burst was appended");
+        assertEquals(0, slamRun(base).world().ownScoreReads, "CONTROL: without the aspect, the cast reads nothing");
+
+        Run r = slamRun(derived);
+        assertEquals(1, r.world().ownScoreReads);
+        r.caster().landingHook.landed(LANDING, io.github.butterflysmp.rpg.core.build.Touchdown.LANDED);
+        assertEquals(40 * 3.33 + 100.0, 1000 - r.victim().health, 1e-6, "the dash's own burst at the held 333, the aspect's at the own 250");
+    }
+
     // --- the trail ------------------------------------------------------------------------------------------------
 
     /** The Ember Step fragment's trail as content authors it: 2 wide, 5 s, a tick a second, the look every 5 ticks. */

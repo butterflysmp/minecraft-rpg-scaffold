@@ -6,6 +6,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 
 /**
@@ -36,13 +37,22 @@ public final class ElementResetNotice {
     }
 
     /**
+     * THE DECISION, PURE (Update 6 tidy, T6, 2026-12-20): the element to tell him was removed, or empty when nothing is
+     * said: no profile, a player who is not online, or nothing pending. Split out of {@link #deliver} unchanged, so a
+     * unit test executes the three branches; {@code online} is asked only when there is a profile, as before.
+     */
+    static Optional<String> pending(Optional<PlayerProfile> profile, BooleanSupplier online) {
+        if (profile.isEmpty() || !online.getAsBoolean()) return Optional.empty();
+        return Optional.ofNullable(profile.get().elementResetFromOrNull());
+    }
+
+    /**
      * Deliver the notice if one is pending. ON THE PLAYER'S OWN THREAD ONLY: it sends a chat line. A profile that is
      * absent, or has nothing pending, does nothing.
      */
     public static void deliver(Player player, Optional<PlayerProfile> profile, ProfileService profiles, Logger log,
                                int tick) {
-        if (profile.isEmpty() || !player.isOnline()) return;
-        String removed = profile.get().elementResetFromOrNull();
+        String removed = pending(profile, player::isOnline).orElse(null);
         if (removed == null) return;
         player.sendMessage(Component.text(chatLine(removed), NamedTextColor.GRAY));
         log.info(logLine(player.getName(), profile.get().archetypeId(), removed, tick));

@@ -1111,6 +1111,11 @@ public sealed interface CastSpec {
          * FIRING, not of the last resolution: a ray's chunk-column walk outlives this by however
          * many planes it crosses, and that is deliberate -- see {@link CastSpec#minimumCooldownTicks}
          * for why the guard is drawn at the firing and not at the landing.
+         *
+         * <p>2026-12-20, INSTANT BEAMS (Ben: "yes", to "Do you want beams to hit instantly at any range, as
+         * described?"): the sentence about the walk outliving the last firing is HISTORY on Paper. A ray resolves in
+         * the tick it is fired whenever this thread owns the next chunk column, which on Paper is always, so the last
+         * shot's firing and its resolution are the same tick. The walk outlives it only on the Folia path.
          */
         public int minimumCooldownTicks() {
             return windupTicks + (shots - 1) * intervalTicks;
@@ -1264,6 +1269,12 @@ public sealed interface CastSpec {
      * still travelling when this expires. That is not an overlap -- rays within one volley already
      * overlap by design. The hazard is two VOLLEYS running at once, and the last firing is exactly
      * where that stops.
+     *
+     * <p>2026-12-20, INSTANT BEAMS (Ben: "yes", to "Do you want beams to hit instantly at any range, as
+     * described?"): "still travelling when this expires" is HISTORY on Paper. A ray resolves in the tick it is
+     * fired whenever this thread owns the next chunk column, which on Paper is always, so the last firing IS the
+     * last landing there, and its beam is drawn one tick later, all at once. The two differ only on the Folia
+     * path. The guard is unchanged and is still drawn at the last firing.
      *
      * <p>An EXHAUSTIVE pattern switch rather than a {@code default} method on this interface, and
      * deliberately: a default of 0 would let a seventh kind inherit "no floor" silently, which is

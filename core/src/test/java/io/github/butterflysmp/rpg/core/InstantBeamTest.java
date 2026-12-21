@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Every staging is run in BOTH directions along x, because a point ON a chunk plane belongs to the column on its
  * positive side: only a {@code -x} ray can tell "ask about the next column" from "ask about the plane's coordinate".
+ *
+ * <p>Update 6 tidy (T8, 2026-12-20): two rows more, one along {@code -z} and one diagonal, because every staging above
+ * runs along x and so could not see a hand-off that was right on x and wrong on z.
  */
 class InstantBeamTest {
 
@@ -178,6 +181,85 @@ class InstantBeamTest {
         assertEquals(0, w.pendingTasks());
     }
 
+    // ------------------------------------------------- T8 (Update 6 tidy, 2026-12-20): the z axis, and both at once
+
+    /** Both of a point's chunk-column coordinates, x then z. {@link #column} reads x alone. */
+    private static List<Integer> columnXZ(Vec3 v) {
+        return List.of(ChunkTraversal.columnOf(v.x()), ChunkTraversal.columnOf(v.z()));
+    }
+
+    /**
+     * THE BOUNDARY RULE ON THE OTHER AXIS (T8; the seat's review of #642). Every row above runs along x, so a hand-off
+     * that took the next column's x and the PLANE's z would pass them all. This is
+     * {@link #mixedWestAsksAboutTheNextColumnNotThePlane} turned to -z: from z = 63, range 60, planes at 48, 32, 16,
+     * ends at 3; x stays 8, in column 0. Owning every z-column but 1.
+     */
+    @Test
+    void mixedNorthAsksAboutTheNextColumnOnTheZAxis() {
+        Aim north = new Aim(new Vec3(8, 0, 63), new Vec3(0, 0, -1));
+        assertEquals(4, ChunkTraversal.segmentEndpoints(north.origin(), north.direction(), 60).size(),
+                "CONTROL: -z crosses three planes, 48, 32, 16, and ends at 3");
+        var w = world(near -> ChunkTraversal.columnOf(near.z()) != 1);
+        var hit = target(w, new Vec3(8, 0, 12));
+        cast(w, ray(new CastSpec.Ray(60)), north);
+
+        assertEquals(List.of(63.0, 48.0), w.castRayFrom.stream().map(Vec3::z).toList(),
+                "z-columns 3 and 2 traced on the cast frame, and z-column 1 NOT: the walk stopped at z = 32");
+        FakeWorld.Continued deferred = w.continuedAt.get(w.continuedAt.size() - 1);
+        assertFalse(deferred.inline());
+        assertEquals(List.of(0, 1), columnXZ(deferred.near()), "the question was asked of column (0, 1), the next segment's");
+        assertNotEquals(columnXZ(deferred.near()), columnXZ(new Vec3(8, 0, 32.0)),
+                "CONTROL: the plane's own coordinate is column (0, 2), so this row can tell the two apart");
+        assertEquals(100.0, hit.health, 1e-9);
+
+        w.advanceTicks(1);
+        assertEquals(100 - DAMAGE, hit.health, 1e-9, "resumed in z-column 1, and z-column 0 ran inline in that tick");
+        assertEquals(0, w.pendingTasks());
+        assertEquals(List.of(List.of(0, 2), List.of(0, 1), List.of(0, 0)),
+                w.continuedAt.stream().map(c -> columnXZ(c.near())).toList(), "WHICH column each hand-off asked about");
+        assertEquals(List.of(true, false, true), w.continuedAt.stream().map(FakeWorld.Continued::inline).toList());
+    }
+
+    /**
+     * THE BOUNDARY RULE ON A DIAGONAL (T8): a ray travelling -x AND -z crosses a z plane and then an x plane, so each
+     * hand-off must be right on BOTH axes at once. From (30, 20) along (-0.8, -0.6), range 30:
+     *
+     * <pre>
+     *   segment 0   (30, 20)      to (24.67, 16)    column (1, 1)   crosses z = 16
+     *   segment 1   (24.67, 16)   to (16, 9.5)      column (1, 0)   crosses x = 16
+     *   segment 2   (16, 9.5)     to (6, 2)         column (0, 0)
+     * </pre>
+     *
+     * Each plane point reads as the column being LEFT on the axis it crosses: (24.67, 16) is column (1, 1), and
+     * (16, 9.5) is column (1, 0). Owning every column but (1, 0), the first hand-off must be refused.
+     */
+    @Test
+    void aDiagonalAsksAboutTheNextColumnOnBothAxes() {
+        Aim diagonal = new Aim(new Vec3(30, 0, 20), new Vec3(-0.8, 0, -0.6));
+        List<Vec3> ends = ChunkTraversal.segmentEndpoints(diagonal.origin(), diagonal.direction(), 30);
+        assertEquals(3, ends.size(), "CONTROL: two planes crossed, z = 16 and then x = 16");
+        assertEquals(List.of(List.of(1, 1), List.of(1, 0)), List.of(columnXZ(ends.get(0)), columnXZ(ends.get(1))),
+                "CONTROL: each plane point is in the column being left, so asking about the plane asks the wrong column");
+
+        var w = world(near -> !columnXZ(near).equals(List.of(1, 0)));
+        var hit = target(w, new Vec3(10, 0, 5));
+        cast(w, ray(new CastSpec.Ray(30)), diagonal);
+
+        assertEquals(1, w.castRayFrom.size(), "segment 0 traced on the cast frame, and segment 1 NOT");
+        assertEquals(List.of(List.of(1, 0)), w.continuedAt.stream().map(c -> columnXZ(c.near())).toList(),
+                "the first hand-off asked about column (1, 0), the next segment's, on both axes");
+        assertFalse(w.continuedAt.get(0).inline(), "and was refused");
+        assertEquals(100.0, hit.health, 1e-9);
+        assertEquals(1, w.pendingTasks());
+
+        w.advanceTicks(1);
+        assertEquals(100 - DAMAGE, hit.health, 1e-9, "resumed in column (1, 0), and column (0, 0) ran inline in that tick");
+        assertEquals(0, w.pendingTasks());
+        assertEquals(List.of(List.of(1, 0), List.of(0, 0)), w.continuedAt.stream().map(c -> columnXZ(c.near())).toList(),
+                "WHICH column each hand-off asked about");
+        assertEquals(List.of(false, true), w.continuedAt.stream().map(FakeWorld.Continued::inline).toList());
+    }
+
     // ============================================================================ (iv) THE SWEEP
 
     private static AbilityDefinition piercing() {
@@ -252,6 +334,10 @@ class InstantBeamTest {
      * The spans drawn are the same list as the old walk draws, in the same order, only all on the cast frame. Staged
      * on CastExecutorTest's three beam fixtures (range 26): from the origin +x, from 32.4 -x (a first segment shorter
      * than the gap) and from 15.6 +x (a suppressed segment whose far end is the next column).
+     *
+     * <p>"On the cast frame" is when the draw is ASKED FOR, which is all this fake records (Update 6 tidy, T7,
+     * 2026-12-20). On the server {@code presentAlong} hops through the scheduler's {@code onRegion}, so the beam is seen
+     * one tick after the damage, all of it together.
      */
     @Test
     void theBeamsDrawnSpansAreTheSameListOnlyEarlier() {

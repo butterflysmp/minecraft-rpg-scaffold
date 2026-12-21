@@ -144,7 +144,7 @@ class AccessoryEnchantsTest {
     @Test
     void e5_theSameGateAsAModifier_aSlotOfTheWrongKindContributesNothing() {
         AccessoryDefinition n = necklace(List.of(MANA_BANK_1), Map.of());
-        // Slot 0 is the CLASS slot; a universal item there is not honoured, enchant included.
+        // Slot 0 is the ARTIFACT slot (the class slot until 2026-12-20); an accessory there is not honoured, enchant included.
         List<AccessoryDefinition> slots = Arrays.asList(n, null, null, null);
         AccessoryContributions c = AccessoryContributions.of(slots, enchants(Map.of(0, 10.0)));
         assertEquals(Map.of(), c.sources(AccessoryStat.MAX_MANA));

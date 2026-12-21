@@ -124,6 +124,19 @@ public interface CombatWorld {
      * column. On Paper every column is owned by the main thread, so a whole ray resolves in the tick it is fired; on
      * Folia it would hop a tick only where a real region border lies across the ray.
      *
+     * <p><b>Two ways the not-owned and the owned path differ from the walk before 2026-12-20</b> (Update 6 tidy, T8;
+     * the seat's review of #642). Neither is guarded, and neither changes anything on Paper today:
+     * <ul>
+     *   <li><b>The not-owned hand-off is scheduled at {@code near}, the MIDPOINT of the next segment, not at the
+     *       chunk plane.</b> Before, it was {@code schedule(to, 1, ...)} with {@code to} on the plane. For a ray
+     *       travelling {@code -x} or {@code -z} that is a correction on the Folia path: the plane belongs to the
+     *       column being left, so the old hand-off was scheduled into the region behind the ray.</li>
+     *   <li><b>A throw in a later segment now unwinds into the caller.</b> An inline task runs on the caller's stack,
+     *       so an exception from segment 2 onward would cut what the caller had left to do: a volley's remaining
+     *       shots, a fan's remaining rays. Before, each later segment was its own scheduled task, and the scheduler
+     *       caught its throw. Segment 0 always ran on the caller's stack, and no shipped effect throws.</li>
+     * </ul>
+     *
      * <p>Abstract, so a world that has not answered does not compile.
      */
     void continueAt(Vec3 near, Runnable task);
@@ -448,6 +461,14 @@ public interface CombatWorld {
 
     /** {@link #traceNamed}'s two-party form (U4's {@code HUNGER soul} and {@code HUNGER take}). Abstract, as it is. */
     void traceNamed(UUID casterId, UUID victimId, NamedPair line);
+
+    /**
+     * The two-party form for a body the caller was HANDED (Update 6 tidy, T10, 2026-12-20): the body is named from that
+     * {@link Combatant}, never looked up by id in this world. Purify's heal chain follows its body into another world
+     * ({@link #followBody}); there the id form's lookup finds nobody, and it printed {@code target=gone} beside a heal
+     * that had just landed. Log text only. Abstract, as the id form is.
+     */
+    void traceNamed(UUID casterId, Combatant body, NamedPair line);
 
     /**
      * GRANT SOULS (the seat's U4, 2026-11-29; Hunger: "Gain 1 soul for every mob..."): {@code amount} souls to this

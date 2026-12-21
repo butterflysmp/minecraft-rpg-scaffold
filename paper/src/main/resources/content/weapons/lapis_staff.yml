@@ -74,12 +74,24 @@ triggers:
     # WHAT YOU HEAR THE MOMENT YOU PRESS. on_cast rather than on_hit because a ray is NOT hitscan
     # here -- it walks one chunk column per tick, so the impact is one or two ticks late and the
     # exact number DEPENDS ON AIM. See lapis_cast.yml.
+    #
+    # 2026-12-20, INSTANT BEAMS: THE REASON ABOVE IS HISTORY. Ben typed "yes" to "Do you want beams to
+    # hit instantly at any range, as described?", and a ray now resolves in the tick it is fired
+    # whenever this thread owns the next chunk column, which on Paper is always: the impact is no
+    # longer late. The sound stays on_cast, as authored; nothing here moved.
     on_cast:
       - type: visual
         visual_id: lapis_cast
     # THE BEAM IS DRAWN AS THE RAY WALKS, one segment per tick, and it stops where the ray stopped
     # rather than at the segment's far end. See CastExecutor.stepRay for why the delay stays and
     # why making this hitscan would reintroduce a Folia region bug.
+    #
+    # 2026-12-20, INSTANT BEAMS: "ONE SEGMENT PER TICK" IS HISTORY. The beam still stops where the
+    # ray stopped, and it is still drawn segment by segment, but on Paper every segment is traced in
+    # the tick the ray is fired, so the whole beam is drawn together, one tick after the damage. The
+    # ray is still NOT one trace: each segment is bounded by chunk planes and traced on its own, and
+    # a segment in a column this thread does not own (Folia) still waits a tick. See
+    # CastExecutor.stepRay and CombatWorld.continueAt.
     #
     # `beam` is a visual REFERENCE, exactly as `trail` is on a projectile -- the cast names a
     # visual, it never configures one. The beam's colour, size and per-block density all live in

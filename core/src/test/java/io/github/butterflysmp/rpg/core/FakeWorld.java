@@ -812,11 +812,24 @@ public final class FakeWorld implements CombatWorld {
         namedLines.add(line.apply("Dummy", now));
     }
 
-    /** The two-party form: the body is named by its index in {@link #entities} ("body2"), so a row can tell bodies apart. */
+    /**
+     * The two-party form: the body is named by its index in {@link #entities} ("body2"), so a row can tell bodies apart.
+     * A body in {@link #elsewhere} is "gone" (T10, 2026-12-20), as {@code PaperCombatWorld}'s lookup by id in the cast's
+     * world names it. A body REMOVED from {@link #entities} is still "body-1" here, where the server says "gone".
+     */
     @Override public void traceNamed(UUID casterId, UUID victimId, NamedPair line) {
+        namedLines.add(line.line("Dummy", elsewhere.contains(victimId) ? "gone" : "body" + indexOf(victimId), now));
+    }
+
+    /** The handed-body form (T10, 2026-12-20): named from the body itself, so one in {@link #elsewhere} keeps its name. */
+    @Override public void traceNamed(UUID casterId, Combatant body, NamedPair line) {
+        namedLines.add(line.line("Dummy", "body" + indexOf(body.id()), now));
+    }
+
+    private int indexOf(UUID id) {
         int index = -1;
-        for (int i = 0; i < entities.size(); i++) if (entities.get(i).snapshot().id().equals(victimId)) index = i;
-        namedLines.add(line.line("Dummy", "body" + index, now));
+        for (int i = 0; i < entities.size(); i++) if (entities.get(i).snapshot().id().equals(id)) index = i;
+        return index;
     }
 
     /** The souls pool {@link #grantSouls} gains into (U4): max {@link #soulsMax} for every owner, no regen. */

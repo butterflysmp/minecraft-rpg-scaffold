@@ -184,20 +184,23 @@ public final class EnchantRollItems {
             rolls.add(EnchantRoll.roll(slotZeroKey(definition), definition.gearElement(), has(definition, adapters.rideable()::rides, durable), gearClass, roster(adapters),
                     adapters.enchants().candidates(), () -> ThreadLocalRandom.current().nextDouble()));
         }
-        return rollStatsLines(definition.id(), definition.gearElement(), n, EnchantRoll.tally(rolls),
+        return rollStatsLines(definition.id(), definition.gearElement(), gearClass, n, EnchantRoll.tally(rolls),
                 adapters.enchants().candidates(), weaponPoolFor(definition, durable, adapters).size(),
                 uniquePoolFor(definition, durable, adapters).size(), normalPoolFor(definition, durable, adapters).size());
     }
 
-    /** The lines, pure, so a test pins their exact shape. */
-    static List<String> rollStatsLines(String id, java.util.Optional<String> element, int n, int[][] tally,
+    /**
+     * The lines, pure, so a test pins their exact shape. {@code gearClass} (Update 6 tidy, T4, 2026-12-20) decides each
+     * slot's label: armour's four columns are all Common since 2026-12-20, so none of them is labelled.
+     */
+    static List<String> rollStatsLines(String id, java.util.Optional<String> element, GearClass gearClass, int n, int[][] tally,
                                        io.github.butterflysmp.rpg.core.enchant.CandidateCascade cascade,
                                        int weaponPool, int uniquePool, int normalPool) {
         List<String> out = new ArrayList<>();
         out.add("ROLLSTATS " + id + " element=" + element.orElse("none") + " rolls=" + n + " weaponPool=" + weaponPool
                 + " uniquePool=" + uniquePool + " normalPool=" + normalPool);
         for (int slot = 0; slot < tally.length; slot++) {
-            StringBuilder b = new StringBuilder("ROLLSTATS slot " + slot + slotLabel(slot));
+            StringBuilder b = new StringBuilder("ROLLSTATS slot " + slot + slotLabel(slot, gearClass));
             for (int c = 0; c < tally[slot].length; c++) b.append(' ').append(c).append('=').append(tally[slot][c]);
             out.add(b.toString());
         }
@@ -211,9 +214,12 @@ public final class EnchantRollItems {
         return out;
     }
 
-    /** {@code " (weapon):"}, {@code " (unique):"} or {@code ":"}, by {@link EnchantRoll#kindOf}. */
-    static String slotLabel(int slot) {
-        return switch (EnchantRoll.kindOf(slot)) {
+    /**
+     * {@code " (weapon):"}, {@code " (unique):"} or {@code ":"}, by {@link EnchantRoll#kindOf(int, GearClass)}: the
+     * gear's class is asked too (T4, 2026-12-20), because on armour every column is a Common one.
+     */
+    static String slotLabel(int slot, GearClass gearClass) {
+        return switch (EnchantRoll.kindOf(slot, gearClass)) {
             case WEAPON -> " (weapon):";
             case UNIQUE -> " (unique):";
             case NORMAL -> ":";

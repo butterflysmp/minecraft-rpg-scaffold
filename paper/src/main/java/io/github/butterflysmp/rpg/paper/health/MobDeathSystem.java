@@ -151,9 +151,16 @@ public final class MobDeathSystem implements HealthListener {
         boolean cooks = FireKill.cooks(change);
         if (killer != null) {
             // L7: the level vanilla's loot table is about to read, off the same main hand, on the same thread it reads it.
+            // FOLIA SITE 1 OF 2 (Update 6 tidy, T3, 2026-12-20; from the review of #636): this is the MOB's thread, and
+            // the hand read here is the KILLER's. On Paper both are the main thread. On Folia a killer in another region
+            // would be read from a thread that does not own him, for this line and by vanilla's own loot table.
             int looting = killer.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.LOOTING);
             if (looting > 0) log.info(lootingLine(killer.getName(), mob.getType().getKey().getKey(), looting));
         }
+        // FOLIA SITE 2 OF 2 (Update 6 tidy, T3, 2026-12-20; from the review of #636): inside mob.kill(byPlayer(killer))
+        // below, the normal game writes the kill statistics and the advancement trigger to the KILLER, from the MOB's
+        // thread. On Paper that is the main thread. On Folia it is a write to a player this thread may not own.
+        // (Written above the statement, not beside the call: WorldDropWiringSignatureTest pins these lines as one text.)
         credit.during(mob.getUniqueId(), killer, () -> {
             FireKill.die(cooks, fireOf(mob), () -> {
                 if (killer == null) mob.setHealth(0);

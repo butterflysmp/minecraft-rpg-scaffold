@@ -52,7 +52,7 @@ class CatalogueListingTest {
         return new ToolDefinition(id, name, rarity, "iron_pickaxe", ToolKind.PICKAXE, List.of());
     }
 
-    static AccessoryDefinition universal(String id, String name, Rarity rarity, boolean devItem) {
+    static AccessoryDefinition accessory(String id, String name, Rarity rarity, boolean devItem) {
         return new AccessoryDefinition(id, name, rarity, "echo_shard", AccessorySlotKind.ACCESSORY, null, null,
                 Map.of(AccessoryStat.DEFENSE, 3.0), List.of(), List.of(), devItem);
     }
@@ -79,7 +79,7 @@ class CatalogueListingTest {
         assertEquals(CatalogueCategory.RANGED, only(weapon("w2", "W", Rarity.COMMON, WeaponClass.RANGER, "kinetic")).category());
         assertEquals(CatalogueCategory.MAGIC, only(weapon("w3", "W", Rarity.COMMON, WeaponClass.MAGE, "fire")).category());
         assertEquals(CatalogueCategory.SUMMON, only(weapon("w4", "W", Rarity.COMMON, WeaponClass.SUMMONER, "nature")).category());
-        assertEquals(CatalogueCategory.ACCESSORY, only(universal("u", "U", Rarity.COMMON, false)).category());
+        assertEquals(CatalogueCategory.ACCESSORY, only(accessory("u", "U", Rarity.COMMON, false)).category());
         assertEquals(CatalogueCategory.TOOL, only(tool("t", "T", Rarity.COMMON)).category());
     }
 
@@ -96,8 +96,8 @@ class CatalogueListingTest {
     @Test
     void aDevItemIsNeverListed() {
         List<CatalogueEntry> listed = CatalogueListing.of(List.of(
-                universal("dev_charm", "Dev Charm", Rarity.COMMON, true),
-                universal("real_charm", "Real Charm", Rarity.COMMON, false)));
+                accessory("dev_charm", "Dev Charm", Rarity.COMMON, true),
+                accessory("real_charm", "Real Charm", Rarity.COMMON, false)));
         assertEquals(List.of("real_charm"), listed.stream().map(CatalogueEntry::id).toList());
     }
 
@@ -140,7 +140,8 @@ class CatalogueListingTest {
 
     /**
      * READ 2026-12-03: a weapon declares a class and an element; a class accessory declares a class and no element; a
-     * universal accessory, armor, a shield and a tool declare neither.
+     * universal accessory, armor, a shield and a tool declare neither. (Since the Artifact rename of 2026-12-20 those are
+     * an Artifact and an accessory. An Artifact's definition still declares its class, which now gates nothing.)
      */
     @Test
     void classAndElement_asEachKindDeclaresThem() {
@@ -152,7 +153,7 @@ class CatalogueListingTest {
         assertEquals(Optional.of(WeaponClass.MAGE), tome.gearClass(), "a class accessory declares its class");
         assertEquals(Optional.empty(), tome.element(), "and no element");
 
-        for (GearDefinition none : List.<GearDefinition>of(universal("u", "U", Rarity.COMMON, false),
+        for (GearDefinition none : List.<GearDefinition>of(accessory("u", "U", Rarity.COMMON, false),
                 armor("a", "A", Rarity.COMMON), shield("s", "S", Rarity.COMMON), tool("t", "T", Rarity.COMMON))) {
             CatalogueEntry e = only(none);
             assertEquals(Optional.empty(), e.gearClass(), none.id() + " declares no class");

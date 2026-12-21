@@ -177,6 +177,12 @@ class CastExecutorVolleyTest {
         // redden one day for a reason unrelated to the guard, and someone would loosen the
         // assertion that matters instead.
         //
+        // 2026-12-20, INSTANT BEAMS (Ben: "yes", to beams hitting instantly at any range): "FALSE OF
+        // PRODUCTION" IS HISTORY on Paper. A real ray now resolves in the tick it is fired whenever
+        // the thread owns the next chunk column, which on Paper is always, so nothing of it outlives
+        // the volley clock there; only on the Folia path does a walk still wait. The assertion is
+        // left as it is: it asks whether anything still FIRES, which holds on either path.
+        //
         // Mutation: re-arm unconditionally (drop the shotIndex + 1 >= shots return) -> damageCalls
         // climbs without bound AND FakeWorld's MAX_TASKS_PER_ADVANCE trip-wire fires.
     }

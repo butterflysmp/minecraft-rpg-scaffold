@@ -99,8 +99,10 @@ public final class PlayerHealthSystem implements HealthListener {
     }
 
     /**
-     * Wire the accessory store and the profile service, which the reconcile loop reads to merge each
-     * player's accessories into the stats (and, for other stats, the profile; since 2026-12-20 no class gates an accessory).
+     * Wire the accessory store, which the reconcile loop reads to merge each player's worn Artifact and accessories
+     * into the stats, and the profile service, which the loop reads for the fragments, the level bonus and whether his
+     * profile has loaded. Since the Artifact rename of 2026-12-20 no class gates an Artifact or an accessory, so the
+     * accessory merge itself reads no profile.
      *
      * <p>A third bind, for the reason the other two give: both are built after this system. Until it
      * is called the loop contributes nothing from accessories -- {@link #accessoryContributions}

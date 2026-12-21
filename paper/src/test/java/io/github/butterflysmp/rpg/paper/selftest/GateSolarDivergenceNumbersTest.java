@@ -229,7 +229,7 @@ class GateSolarDivergenceNumbersTest {
         // RESTATED 2026-12-20 (the Blast Fungus item piece; Ben: "I also have a texture for it"): the pack gained his Blast
         // Fungus picture, its model and item definition. The gate read sha1=382ea14fc7708d369098c1f8b902b1c74f0febef
         // bytes=31826; the gate file is unchanged.
-        assertEquals("PACK file=pack/rpg-pack.zip sha1=66ad5c7350423898a116248d98333e78a4ff758a bytes=32864",
+        assertEquals(GateSecondUpdateNumbersTest.THIS_HEADS_PACK_LINE,
                 io.github.butterflysmp.rpg.paper.mining.PackBytes.line("pack/rpg-pack.zip", built));
     }
 

@@ -12,7 +12,8 @@ final class AccessoryFixtures {
 
     private AccessoryFixtures() {}
 
-    static AccessoryDefinition universal(String id, Map<AccessoryStat, Double> modifiers) {
+    /** An accessory ({@code slot: accessory}). Named {@code universal} until the Artifact rename of 2026-12-20. */
+    static AccessoryDefinition accessory(String id, Map<AccessoryStat, Double> modifiers) {
         return new AccessoryDefinition(id, "Test " + id, Rarity.UNCOMMON, "echo_shard",
                 AccessorySlotKind.ACCESSORY, null, null, modifiers, List.of());
     }
@@ -23,7 +24,7 @@ final class AccessoryFixtures {
     }
 
     static AccessoryDefinition wardCharm() {
-        return universal("ward_charm", Map.of(AccessoryStat.DEFENSE, 3.0));
+        return accessory("ward_charm", Map.of(AccessoryStat.DEFENSE, 3.0));
     }
 
     static AccessoryDefinition fletchersQuiver() {

@@ -170,7 +170,8 @@ public final class AccessoryItems {
     /**
      * The definition's material. It is one of {@code AccessoryDefinition.MATERIALS}, checked at load,
      * so a miss here means the server's material registry disagrees with that allowlist -- and the
-     * fallback is the universal accessory's inert material, never something wearable.
+     * fallback is an accessory's inert material (the echo shard the three Charms use; "the universal accessory's"
+     * until the Artifact rename of 2026-12-20), never something wearable.
      */
     private static Material materialOf(AccessoryDefinition accessory) {
         Material resolved = Material.matchMaterial(accessory.material());

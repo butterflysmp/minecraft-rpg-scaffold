@@ -290,19 +290,28 @@ public final class CastExecutor {
      * scaler and every other reader of {@code isBasicAttack} see it as before. Only the Breacher's {@code right_click}
      * authors it. Public so the content test can name every shipped trigger that wears.
      */
+    public static boolean charges(AbilityDefinition ability) {
+        return DamagePayload.isBasicAttack(ability.onHit()) || ability.wears();
+    }
+
     /**
      * THE CASTER'S OWN GEAR SCORE, READ ONLY WHEN THIS ABILITY'S EFFECTS USE IT (the seat's S-A3, 2026-12-20). The read
      * walks his whole inventory, and only a {@code gear_score: own} damage reads the value, so every other cast, swing and
      * shot keeps {@link io.github.butterflysmp.rpg.core.weapon.GearScore#BASELINE} and reads nothing. {@code ability} is the DERIVED definition (its aspects and
      * fragments already appended by {@code AspectApplication}), so an Ember Step trail added by its fragment is seen.
+     *
+     * <p><b>THE LISTS IT ASKS ABOUT</b> (the seat's ruling on T10 (a), 2026-12-20): {@code on_hit}, and for a dash its
+     * {@code on_land}, which the landing applies with the Caster frozen at this cast ({@link #slam}); an aspect's
+     * {@code add_on_land} is already in it. There are no others: an ability carries three effect lists, and the third,
+     * {@code on_cast}, is visuals only. Until this ruling a dash's {@code on_land} was not asked about, so an own damage
+     * authored there would have been priced at the baseline score. No shipped file authors one.
      */
     private int ownScoreFor(AbilityDefinition ability, UUID casterId) {
-        return io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(ability.onHit())
-                ? world.ownScoreOf(casterId) : io.github.butterflysmp.rpg.core.weapon.GearScore.BASELINE;
-    }
-
-    public static boolean charges(AbilityDefinition ability) {
-        return DamagePayload.isBasicAttack(ability.onHit()) || ability.wears();
+        // `instanceof CastSpec.Dash dash` is a pattern match: it tests the type and names the cast value `dash` in one step.
+        boolean own = io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(ability.onHit())
+                || (ability.cast() instanceof CastSpec.Dash dash
+                        && io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(dash.onLand()));
+        return own ? world.ownScoreOf(casterId) : io.github.butterflysmp.rpg.core.weapon.GearScore.BASELINE;
     }
 
     /**
@@ -764,6 +773,11 @@ public final class CastExecutor {
     /**
      * The same, with the BEHAVIOURS of the bow that released it (B2, 2026-11-23): stamped at the shot with the score,
      * never read at the hit.
+     *
+     * <p>THE OWN SCORE IS NOT CARRIED HERE (the seat's ruling on T10 (a), 2026-12-20): this Caster keeps
+     * {@code GearScore.BASELINE} as its own score, because a shot's scores are captured at release and handed in, and
+     * carrying the own score would take a new argument through the paper callers, so a {@code gear_score: own} damage
+     * on a {@code shot} trigger would be priced at 100 ({@code ShatterStepContentTest} turns red on one in shipped content).
      */
     public void landVanillaShot(AbilityDefinition ability, CombatantSnapshot caster, int triggerScore,
                                 List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours,
@@ -1509,6 +1523,12 @@ public final class CastExecutor {
      * NOW when this thread owns its column and costs a tick only when it does not. On Paper
      * the main thread owns every column, so a ray of any range resolves, and its whole beam
      * is drawn, in the tick it is fired. The per-tick cost survives only as the Folia path.
+     *
+     * CORRECTED 2026-12-20 (Update 6 tidy, T7; the seat's review of #642): "its whole beam is
+     * drawn, in the tick it is fired" is ONE TICK GENEROUS. The damage and the RAY line are in
+     * the tick of the cast. The beam's particles go through presentAlong, which hops through
+     * the scheduler's onRegion, so the whole beam is drawn together ONE TICK AFTER the damage,
+     * as segment 0 always was. A gate row reads the draw at T + 1.
      */
     /**
      * How far from the ray's ORIGIN the beam starts being drawn. The first blocks are skipped.
@@ -1659,6 +1679,11 @@ public final class CastExecutor {
         // thread owns the column that segment lies in, and otherwise hops a tick as before. On Paper
         // the main thread owns every column, so the whole ray resolves and is drawn in one tick; on
         // Folia a segment in a column this thread does not own still waits for its region.
+        //
+        // CORRECTED 2026-12-20 (Update 6 tidy, T7; the seat's review of #642): "resolves and is
+        // drawn in one tick" reads as the SAME tick, and it is not. The ray resolves (damage, the
+        // RAY line) in the tick it is fired; every segment's presentAlong hops through onRegion, so
+        // the whole beam is drawn together ONE TICK AFTER the damage, as segment 0 always was.
         //
         // DRAW TO WHERE THE RAY ACTUALLY REACHED, NOT TO THE SEGMENT'S FAR END. castRay traces
         // [from, to] and a hit lands at hit.point() SOMEWHERE INSIDE that, so a beam drawn from-to

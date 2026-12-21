@@ -55,10 +55,10 @@ class AccessoryContributionsTest {
     }
 
     @Test
-    void twoCopiesOfOneUniversalBothCount_underTheirOwnKeys() {
+    void twoCopiesOfOneAccessoryBothCount_underTheirOwnKeys() {
         AccessoryContributions c = AccessoryContributions.of(slots(null, ward, ward, null));
         assertEquals(Map.of("accessory:1", 3.0, "accessory:2", 3.0), c.sources(AccessoryStat.DEFENSE),
-                "ruling Q2: two copies of a universal are allowed, and Stat sums distinct sources");
+                "ruling Q2: two copies of one accessory are allowed, and Stat sums distinct sources");
     }
 
     @Test
@@ -116,7 +116,7 @@ class AccessoryContributionsTest {
      */
     @Test
     void manaRegenGoesThroughTheSameSeamAsEveryOtherSource() {
-        AccessoryDefinition flow = AccessoryFixtures.universal("flow", Map.of(AccessoryStat.MANA_REGEN, 0.5));
+        AccessoryDefinition flow = AccessoryFixtures.accessory("flow", Map.of(AccessoryStat.MANA_REGEN, 0.5));
         AccessoryContributions c = AccessoryContributions.of(slots(null, flow, null, null));
         assertEquals(Map.of("accessory:1", io.github.butterflysmp.rpg.core.combat.ManaRegen.contribution(0.5)),
                 c.sources(AccessoryStat.MANA_REGEN));

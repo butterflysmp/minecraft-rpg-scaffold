@@ -11,7 +11,7 @@ import java.util.Optional;
 import static io.github.butterflysmp.rpg.core.catalogue.CatalogueListingTest.armor;
 import static io.github.butterflysmp.rpg.core.catalogue.CatalogueListingTest.classAccessory;
 import static io.github.butterflysmp.rpg.core.catalogue.CatalogueListingTest.tool;
-import static io.github.butterflysmp.rpg.core.catalogue.CatalogueListingTest.universal;
+import static io.github.butterflysmp.rpg.core.catalogue.CatalogueListingTest.accessory;
 import static io.github.butterflysmp.rpg.core.catalogue.CatalogueListingTest.weapon;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -26,7 +26,7 @@ class CatalogueFilterTest {
             armor("helmet", "Helmet", Rarity.COMMON),
             tool("pick", "Pick", Rarity.RARE),
             classAccessory("tome", "Tome", AccessoryType.TOME),
-            universal("charm", "Charm", Rarity.COMMON, false)));
+            accessory("charm", "Charm", Rarity.COMMON, false)));
 
     private static List<String> ids(CatalogueFilter filter) {
         return filter.apply(LISTING).stream().map(CatalogueEntry::id).toList();
@@ -58,7 +58,7 @@ class CatalogueFilterTest {
 
     /**
      * An entry that declares no class matches only All on the class filter, and the same for element: the helmet, the
-     * pick and the universal charm never pass a class filter; the tome passes Mage but no element.
+     * pick and the charm (an accessory) never pass a class filter; the tome passes Mage but no element.
      */
     @Test
     void anEntryThatDeclaresNone_matchesOnlyAll() {

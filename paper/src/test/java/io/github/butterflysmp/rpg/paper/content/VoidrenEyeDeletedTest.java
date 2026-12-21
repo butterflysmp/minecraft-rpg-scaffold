@@ -77,7 +77,10 @@ class VoidrenEyeDeletedTest {
 
     /**
      * No shipped content names the weapon's id as an item (a loot pool, a recipe, a world drop); only the summon and its
-     * visual keep the {@code voidren_eye_} prefix, and comments. Its material, popped chorus fruit, is no content's now.
+     * visual keep the {@code voidren_eye_} prefix, and comments. Its material, popped chorus fruit, was no content's
+     * when the weapon was deleted (2026-12-19). Since 2026-12-20 (the Blast Fungus item piece) it is the Blast Fungus's,
+     * and that one line is what this row now holds: no OTHER content names it. (Update 6 tidy, T1: this javadoc still
+     * said "is no content's now".)
      */
     @Test
     void noContentNamesItsIdOrItsMaterial() throws IOException {
