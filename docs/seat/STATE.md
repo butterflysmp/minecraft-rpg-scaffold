@@ -7369,3 +7369,19 @@ is being built: update 6's contents are Ben's to name.
   update only his screen shows that the new resource pack decides.
 - **STOP list for the builder:** BP1, BP4, SC2, SH1, IB1 are the five that may not silently go UNREAD.
 - **Builder launched:** Opus (model named), worktree, from `c578ff73`. **Writers: one.**
+
+### 2026-12-21, 00:31 (clock read). THE GATE FOR UPDATE 6 IS PR #649 (NOT RUN); REVIEWED; AMENDMENT 1 SENT
+
+- **PR #649**, `gate/sixth-update` `bf8bdd65f7bf44f7e7e658d52b592fc5e8f64b54` (tree `69acfaf5`), on `u6/p-summon-copies` `c578ff73`. READ from GitHub by the seat: wire, parent, 12 files (+3403 -10), 0 main java, 0 `flavor:`, only `index.yml` modified among existing selftest and gate files. CI on `bf8bdd65`: pull_request success, push success (the push run first failed on the Maven `wget` flake; re-run by the seat).
+- **The builder's word:** 34 rows (33 AUTO, FG2 the one ask), 168 commands, clock 5389 ticks, about 8 minutes; suite core 4169 / storage 155 / paper 4577, 0 failures; sweep CLEAN (3014 files, 0 MIXED). No probe or driver added. UNREAD: BP7 (soaked is not wet), chain depths 2 to 4, KN1, SH4, the login conversion, party Purify, grey panes.
+- **The seat READ the whole document** (saved LF copy) and, at `bf8bdd65`: `EffectApplier.burnMark` (caster id skip, then `DASH_LINE`), `TrailPath.step` (a move under `MAX_STEP` 8.0 is walked), `RpgListeners.onEntityDeath` (any death of a scorched mob blasts, a `kill` included), `SelfTestDrivers.clearInventory` (slots 0 to 35 only).
+- **First-pass review (Sonnet, read-only, ran nothing; it did not open the two new tests and did not verify R0e's counts or the SH/MD/FG/AR numbers):** five findings, each READ by the seat before ruling.
+  1. EN5 would read `0%` and `0%`: the crit charm stays in his off hand from IB2 (`clear_inventory` leaves the off hand). CONFIRMED.
+  2. BP4, BP6 and SH3 each `kill` a still-scorched body: an unpredicted second `IGNITE` (floors 100, 100, 500) and a blast left pending into the next row. CONFIRMED.
+  3. SAFETY overstated twice: the geometry guard holds for BP rows only; SH3's 4-block teleport is walked by the path, so "no mark can reach him" is not established. CONFIRMED by READ of `TrailPath`.
+  4. IB1 stages no class (a Mage left over from PU2 holds the Boltor). CONFIRMED.
+  5. Two stale scenario comments.
+- **RULED, AMENDMENT 1** (`u6\amend-gate-sixth-update-1.md`, sent to the gate's builder, one follow-up commit): A every row begins with an empty off hand; B no body killed by command while scorched (wait out the pool; STOP if a spent pool still counts as scorched); C BP8's v8 is max 100, floor 12.000 (the seat's own: a 600 blast 6 blocks from him bought no reading); D SH3's teleport is more than 8.0 blocks so the path ends without walking; E IB1 stages its class; F PU2's wound predicted; G UNREAD gains Wither from a real hit; H the comments; I restate the clock and counts.
+- **THE BUILDER'S OPEN CALL, RULED: SH1 to SH3 STAY.** The dash's own hit prices 40.000 on him only if the caster's id skip and `DASH_LINE` fail together; above the brief's 20.000 bound; accepted because it needs two failures and does not kill at 100 health. TOLD to Ben; he is to be told again in the "ready" request.
+- **The seat's brief (G6) was wrong or silent** where the builder found by READ: Purify's heal line has no `healed=`; Shatter Step's cooldown is stamped twice; `PLAYERHIT` has no tick; the trail writes no line; soaked is not wet; `rpg cast` skips fragments; the dump skips nameless panes. None cost a row; each is in the document.
+- Writers: 1 (the gate's builder, on the amendment). Reviewers: 0. Nothing booted. Ben has not said "ready".
