@@ -32,7 +32,7 @@ public final class AccessorySheet {
     private AccessorySheet() {}
 
     /** Header plus one line per occupied slot, indented like the stat lines; empty when none. */
-    public static List<Component> lines(UUID playerId, Accessories accessories, String profileClass) {
+    public static List<Component> lines(UUID playerId, Accessories accessories) {
         Optional<PlayerAccessories> stored = accessories.service().accessories(playerId);
         if (stored.isEmpty()) {
             if (!accessories.service().unusable(playerId)) return List.of();
@@ -49,7 +49,7 @@ public final class AccessorySheet {
         // ("Mana Necklace: Mana Bank II, +20 Max Mana").
         List<List<List<String>>> enchantParts = accessories.enchantParts(playerId)
                 .orElse(java.util.Collections.nCopies(AccessorySlots.COUNT, List.of()));
-        List<String> text = AccessoryLoreLines.sheetBlock(worn, occupied, profileClass,
+        List<String> text = AccessoryLoreLines.sheetBlock(worn, occupied,
                 AccessorySheet::plainName, AccessoryLore::classLabel, enchantParts);
 
         List<Component> lines = new ArrayList<>();
@@ -58,7 +58,7 @@ public final class AccessorySheet {
             if (i == 0) {
                 lines.add(GearLore.plain(line, NamedTextColor.GOLD));
             } else {
-                NamedTextColor color = line.contains(": inactive") || line.contains("unreadable")
+                NamedTextColor color = line.contains("unreadable")   // no line is "inactive" since 2026-12-20
                         ? NamedTextColor.DARK_GRAY : NamedTextColor.GRAY;
                 lines.add(GearLore.plain("  " + line, color));
             }

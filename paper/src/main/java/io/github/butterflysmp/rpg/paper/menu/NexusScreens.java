@@ -129,7 +129,7 @@ public final class NexusScreens {
         Menu menu = switch (screen) {
             case LEVEL -> new LevelMenu(player, adapters, profiles, hub);
             case BUILD -> new BuildMenu(player, adapters, profiles, hub);
-            case GEAR -> new EquipmentMenu(player, adapters, profiles, hub);
+            case GEAR -> new EquipmentMenu(player, adapters, hub);
             case VAULT -> new NexusVaultMenu(player, adapters, profiles, vaults, hub);
             case ANVIL -> new AnvilMenu(player, weapons, shields, armor, tools, adapters, hub);
             case CRAFT -> new CraftingMenu(player, adapters, recipes, hub);

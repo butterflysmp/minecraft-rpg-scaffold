@@ -35,7 +35,7 @@ class AccessoryMultiEnchantTest {
 
     private static AccessoryDefinition declaring(List<AccessoryEnchant> enchants) {
         return new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "lapis_lazuli",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of(), enchants);
+                AccessorySlotKind.ACCESSORY, null, null, Map.of(), List.of(), enchants);
     }
 
     private static String refusal(Runnable r) {
@@ -92,7 +92,7 @@ class AccessoryMultiEnchantTest {
     @Test
     void m1_anEnchantBesideModifiersOrABehaviourIsStillRefused_withSeveral() {
         String m = refusal(() -> new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "lapis_lazuli",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(AccessoryStat.MAX_MANA, 5.0), List.of(), NECKLACE));
+                AccessorySlotKind.ACCESSORY, null, null, Map.of(AccessoryStat.MAX_MANA, 5.0), List.of(), NECKLACE));
         assertTrue(m.contains("The enchants are the only thing right now"), m);
     }
 
@@ -146,7 +146,7 @@ class AccessoryMultiEnchantTest {
         AccessoryDefinition n = declaring(NECKLACE);
         List<Map<AccessoryStat, Double>> stats = new ArrayList<>(Collections.nCopies(AccessorySlots.COUNT, Map.of()));
         stats.set(2, Map.of(AccessoryStat.MAX_MANA, 30.0, AccessoryStat.MANA_REGEN, 0.6));
-        AccessoryContributions c = AccessoryContributions.of(Arrays.asList(null, null, n, null), "mage", stats);
+        AccessoryContributions c = AccessoryContributions.of(Arrays.asList(null, null, n, null), stats);
         assertEquals(Map.of("accessory:2", 30.0), c.sources(AccessoryStat.MAX_MANA));
         assertEquals(Map.of("accessory:2", 0.6), c.sources(AccessoryStat.MANA_REGEN));
     }
@@ -252,14 +252,14 @@ class AccessoryMultiEnchantTest {
     void m7_theSheetHasOneLinePerActiveEnchant_underTheAccessorysName() {
         AccessoryDefinition n = declaring(NECKLACE);
         List<String> block = AccessoryLoreLines.sheetBlock(Arrays.asList(null, n, null, null),
-                List.of(false, true, false, false), "mage", a -> "Mana Necklace", a -> "",
+                List.of(false, true, false, false), a -> "Mana Necklace", a -> "",
                 List.of(List.of(), List.of(List.of("Mana Bank III", "+30 Max Mana"),
                         List.of("Mana Battery III", "+3/5s Mana Regen")), List.of(), List.of()));
         assertEquals(List.of("Accessories", "Mana Necklace: Mana Bank III, +30 Max Mana",
                 "Mana Necklace: Mana Battery III, +3/5s Mana Regen"), block);
         // One active enchant: one line, exactly the line E5 printed.
         List<String> one = AccessoryLoreLines.sheetBlock(Arrays.asList(null, n, null, null),
-                List.of(false, true, false, false), "mage", a -> "Mana Necklace", a -> "",
+                List.of(false, true, false, false), a -> "Mana Necklace", a -> "",
                 List.of(List.of(), List.of(List.of("Mana Bank I", "+10 Max Mana")), List.of(), List.of()));
         assertEquals(List.of("Accessories", "Mana Necklace: Mana Bank I, +10 Max Mana"), one);
         // Mutation: only the first enchant's line is emitted -> the first row reddens.

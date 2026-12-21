@@ -6,7 +6,6 @@ import io.github.butterflysmp.rpg.core.weapon.AccessoryDefinition;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -77,23 +76,18 @@ public final class AccessoryLoreLines {
         return amount < 0;
     }
 
-    /** The class a class accessory belongs to, as a player reads it: {@code Ranger}. */
-    public static String className(AccessoryDefinition accessory) {
-        String token = AccessorySlots.classToken(accessory.accessoryClass());
-        return token.substring(0, 1).toUpperCase(Locale.ROOT) + token.substring(1);
-    }
-
     /**
-     * THE FOOTER'S NOUN (the seat's O3, 2026-12-12; BEN: "Rarity & Class & Type", and his yes to "Rare Mage Tome"): the class
-     * word, then the type title-cased, "Mage Tome"; an accessory any class can wear reads "Universal Accessory". A class
-     * accessory always names a type (AccessoryDefinition refuses one without). It replaced the slot line ("Mage class accessory", "Universal accessory"), which is no longer printed. Every
-     * accessory footer but the tome's is SEAT PLACEHOLDER 2026-12-12, OPEN FOR BEN.
+     * THE FOOTER'S NOUN, after the rarity: "Rare Artifact", "Uncommon Accessory". BEN, 2026-12-20: "I want all current class
+     * accessories to be turned into Artifacts. It should say so in the last line of it's lore as well example \"Common
+     * Artifact\""; for every other accessory he chose "Uncommon Accessory" (rarity and the word Accessory). His words of
+     * 2026-12-20 SUPERSEDE his "Rarity & Class & Type" of 2026-12-12 (the seat's O3), which gave "Rare Mage Tome" and
+     * "Uncommon Universal Accessory": no class or type word is left in the footer. The footer keeps its colour and place.
      */
     public static String footerNoun(AccessoryDefinition accessory) {
+        // A switch EXPRESSION over the enum: it must name every kind, so a new kind does not compile until it has a word.
         return switch (accessory.slot()) {
-            case UNIVERSAL -> "Universal Accessory";
-            case CLASS -> className(accessory) + " "
-                    + accessory.type().token().substring(0, 1).toUpperCase(Locale.ROOT) + accessory.type().token().substring(1);
+            case ARTIFACT -> "Artifact";
+            case ACCESSORY -> "Accessory";
         };
     }
 
@@ -104,22 +98,20 @@ public final class AccessoryLoreLines {
     public static final String PASSIVE_LABEL = "Passive";
 
     /**
-     * One stats-sheet line (ruling Q4): {@code Ward Charm: +3 Defense}, or for a class accessory
-     * that is not contributing, {@code Sage's Scroll: inactive (requires Mage)}.
+     * One stats-sheet line (ruling Q4): {@code Ward Charm: +3 Defense}. Every worn item's line is its stats: the
+     * "inactive (requires Mage)" line of a class accessory under another class was deleted 2026-12-20, with the class gate.
      */
-    public static String sheetLine(String plainName, AccessoryDefinition accessory, boolean active,
-                                   String classLabel) {
-        return sheetLine(plainName, accessory, active, classLabel, List.of());
+    public static String sheetLine(String plainName, AccessoryDefinition accessory, String classLabel) {
+        return sheetLine(plainName, accessory, classLabel, List.of());
     }
 
     /**
-     * {@link #sheetLine(String, AccessoryDefinition, boolean, String)} with the slot's guaranteed-enchant parts first (the
+     * {@link #sheetLine(String, AccessoryDefinition, String)} with the slot's guaranteed-enchant parts first (the
      * seat's E5, 2026-11-30: a named source the sheet shows beside the other accessory sources), e.g.
      * {@code "Mana Necklace: Mana Bank II, +20 Max Mana"}. Wording SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
      */
-    public static String sheetLine(String plainName, AccessoryDefinition accessory, boolean active,
-                                   String classLabel, List<String> enchantParts) {
-        if (!active) return plainName + ": inactive (requires " + className(accessory) + ")";
+    public static String sheetLine(String plainName, AccessoryDefinition accessory, String classLabel,
+                                   List<String> enchantParts) {
         List<String> parts = new ArrayList<>(enchantParts);
         parts.addAll(modifiers(accessory, classLabel));
         return plainName + ": " + String.join(", ", parts);
@@ -144,10 +136,9 @@ public final class AccessoryLoreLines {
      * @param classLabel an accessory's class-damage label ("Ranged")
      */
     public static List<String> sheetBlock(List<AccessoryDefinition> worn, List<Boolean> occupied,
-                                          String profileClass,
                                           java.util.function.Function<AccessoryDefinition, String> plainName,
                                           java.util.function.Function<AccessoryDefinition, String> classLabel) {
-        return sheetBlock(worn, occupied, profileClass, plainName, classLabel,
+        return sheetBlock(worn, occupied, plainName, classLabel,
                 java.util.Collections.nCopies(AccessorySlots.COUNT, List.of()));
     }
 
@@ -155,10 +146,10 @@ public final class AccessoryLoreLines {
      * {@link #sheetBlock} with each slot's guaranteed enchants: per slot, one parts list per ACTIVE enchant, in column order
      * (e.g. {@code [["Mana Bank III", "+30 Max Mana"], ["Mana Battery I", "+1/5s Mana Regen"]]}), and the slot gets ONE
      * LINE PER ENCHANT, each under the accessory's name (the seat's M7, 2026-11-30: "one source line per active enchant").
-     * A slot with none, or an inactive one, gets its one line as before. Wording SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN.
+     * A slot with none gets its one line as before. Wording SEAT PLACEHOLDER 2026-11-30, OPEN FOR BEN. (No slot is
+     * inactive since 2026-12-20: the class input this took is gone.)
      */
     public static List<String> sheetBlock(List<AccessoryDefinition> worn, List<Boolean> occupied,
-                                          String profileClass,
                                           java.util.function.Function<AccessoryDefinition, String> plainName,
                                           java.util.function.Function<AccessoryDefinition, String> classLabel,
                                           List<List<List<String>>> enchantParts) {
@@ -170,14 +161,13 @@ public final class AccessoryLoreLines {
                 lines.add(unreadableLine(slot));
                 continue;
             }
-            boolean active = AccessorySlots.contributes(accessory, profileClass);
             List<List<String>> perEnchant = enchantParts.get(slot);
-            if (!active || perEnchant.isEmpty()) {
-                lines.add(sheetLine(plainName.apply(accessory), accessory, active, classLabel.apply(accessory), List.of()));
+            if (perEnchant.isEmpty()) {
+                lines.add(sheetLine(plainName.apply(accessory), accessory, classLabel.apply(accessory), List.of()));
                 continue;
             }
             for (List<String> parts : perEnchant) {
-                lines.add(sheetLine(plainName.apply(accessory), accessory, true, classLabel.apply(accessory), parts));
+                lines.add(sheetLine(plainName.apply(accessory), accessory, classLabel.apply(accessory), parts));
             }
         }
         if (lines.isEmpty()) return lines;

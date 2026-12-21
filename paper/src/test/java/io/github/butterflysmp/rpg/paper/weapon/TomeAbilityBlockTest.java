@@ -51,7 +51,7 @@ class TomeAbilityBlockTest {
                 "and heals you for 60.",
                 "Cooldown: 9.0s",
                 "",
-                "Rare Mage Tome"), plain(lore), "MOCK-UP 4, Ben's yes");
+                "Rare Artifact"), plain(lore), "MOCK-UP 4, Ben's yes");   // 2026-12-20, Artifacts: was "Rare Mage Tome"
         // T1's colours: the name GOLD, " Passive" YELLOW, the description GRAY, the cadence DARK GRAY.
         Component name = lore.get(5);
         assertEquals(NamedTextColor.GOLD, name.color());
@@ -75,7 +75,7 @@ class TomeAbilityBlockTest {
                 "Heals allies within 8 blocks for 10.",
                 "Cooldown: 12.0s",
                 "",
-                "Rare Mage Tome"), plain(lore("healing_tome")));
+                "Rare Artifact"), plain(lore("healing_tome")));   // 2026-12-20, Artifacts: was "Rare Mage Tome"
     }
 
     @Test
@@ -107,7 +107,7 @@ class TomeAbilityBlockTest {
                 "Casting or attacking ends the invisibility.",
                 "Cooldown: 60.0s | Charges: 1",
                 "",
-                "Rare Mage Tome"), plain(lore));
+                "Rare Artifact"), plain(lore));   // 2026-12-20, Artifacts: was "Rare Mage Tome"
         assertEquals(NamedTextColor.DARK_GRAY, lore.get(6).color());
         assertEquals(NamedTextColor.YELLOW, lore.get(2).children().getFirst().color());
     }
@@ -125,6 +125,6 @@ class TomeAbilityBlockTest {
                 "Casting or attacking ends the invisibility.",
                 "Cooldown: 60.0s | Charges: 3",
                 "",
-                "Rare Mage Tome"), plain(lore("blink_tome", 3, 3, 3)));
+                "Rare Artifact"), plain(lore("blink_tome", 3, 3, 3)));   // 2026-12-20, Artifacts: was "Rare Mage Tome"
     }
 }

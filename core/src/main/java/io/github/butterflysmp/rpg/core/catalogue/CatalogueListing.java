@@ -75,8 +75,8 @@ public final class CatalogueListing {
     }
 
     /**
-     * The class a definition DECLARES (READ 2026-12-03): a weapon's {@code class} (required), and a class accessory's
-     * {@code class} (a universal accessory declares none). Armor, shields and tools declare no class.
+     * The class a definition DECLARES (READ 2026-12-03): a weapon's {@code class} (required), and an Artifact's
+     * {@code class} (an accessory declares none; an Artifact's class is listed, though since 2026-12-20 it gates nothing). Armor, shields and tools declare no class.
      */
     static Optional<WeaponClass> classOf(GearDefinition def) {
         return switch (def) {

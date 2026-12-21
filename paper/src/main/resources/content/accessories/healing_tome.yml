@@ -1,4 +1,5 @@
-# The MAGE class accessory -- worn only in slot 0, only by a profile whose class is mage.
+# An ARTIFACT (until 2026-12-20, the mage class accessory): worn only in slot 0, the Artifact slot, by any player,
+# with a class or without (Ben, 2026-12-20: "classes no longer discriminate what accessories you can use in any way").
 #
 # REWORKED INTO ENCHANTS, 2026-12-01 (the seat's T6). BEN: "Let's rework the tomes. Healing tome to start"; "Column 2:
 # Pulsar ... Column 3: Overflow ... Column 4: Refund"; "Yes it's the same. Don't forget it should heal friendly summons
@@ -21,7 +22,7 @@ rarity: rare
 # closed for a minted accessory only; see AccessoryDefinition.MATERIALS and PLAN-healing-tome.md H12.
 material: book
 
-slot: class
+slot: artifact
 class: mage
 type: tome
 

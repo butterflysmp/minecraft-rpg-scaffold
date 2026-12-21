@@ -299,7 +299,7 @@ public final class NexusMenu extends Menu {
             // Equipment screen holds none either -- its slots are views of the player's equipment
             // and accessory store -- so its own Back button needs no close-first.
             adapters.scheduler().onEntity(viewer, () ->
-                    new EquipmentMenu(viewer, adapters, profiles,
+                    new EquipmentMenu(viewer, adapters,
                             () -> new NexusMenu(viewer, adapters, profiles, weapons, resources,
                                     recipes, shields, armor, tools, vaults)).open());
             return;
@@ -476,9 +476,7 @@ public final class NexusMenu extends Menu {
                         OptionalInt.of(GearScoreItems.averageOf(viewer, adapters.keys(), adapters.weapons(), adapters.armor())),
                         // The accessories' block, then the current cell's fragments (slice 4).
                         io.github.butterflysmp.rpg.paper.hud.FragmentSheet.appendedTo(
-                                AccessorySheet.lines(viewer.getUniqueId(), adapters.accessories(),
-                                        profiles.profile(viewer.getUniqueId())
-                                                .map(PlayerProfile::archetypeId).orElse(null)),
+                                AccessorySheet.lines(viewer.getUniqueId(), adapters.accessories()),
                                 viewer.getUniqueId(), adapters.stones(), profiles.profile(viewer.getUniqueId()))));
 
         // THE SKIN. Cheap HERE AND ONLY HERE: the viewer is online, so their profile is already

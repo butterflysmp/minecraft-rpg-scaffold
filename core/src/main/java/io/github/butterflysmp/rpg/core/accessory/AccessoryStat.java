@@ -26,8 +26,8 @@ import java.util.Locale;
  *       NAME THE QUANTITY).
  *   <li><b>enchant damage percent</b> -- enchant-owned, and accessories take no part in enchanting
  *       (ruling A4).
- *   <li><b>quiver size, reload time</b> -- ruling Q6: the eligibility half fails. The class slot is
- *       gated on the PROFILE class, so a ranger holding a weapon with no magazine would wear a
+ *   <li><b>quiver size, reload time</b> -- ruling Q6: the eligibility half fails. The slot is
+ *       worn whatever is held (and since 2026-12-20 by any class), so a ranger holding a weapon with no magazine would wear a
  *       "+2 arrows" that does nothing.
  * </ul>
  *
@@ -74,7 +74,7 @@ public enum AccessoryStat {
     /**
      * Merged into {@code ClassDamageModifierItems}' equipped grants BEFORE
      * {@code ClassDamageModifiers.matching}, so the held-weapon-class gate applies to an accessory's
-     * grant exactly as to a worn one (ruling Q3). CLASS accessories only; the grant's class is the
+     * grant exactly as to a worn one (ruling Q3). Artifacts only; the grant's class is the
      * accessory's own class. The label is completed by the class ("Ranged Damage").
      */
     CLASS_DAMAGE("Damage", Negatives.REFUSED);

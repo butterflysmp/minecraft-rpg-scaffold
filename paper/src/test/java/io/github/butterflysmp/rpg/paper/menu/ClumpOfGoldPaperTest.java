@@ -304,7 +304,7 @@ class ClumpOfGoldPaperTest {
         // RESTATED 2026-12-12 (the Piglin Belt, N1): "Clump of Gold" -> "Piglin Belt". BEN 2026-12-12: "Just remove the flair lines and change the name".
         assertEquals("Piglin Belt", c.displayName(), "Ben, 2026-12-12: \"I want to change the Clump of Gold to the Piglin Belt\"");
         assertEquals("raw_gold", c.material(), "Ben: \"Raw Gold\"");
-        assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.UNIVERSAL, c.slot(), "Ben: \"Any slot\"");
+        assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.ACCESSORY, c.slot(), "Ben: \"Any slot\"");
         assertEquals(Rarity.UNCOMMON, c.rarity(), "Ben, 2026-12-01: \"increase the rarity of the Clump of Gold to Uncommon\"");
         assertEquals(List.of(new AccessoryEnchant("one_of_us", 1), new AccessoryEnchant("growth", 0),
                 new AccessoryEnchant("recovery", 0)), c.enchants(), "Ben: One of Us, Growth, Recovery, in that order");
@@ -318,12 +318,12 @@ class ClumpOfGoldPaperTest {
         List<String> mint = plain(AccessoryLore.build(c, GuaranteedEnchant.minted(c.enchants()), r));
         // RESTATED 2026-12-12 (N2): the flair block ("A lump of gold still in its rock.", "Piglins know their own." and
         // its blank) is gone. BEN 2026-12-12: "Just remove the flair lines and change the name".
-        assertEquals(List.of("One of Us I", "", "Piglins are neutral", "", "Uncommon Universal Accessory"), mint);
+        assertEquals(List.of("One of Us I", "", "Piglins are neutral", "", "Uncommon Accessory"), mint);   // 2026-12-20, Artifacts: was "Uncommon Universal Accessory"
         EnchantState top = GuaranteedEnchant.minted(c.enchants()).withLevel(0, 0, 3)
                 .withLevel(1, 0, 3).withActive(1, 0).withLevel(2, 0, 3).withActive(2, 0);
         assertEquals(List.of("One of Us III", "Growth III", "Recovery III", "", "Piglins are neutral",
                         "Fire Resistance near Piglins", "Piglin Brutes are neutral", "Health: +30", "Health Regen: +3/5s",
-                        "", "Uncommon Universal Accessory"),   // RESTATED 2026-12-12 (N2): the flair block and its blank, gone
+                        "", "Uncommon Accessory"),   // RESTATED 2026-12-12 (N2): the flair block and its blank, gone (2026-12-20, Artifacts: was "Uncommon Universal Accessory")
                 plain(AccessoryLore.build(c, top, r)));
     }
 

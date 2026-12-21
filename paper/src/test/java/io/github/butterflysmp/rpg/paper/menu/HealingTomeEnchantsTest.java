@@ -192,7 +192,7 @@ class HealingTomeEnchantsTest {
         return warnings;
     }
 
-    private static final String TOME_HEAD = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: class\nclass: mage\n"
+    private static final String TOME_HEAD = "display_name: \"T\"\nrarity: rare\nmaterial: book\nslot: artifact\nclass: mage\n"
             + "type: tome\nenchants:\n";
 
     @Test
@@ -236,7 +236,7 @@ class HealingTomeEnchantsTest {
         assertEquals("Healing Tome", t.displayName());
         assertEquals(Rarity.RARE, t.rarity());
         assertEquals("book", t.material());
-        assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.CLASS, t.slot());
+        assertEquals(io.github.butterflysmp.rpg.core.accessory.AccessorySlotKind.ARTIFACT, t.slot());
         assertEquals(WeaponClass.MAGE, t.accessoryClass());
         assertEquals(AccessoryType.TOME, t.type());
         assertEquals(Map.of(), t.modifiers());
@@ -297,13 +297,13 @@ class HealingTomeEnchantsTest {
         // lines were gold ("... for 10 every 12s", "-1s Radiant Pulse cooldown", ...), then "Mage class accessory" and
         // "Rare Accessory".
         assertEquals(List.of("Radiant Pulse I", "", "Radiant Pulse Passive", "Heals allies within 8 blocks for 10.",
-                "Cooldown: 12.0s", "", "Rare Mage Tome"), plain(AccessoryLore.build(tome(), at(1, 0, 0, 0), r)));
+                "Cooldown: 12.0s", "", "Rare Artifact"), plain(AccessoryLore.build(tome(), at(1, 0, 0, 0), r)));   // 2026-12-20, Artifacts: was "Rare Mage Tome"
         assertEquals(List.of("Radiant Pulse I", "Pulsar I", "", "Radiant Pulse Passive", "Heals allies within 8 blocks for 10.",
-                "Cooldown: 11.0s", "", "Rare Mage Tome"),
+                "Cooldown: 11.0s", "", "Rare Artifact"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 plain(AccessoryLore.build(tome(), at(1, 1, 0, 0), r)));
         assertEquals(List.of("Radiant Pulse III", "Pulsar III", "Overflow III", "Refund III", "",
                 "Radiant Pulse Passive", "Heals allies within 8 blocks for 45", "and heals you for 60.", "Cooldown: 9.0s",
-                "", "Rare Mage Tome"),
+                "", "Rare Artifact"),   // 2026-12-20, Artifacts: was "Rare Mage Tome"
                 plain(AccessoryLore.build(tome(), at(3, 3, 3, 3), r)));
         assertEquals(plain(AccessoryLore.build(tome(), at(1, 0, 0, 0), r)),
                 plain(AccessoryLore.build(tome(), GuaranteedEnchant.minted(tome().enchants()), r)), "identical across mints");

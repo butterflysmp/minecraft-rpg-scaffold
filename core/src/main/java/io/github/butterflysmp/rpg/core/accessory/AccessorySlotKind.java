@@ -1,15 +1,17 @@
 package io.github.butterflysmp.rpg.core.accessory;
 
 /**
- * Which of a player's accessory slots an accessory is authored for: the one class slot, or any of
- * the three universal ones. The content token is the lowercase name ({@code slot: class}).
+ * Which of a player's four slots an item is authored for: the one Artifact slot, or any of the three Accessory slots. The
+ * content token is the lowercase name ({@code slot: artifact}, {@code slot: accessory}).
  *
- * <p>See {@code PLAN-accessories.md} §3.1 for the schema and ruling A1 for why the class slot is
- * gated on the PROFILE class rather than the held weapon.
+ * <p>ARTIFACTS, 2026-12-20 (update 6). BEN: "Class accessories are being turned into Artifacts. Every class has one artifact
+ * slot and 3 Accessory slots. classes no longer discriminate what accessories you can use in any way". Until then these were
+ * CLASS ({@code slot: class}, gated on the profile class, PLAN-accessories.md ruling A1) and UNIVERSAL
+ * ({@code slot: universal}); the kind is still what decides the slot, and nothing else does.
  */
 public enum AccessorySlotKind {
-    UNIVERSAL,
-    CLASS;
+    ACCESSORY,
+    ARTIFACT;
 
     /** Case-insensitive lookup for the loader. Null on a miss, so the caller names the file. */
     public static AccessorySlotKind fromName(String name) {

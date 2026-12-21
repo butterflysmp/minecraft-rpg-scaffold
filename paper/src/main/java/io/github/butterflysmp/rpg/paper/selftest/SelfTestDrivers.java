@@ -330,7 +330,7 @@ final class SelfTestDrivers {
     /**
      * CLASS (H15, the Healing Tome's gate): his profile class through the Build screen's own write -- the element kept
      * where the new class has a pool for it, else cleared ({@code BuildRules.elementAfterClassPick}), then
-     * {@code ProfileService.setCell}, then the stone's lore -- so a class accessory's gate (ruling A1) reads what a real
+     * {@code ProfileService.setCell}, then the stone's lore -- so a row that changes his class reads what a real
      * pick writes. Nothing is granted.
      */
     private Optional<String> stageClass(Player p, String a) {
@@ -404,10 +404,9 @@ final class SelfTestDrivers {
                 run.adapters().accessories().registry().find(accessoryId.get());
         if (def.isEmpty()) return Optional.of("no accessory '" + accessoryId.get() + "' is loaded");
         if (stored.get().item(slot).isPresent()) return Optional.of("slot " + slot + " is occupied; clear it first");
-        String profileClass = run.profiles().profile(id).map(io.github.butterflysmp.rpg.storage.PlayerProfile::archetypeId)
-                .orElse(null);
+        // 2026-12-20: the kind alone decides (no class is read); a refusal logs WRONG_SLOT_KIND, the only one left.
         io.github.butterflysmp.rpg.core.accessory.AccessorySlots.Verdict verdict =
-                io.github.butterflysmp.rpg.core.accessory.AccessorySlots.canEquip(slot, def.get(), profileClass);
+                io.github.butterflysmp.rpg.core.accessory.AccessorySlots.canEquip(slot, def.get());
         if (verdict != io.github.butterflysmp.rpg.core.accessory.AccessorySlots.Verdict.OK) {
             run.log("STAGE accessory equip slot=" + slot + " id=" + accessoryId.get() + " REFUSED " + verdict);
             return Optional.empty();

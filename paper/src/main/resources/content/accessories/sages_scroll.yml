@@ -1,4 +1,5 @@
-# The MAGE class accessory -- worn only in slot 0, only by a profile whose class is mage.
+# An ARTIFACT (until 2026-12-20, the mage class accessory): worn only in slot 0, the Artifact slot, by any player,
+# with a class or without (Ben, 2026-12-20: "classes no longer discriminate what accessories you can use in any way").
 #
 # Numbers RULED by Ben, 2026-09-24 (PLAN-accessories.md, RULINGS Q2) -- not derived. class_damage is
 # FLAT and applies only while a mage weapon is held (RULINGS Q3); the drawback passes the 4x bound
@@ -11,7 +12,7 @@ rarity: rare
 # items), and no villager buys it. NOT paper, which a cartographer or librarian would buy.
 material: prismarine_crystals
 
-slot: class
+slot: artifact
 class: mage
 type: scroll
 

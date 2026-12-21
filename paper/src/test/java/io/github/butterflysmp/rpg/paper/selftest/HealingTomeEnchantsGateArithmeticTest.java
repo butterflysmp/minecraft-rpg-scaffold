@@ -48,7 +48,7 @@ class HealingTomeEnchantsGateArithmeticTest {
         // the modifiers' own lines, "Mage class accessory" and "Rare Accessory". The gate is not edited; the code now prints:
         assertEquals("[\"Radiant Pulse I\" [yellow]; \"\" []; \"Radiant Pulse Passive\" [gold, yellow]; "
                 + "\"Heals allies within 8 blocks for 10.\" [gray]; \"Cooldown: 12.0s\" [dark_gray]; \"\" []; "
-                + "\"Rare Mage Tome\" [blue]]", "[" + String.join("; ", lore) + "]");
+                + "\"Rare Artifact\" [blue]]", "[" + String.join("; ", lore) + "]");   // 2026-12-20, Artifacts: was "Rare Mage Tome"
     }
 
     /** His store at level L, full: base 100 plus the level's max (no other source: armour off, slots cleared). */

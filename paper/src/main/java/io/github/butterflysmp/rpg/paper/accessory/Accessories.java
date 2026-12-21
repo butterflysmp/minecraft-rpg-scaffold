@@ -131,13 +131,13 @@ public final class Accessories {
     }
 
     /**
-     * What the player's accessories contribute, for a profile class of {@code profileClass}: their modifiers, and each
+     * What the player's accessories contribute, whatever his class (2026-12-20: class gates nothing): their modifiers, and each
      * WORN enchantable accessory's enchant at the level its stored item carries (E5). Only a worn item is read: this is
      * the store, so a necklace carried, held or in a chest contributes nothing.
      */
-    public AccessoryContributions contributions(UUID playerId, String profileClass) {
+    public AccessoryContributions contributions(UUID playerId) {
         return memo(playerId)
-                .map(d -> AccessoryContributions.of(d.worn(), profileClass, d.enchantStats(), d.enchantBehaviours(),
+                .map(d -> AccessoryContributions.of(d.worn(), d.enchantStats(), d.enchantBehaviours(),
                         d.enchantIds()))
                 .orElse(AccessoryContributions.NONE);
     }

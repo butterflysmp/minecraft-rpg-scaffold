@@ -5,8 +5,9 @@ import io.github.butterflysmp.rpg.core.weapon.WeaponClass;
 import java.util.Locale;
 
 /**
- * The kind of a CLASS accessory, and the one class each kind belongs to: melee wears Gauntlets, a
- * ranger a Quiver, a mage a Scroll. Universal accessories have no type.
+ * The type of an Artifact (until 2026-12-20, a class accessory), and the one class each type belongs to: a Gauntlet is
+ * melee's, a Quiver a ranger's, a Scroll and a Tome a mage's. Since 2026-12-20 that class only says WHICH damage the
+ * Artifact's class damage moves; any player may wear any Artifact. Accessories have no type.
  *
  * <p><b>{@link #QUIVER} is a player-facing word and a content token, never an internal key.</b>
  * Ruling A2: the Ranger accessory is called "Quiver" and the magazine keeps its name too, so the

@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * An accessory's tooltip, top to bottom: one line per modifier (bonuses green, drawbacks red, each
- * with its sign), any flavour, then the rarity footer ("<Rarity> <Class> <Type>", O3, 2026-12-12; the slot line that
+ * with its sign), any flavour, then the rarity footer ("<Rarity> Artifact" or "<Rarity> Accessory", 2026-12-20; the slot line that
  * stood above the flavour is no longer printed). The blanks are {@link Tooltip}'s.
  *
  * <p>The TEXT is {@link AccessoryLoreLines}' -- this only colours it, the split every lore class in
@@ -86,7 +86,7 @@ public final class AccessoryLore {
                         io.github.butterflysmp.rpg.paper.hud.StatsBarText.MANA_COLOR);
             }
         }
-        // O3 (2026-12-12): no slot line; the footer names the class and type ("Rare Mage Tome").
+        // No slot line; the footer names the kind ("Rare Artifact", 2026-12-20; "Rare Mage Tome" under O3, 2026-12-12).
         // 2026-12-19: ACCESSORY, so its enchants' names take "Unique and three common" (Ben), index 0 yellow, the rest white.
         return new Tooltip(EnchantLore.lines(state, enchants, io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY),
                 base, abilities, List.of(), GearLore.flavorLines(accessory),
@@ -107,8 +107,8 @@ public final class AccessoryLore {
             lore.add(GearLore.plain(AccessoryLoreLines.modifier(m.getKey(), m.getValue(), classLabel), color));
         }
 
-        // O3 (2026-12-12): no slot line ("Universal accessory", "Ranger class accessory"); the footer names the class and
-        // type instead ("Uncommon Universal Accessory", "Rare Ranger Quiver"), and the one assembler places the blanks.
+        // No slot line (O3, 2026-12-12); the footer names the kind ("Uncommon Accessory", "Rare Artifact", 2026-12-20),
+        // and the one assembler places the blanks.
         return new Tooltip(List.of(), lore, List.of(), List.of(), GearLore.flavorLines(accessory), footer(accessory)).lines();
     }
 
@@ -137,9 +137,9 @@ public final class AccessoryLore {
     }
 
     /**
-     * The class-damage label for a class accessory: "Ranged" for a ranger's. {@link WeaponClassLabel}
+     * The class-damage label for an Artifact: "Ranged" for a ranger's Quiver, whoever wears it. {@link WeaponClassLabel}
      * owns the spelling, so a Quiver's "+3 Ranged Damage" and a weapon's class line cannot disagree.
-     * A universal accessory has no class and carries no class damage, so its label is never read.
+     * An accessory that is not an Artifact has no class and carries no class damage, so its label is never read.
      */
     public static String classLabel(AccessoryDefinition accessory) {
         return accessory.accessoryClass() == null ? "" : WeaponClassLabel.of(accessory.accessoryClass());

@@ -37,5 +37,5 @@ class ClumpUncommonRowTest {
     // two lines and their blank) is gone. BEN 2026-12-12: "Just remove the flair lines and change the name".
     static final String NAME = "\"Piglin Belt\" [green]";
     static final List<String> LORE = List.of("\"One of Us I\" [yellow]", "\"\" []", "\"Piglins are neutral\" [gold]",
-            "\"\" []", "\"Uncommon Universal Accessory\" [green]");
+            "\"\" []", "\"Uncommon Accessory\" [green]");   // 2026-12-20, Artifacts: was "Uncommon Universal Accessory"
 }

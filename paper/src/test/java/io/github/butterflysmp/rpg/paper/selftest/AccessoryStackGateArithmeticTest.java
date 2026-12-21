@@ -59,7 +59,7 @@ class AccessoryStackGateArithmeticTest {
     }
 
     private static final List<String> NECKLACE_TAIL = List.of("", "A deep blue stone on a fine chain.",
-            "It holds what you spend.", "", "Common Universal Accessory");
+            "It holds what you spend.", "", "Common Accessory");   // 2026-12-20, Artifacts: was "Common Universal Accessory"
 
     private static List<String> join(List<String> head, List<String> tail) {
         List<String> out = new ArrayList<>(head);

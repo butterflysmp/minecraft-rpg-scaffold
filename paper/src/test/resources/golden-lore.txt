@@ -798,7 +798,7 @@
    "" color=- O=. B=. S=. U=. I=F
    "Heavy on the hand, heavier on the mind." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Melee Gauntlet" color=#5555FF O=. B=. S=. U=. I=F
+   "Rare Artifact" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- fletchers_quiver
    "+5% Crit Chance" color=#55FF55 O=. B=. S=. U=. I=F
@@ -807,21 +807,21 @@
    "" color=- O=. B=. S=. U=. I=F
    "Fletched for the draw, not the march." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Ranger Quiver" color=#5555FF O=. B=. S=. U=. I=F
+   "Rare Artifact" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- keen_charm
    "+5% Crit Chance" color=#55FF55 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "It finds the gap for you." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Uncommon Universal Accessory" color=#55FF55 O=. B=. S=. U=. I=F
+   "Uncommon Accessory" color=#55FF55 O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- mending_charm
    "+0.50/5s Health Regen" color=#55FF55 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Slow, and never stops." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Uncommon Universal Accessory" color=#55FF55 O=. B=. S=. U=. I=F
+   "Uncommon Accessory" color=#55FF55 O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- sages_scroll
    "+20 Max Mana" color=#55FF55 O=. B=. S=. U=. I=F
@@ -830,14 +830,14 @@
    "" color=- O=. B=. S=. U=. I=F
    "The margins are full of someone else's corrections." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Rare Mage Scroll" color=#5555FF O=. B=. S=. U=. I=F
+   "Rare Artifact" color=#5555FF O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 -- ward_charm
    "+3 Defense" color=#55FF55 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "A little of the blow goes elsewhere." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
-   "Uncommon Universal Accessory" color=#55FF55 O=. B=. S=. U=. I=F
+   "Uncommon Accessory" color=#55FF55 O=. B=. S=. U=. I=F
    "Dev item" color=#555555 O=. B=. S=. U=. I=F
 
 === RARITY x SLOT FOOTERS ===

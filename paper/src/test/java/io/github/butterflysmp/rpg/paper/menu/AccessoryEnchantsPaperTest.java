@@ -78,7 +78,7 @@ class AccessoryEnchantsPaperTest {
         return new AccessoryLoader(capturing(), 100.0, enchants::find).loadAll(dir.toFile(), id -> false);
     }
 
-    private static final String HEAD = "display_name: \"Probe\"\nrarity: common\nmaterial: echo_shard\nslot: universal\n";
+    private static final String HEAD = "display_name: \"Probe\"\nrarity: common\nmaterial: echo_shard\nslot: accessory\n";
 
     private String onlyWarning() {
         return warnings.stream().filter(w -> w.contains("probe.yml")).findFirst()
@@ -176,7 +176,7 @@ class AccessoryEnchantsPaperTest {
 
     private static AccessoryDefinition necklace() {
         return new AccessoryDefinition("mana_necklace", "Mana Necklace", Rarity.COMMON, "echo_shard",
-                AccessorySlotKind.UNIVERSAL, null, null, Map.of(), List.of("probe flavour"),
+                AccessorySlotKind.ACCESSORY, null, null, Map.of(), List.of("probe flavour"),
                 List.of(new AccessoryEnchant("mana_bank", 1)));
     }
 
@@ -184,7 +184,7 @@ class AccessoryEnchantsPaperTest {
     void e4_theTableTakesAnAccessoryThatDeclaresAnEnchant_andNoOther() {
         assertTrue(AccessoryTable.accepts(necklace()));
         AccessoryDefinition keen = new AccessoryDefinition("keen_charm", "Keen Charm", Rarity.UNCOMMON, "echo_shard",
-                AccessorySlotKind.UNIVERSAL, null, null,
+                AccessorySlotKind.ACCESSORY, null, null,
                 Map.of(io.github.butterflysmp.rpg.core.accessory.AccessoryStat.CRIT_CHANCE, 0.05), List.of());
         assertFalse(AccessoryTable.accepts(keen), "the eight are still refused");
         assertFalse(AccessoryTable.accepts(null));
@@ -239,10 +239,10 @@ class AccessoryEnchantsPaperTest {
     void e7_theTooltipShowsTheEnchantTheWayArmorDoes_andNoModifiersBlock() {
         EnchantRegistry r = registry(manaBank());
         assertEquals(List.of("Mana Bank I", "", "Mana: +10", "", "probe flavour", "",
-                        "Common Universal Accessory"),
+                        "Common Accessory"),   // 2026-12-20, Artifacts: was "Common Universal Accessory"
                 plain(AccessoryLore.build(necklace(), EnchantState.guaranteed("mana_bank", 1), r)));
         assertEquals(List.of("Mana Bank III", "", "Mana: +30", "", "probe flavour", "",
-                        "Common Universal Accessory"),
+                        "Common Accessory"),   // 2026-12-20, Artifacts: was "Common Universal Accessory"
                 plain(AccessoryLore.build(necklace(), EnchantState.guaranteed("mana_bank", 3), r)));
     }
 

@@ -25,7 +25,6 @@ import io.github.butterflysmp.rpg.paper.weapon.ClassDamageModifierItems;
 import io.github.butterflysmp.rpg.paper.weapon.DamageEnchantItems;
 import io.github.butterflysmp.rpg.paper.weapon.WeaponAttackItems;
 import io.github.butterflysmp.rpg.paper.weapon.WeaponItems;
-import io.github.butterflysmp.rpg.storage.PlayerProfile;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -101,7 +100,7 @@ public final class PlayerHealthSystem implements HealthListener {
 
     /**
      * Wire the accessory store and the profile service, which the reconcile loop reads to merge each
-     * player's accessories into the stats (ruling A1: the class slot is gated on the PROFILE class).
+     * player's accessories into the stats (and, for other stats, the profile; since 2026-12-20 no class gates an accessory).
      *
      * <p>A third bind, for the reason the other two give: both are built after this system. Until it
      * is called the loop contributes nothing from accessories -- {@link #accessoryContributions}
@@ -118,7 +117,7 @@ public final class PlayerHealthSystem implements HealthListener {
      *
      * <p>Read from the ACCESSORY STORE, never from an equipment slot -- an accessory in the hand is an
      * item like any other and contributes nothing (the item carries no stat key; see
-     * {@code AccessoryItems}). A null profile class and "none" both mean no class.
+     * {@code AccessoryItems}). It reads no class: every worn Artifact contributes, whoever wears it (2026-12-20).
      */
     /**
      * The same reading, for the Healing Pulse's pulse-time re-check ({@code TomePulses}): one function, so the pulse and
@@ -210,9 +209,8 @@ public final class PlayerHealthSystem implements HealthListener {
     }
 
     private AccessoryContributions accessoryContributions(UUID id) {
-        if (accessories == null || profiles == null) return AccessoryContributions.NONE;
-        String profileClass = profiles.profile(id).map(PlayerProfile::archetypeId).orElse(null);
-        return accessories.contributions(id, profileClass);
+        if (accessories == null) return AccessoryContributions.NONE;
+        return accessories.contributions(id);
     }
 
     /**

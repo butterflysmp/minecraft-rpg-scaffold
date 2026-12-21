@@ -1,11 +1,13 @@
-# The RANGER class accessory -- worn only in slot 0, only by a profile whose class is ranger.
+# An ARTIFACT (until 2026-12-20, the ranger class accessory): worn only in slot 0, the Artifact slot, by any player,
+# with a class or without (Ben, 2026-12-20: "classes no longer discriminate what accessories you can use in any way").
 #
 # "Quiver" is the player-facing name (ruling A2), and the magazine keeps its name too: players will
 # see the word mean two things, which is accepted. No INTERNAL key, prefix or notice id for
 # accessories contains "quiver" -- this file's id and type token are content, not keys.
 #
-# It modifies NO quiver_size and NO reload_time (RULINGS Q6): the class slot is gated on the profile
-# class, not the held weapon, so on a ranger weapon with no magazine those would do nothing.
+# It modifies NO quiver_size and NO reload_time (RULINGS Q6): the slot was gated on the profile
+# class, not the held weapon (and since 2026-12-20 on nothing), so on a ranger weapon with no magazine
+# those would do nothing.
 #
 # Numbers RULED by Ben, 2026-09-24 (RULINGS Q2) -- not derived. class_damage is FLAT and applies only
 # while a ranger weapon is held (RULINGS Q3); the drawback passes the 4x bound (4 x 0.04 = 0.16 <
@@ -18,7 +20,7 @@ rarity: rare
 # and no villager buys it. NOT leather or rabbit_hide, which a villager would buy.
 material: shulker_shell
 
-slot: class
+slot: artifact
 class: ranger
 type: quiver
 

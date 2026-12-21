@@ -14,12 +14,12 @@ final class AccessoryFixtures {
 
     static AccessoryDefinition universal(String id, Map<AccessoryStat, Double> modifiers) {
         return new AccessoryDefinition(id, "Test " + id, Rarity.UNCOMMON, "echo_shard",
-                AccessorySlotKind.UNIVERSAL, null, null, modifiers, List.of());
+                AccessorySlotKind.ACCESSORY, null, null, modifiers, List.of());
     }
 
     static AccessoryDefinition classItem(String id, AccessoryType type, Map<AccessoryStat, Double> modifiers) {
         return new AccessoryDefinition(id, "Test " + id, Rarity.RARE, "shulker_shell",
-                AccessorySlotKind.CLASS, type.weaponClass(), type, modifiers, List.of());
+                AccessorySlotKind.ARTIFACT, type.weaponClass(), type, modifiers, List.of());
     }
 
     static AccessoryDefinition wardCharm() {
@@ -45,7 +45,7 @@ final class AccessoryFixtures {
      * four enchants in column order, Radiant Pulse ACTIVE at I and three LOCKED.
      */
     static AccessoryDefinition healingTome() {
-        return new AccessoryDefinition("healing_tome", "Healing Tome", Rarity.RARE, "book", AccessorySlotKind.CLASS,
+        return new AccessoryDefinition("healing_tome", "Healing Tome", Rarity.RARE, "book", AccessorySlotKind.ARTIFACT,
                 WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), List.of(
                         new AccessoryEnchant("radiant_pulse", 1), new AccessoryEnchant("pulsar", 0),
                         new AccessoryEnchant("overflow", 0), new AccessoryEnchant("refund", 0)));
@@ -56,7 +56,7 @@ final class AccessoryFixtures {
      * enchants in column order, Blink ACTIVE at I and Mirage and Displacement LOCKED.
      */
     static AccessoryDefinition blinkTome() {
-        return new AccessoryDefinition("blink_tome", "Blink Tome", Rarity.RARE, "book", AccessorySlotKind.CLASS,
+        return new AccessoryDefinition("blink_tome", "Blink Tome", Rarity.RARE, "book", AccessorySlotKind.ARTIFACT,
                 WeaponClass.MAGE, AccessoryType.TOME, Map.of(), List.of(), List.of(new AccessoryEnchant("blink", 1),
                         new AccessoryEnchant("mirage", 0), new AccessoryEnchant("blink_range", 0)));
     }

@@ -1,4 +1,5 @@
-# The SECOND mage class accessory -- worn only in slot 0, only by a profile whose class is mage.
+# An ARTIFACT (until 2026-12-20, the mage class accessory): worn only in slot 0, the Artifact slot, by any player,
+# with a class or without (Ben, 2026-12-20: "classes no longer discriminate what accessories you can use in any way").
 #
 # BEN, 2026-11-26: "Let's do the Blink tome. Same situation with the healing tome. Reworking it to a mage class accessory.
 # It's ability: Blink, when an enemy gets to close, teleports you to somewhere safe nearby with 8 seconds of invisibility,
@@ -23,7 +24,7 @@ rarity: rare
 # for a minted accessory by its accessory_id, as for the Healing Tome (PLAN-healing-tome.md H12, K14).
 material: book
 
-slot: class
+slot: artifact
 class: mage
 type: tome
 

@@ -28,52 +28,47 @@ class AccessoryContributionsTest {
         return Arrays.asList(four);
     }
 
+    /**
+     * *** AN ARTIFACT ALWAYS CONTRIBUTES (Ben, 2026-12-20: "classes no longer discriminate what accessories you can use in
+     * any way"). The row the always-contributes mutation must redden. *** The scanner is handed NO class, so nothing a
+     * player's class is, or becomes, can switch a worn Artifact off: until this piece it took the profile class and a
+     * Quiver worn by a mage, by "none" or after a class change contributed nothing. A class change now does nothing to a
+     * worn Artifact (H7), because there is no class input left to change.
+     */
     @Test
-    void aMatchingRangerGetsEverythingTheQuiverGrants_underItsSlotKey() {
-        AccessoryContributions c = AccessoryContributions.of(slots(quiver, ward, null, null), "ranger");
+    void aWornArtifactGivesEverythingItGrants_underItsSlotKey_whoeverWearsIt() {
+        AccessoryContributions c = AccessoryContributions.of(slots(quiver, ward, null, null));
         assertEquals(Map.of("accessory:0", 0.05), c.sources(AccessoryStat.CRIT_CHANCE));
-        assertEquals(Map.of("accessory:0", -0.04), c.sources(AccessoryStat.HEALTH_REGEN));
+        assertEquals(Map.of("accessory:0", -0.04), c.sources(AccessoryStat.HEALTH_REGEN), "and its drawback");
         assertEquals(Map.of("accessory:1", 3.0), c.sources(AccessoryStat.DEFENSE));
         assertEquals(Map.of("accessory:0", new ClassGrant(WeaponClass.RANGER, 3.0)), c.classGrants(),
-                "class damage becomes a GRANT, so matching() can still gate it on the held weapon");
+                "class damage becomes a GRANT, so matching() still says WHICH damage it moves: a ranger weapon's");
         assertTrue(c.sources(AccessoryStat.CLASS_DAMAGE).isEmpty(), "never also a flat modifier");
-    }
-
-    /** *** THE CLASS GATE, through the scanner. A class change makes the class slot INERT. *** */
-    @Test
-    void aClassChangeMakesTheClassSlotInert_andTheUniversalsStay() {
-        for (String profile : Arrays.asList("mage", "none", null, "Ranger")) {
-            AccessoryContributions c = AccessoryContributions.of(slots(quiver, ward, null, null), profile);
-            assertTrue(c.sources(AccessoryStat.CRIT_CHANCE).isEmpty(), "quiver inert for " + profile);
-            assertTrue(c.sources(AccessoryStat.HEALTH_REGEN).isEmpty(), "and so is its drawback");
-            assertTrue(c.classGrants().isEmpty(), "and its class damage");
-            assertEquals(Map.of("accessory:1", 3.0), c.sources(AccessoryStat.DEFENSE), "the universal stays");
-        }
-        // Mutation: drop the contributes() check in AccessoryContributions.of -> reddens.
+        // Mutation: skip every ARTIFACT-kind slot in AccessoryContributions.of -> reddens.
     }
 
     @Test
     void anItemInTheWrongKindOfSlotIsNotHonoured() {
-        AccessoryContributions c = AccessoryContributions.of(slots(ward, quiver, null, null), "ranger");
-        assertTrue(c.sources(AccessoryStat.DEFENSE).isEmpty(), "a universal item in the class slot");
-        assertTrue(c.sources(AccessoryStat.CRIT_CHANCE).isEmpty(), "a class item in a universal slot");
+        AccessoryContributions c = AccessoryContributions.of(slots(ward, quiver, null, null));
+        assertTrue(c.sources(AccessoryStat.DEFENSE).isEmpty(), "an accessory in the Artifact slot");
+        assertTrue(c.sources(AccessoryStat.CRIT_CHANCE).isEmpty(), "an Artifact in an Accessory slot");
     }
 
     @Test
     void twoCopiesOfOneUniversalBothCount_underTheirOwnKeys() {
-        AccessoryContributions c = AccessoryContributions.of(slots(null, ward, ward, null), "none");
+        AccessoryContributions c = AccessoryContributions.of(slots(null, ward, ward, null));
         assertEquals(Map.of("accessory:1", 3.0, "accessory:2", 3.0), c.sources(AccessoryStat.DEFENSE),
                 "ruling Q2: two copies of a universal are allowed, and Stat sums distinct sources");
     }
 
     @Test
     void emptySlotsContributeNothing_andTheShapeIsEnforced() {
-        AccessoryContributions c = AccessoryContributions.of(slots(null, null, null, null), "ranger");
+        AccessoryContributions c = AccessoryContributions.of(slots(null, null, null, null));
         for (AccessoryStat stat : AccessoryStat.values()) {
             assertTrue(c.sources(stat).isEmpty(), stat.token());
         }
         assertThrows(IllegalArgumentException.class,
-                () -> AccessoryContributions.of(slots(null, null, null), "ranger"));
+                () -> AccessoryContributions.of(slots(null, null, null)));
         assertTrue(AccessoryContributions.NONE.sources(AccessoryStat.MAX_HEALTH).isEmpty());
     }
 
@@ -122,13 +117,13 @@ class AccessoryContributionsTest {
     @Test
     void manaRegenGoesThroughTheSameSeamAsEveryOtherSource() {
         AccessoryDefinition flow = AccessoryFixtures.universal("flow", Map.of(AccessoryStat.MANA_REGEN, 0.5));
-        AccessoryContributions c = AccessoryContributions.of(slots(null, flow, null, null), "none");
+        AccessoryContributions c = AccessoryContributions.of(slots(null, flow, null, null));
         assertEquals(Map.of("accessory:1", io.github.butterflysmp.rpg.core.combat.ManaRegen.contribution(0.5)),
                 c.sources(AccessoryStat.MANA_REGEN));
 
         // And health regen, through HealthRegen.contribution, for the same reason and with the same
         // limit: identity today, so this reads the value and not the routing.
-        AccessoryContributions q = AccessoryContributions.of(slots(quiver, null, null, null), "ranger");
+        AccessoryContributions q = AccessoryContributions.of(slots(quiver, null, null, null));
         assertEquals(Map.of("accessory:0", io.github.butterflysmp.rpg.core.combat.HealthRegen.contribution(-0.04)),
                 q.sources(AccessoryStat.HEALTH_REGEN));
     }
@@ -156,15 +151,14 @@ class AccessoryContributionsTest {
         List<Map<String, Integer>> ids = List.of(tomeLevels, Map.of(), Map.of(), Map.of());
         List<Map<io.github.butterflysmp.rpg.core.enchant.EnchantEffect, Integer>> none = List.of(Map.of(), Map.of(), Map.of(), Map.of());
         List<Map<AccessoryStat, Double>> noStats = List.of(Map.of(), Map.of(), Map.of(), Map.of());
-        AccessoryContributions mage = AccessoryContributions.of(slots(tome, ward, null, null), "mage", noStats, none, ids);
-        assertEquals(List.of(new AccessoryContributions.EnchantedSlot(0, "healing_tome", tomeLevels)), mage.enchantedSlots());
-        assertEquals(List.of("radiant_pulse", "pulsar"), List.copyOf(mage.enchantedSlots().get(0).levelsById().keySet()),
+        AccessoryContributions worn = AccessoryContributions.of(slots(tome, ward, null, null), noStats, none, ids);
+        assertEquals(List.of(new AccessoryContributions.EnchantedSlot(0, "healing_tome", tomeLevels)), worn.enchantedSlots(),
+                "whoever wears it (2026-12-20: until then, a mage only): the pulse's own reading");
+        assertEquals(List.of("radiant_pulse", "pulsar"), List.copyOf(worn.enchantedSlots().get(0).levelsById().keySet()),
                 "column order kept");
-        assertTrue(AccessoryContributions.of(slots(tome, ward, null, null), "ranger", noStats, none, ids)
-                .enchantedSlots().isEmpty(), "a class item on the wrong class: nothing");
-        assertTrue(AccessoryContributions.of(slots(null, tome, null, null), "mage", noStats, none,
-                List.of(Map.of(), tomeLevels, Map.of(), Map.of())).enchantedSlots().isEmpty(), "a class item in a universal slot");
+        assertTrue(AccessoryContributions.of(slots(null, tome, null, null), noStats, none,
+                List.of(Map.of(), tomeLevels, Map.of(), Map.of())).enchantedSlots().isEmpty(), "an Artifact in an Accessory slot");
         assertTrue(AccessoryContributions.NONE.enchantedSlots().isEmpty());
-        // Mutation: add the EnchantedSlot before the contributes() check -> the ranger row reddens.
+        // Mutation: add the EnchantedSlot before the kind check -> the Accessory-slot row reddens.
     }
 }
