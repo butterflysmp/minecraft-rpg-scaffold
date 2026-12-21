@@ -7252,3 +7252,18 @@ is being built: update 6's contents are Ben's to name.
   needs `--refresh-content` for the shipped keys to reach the data folder at all).
 - **OPEN FOR BEN (told, unanswered):** Mana Burn's tooltip words; the overlapping trails.
 - **UPDATE 6: #633 to #647, one line, every head green on CI, none booted. Writers: none. Reviewers: none.**
+
+### 2026-12-20, 22:40 (clock read). BEN ASKS WHETHER GROWTH, RECOVERY AND PROTECTION ARE BALANCED; RULES "these numbers are fine"; NOTHING CHANGES
+
+- **Ben, verbatim:** "next I want to compare Growth and Recovery and Protection and see if they are balanced or if
+  there is a massive difference". The seat READ at `u6/o-burn-pool` `54dd6833`: `growth.yml` (`max_health`,
+  `[10, 20, 30]`), `recovery.yml` (`health_regen`, `[1, 2, 3]` per FIVE seconds, `EnchantEffect.HEALTH_REGEN`'s
+  javadoc), `protection.yml` (`defense`, `[3, 6, 9]`, inside `GearScore.armorDefense = (authored + 25 + protection)
+  x score / 100 - 25`); only Protection scales with gear score; base regen 0.2 a second, level 50 adds 9 per 5 s
+  (`LevelBonus.regenSteps`), saturation multiplies the whole rate by 5.
+- **Told to him (the seat's arithmetic, executed, not measured in game):** four pieces at level III: Growth +120
+  health = x2.2 at 100 health, x1.48 at 250, x1.24 at 500; Protection x1.19 (Diamond), x1.24 (Iron), x1.29 (Leather)
+  at every level and score; Recovery +2.4 a second, which heals Growth's 120 in 50 seconds. Close at level 50, far
+  apart at low level. Offered: Growth and Recovery as percentages. NOT checked: which pieces can roll each.
+- **Ben, verbatim, to "Do you want Growth and Recovery changed to percentages, or left as they are?":** "these
+  numbers are fine". **RULED: no change to any of the three.**
