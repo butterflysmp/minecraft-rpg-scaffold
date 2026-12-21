@@ -7396,3 +7396,8 @@ is being built: update 6's contents are Ben's to name.
 - **Not verified by the seat or the reviewer (the builder's work alone):** the two gate tests' bodies beyond the lines named above; R0e's counts; SH's landing; MD1's orb arithmetic; the AR footers. A wrong one shows as a mismatch in the log, not as a risk to Ben.
 - **To tell Ben in the "ready" request:** about 8.5 minutes; one question (the Blast Fungus picture); planned damage 0; the dash rows' worst case 40 of 100 if two guards fail (accepted by the seat, his to refuse); after this boot the dev server cannot go back to update 5's jar without the backup (profile schema 6, builds schema 4).
 - Writers: 0. Reviewers: 0. Nothing booted.
+
+### 2026-12-21, 01:18 (clock read). BEN: "Ready" (his typed word, to the Update 6 gate's boot question). THE BOOT CHECKLIST BEGINS
+
+- Asked: "Are you ready for me to boot the dev server for this gate?" Ben typed, exactly: *"Ready"*.
+- The boot is of `gate/sixth-update` `866309b3b3355249eba512efee0005960c27c240`, the head the seat approved. Checklist: `.claude/rules/booting.md` and the gate's CARRIED STATE C1 to C15, each ticked in `boot6\readings.md` (scratch) and appended to the gate after the run.
