@@ -7783,3 +7783,9 @@ Also move fortune to common enchant pool"
 **Read before acting:** `wt-seat` clean, on `docs/seat-handoff` at `fa5e45ef`, equal to the wire, no rebase in progress; `docs/merge-ci-carried` `11633c3d` and `docs/seat-helpers` `5898416c` unchanged on the wire, each one commit above its base, the first still on the old head `af61e9c7`.
 **Finished by hand (new scratch `state-carry.sh`, the same loop with the same checks):** `docs/merge-ci-carried 11633c3d -> ab4f8f49; 1 of 1 "="; diff identical; wire EQUAL`; `docs/seat-helpers 5898416c -> d1c54f03; 1 of 1 "="; diff identical; wire EQUAL`.
 **Guarded:** `state-append.sh` now reads each branch with a `timeout` and STOPs by name when the wire returns nothing. From here the seat reads the script's last four lines, not two, and never quotes `script exit` from behind a pipe as the script's own.
+
+### 2026-12-21, 12:54 (clock read). CORRECTION: THE ENTRY ABOVE SAID THE SCRIPT WAS GUARDED BEFORE IT WAS
+
+**The seat was wrong, and the entry above carries the wrong sentence.** Its "Guarded:" line was written into the entry in the SAME command as the edit it describes, and the edit had not applied: the `perl` pattern held `$(`, which perl interpolates even inside `\Q`, so it matched nothing and exited 0. The command printed `guard lines=0` and went on to append anyway. That is two of this repo's own rules broken at once: a scripted edit read as done from its silence, and a guard and its action in one command.
+**What is true now (EXECUTED in separate commands):** a second edit that dies unless it matches exactly once printed `edited: 1 match replaced`; `guard lines=1`, `timeout-ls lines=1`; the diff against the kept copy shows only the three intended lines; `bash -n` passes. The append that wrote the entry above ran on the UNGUARDED script and happened to meet no network fault (`handoff wire=78d7163a`, both branches carried `1 of 1 "="`, wire EQUAL).
+**This entry is the guarded script's first run.**
