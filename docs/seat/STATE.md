@@ -7535,3 +7535,30 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
   deleted so a caller cannot forget again, a test that holds tooltip and screen together for every gear class, a STOP
   if any tool, shield or weapon colour would move. The seat's tier reading: LIGHT (the builder cites the line).
 - Builders running: 1.
+
+### 2026-12-21, 11:41 (clock read). A PLAY BOOT OF MASTER IS UP FOR BEN; PR #651 (armour tooltip colours) IS UP, READ, CI GREEN
+
+- **Ben, typed:** "can you put up a test server so I can play around with a few things?" That is his word for this
+  boot. A PLAY boot, not a gate: no scenario, no readings. Skipped as gate-only, and said to him: the line-ending
+  sweep, the backup (this morning's `2026-12-21-pre-sixth-update` stands) and the parse check.
+- **Ticked:** main tree detached at `d29350c1` = the wire's master, clean (0 porcelain lines) before the boot;
+  nothing listening on 25565; "Booting now ... do NOT log in" sent as text BEFORE the boot command;
+  `tail -n +1 -f play7\feed.txt | ./scripts/dev-server.sh --refresh-content`; start mark 11:33:40, jar 11:36:33,
+  log's first line 11:36:34, `Done (6.879s)` 11:36:40; `[Rpg] Build: d29350c1`; 0 `Skipping malformed`, 0 `Refusing`,
+  0 ERROR; the loaded line whole (32 abilities ... 54 enchants ... 10 accessories); 0 joins when read (11:36:41), then
+  "ready, log in" sent. `PACK server=none`: the dev server sends no pack, told to him. He has since joined.
+  **Owed when he says he is done:** the clean-stop lines, no server JVM left, my feeder `tail` stopped and counted 0.
+- **PR #651, `u7/a-armour-tooltip-colour` `cbd0be74` on `cefeafe9`, LIGHT (the builder's tier, `gate-tiers.md`
+  "Otherwise it is LIGHT"; the seat agrees: `paper/**/weapon/**` only).** READ by the seat from origin: head, parent,
+  title, base and first body line as reported; 14 files, none outside main, tests and `docs/PLAYTEST.md`; the main
+  diff is five lines of code: the four callers pass `GearItems.gearClassOf(<definition>)` and the two-argument
+  `EnchantLore.lines` is deleted. CI `pull_request completed success | push completed success`.
+  The builder's word, not the seat's: red before the fix (`expected [white x4] but was [yellow, blue, white,
+  white]`), seven mutations red then green, suite 4169 / 155 / 4588 with 0 failures, sweep CLEAN with its control;
+  only ARMOR's colours move (every other class falls back to the weapon's columns); held armour turns white at a
+  join, `/rpg refresh` or a table, anvil or grindstone write, and armour in a chest stays as it is until then.
+  Its restore used `cp` from a scratch copy, not `git checkout --`, because the file held uncommitted work: right,
+  and the brief's standing line is wrong for that case (to fix in the standing tail).
+- **Owed for #651 as a LIGHT PR:** one boot with nobody logged in and one review after it. The play boot runs
+  master, not this head, so it does not count.
+- Builders running: 0. The dev server is running for Ben.
