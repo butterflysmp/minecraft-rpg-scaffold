@@ -15,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BensNumbersTest {
 
     static FightSettings bens() {
-        return new FightSettings(48.0, 12.0, 3.8, 0.6, 1.0, 10, 80L, 40L, 20.0);
+        // The last, 16.0, is Ben's of 2026-12-21 ("At least 16 blocks"): the least distance a random landing puts the Mage.
+        return new FightSettings(48.0, 12.0, 3.8, 0.6, 1.0, 10, 80L, 40L, 20.0, 16.0);
     }
 
     private static FastClosePath path(double d) {

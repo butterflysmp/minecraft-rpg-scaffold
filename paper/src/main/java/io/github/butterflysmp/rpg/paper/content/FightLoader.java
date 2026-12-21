@@ -97,7 +97,10 @@ public final class FightLoader {
         RingLook l = f.look();
         return String.format(Locale.ROOT,
                 "Loaded fight '%s': border %.1f, mage ring %.1f, v_fast %.2f, v_slow %.2f, e_kill %.2f, "
-                        + "%d crystals every %d ticks, a strike every %d ticks from %.1f; ring %s (%d,%d,%d) size %.2f "
+                        + "%d crystals every %d ticks, a strike every %d ticks from %.1f"
+                        // Update 7 (2026-12-21): the band a random landing puts the Mage in, closing the settings part.
+                        + ", the Mage lands %.1f to %.1f blocks from C"
+                        + "; ring %s (%d,%d,%d) size %.2f "
                         + "every %.2f blocks at %s, row shift %.2f, turn %.2f/s %s, every %d ticks; mage '%s' refused %s, "
                         + "landing lightning %s; "
                         + "crystals at %.1f, %.1f up, lit %s; participants within %.1f; arena at (%d, %d) floor y %d, "
@@ -107,7 +110,8 @@ public final class FightLoader {
                         + "revive within %.2f blocks for %d s at %.2f of max, %s, label '%s'; %s",
                 f.id(), s.borderRadiusBlocks(), s.mageRingRadiusBlocks(), s.fastCloseBlocksPerSecond(),
                 s.slowCloseBlocksPerSecond(), s.killExpansionBlocks(), s.crystalCount(), s.crystalIntervalTicks(),
-                s.strikeIntervalTicks(), s.firstStrikeDamage(), l.particleKey(), l.red(), l.green(), l.blue(),
+                s.strikeIntervalTicks(), s.firstStrikeDamage(), s.minLandingDistanceBlocks(),
+                s.maxLandingDistanceBlocks(), l.particleKey(), l.red(), l.green(), l.blue(),
                 l.dustSize(), l.pointSpacingBlocks(), l.heightOffsetsBlocks(), l.rowShiftBlocks(),
                 l.turnBlocksPerSecond(), l.alternateTurns() ? "alternating" : "together", l.redrawPeriodTicks(),
                 f.mageMob(), f.refusedCue().sound(), f.mageLandingLightning() ? "on" : "off",
@@ -201,7 +205,9 @@ public final class FightLoader {
                 whole(s, "crystal_count"),
                 whole(s, "crystal_interval_ticks"),
                 whole(s, "strike_interval_ticks"),
-                number(s, "first_strike_damage"));
+                number(s, "first_strike_damage"),
+                // Update 7 (2026-12-21): REQUIRED. Core refuses it negative or not below border - mage ring.
+                number(s, "mage_min_landing_distance_blocks"));
         ConfigurationSection r = section(root, "ring_look");
         String particle = r.getString("particle");
         if (particle == null) throw new IllegalArgumentException("ring_look has no 'particle:'");

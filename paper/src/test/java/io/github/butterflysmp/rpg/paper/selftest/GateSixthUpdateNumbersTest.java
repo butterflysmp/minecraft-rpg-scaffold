@@ -595,6 +595,11 @@ class GateSixthUpdateNumbersTest {
     /** What the frozen gates' documents print (update 7, N, 2026-12-21: the score was 100 until Ben's 350). */
     static final String UPDATE_7_FIGHT_GS_FROZEN = " waves from first_slow_close at GS 100: ";
 
+    /**
+     * Update 7, the Mage's landing (2026-12-21, Ben: "At least 16 blocks"): the clause that now closes the fight line's
+     * settings part. The frozen gates' documents never had it.
+     */
+    static final String UPDATE_7_FIGHT_LANDING_CLAUSE = ", the Mage lands 16.0 to 36.0 blocks from C";
 
     /**
      * A loaded line as a gate frozen before update 7 read it: the fight's line without {@link #UPDATE_7_FIGHT_CLAUSE}
@@ -608,7 +613,12 @@ class GateSixthUpdateNumbersTest {
         // 100 the frozen gates printed, after asserting the live line carries 350 exactly once (as for the clause above).
         assertEquals(line.indexOf(UPDATE_7_FIGHT_GS_NOW), line.lastIndexOf(UPDATE_7_FIGHT_GS_NOW), line);
         assertTrue(line.contains(UPDATE_7_FIGHT_GS_NOW), "the fight line carries the waves' gear score 350: " + line);
-        return line.replace(UPDATE_7_FIGHT_CLAUSE, "").replace(UPDATE_7_FIGHT_GS_NOW, UPDATE_7_FIGHT_GS_FROZEN);
+        // RESTATED 2026-12-21 (update 7, the Mage lands at least 16 blocks from the centre, Ben): the landing's clause is
+        // asserted present exactly once on the live line, then stripped, as the two above.
+        assertEquals(line.indexOf(UPDATE_7_FIGHT_LANDING_CLAUSE), line.lastIndexOf(UPDATE_7_FIGHT_LANDING_CLAUSE), line);
+        assertTrue(line.contains(UPDATE_7_FIGHT_LANDING_CLAUSE), "the fight line carries the landing's band: " + line);
+        return line.replace(UPDATE_7_FIGHT_CLAUSE, "").replace(UPDATE_7_FIGHT_GS_NOW, UPDATE_7_FIGHT_GS_FROZEN)
+                .replace(UPDATE_7_FIGHT_LANDING_CLAUSE, "");
     }
 
     /**

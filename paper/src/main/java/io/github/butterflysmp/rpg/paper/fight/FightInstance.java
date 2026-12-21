@@ -488,7 +488,10 @@ public final class FightInstance {
     /** C, as the fight's lines measure from it. */
     Location centre() { return centre.clone(); }
 
-    /** {@code land <dx> <dz>}: the Mage lands at C + (dx, dz), on the floor the site allows there. */
+    /**
+     * {@code land <dx> <dz>}: the Mage lands at C + (dx, dz), on the floor the site allows there. EXACT: it ignores the
+     * content's least landing distance (update 7) and may still place him anywhere, the perch at C included.
+     */
     public String land(double dxBlocks, double dzBlocks) {
         if (!running()) return "No fight fixture is running.";
         OptionalInt floor = site.mageFloorAt(centre.getX() + dxBlocks, centre.getZ() + dzBlocks);
@@ -518,13 +521,17 @@ public final class FightInstance {
                 fixture.fightTick(), dxBlocks, yBlocks - centre.getY(), dzBlocks, bolt != null && bolt.isEffect()));
     }
 
-    /** {@code land random}: a uniformly random standable spot within the maximum landing distance. */
+    /**
+     * {@code land random}: a uniformly random standable spot between the content's least landing distance and the
+     * maximum (16 to 36 blocks from C with Ben's numbers).
+     */
     public String landRandom() {
         return landRandom(0.0);
     }
 
     /**
-     * {@code play <min>}: the play row. The Mage lands at a random standable spot at least {@code min} blocks from C;
+     * {@code play <min>}: the play row. The Mage lands at a random standable spot at least {@code min} blocks from C (or
+     * the content's least landing distance, if that is larger);
      * then the keep-alive heal, the strike limit and the self-ending (see {@link #play}).
      */
     public String play(double minDistanceBlocks) {
@@ -569,12 +576,19 @@ public final class FightInstance {
         }
     }
 
+    /**
+     * EVERY RANDOM LANDING COMES THROUGH HERE: the queue's release, the dev {@code land random} and the dev
+     * {@code play <min>}. Update 7 (2026-12-21, Ben: the Mage "spawned inside of where the dragon perches"; "At least 16
+     * blocks"): he lands at least the content's {@code mage_min_landing_distance_blocks} from C, or the given minimum if
+     * that is larger, DRAWN over the ring out to the maximum so every try is spent on finding ground. A minimum past the
+     * maximum (only a dev {@code play} past 36 can ask it) draws nothing and is refused as before: every try used up.
+     */
     private String landRandom(double minDistanceBlocks) {
         if (!running()) return "No fight fixture is running.";
+        double min = Math.max(minDistanceBlocks, fight.settings().minLandingDistanceBlocks());
         double max = fight.settings().maxLandingDistanceBlocks();
-        for (int i = 0; i < RANDOM_TRIES; i++) {
-            double[] p = RandomLanding.pick(max, random);
-            if (Math.hypot(p[0], p[1]) < minDistanceBlocks) continue;
+        for (int i = 0; i < RANDOM_TRIES && min <= max; i++) {
+            double[] p = RandomLanding.pick(min, max, random);
             if (site.mageFloorAt(centre.getX() + p[0], centre.getZ() + p[1]).isPresent()) return land(p[0], p[1]);
         }
         adapters.log().info("FIGHT land t=" + fixture.fightTick() + " random result=REFUSED_NO_GROUND after "
@@ -895,7 +909,8 @@ public final class FightInstance {
 
     /**
      * THE QUEUE'S RELEASE (the seat's mechanism ruling): a Mage owed by a crossing lands only when the cycle is IDLE, no
-     * Mage alive and the ring home, at a random standable spot within the maximum landing distance. It is paid only if
+     * Mage alive and the ring home, at a random standable spot between the content's least landing distance and the
+     * maximum (update 7: {@code landRandom} keeps the least distance; 0.0 here asks for nothing more). It is paid only if
      * it actually landed (the fast close began); a landing refused for want of ground stays owed.
      */
     private void releaseQueuedMage(RingFixture ring) {

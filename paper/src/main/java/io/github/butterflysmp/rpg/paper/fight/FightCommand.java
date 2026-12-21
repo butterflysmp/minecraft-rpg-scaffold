@@ -23,8 +23,8 @@ import java.util.function.Function;
  *   <li>{@code start}: C is the block position the command runs at (the caller's, or {@code execute positioned}'s);
  *       the ring is at (C, 48) and the fight clock starts.</li>
  *   <li>{@code land <dx> <dz>}: the Mage lands at C + (dx, dz), blocks, on the standable block there, and is spawned;
- *       the reply names STARTED, HELD or REFUSED_*. {@code land random}: a uniformly random standable spot within the
- *       maximum landing distance.</li>
+ *       the reply names STARTED, HELD or REFUSED_*; it ignores the least landing distance. {@code land random}: a
+ *       uniformly random standable spot between the content's least landing distance and the maximum (update 7).</li>
  *   <li>{@code mage-die}: the Mage is killed through the store.</li>
  *   <li>{@code probe}: one FIGHTPROBE line, the instrument's reading of the Mage and the crystals.</li>
  *   <li>{@code stop}: the fixture ends; nothing it made remains.</li>
