@@ -75,13 +75,18 @@ class ArmorPoolsTest {
         // Chronos and Expanded Quiver, "remove them from being rolable entirely for now"): EVERY COLUMN OF EVERY SHIPPED
         // PIECE, the elytra included, is the one normal pool below. Until then slot 0 was the armor-slot pool (chronos on a
         // chestplate, expanded_quiver on leggings) and slot 1 the (always empty) element pool.
-        List<String> common = List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking");
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
+        // unbreakable. This does not include tools and the elytra", "Remove unbreaking from the pool of common enchants for
+        // non tools"): every piece worn by hits has no durability and loses unbreaking; the elytra keeps both.
+        List<String> common = List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank");
+        List<String> elytra = List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking");
         java.util.Map<ArmorSlot, Integer> bySlot = new java.util.EnumMap<>(ArmorSlot.class);
         for (ArmorDefinition piece : armor.all()) {
             var has = ShippedDurability.has(piece);
-            assertTrue(has.durability(), piece.id() + ": every shipped piece is durable, so unbreaking is in its pool");
+            boolean glide = piece.wear() == ArmorDefinition.Wear.GLIDE;
+            assertEquals(glide, has.durability(), piece.id() + ": only the elytra keeps durability, so only it offers unbreaking");
             for (int column = 0; column < EnchantRoll.SLOTS; column++) {
-                assertEquals(common, ids(EnchantRoll.poolForSlot(column, EnchantRollItems.slotZeroKey(piece), piece.gearElement(),
+                assertEquals(glide ? elytra : common, ids(EnchantRoll.poolForSlot(column, EnchantRollItems.slotZeroKey(piece), piece.gearElement(),
                         has, GearClass.ARMOR, roster)), piece.id() + " column " + column);
             }
             bySlot.merge(piece.slot(), 1, Integer::sum);

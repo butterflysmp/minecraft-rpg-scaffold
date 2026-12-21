@@ -89,6 +89,21 @@ public final class EnchantConversionItems {
     }
 
     /**
+     * STEP 2's ITEM HALF (update 6, Ben, 2026-12-20: weapons, armour and shields are unbreakable): when a conversion crossed
+     * step 2 on unbreakable gear, its damage is cleared and it becomes as the mint now makes it
+     * ({@link GearItems#makeUnbreakable}): no maximum, no damage, the flag where its material would wear. A broken one works
+     * again. A tool, the elytra and an accessory are untouched. Every caller re-mints afterwards, and the re-mint makes the
+     * same item (its mint writes the same, and {@code GearItems.carryWear} carries no wear onto it); this states it at the
+     * step so it holds whatever the caller does next. META-LEVEL, so a test drives it over a proxy meta.
+     */
+    public static void clearWearAtStepTwo(ItemMeta meta, EnchantConversion.Result result, GearDefinition definition,
+                                          int materialMaximum) {
+        if (result.fromStep() >= 2 || result.toStep() < 2) return;
+        if (!GearItems.unbreakable(definition)) return;
+        GearItems.makeUnbreakable(meta, materialMaximum);
+    }
+
+    /**
      * Convert {@code item} IN PLACE if it is due, refunding {@code holder}; the caller re-mints it afterwards, so its tooltip
      * is rebuilt from the new state. Returns the result when it converted, empty when it did nothing.
      *
@@ -102,12 +117,22 @@ public final class EnchantConversionItems {
         int stamped = stepOf(read, keys);
         if (!dueFor(read, holder != null, keys)) return Optional.empty();
         boolean armour = GearItems.gearClassOf(definition) == GearClass.ARMOR;
-        EnchantConversion.Result result = EnchantConversion.convert(stamped, EnchantItems.read(read, keys), armour,
+        // STEP 2 (update 6, 2026-12-20): what core needs to know about this piece. Its column pools are the rules as they
+        // are NOW (EnchantRollItems.has answers no durability for unbreakable gear, so Unbreaking is in none of them).
+        boolean durable = EnchantRollItems.durable(item);
+        EnchantConversion.Gear gear = new EnchantConversion.Gear(armour, GearItems.unbreakable(definition),
+                column -> EnchantRollItems.poolForColumn(column, definition, durable, adapters),
+                () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble());
+        EnchantConversion.Result result = EnchantConversion.convert(stamped, EnchantItems.read(read, keys), gear,
                 () -> EnchantRollItems.freshRoll(item, definition, adapters));
+        int materialMaximum = item.getType().getMaxDurability();
 
         // THE ITEM FIRST (see the class note): the new state where a step changed it, and the stamp always. A piece whose
         // state no step touched keeps its blob byte for byte.
-        item.editMeta(meta -> writeConverted(meta, result, keys, m -> GearItems.refreshLore(m, definition, adapters)));
+        item.editMeta(meta -> {
+            writeConverted(meta, result, keys, m -> GearItems.refreshLore(m, definition, adapters));
+            clearWearAtStepTwo(meta, result, definition, materialMaximum);
+        });
 
         if (result.refundPoints() > 0) {
             refund(holder, result.refundPoints());

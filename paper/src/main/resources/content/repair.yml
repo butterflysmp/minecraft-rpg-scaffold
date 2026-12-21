@@ -13,6 +13,12 @@
 # gear. Wooden gear and the shield list the thirteen planks one by one: no content file in this plugin names an item tag
 # (#minecraft:planks), so the tag's members are written out (read from the 26.3 server jar's tags/item/planks.json).
 #
+# SINCE 2026-12-20 (Ben: "Make every weapon and armor item that uses durability unbreakable. This does not include tools
+# and the elytra"; shields too) only tools and the elytra wear, so only they come here to be repaired. The rows for the
+# shield, bows, crossbows, slingshots (stick), leather and chainmail name no gear that wears any more. They are kept only
+# for a piece made before that day that has not yet been brought up to date (one left in a chest): it still has its bar
+# until it is in his inventory at a join, /rpg refresh, the enchanting table or the grindstone.
+#
 # What one material restores, and how many a confirm uses, are not set here (core's AnvilRepair: a quarter of the bar,
 # rounded up; the fewest that fill it). No XP is spent on a repair.
 #

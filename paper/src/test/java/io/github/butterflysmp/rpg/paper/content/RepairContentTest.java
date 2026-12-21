@@ -175,11 +175,22 @@ class RepairContentTest {
             }
         }
         System.out.println("REPAIR COUNTS durable=" + durable + " not=" + notDurable + " rows=" + byRow);
-        assertEquals(99, durable, "the durable shipped items, executed (DurabilityByRarityContentTest's 99; RESTATED 2026-12-19: 98 -> 99, + the elytra; RESTATED 2026-12-19: 94 -> 98, + the four voidren pieces)");
-        assertEquals(23, notDurable, "and the 23 with none");   // RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
+        // unbreakable. This does not include tools and the elytra"): 99 -> 30 durable (the tools and the elytra), 23 -> 92.
+        assertEquals(30, durable, "the durable shipped items, executed (DurabilityByRarityContentTest's 30; RESTATED 2026-12-19: 98 -> 99, + the elytra; RESTATED 2026-12-19: 94 -> 98, + the four voidren pieces)");
+        assertEquals(92, notDurable, "and the 92 with none");   // RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
         TreeSet<String> allRows = new TreeSet<>(t.items().keySet());
         t.families().keySet().forEach(f -> allRows.add(f + "*"));
-        assertEquals(allRows, rowsUsed, "every row is asked by at least one DURABLE shipped item");
+        // RESTATED 2026-12-20 (unbreakable gear): six rows name only gear that is unbreakable now. They are KEPT (CC's call,
+        // the smallest true change): the anvil does not re-mint what is placed in it, so a piece minted before update 6 and
+        // not yet converted (one that sat in a chest) still has its bar, and these rows still repair it until it is.
+        TreeSet<String> keptForOldItems = new TreeSet<>(List.of("bow", "chainmail_*", "crossbow", "leather_*", "shield", "stick"));
+        TreeSet<String> expected = new TreeSet<>(allRows);
+        expected.removeAll(keptForOldItems);
+        assertEquals(expected, rowsUsed, "every other row is asked by at least one DURABLE shipped item");
+        assertTrue(allRows.containsAll(keptForOldItems), "CONTROL: the six kept rows are in the shipped file");
+        // U3 (2026-12-20): a tool and the elytra repair exactly as before, each from broken in four (the loop above).
+        assertTrue(rowsUsed.contains("elytra") && rowsUsed.contains("iron_*") && rowsUsed.contains("shears"), rowsUsed.toString());
     }
 
     /**

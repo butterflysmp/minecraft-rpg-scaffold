@@ -127,15 +127,51 @@ public final class GearItems {
 
     /**
      * THE MAXIMUM A MINT WRITES (Ben, 2026-12-19: "We need to do a Durability Balance across all items"): the definition's
-     * RARITY's number from {@code content/durability.yml} when the item is durable, else none. Durable is exactly what it
-     * was before: its material has a vanilla maximum ({@code materialMaximum}, {@code Material.getMaxDurability()}), or it
-     * is a slingshot (a stick, durable because it is a slingshot). Pure, so a test executes it over all shipped content
+     * RARITY's number from {@code content/durability.yml} when the item is durable, else none. Durable, since 2026-12-20: it
+     * is not unbreakable gear ({@link #unbreakable}) and its material has a vanilla maximum ({@code materialMaximum},
+     * {@code Material.getMaxDurability()}); that leaves tools and the elytra. (Until 2026-12-20 a slingshot was durable
+     * too, a stick durable because it was a slingshot.) Pure, so a test executes it over all shipped content
      * with each material's measured maximum ({@code ShippedDurability}); {@link #applyDurability} is its one caller.
      */
     public static java.util.OptionalInt maximumAtMint(GearDefinition definition, int materialMaximum, DurabilityTable table) {
-        boolean slingshot = definition instanceof WeaponDefinition weapon && SlingshotDraw.isSlingshot(weapon);
-        if (!Durability.isDurable(materialMaximum) && !slingshot) return java.util.OptionalInt.empty();
+        // UNBREAKABLE GEAR (update 6, Ben, 2026-12-20: "Make every weapon and armor item that uses durability unbreakable.
+        // This does not include tools and the elytra"; shields: "Yes, unbreakable (Recommended)"): no maximum at all. So
+        // every weapon, the slingshots included (until 2026-12-20 durable as slingshots), has none, and only tools and the
+        // elytra carry their rarity's number.
+        if (unbreakable(definition)) return java.util.OptionalInt.empty();
+        if (!Durability.isDurable(materialMaximum)) return java.util.OptionalInt.empty();
         return java.util.OptionalInt.of(table.maximumOf(definition.rarity()));
+    }
+
+    /**
+     * IS THIS GEAR UNBREAKABLE (core's {@code UnbreakableGear}, Ben, 2026-12-20): every weapon, every shield, every armour
+     * piece worn by hits. Not a tool, not the elytra, not an accessory.
+     */
+    public static boolean unbreakable(GearDefinition definition) {
+        return io.github.butterflysmp.rpg.core.weapon.UnbreakableGear.of(gearClassOf(definition),
+                definition instanceof ArmorDefinition armor ? armor.wear() : null);
+    }
+
+    /**
+     * MAKE THIS META UNBREAKABLE GEAR'S (U1, update 6): no maximum of its own and no damage, and, when its base material has
+     * a maximum ({@code materialMaximum} above 0) and so would otherwise wear, the normal game's unbreakable flag, its
+     * "Unbreakable" tooltip line hidden (SEAT PLACEHOLDER 2026-12-20: the tooltip simply has no durability line). A material
+     * with no maximum (a stick, a blaze rod, a bone) gets no flag: nothing wears it. Idempotent, so the mint and step 2 of
+     * the conversion ladder ({@code EnchantConversionItems.convertIfDue}) both call it.
+     *
+     * <p>READ, javap on the 26.3 server jar: {@code CraftMetaItem.setMaxDamage(null)} drops the item's OWN maximum only (the
+     * material's default component stays), {@code resetDamage} drops its damage, and {@code applyToItem} writes the
+     * {@code UNBREAKABLE} component when {@code isUnbreakable}. With it, {@code ItemStack.isDamageableItem} is false: no
+     * wear from the normal game, no bar, no broken state.
+     */
+    public static void makeUnbreakable(ItemMeta meta, int materialMaximum) {
+        if (meta instanceof Damageable damageable) {
+            damageable.setMaxDamage(null);
+            damageable.resetDamage();
+        }
+        boolean flag = Durability.isDurable(materialMaximum);
+        meta.setUnbreakable(flag);
+        if (flag) meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_UNBREAKABLE);
     }
 
     /**
@@ -152,7 +188,20 @@ public final class GearItems {
      * itself wears and breaks the item at.
      */
     public static void applyDurability(ItemMeta meta, GearDefinition definition, Material material, DurabilityTable table) {
-        java.util.OptionalInt max = maximumAtMint(definition, material.getMaxDurability(), table);
+        applyDurability(meta, definition, material.getMaxDurability(), table);
+    }
+
+    /**
+     * {@link #applyDurability(ItemMeta, GearDefinition, Material, DurabilityTable)} with the material's maximum already read
+     * ({@code Material.getMaxDurability} needs a server), so a test drives it over a proxy meta. UNBREAKABLE GEAR (update 6)
+     * is made so by {@link #makeUnbreakable}; every other durable item takes its rarity's maximum as before.
+     */
+    public static void applyDurability(ItemMeta meta, GearDefinition definition, int materialMaximum, DurabilityTable table) {
+        if (unbreakable(definition)) {
+            makeUnbreakable(meta, materialMaximum);
+            return;
+        }
+        java.util.OptionalInt max = maximumAtMint(definition, materialMaximum, table);
         if (max.isEmpty() || !(meta instanceof Damageable damageable)) return;
         damageable.setMaxDamage(max.getAsInt());
         damageable.setDamage(0);
@@ -178,6 +227,9 @@ public final class GearItems {
      */
     public static void carryWear(ItemMeta from, Material fromMaterial, ItemMeta to, Material toMaterial) {
         if (!(from instanceof Damageable worn) || !(to instanceof Damageable fresh)) return;
+        // UNBREAKABLE GEAR (update 6, 2026-12-20): the fresh item has no durability, so no wear is carried onto it. A worn
+        // or broken sword re-minted arrives with no damage at all (U4's "a broken one works again").
+        if (fresh.isUnbreakable()) return;
         java.util.OptionalInt newMax = WeaponDurability.maximum(
                 fresh.hasMaxDamage() ? fresh.getMaxDamage() : null, () -> toMaterial.getMaxDurability());
         if (newMax.isEmpty()) return;   // no durability of its own or of its material -- nothing to carry

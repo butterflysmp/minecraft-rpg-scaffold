@@ -117,9 +117,26 @@ class UnbreakingDurabilityContentTest {
             }
         }
         lost.sort(null);
+        // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
+        // unbreakable. This does not include tools and the elytra"): every weapon, shield and hit-worn armour piece on a
+        // durable material, and both slingshots (durable as slingshots from 2026-12-12), is not durable now, and loses
+        // Unbreaking with the thirteen above (UnbreakableGearPoolsContentTest holds the whole rule). They are taken out by
+        // the rule and counted, so the thirteen stay the list they were.
+        List<String> madeUnbreakable = new ArrayList<>();
+        int onDurableMaterial = 0;
+        for (GearDefinition g : l.gear()) {
+            if (!GearItems.unbreakable(g) || LOSE_UNBREAKING.contains(g.id())) continue;
+            madeUnbreakable.add(g.id());
+            if (ShippedDurability.materialMaxOf(g) > 0) onDurableMaterial++;
+        }
+        lost.removeAll(madeUnbreakable);
+        assertEquals(69, madeUnbreakable.size(), "the shipped gear that had durability and is unbreakable now");
+        assertEquals(67, onDurableMaterial, "all but the two slingshots, whose stick has no vanilla maximum");
         assertEquals(LOSE_UNBREAKING, lost);
         assertEquals(6, accessories, "CONTROL: the six accessories UniqueSlotContentTest counts");
-        assertEquals(118 - 6 - LOSE_UNBREAKING.size(), durableOffered, "every other item has durability and keeps it");   // RESTATED 2026-12-19 (117 -> 118 gear, + the elytra, which has durability, 432 vanilla). RESTATED 2026-12-19 (118 -> 117 gear, - voidren_eye, deleted, which had no durability and was in LOSE_UNBREAKING, so durable is unchanged). RESTATED 2026-12-19 (114 -> 118 gear, + the four voidren pieces, diamond armour with durability, so durable +4). RESTATED 2026-12-18 (Ben: + buckler: 113 -> 114 gear, a shield with durability, so durable +1). RESTATED 2026-12-18 (K1: 112 -> 113 gear, + skreel_spear, a netherite_spear with durability, so durable +1). // RESTATED 2026-12-18 (R2: 111 -> 112 gear, + voidren_eye, no durability, so in LOSE_UNBREAKING: durable unchanged). // RESTATED 2026-12-18 (R1: 110 -> 111 gear, + whisper_of_the_void, a bow, durable). // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
+        assertEquals(118 - 6 - LOSE_UNBREAKING.size() - madeUnbreakable.size(), durableOffered,
+                "every other item has durability and keeps it: the 29 tools and the elytra");
+        assertEquals(30, durableOffered);   // RESTATED 2026-12-19 (117 -> 118 gear, + the elytra, which has durability, 432 vanilla). RESTATED 2026-12-19 (118 -> 117 gear, - voidren_eye, deleted, which had no durability and was in LOSE_UNBREAKING, so durable is unchanged). RESTATED 2026-12-19 (114 -> 118 gear, + the four voidren pieces, diamond armour with durability, so durable +4). RESTATED 2026-12-18 (Ben: + buckler: 113 -> 114 gear, a shield with durability, so durable +1). RESTATED 2026-12-18 (K1: 112 -> 113 gear, + skreel_spear, a netherite_spear with durability, so durable +1). // RESTATED 2026-12-18 (R2: 111 -> 112 gear, + voidren_eye, no durability, so in LOSE_UNBREAKING: durable unchanged). // RESTATED 2026-12-18 (R1: 110 -> 111 gear, + whisper_of_the_void, a bow, durable). // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
     }
 
     /**

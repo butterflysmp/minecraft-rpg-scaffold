@@ -73,9 +73,16 @@ class DurabilityByRarityWiringTest {
     /** The write: the mint's maximum, then a damage of 0. */
     @Test
     void theWriteIsTheMaximumThenTheDamage() throws IOException {
-        String apply = body(flat(Path.of("weapon", "GearItems.java")),
+        // RESTATED 2026-12-20 (unbreakable gear, update 6): the Material form reads the material's maximum and hands it to
+        // the meta-level form, which makes unbreakable gear so first (UnbreakableMintTest drives it) and writes the rest.
+        String outer = body(flat(Path.of("weapon", "GearItems.java")),
                 "public static void applyDurability(ItemMeta meta, GearDefinition definition, Material material, DurabilityTable table)");
-        assertEquals(1, count(apply, "java.util.OptionalInt max = maximumAtMint(definition, material.getMaxDurability(), table);"), apply);
+        assertEquals(1, count(outer, "applyDurability(meta, definition, material.getMaxDurability(), table);"), outer);
+        String apply = body(flat(Path.of("weapon", "GearItems.java")),
+                "public static void applyDurability(ItemMeta meta, GearDefinition definition, int materialMaximum, DurabilityTable table)");
+        assertEquals(1, count(apply, "java.util.OptionalInt max = maximumAtMint(definition, materialMaximum, table);"), apply);
+        assertTrue(apply.indexOf("makeUnbreakable(meta, materialMaximum);") >= 0
+                && apply.indexOf("makeUnbreakable(meta, materialMaximum);") < apply.indexOf("maximumAtMint("), apply);
         int max = apply.indexOf("damageable.setMaxDamage(max.getAsInt());");
         assertTrue(max >= 0 && max < apply.indexOf("damageable.setDamage(0);"), apply);
     }
