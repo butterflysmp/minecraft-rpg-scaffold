@@ -280,7 +280,8 @@ public final class EnchantRoll {
     }
 
     /**
-     * THE UNIQUE POOL: the enchants slot 0 may offer, in roster order. Three filters, in this order (U2): the element must
+     * THE UNIQUE POOL: the enchants {@link #UNIQUE_SLOT} (index 1 since the re-cut of 2026-11-23; index 0 before it, which
+     * this line said until 2026-12-20) may offer, in roster order. Three filters, in this order (U2): the element must
      * be the gear's, then the class (or universal), then {@code requires}.
      *
      * @param element the gear's element, {@code Optional.empty()} for gear with none; NEVER null (U6: a caller cannot skip

@@ -46,7 +46,7 @@ public final class EnchantLore {
      * prints where its first column falls. It already was; {@code EnchantTooltipOrderTest} pins it as his.
      *
      * <p>THE COLOUR IS THE COLUMN'S (Ben, 2026-12-19: "I want the name of the enchant in the lore to match the color of the
-     * dye the enchant is located under", "Both places"), from the ONE mapping, {@link EnchantMenuLayout#columnDye}; this
+     * dye the enchant is located under", "Both places"), from the ONE mapping, {@link EnchantMenuLayout#columnPane}; this
      * class keeps no table of its own. An enchant equipped in two columns takes its FIRST column's colour, where it prints.
      * Until 2026-12-19 every name was gray. A tooltip is rendered when an item is minted or re-minted, so an item already in
      * the world keeps gray names until its next re-render (a join or {@code /rpg refresh} for what a player carries, and
@@ -73,7 +73,7 @@ public final class EnchantLore {
             // lore renders italic by DEFAULT, so dropping the call leaves the line italic via NOT_SET rather than making
             // it plain.
             lines.add(Component.text(EnchantLoreLines.label(name, active.level(), maxLevel),
-                    EnchantMenuLayout.columnDye(firstColumn(state, active.enchantId()), gearClass).color())
+                    EnchantMenuLayout.columnPane(firstColumn(state, active.enchantId()), gearClass).color())
                     .decoration(TextDecoration.ITALIC, false));
         }
         return lines;

@@ -85,26 +85,122 @@ class EnchantMenuLayoutTest {
         for (int raw = 9; raw <= 17; raw++) assertTrue(EnchantMenuLayout.cellAt(raw).isEmpty(), "row 2, raw " + raw);
     }
 
-    /** Ben's dyes and names, exactly; the column-to-colour mapping in its one place. */
+    /**
+     * Ben's panes and names, exactly; the column-to-colour mapping in its one place. DYES until 2026-12-20 (update 6, the
+     * enchanting screen piece), when Ben ruled: "The 4 dyes change to their respective colors of stained glass panes."
+     */
     @Test
-    void bensDyesAndNames() {
+    void bensPanesAndNames() {
         record Want(String material, String name, NamedTextColor color) {}
         List<Want> want = List.of(
-                new Want("YELLOW_DYE", "Unique Enchants", NamedTextColor.YELLOW),
-                new Want("BLUE_DYE", "Elemental Enchants", NamedTextColor.BLUE),
-                new Want("WHITE_DYE", "Common Enchants", NamedTextColor.WHITE),
-                new Want("WHITE_DYE", "Common Enchants", NamedTextColor.WHITE));
+                new Want("YELLOW_STAINED_GLASS_PANE", "Unique Enchants", NamedTextColor.YELLOW),
+                new Want("BLUE_STAINED_GLASS_PANE", "Elemental Enchants", NamedTextColor.BLUE),
+                new Want("WHITE_STAINED_GLASS_PANE", "Common Enchants", NamedTextColor.WHITE),
+                new Want("WHITE_STAINED_GLASS_PANE", "Common Enchants", NamedTextColor.WHITE));
         for (int slot = 0; slot < 4; slot++) {
             EnchantMenuLayout.Header h = EnchantMenuLayout.headerFor(slot, null);
-            assertEquals(want.get(slot).material(), h.dye().material(), "slot " + slot);
+            assertEquals(want.get(slot).material(), h.material(), "slot " + slot);
             assertEquals(want.get(slot).name(), h.name(), "slot " + slot);
-            assertEquals(want.get(slot).color(), h.dye().color(), "slot " + slot);
-            assertEquals(h.dye(), EnchantMenuLayout.columnDye(slot, null), "one mapping: the header's dye IS the column's");
+            assertEquals(want.get(slot).color(), h.nameColor(), "slot " + slot);
+            EnchantMenuLayout.ColumnPane column = EnchantMenuLayout.columnPane(slot, null);
+            assertEquals(column.material(), h.material(), "one mapping: the header's pane IS the column's");
+            assertEquals(column.color(), h.nameColor(), "one mapping: the header's name colour IS the column's");
         }
         // EnchantMenu resolves each name with Material.valueOf: every one must BE a material, or the screen throws.
-        assertEquals(org.bukkit.Material.YELLOW_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.YELLOW.material()));
-        assertEquals(org.bukkit.Material.BLUE_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.BLUE.material()));
-        assertEquals(org.bukkit.Material.WHITE_DYE, org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnDye.WHITE.material()));
+        assertEquals(org.bukkit.Material.YELLOW_STAINED_GLASS_PANE,
+                org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnPane.YELLOW.material()));
+        assertEquals(org.bukkit.Material.BLUE_STAINED_GLASS_PANE,
+                org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnPane.BLUE.material()));
+        assertEquals(org.bukkit.Material.WHITE_STAINED_GLASS_PANE,
+                org.bukkit.Material.valueOf(EnchantMenuLayout.ColumnPane.WHITE.material()));
+    }
+
+    /**
+     * EVERY COLUMN'S PANE, by the gear in the slot (2026-12-20): a weapon and an armour piece take the kinds' colours
+     * (yellow, blue, white, white); an accessory keeps "Unique and three common" (yellow, white, white, white). The names
+     * and lore of each are pinned by the tests around this one; this pins the material the player sees.
+     */
+    @Test
+    void everyColumnsPaneForAWeaponAnArmourPieceAndAnAccessory() {
+        List<String> kinds = List.of("YELLOW_STAINED_GLASS_PANE", "BLUE_STAINED_GLASS_PANE", "WHITE_STAINED_GLASS_PANE",
+                "WHITE_STAINED_GLASS_PANE");
+        List<String> accessory = List.of("YELLOW_STAINED_GLASS_PANE", "WHITE_STAINED_GLASS_PANE", "WHITE_STAINED_GLASS_PANE",
+                "WHITE_STAINED_GLASS_PANE");
+        for (int slot = 0; slot < 4; slot++) {
+            assertEquals(kinds.get(slot), EnchantMenuLayout.headerShown(slot, GearClass.MELEE).material(), "weapon " + slot);
+            assertEquals(kinds.get(slot), EnchantMenuLayout.headerShown(slot, GearClass.ARMOR).material(), "armour " + slot);
+            assertEquals(accessory.get(slot), EnchantMenuLayout.headerShown(slot, GearClass.ACCESSORY).material(),
+                    "accessory " + slot);
+            // With gear in the slot, the shown header IS headerFor's: the same name and lore it had as a dye.
+            assertEquals(EnchantMenuLayout.headerFor(slot, GearClass.MELEE), EnchantMenuLayout.headerShown(slot, GearClass.MELEE));
+        }
+    }
+
+    /**
+     * GREY UNTIL AN ITEM IS IN THE SLOT (Ben, 2026-12-20: "Those same glass panes remain grey until an item is put into the
+     * enchanting slot"). Nothing placed: every header is a GRAY stained glass pane on its own slot, with NO name and NO
+     * lore (SEAT PLACEHOLDER 2026-12-20: a column's kind is not known until gear is placed). Not the filler: the filler is
+     * BLACK, so the grey header differs from it in colour.
+     */
+    @Test
+    void theHeadersAreGreyNamelessAndLorelessUntilAnItemIsPlaced() {
+        for (int slot = 0; slot < 4; slot++) {
+            EnchantMenuLayout.Header grey = EnchantMenuLayout.headerShown(slot, null);
+            assertEquals(EnchantMenuLayout.greyHeaderFor(slot), grey, "nothing placed shows the grey header, slot " + slot);
+            assertEquals("GRAY_STAINED_GLASS_PANE", grey.material(), "slot " + slot);
+            assertEquals("", grey.name(), "nameless, slot " + slot);
+            assertEquals(List.of(), grey.lore(), "loreless, slot " + slot);
+            assertEquals(EnchantMenuLayout.headerSlotFor(slot), grey.rawSlot(), "on the header's own slot, " + slot);
+        }
+        assertEquals(org.bukkit.Material.GRAY_STAINED_GLASS_PANE,
+                org.bukkit.Material.valueOf(EnchantMenuLayout.greyHeaderFor(0).material()));
+        assertNotEquals(MenuIcons.FILLER, org.bukkit.Material.valueOf(EnchantMenuLayout.greyHeaderFor(0).material()),
+                "the grey header is not the filler's material");
+    }
+
+    // ---- the two info items (Ben, 2026-12-20) ----------------------------------------------------------------------
+
+    /**
+     * Ben's four rows on the "Enchanting" item, each light grey ({@code GRAY}, not {@code DARK_GRAY}), and nothing else.
+     * The "four" and the "3" are built from {@code EnchantRoll.SLOTS} and {@code MAX_CANDIDATES}: if either moves, this
+     * exact text goes red, so his words cannot outlive the numbers. The constants are pinned beside it for the same reason.
+     */
+    @Test
+    void theEnchantingItemSaysBensFourRowsInLightGrey() {
+        assertEquals(4, EnchantRoll.SLOTS, "Ben's \"four columns\"");
+        assertEquals(3, EnchantRoll.MAX_CANDIDATES, "Ben's \"up to 3 enchants in each\"");
+        List<EnchantMenuLayout.InfoLine> lore = EnchantMenuLayout.enchantingLore();
+        assertEquals(List.of(
+                "Place an item into the empty slot to enchant it.",
+                "Use XP to enchant and upgrade your item.",
+                "Each item has four columns and up to 3 enchants in each.",
+                "Enchants are randomly pulled from specific pools."), lore.stream().map(EnchantMenuLayout.InfoLine::text).toList());
+        for (EnchantMenuLayout.InfoLine line : lore) assertEquals(NamedTextColor.GRAY, line.color(), line.text());
+    }
+
+    /**
+     * "Bookshelf Power": the name LIME (SEAT PLACEHOLDER 2026-12-20: {@code GREEN}, #55FF55), its text unchanged; Ben's
+     * three rows in light grey, the third the current discount. Row 2 is built from the constants and renders EXACTLY his
+     * sentence at today's values. Read at four powers, so no two staged figures are equal: 0, 7, 30 and 45 (clamped).
+     */
+    @Test
+    void theBookshelfItemIsLimeWithBensThreeRows() {
+        assertEquals(30, io.github.butterflysmp.rpg.core.enchant.EnchantCost.MAX_POWER, "Ben's \"Caps at 30%\"");
+        record Want(int power, String name, String discount) {}
+        for (Want want : List.of(new Want(0, "Bookshelf Power 0/30", "Current discount: 0%"),
+                new Want(7, "Bookshelf Power 7/30", "Current discount: 7%"),
+                new Want(30, "Bookshelf Power 30/30", "Current discount: 30%"),
+                new Want(45, "Bookshelf Power 45/30", "Current discount: 30%"))) {
+            EnchantMenuLayout.InfoLine name = EnchantMenuLayout.bookshelfName(want.power());
+            assertEquals(want.name(), name.text(), "power " + want.power());
+            assertEquals(NamedTextColor.GREEN, name.color(), "lime, power " + want.power());
+            List<EnchantMenuLayout.InfoLine> lore = EnchantMenuLayout.bookshelfLore(want.power());
+            assertEquals(List.of(
+                    "Place bookshelves in a ring around the table for a discount.",
+                    "Each Bookshelf is 1% off. Caps at 30%.",
+                    want.discount()), lore.stream().map(EnchantMenuLayout.InfoLine::text).toList(), "power " + want.power());
+            for (EnchantMenuLayout.InfoLine line : lore) assertEquals(NamedTextColor.GRAY, line.color(), line.text());
+        }
     }
 
     /**
@@ -116,22 +212,24 @@ class EnchantMenuLayoutTest {
     void anAccessoryIsUniqueAndThreeCommon() {
         String last = "One enchant in each column can be equipped.";
         List<String> names = List.of("Unique Enchants", "Common Enchants", "Common Enchants", "Common Enchants");
-        List<EnchantMenuLayout.ColumnDye> dyes = List.of(EnchantMenuLayout.ColumnDye.YELLOW, EnchantMenuLayout.ColumnDye.WHITE,
-                EnchantMenuLayout.ColumnDye.WHITE, EnchantMenuLayout.ColumnDye.WHITE);
+        // ColumnDye until 2026-12-20 (update 6, the enchanting screen piece: Ben's panes), renamed ColumnPane.
+        List<EnchantMenuLayout.ColumnPane> panes = List.of(EnchantMenuLayout.ColumnPane.YELLOW, EnchantMenuLayout.ColumnPane.WHITE,
+                EnchantMenuLayout.ColumnPane.WHITE, EnchantMenuLayout.ColumnPane.WHITE);
         for (int slot = 0; slot < 4; slot++) {
             EnchantMenuLayout.Header h = EnchantMenuLayout.headerFor(slot, GearClass.ACCESSORY);
             assertEquals(names.get(slot), h.name(), "accessory slot " + slot);
-            assertEquals(dyes.get(slot), h.dye(), "accessory slot " + slot);
-            assertEquals(dyes.get(slot), EnchantMenuLayout.columnDye(slot, GearClass.ACCESSORY), "the one mapping, slot " + slot);
+            assertEquals(panes.get(slot).material(), h.material(), "accessory slot " + slot);
+            assertEquals(panes.get(slot).color(), h.nameColor(), "accessory slot " + slot);
+            assertEquals(panes.get(slot), EnchantMenuLayout.columnPane(slot, GearClass.ACCESSORY), "the one mapping, slot " + slot);
             assertEquals(List.of("Built into this accessory.", last), h.lore(), "accessory slot " + slot);
             assertEquals(EnchantMenuLayout.headerSlotFor(slot), h.rawSlot());
         }
-        List<EnchantMenuLayout.ColumnDye> kinds = List.of(EnchantMenuLayout.ColumnDye.YELLOW, EnchantMenuLayout.ColumnDye.BLUE,
-                EnchantMenuLayout.ColumnDye.WHITE, EnchantMenuLayout.ColumnDye.WHITE);
+        List<EnchantMenuLayout.ColumnPane> kinds = List.of(EnchantMenuLayout.ColumnPane.YELLOW, EnchantMenuLayout.ColumnPane.BLUE,
+                EnchantMenuLayout.ColumnPane.WHITE, EnchantMenuLayout.ColumnPane.WHITE);
         for (GearClass other : GearClass.values()) {
             if (other == GearClass.ACCESSORY) continue;
             for (int slot = 0; slot < 4; slot++) {
-                assertEquals(kinds.get(slot), EnchantMenuLayout.columnDye(slot, other), other + " slot " + slot);
+                assertEquals(kinds.get(slot), EnchantMenuLayout.columnPane(slot, other), other + " slot " + slot);
             }
         }
     }

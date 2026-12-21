@@ -231,29 +231,32 @@ public final class EnchantMenuLayout {
     }
 
     /**
-     * THE COLOUR OF A COLUMN (Ben, 2026-12-19): the dye over it, and the colour text about that column is printed in. ONE
-     * place, by {@link #columnDye}, so a later change can colour each enchant's name by the column it sits in (Ben: <i>"I
-     * want the name of the enchant in the lore to match the color of the dye the enchant is located under"</i>; NOT built
-     * here). {@code material} is a Bukkit {@code Material} NAME, kept as a string so this class stays free of Bukkit and
-     * testable in the two-second loop; {@code EnchantMenu} resolves it.
+     * THE COLOUR OF A COLUMN (Ben, 2026-12-19): the pane over it, and the colour text about that column is printed in. ONE
+     * place, by {@link #columnPane}, and the colour each enchant's name takes by the column it sits in (Ben: <i>"I want the
+     * name of the enchant in the lore to match the color of the dye the enchant is located under"</i>). {@code material} is
+     * a Bukkit {@code Material} NAME, kept as a string so this class stays free of Bukkit and testable in the two-second
+     * loop; {@code EnchantMenu} resolves it.
+     *
+     * <p><b>A DYE until 2026-12-20, a stained glass pane of the same colour since</b> (Ben: <i>"The 4 dyes change to their
+     * respective colors of stained glass panes."</i>). The enum was {@code ColumnDye} until then.
      *
      * <p>The text colours are the nearest of Minecraft's sixteen named chat colours to each dye: {@code YELLOW},
      * {@code BLUE}, {@code WHITE}. CC'S CALL, OPEN FOR BEN (the dye's own RGB, blue above all, reads far darker).
      */
-    public enum ColumnDye {
-        YELLOW("YELLOW_DYE", net.kyori.adventure.text.format.NamedTextColor.YELLOW),
-        BLUE("BLUE_DYE", net.kyori.adventure.text.format.NamedTextColor.BLUE),
-        WHITE("WHITE_DYE", net.kyori.adventure.text.format.NamedTextColor.WHITE);
+    public enum ColumnPane {
+        YELLOW("YELLOW_STAINED_GLASS_PANE", net.kyori.adventure.text.format.NamedTextColor.YELLOW),
+        BLUE("BLUE_STAINED_GLASS_PANE", net.kyori.adventure.text.format.NamedTextColor.BLUE),
+        WHITE("WHITE_STAINED_GLASS_PANE", net.kyori.adventure.text.format.NamedTextColor.WHITE);
 
         private final String material;
         private final net.kyori.adventure.text.format.NamedTextColor color;
 
-        ColumnDye(String material, net.kyori.adventure.text.format.NamedTextColor color) {
+        ColumnPane(String material, net.kyori.adventure.text.format.NamedTextColor color) {
             this.material = material;
             this.color = color;
         }
 
-        /** The dye's {@code Material} name. */
+        /** The pane's {@code Material} name. */
         public String material() {
             return material;
         }
@@ -265,10 +268,10 @@ public final class EnchantMenuLayout {
     }
 
     /**
-     * The dye over enchant slot {@code slot}, by its kind (Ben, 2026-12-19): index 0 ({@code WEAPON}, his "Unique
-     * Enchants") yellow, index 1 ({@code UNIQUE}, his "Elemental Enchants") blue, the {@code NORMAL} ones (his "Common
-     * Enchants") white. THE ONE PLACE a column's colour is chosen, for the header's dye, the cell's name and the gear's own
-     * tooltip ({@code EnchantLore}).
+     * The pane over enchant slot {@code slot} (a dye until 2026-12-20), by its kind (Ben, 2026-12-19): index 0
+     * ({@code WEAPON}, his "Unique Enchants") yellow, index 1 ({@code UNIQUE}, his "Elemental Enchants") blue, the
+     * {@code NORMAL} ones (his "Common Enchants") white. THE ONE PLACE a column's colour is chosen, for the header's pane,
+     * the cell's name and the gear's own tooltip ({@code EnchantLore}).
      *
      * <p>ON AN ACCESSORY (Ben, 2026-12-19: "Unique and three common"): its built-in enchants sit one a column by index, so the
      * kinds do not describe them; index 0 is yellow and indices 1 to 3 are white. No blue on an accessory.
@@ -276,19 +279,109 @@ public final class EnchantMenuLayout {
      * @param gearClass the gear's class, or null when there is none; only {@link
      *                  io.github.butterflysmp.rpg.core.weapon.GearClass#ACCESSORY} changes the answer
      */
-    public static ColumnDye columnDye(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass gearClass) {
+    public static ColumnPane columnPane(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass gearClass) {
         if (gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY) {
-            return slot == 0 ? ColumnDye.YELLOW : ColumnDye.WHITE;
+            return slot == 0 ? ColumnPane.YELLOW : ColumnPane.WHITE;
         }
         return switch (io.github.butterflysmp.rpg.core.enchant.EnchantRoll.kindOf(slot)) {
-            case WEAPON -> ColumnDye.YELLOW;
-            case UNIQUE -> ColumnDye.BLUE;
-            case NORMAL -> ColumnDye.WHITE;
+            case WEAPON -> ColumnPane.YELLOW;
+            case UNIQUE -> ColumnPane.BLUE;
+            case NORMAL -> ColumnPane.WHITE;
         };
     }
 
-    /** One column's header: where it sits, its dye, its name (Ben's) and its lore lines (placeholders). */
-    public record Header(int rawSlot, ColumnDye dye, String name, java.util.List<String> lore) {}
+    /**
+     * One column's header: where it sits, its material (a {@code Material} NAME), its name's colour, its name (Ben's) and
+     * its lore lines (placeholders). Until 2026-12-20 it carried the {@code ColumnDye} itself; it carries the material and
+     * colour now so the GREY header ({@link #greyHeaderFor}), which is no column's colour, is the same shape.
+     */
+    public record Header(int rawSlot, String material, net.kyori.adventure.text.format.NamedTextColor nameColor, String name,
+                         java.util.List<String> lore) {
+
+        /** A coloured header: the column's pane, its name in the column's colour. */
+        static Header of(int rawSlot, ColumnPane pane, String name, java.util.List<String> lore) {
+            return new Header(rawSlot, pane.material(), pane.color(), name, lore);
+        }
+    }
+
+    /** The material of every header while the input slot is empty (Ben, 2026-12-20: "remain grey"). */
+    public static final String GREY_HEADER_MATERIAL = "GRAY_STAINED_GLASS_PANE";
+
+    /**
+     * THE GREY HEADER over column {@code slot} (Ben, 2026-12-20: <i>"Those same glass panes remain grey until an item is
+     * put into the enchanting slot"</i>): a GRAY stained glass pane with NO name and NO lore. SEAT PLACEHOLDER 2026-12-20,
+     * OPEN FOR BEN: nameless and loreless because a column's kind is not known until gear is in the slot (armour, weapons
+     * and accessories differ). It is NOT the filler: {@code MenuIcons.FILLER} is black.
+     */
+    public static Header greyHeaderFor(int slot) {
+        return new Header(headerSlotFor(slot), GREY_HEADER_MATERIAL, net.kyori.adventure.text.format.NamedTextColor.GRAY, "",
+                java.util.List.of());
+    }
+
+    /**
+     * THE HEADER THE SCREEN SHOWS over column {@code slot}: grey ({@link #greyHeaderFor}) while no gear is in the input,
+     * else {@link #headerFor}'s, in its column's colour. The one place {@code EnchantMenu} asks.
+     *
+     * @param placedClass the class of the gear in the input, or null when no gear resolves there (an empty slot)
+     */
+    public static Header headerShown(int slot, io.github.butterflysmp.rpg.core.weapon.GearClass placedClass) {
+        return placedClass == null ? greyHeaderFor(slot) : headerFor(slot, placedClass);
+    }
+
+    /** One line of an info item: its words and their colour. {@code EnchantMenu} renders it, italic off. */
+    public record InfoLine(String text, net.kyori.adventure.text.format.NamedTextColor color) {}
+
+    /** Ben's "light grey" (2026-12-20), the colour of both info items' lore. {@code GRAY}, not {@code DARK_GRAY}. */
+    private static final net.kyori.adventure.text.format.NamedTextColor INFO_LORE_COLOR =
+            net.kyori.adventure.text.format.NamedTextColor.GRAY;
+
+    /**
+     * THE "Enchanting" ITEM'S LORE (Ben, 2026-12-20), his four rows, light grey, the same with and without gear in the slot
+     * (SEAT PLACEHOLDER 2026-12-20: until then it had two lores, and Ben gave one). The "four" and the "3" are built from
+     * {@code EnchantRoll.SLOTS} and {@code EnchantRoll.MAX_CANDIDATES}, so if either moves the text moves with it and
+     * {@code EnchantMenuLayoutTest} goes red on Ben's sentence rather than letting it go stale.
+     */
+    public static java.util.List<InfoLine> enchantingLore() {
+        return java.util.List.of(
+                new InfoLine("Place an item into the empty slot to enchant it.", INFO_LORE_COLOR),
+                new InfoLine("Use XP to enchant and upgrade your item.", INFO_LORE_COLOR),
+                new InfoLine("Each item has " + numberWord(io.github.butterflysmp.rpg.core.enchant.EnchantRoll.SLOTS)
+                        + " columns and up to " + io.github.butterflysmp.rpg.core.enchant.EnchantRoll.MAX_CANDIDATES
+                        + " enchants in each.", INFO_LORE_COLOR),
+                new InfoLine("Enchants are randomly pulled from specific pools.", INFO_LORE_COLOR));
+    }
+
+    /** A count in words, as Ben wrote "four"; past nine, the digits. */
+    private static String numberWord(int n) {
+        String[] words = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"};
+        return n >= 0 && n < words.length ? words[n] : Integer.toString(n);
+    }
+
+    /**
+     * THE "Bookshelf Power" ITEM'S NAME: {@code "Bookshelf Power N/30"}, unchanged, in LIME (Ben, 2026-12-20). SEAT
+     * PLACEHOLDER 2026-12-20: "lime" read as {@code GREEN} (#55FF55, the light green the "Enchanting" name already uses;
+     * {@code DARK_GREEN} is the dark one).
+     */
+    public static InfoLine bookshelfName(int power) {
+        return new InfoLine("Bookshelf Power " + power + "/" + io.github.butterflysmp.rpg.core.enchant.EnchantCost.MAX_POWER,
+                net.kyori.adventure.text.format.NamedTextColor.GREEN);
+    }
+
+    /**
+     * THE "Bookshelf Power" ITEM'S LORE (Ben, 2026-12-20), three rows, light grey. Row 2's figures are built from the
+     * cost model: one shelf is power 1 ({@code BookshelfPower} counts one a shelf), and {@code EnchantCost.clampPower(1)}
+     * is the percent that power takes off; the cap is {@code EnchantCost.MAX_POWER}. Row 3 is the current discount (Ben
+     * chose "The current discount"), {@code clampPower(power)}, the expression the charge uses.
+     */
+    public static java.util.List<InfoLine> bookshelfLore(int power) {
+        int perShelf = io.github.butterflysmp.rpg.core.enchant.EnchantCost.clampPower(1);
+        return java.util.List.of(
+                new InfoLine("Place bookshelves in a ring around the table for a discount.", INFO_LORE_COLOR),
+                new InfoLine("Each Bookshelf is " + perShelf + "% off. Caps at "
+                        + io.github.butterflysmp.rpg.core.enchant.EnchantCost.MAX_POWER + "%.", INFO_LORE_COLOR),
+                new InfoLine("Current discount: " + io.github.butterflysmp.rpg.core.enchant.EnchantCost.clampPower(power) + "%",
+                        INFO_LORE_COLOR));
+    }
 
     /** The last lore line on every header. SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN. */
     public static final String HEADER_LAST_LINE = "One enchant in each column can be equipped.";
@@ -312,7 +405,7 @@ public final class EnchantMenuLayout {
 
     /**
      * THE HEADER OVER COLUMN {@code slot} (Ben, 2026-12-19: <i>"The previous top slot of each column will now be a Dye
-     * with info about what that column is"</i>). Its NAME and DYE are Ben's; its lore lines are SEAT PLACEHOLDERS
+     * with info about what that column is"</i>). Its NAME and COLOUR are Ben's (a dye until 2026-12-20, a stained glass pane since: {@link #columnPane}); its lore lines are SEAT PLACEHOLDERS
      * 2026-12-19, OPEN FOR BEN:
      * <ul>
      *   <li>"Unique Enchants": "Enchants only this item can roll." (armour in the input: "Enchants only this armor slot can
@@ -328,7 +421,7 @@ public final class EnchantMenuLayout {
         if (gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ACCESSORY) {
             // Ben, 2026-12-19: "Unique and three common". The column sentences below are false on an accessory, whose
             // enchants are built in, one a column; ACCESSORY_HEADER_LINE is a SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN.
-            return new Header(headerSlotFor(slot), columnDye(slot, gearClass), slot == 0 ? "Unique Enchants" : "Common Enchants",
+            return Header.of(headerSlotFor(slot), columnPane(slot, gearClass), slot == 0 ? "Unique Enchants" : "Common Enchants",
                     java.util.List.of(ACCESSORY_HEADER_LINE, HEADER_LAST_LINE));
         }
         boolean armor = gearClass == io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR;
@@ -348,7 +441,7 @@ public final class EnchantMenuLayout {
                 line = "Enchants any gear of this class can roll.";
             }
         }
-        return new Header(headerSlotFor(slot), columnDye(slot, gearClass), name, java.util.List.of(line, HEADER_LAST_LINE));
+        return Header.of(headerSlotFor(slot), columnPane(slot, gearClass), name, java.util.List.of(line, HEADER_LAST_LINE));
     }
 
     /**
