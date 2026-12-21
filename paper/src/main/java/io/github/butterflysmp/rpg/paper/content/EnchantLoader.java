@@ -288,12 +288,12 @@ public final class EnchantLoader {
      * {@code cluster_bombs:}'s {@code needs_sight} (Ben, 2026-12-20: "Yes, walls block it"): {@code true} or absent (the
      * burst default, false). A MECHANICAL key, refused by name when it is not a YAML boolean, as {@link #guaranteed}.
      */
-    private static boolean needsSight(ConfigurationSection b, String id) {
+    private static boolean needsSight(ConfigurationSection b, String id, String block) {
         if (!b.contains("needs_sight")) {
             return io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Burst.DEFAULT_NEEDS_SIGHT;
         }
         if (!b.isBoolean("needs_sight")) {
-            throw new IllegalArgumentException("enchant '" + id + "' cluster_bombs: needs_sight: '" + b.get("needs_sight")
+            throw new IllegalArgumentException("enchant '" + id + "' " + block + ": needs_sight: '" + b.get("needs_sight")
                     + "'; it must be true or false");
         }
         return b.getBoolean("needs_sight");
@@ -495,7 +495,14 @@ public final class EnchantLoader {
                         clusterWeapon(id, weapon), requiredDoubles(b, "damage_by_level", id), element,
                         requiredDouble(b, "radius", id), b.getString("item"), requiredInt(b, "split_count", id),
                         requiredDouble(b, "split_distance", id), requiredInt(b, "split_fuse_ticks", id),
-                        requiredDouble(b, "split_lift", id), needsSight(b, id));
+                        requiredDouble(b, "split_lift", id), needsSight(b, id, name));
+                // fragmentation (Fragmentation, the seat's brief of 2026-12-21): damage_by_level, element, radius,
+                // needs_sight (optional, as cluster_bombs'), visual (optional: played at each mob a fragment hits). Its weapon
+                // is the enchant's own weapon:, whose right click must be a projectile that lands a literal damage on a mob
+                // (NAME THE QUANTITY: a weapon with no such crystal has nothing to split).
+                case "fragmentation" -> new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Fragmentation(
+                        fragmentationWeapon(id, weapon), requiredDoubles(b, "damage_by_level", id), element,
+                        requiredDouble(b, "radius", id), needsSight(b, id, name), b.getString("visual"));
                 default -> throw new IllegalStateException("unreachable: " + name);
             };
         } catch (IllegalArgumentException ex) {
@@ -664,7 +671,36 @@ public final class EnchantLoader {
     /** Every behaviour block a file may declare, one at most (B1). */
     private static final java.util.List<String> BEHAVIOUR_BLOCKS = java.util.List.of("shockwave", "airburst", "shatter",
             "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat",
-            "radiant_pulse", "blink", "void_pull", "soul_siphon");
+            "radiant_pulse", "blink", "void_pull", "soul_siphon", "fragmentation");
+
+    /**
+     * FRAGMENTATION'S WEAPON, refused by name (the seat's brief of 2026-12-21): weapon-specific, a weapon this loader can
+     * see, and that weapon's right click a PROJECTILE that is neither fused nor bursting (those never strike a mob with a
+     * hit of their own; {@code CastExecutor.launchOne} is where the split is wired) whose on_hit lands a literal damage (the
+     * fragment's damage is that damage with its amount replaced) and authors no void pull (whose impact wraps the same
+     * hit).
+     */
+    private String fragmentationWeapon(String id, String weaponId) {
+        if (weaponId == null) {
+            throw new IllegalArgumentException("enchant '" + id + "' fragmentation: splits one weapon's crystal, so the"
+                    + " enchant must declare weapon: <id>");
+        }
+        io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon = weaponDefinition.apply(weaponId).orElseThrow(() ->
+                new IllegalArgumentException("enchant '" + id + "' fragmentation: weapon '" + weaponId
+                        + "' is not a weapon this loader can see, so its shot cannot be checked"));
+        boolean splits = weapon.trigger("right_click").map(t -> {
+            io.github.butterflysmp.rpg.core.ability.AbilityDefinition a = t.ability();
+            return a.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Projectile p
+                    && !p.fused() && p.burst() == null
+                    && a.onHit().stream().anyMatch(e -> e instanceof io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Damage)
+                    && io.github.butterflysmp.rpg.core.enchant.VoidPulls.authored(a.onHit()).isEmpty();
+        }).orElse(false);
+        if (!splits) {
+            throw new IllegalArgumentException("enchant '" + id + "' fragmentation: weapon '" + weaponId + "''s right"
+                    + " click is not a projectile that lands a literal damage, so there is nothing to split");
+        }
+        return weaponId;
+    }
 
     /**
      * FOCUSED BEAM'S WEAPON, refused by name (the seat's brief of 2026-11-24): the enchant must be weapon-specific, its

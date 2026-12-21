@@ -345,6 +345,15 @@ public enum EnchantEffect {
     VOID_PULL,
 
     /**
+     * A BEHAVIOUR (B1): {@link EnchantBehaviour.Fragmentation}, the file's {@code fragmentation:} block (Fragmentation, the
+     * Crystal Shard Staff's; the seat's brief of 2026-12-21, update 7). Ben: "Crystals split on impact hitting all targets
+     * in a 3 block radius dealing 4/8/12 damage". It acts at the IMPACT of its weapon's own projectile on a mob
+     * ({@code CastExecutor.launchOne}, {@code core.ability.effect.CrystalSplit}): every OTHER mob near the point of impact
+     * takes the level's damage as SECONDARY damage. No {@code value_by_level}: the block owns its numbers.
+     */
+    FRAGMENTATION,
+
+    /**
      * Percent points of CRIT CHANCE while the weapon carrying it is in the MAIN HAND (K9, Sharpened Glass, 2026-11-25).
      * The mechanism is {@link CritChanceEnchant}. A stat, like {@link #MAX_MANA}: a {@code value_by_level}, no behaviour
      * block. Read off the main hand, like {@link #DAMAGE}, and every fighting class's hits roll crit, so the gate is

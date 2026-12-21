@@ -513,6 +513,16 @@ public final class EnchantEffectLine {
                 long souls = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole souls
                 yield number(s.chancePercent()) + "% chance on a kill: +" + souls + (souls == 1 ? " soul" : " souls");
             }
+            // FRAGMENTATION (the seat's brief of 2026-12-21, G6): the block's radius and the level's damage, as authored (the
+            // gear score scales the damage in play, as it does the crystal's). CONDITIONAL: no stat line moves. WORDING, Ben's
+            // words rearranged: SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN.
+            case FRAGMENTATION -> {
+                if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Fragmentation f)) {
+                    yield "unknown enchant -- grants nothing";
+                }
+                yield "Crystals split on impact, hitting all other targets within " + number(f.radius()) + " blocks for "
+                        + number(f.damageAt(level)) + " damage";
+            }
             // FOCUSED BEAM (B5): the level's beam damage and its range, as authored (the gear score scales it in play).
             // WORDING: SEAT PLACEHOLDER 2026-11-24, OPEN FOR BEN.
             case FOCUSED_BEAM -> {

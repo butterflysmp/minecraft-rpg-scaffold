@@ -1065,6 +1065,12 @@ public final class CastExecutor {
         ProjectileFlight.Impact impact = (target, point) -> detonate(ability, caster, target, point);
         Optional<EffectSpec.ShotPull> pull = io.github.butterflysmp.rpg.core.enchant.VoidPulls.authored(ability.onHit());
         if (pull.isPresent() && caster.weaponHit()) impact = voidPullImpact(ability, caster, pull.get());
+        // FRAGMENTATION (the Crystal Shard Staff's; the seat's brief of 2026-12-21): a projectile of its weapon's own cast
+        // splits where it strikes a mob. The loader refuses it on a weapon whose on_hit authors a void pull, so the two
+        // never wrap one impact.
+        Optional<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> fragmenting =
+                BehaviourCasts.fragmentation(ability.id(), caster.behaviours());
+        if (fragmenting.isPresent()) impact = fragmentationImpact(ability, caster, fragmenting.get());
         ProjectileFlight.launch(world, caster, aim.origin(), aim.direction().scale(spec.speed()),
                 spec.gravity(), spec.drag(), spec.maxLifetimeTicks(),
                 // All three presentation fields, mapped straight across. The exclusion between
@@ -1110,6 +1116,36 @@ public final class CastExecutor {
             world.traceNamed(caster.id(), target.id(), (name, victim, tick) -> io.github.butterflysmp.rpg.core.enchant
                     .VoidPulls.placedLine(name, ability.id(), victim, target.id(), centre, force.reach(), tick));
             effects.placeShotPull(pull, force.reach(), caster, centre);
+        };
+    }
+
+    /**
+     * ONE CRYSTAL OF A WEAPON CARRYING FRAGMENTATION (the seat's brief of 2026-12-21, G2). AT EACH IMPACT the crystal's own
+     * on_hit lands exactly as {@link #detonate} lands it (the same applier on the same world, its direct-damage listener
+     * forwarded). Then, ONLY when the impact struck a MOB and the crystal's own damage LANDED on it, the split
+     * ({@link io.github.butterflysmp.rpg.core.ability.effect.CrystalSplit#split}) at the point of impact, at the level the
+     * cast froze. A block, a spent lifetime, a player or a refused body splits nothing. Runs on the impact's thread.
+     */
+    private ProjectileFlight.Impact fragmentationImpact(AbilityDefinition ability, Caster caster,
+                                                        io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour active) {
+        // var: the compiler takes the type from the right-hand side (here, the cast's Fragmentation).
+        var fragmentation = (io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Fragmentation) active.behaviour();
+        return (target, point) -> {
+            // A one-element array: a lambda may only read a local it never reassigns, so the listener writes into this.
+            boolean[] landed = {false};
+            new EffectApplier(world, (amount, element) -> {
+                landed[0] = true;
+                onDirectDamage.accept(amount, element);
+            }).applyAll(ability.onHit(), caster, target, point);
+            if (target == null || !landed[0]) return;
+            if (!io.github.butterflysmp.rpg.core.mob.MobHostility.countsAsAMobHit(target.state().side())) return;
+            // THE SEAT'S A1 (2026-12-21): "landed" is the Damage arm's report, made before the server's damage gate is
+            // asked (that runs later, on the body's own task), so a crystal striking a body the gate refuses (the dragon
+            // fight's immortal Mage) would still read as landed. Ask the gate's own decision here: such a crystal splits
+            // nothing. The same thread the homing pick asks it from (CombatWorld.hitRefusedNow).
+            if (world.hitRefusedNow(target.id())) return;
+            io.github.butterflysmp.rpg.core.ability.effect.CrystalSplit.split(world, caster, active.enchantId(),
+                    active.level(), fragmentation, ability.onHit(), target.id(), point);
         };
     }
 

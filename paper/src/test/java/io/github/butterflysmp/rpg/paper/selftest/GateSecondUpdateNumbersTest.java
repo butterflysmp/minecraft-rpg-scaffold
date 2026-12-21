@@ -185,7 +185,8 @@ class GateSecondUpdateNumbersTest {
     // RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9.
     // RESTATED 2026-12-20 (Purify, update 6 piece three: - lingering_sun): 7 aspects became 6.
     // RESTATED 2026-12-20 (Mending, update 6: + mending.yml): 53 enchants became 54.
-    static final String MAIN_DEV = "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 54 enchants, 24 pools, 9 fragments,"
+    // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation.yml): 54 enchants became 55.
+    static final String MAIN_DEV = "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 55 enchants, 24 pools, 9 fragments,"
             + " 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /**

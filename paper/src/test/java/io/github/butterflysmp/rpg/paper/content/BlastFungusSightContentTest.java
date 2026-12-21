@@ -90,7 +90,9 @@ class BlastFungusSightContentTest {
             }
         }
         assertTrue(scanned[0] > 100, "the control: the scan read the content tree, " + scanned[0] + " files");
-        assertEquals(new TreeSet<>(List.of("enchants/cluster_bombs.yml", "weapons/blast_fungus.yml")), saying,
+        // RESTATED 2026-12-21 (Fragmentation, update 7): + enchants/fragmentation.yml, on Ben's own "Yes, walls block it" for
+        // Fragmentation. Still no blast outside the Blast Fungus says the key.
+        assertEquals(new TreeSet<>(List.of("enchants/cluster_bombs.yml", "enchants/fragmentation.yml", "weapons/blast_fungus.yml")), saying,
                 "only the Blast Fungus and its Cluster Bombs (Ben did not choose \"Yes, for every blast\")");
     }
 

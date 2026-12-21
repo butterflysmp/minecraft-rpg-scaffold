@@ -68,7 +68,9 @@ class EnchantConversionStepTwoTest {
             throw new AssertionError("step 2 never rolls a whole item");
         });
         assertEquals(1, r.fromStep());
-        assertEquals(2, r.toStep());
+        // RESTATED 2026-12-21 (Fragmentation, update 7): 2 -> 3. Step 3 joined the ladder; a sword's Unique pool has no
+        // Fragmentation, so step 3 only stamps it and every column below is step 2's alone.
+        assertEquals(3, r.toStep());
         assertEquals(List.of(new Removed(2, "unbreaking", 3), new Removed(3, "unbreaking", 0)), r.removed());
         assertEquals(4182, r.refundPoints(), "Unbreaking III: 352 + 910 + 2920; the locked one adds nothing");
         assertEquals(active(0, c("sharpness", 2), c("looting", 0)), r.state().slots().get(2),
@@ -150,7 +152,7 @@ class EnchantConversionStepTwoTest {
         Result r = EnchantConversion.convert(1, pick, new Gear(false, false, column -> List.of("efficiency"),
                 () -> { draws.incrementAndGet(); return 0.0; }), () -> null);
         assertSame(pick, r.state(), "Unbreaking III stays on a tool");
-        assertEquals(2, r.toStep(), "stamped");
+        assertEquals(3, r.toStep(), "stamped");   // RESTATED 2026-12-21 (Fragmentation, update 7): 2 -> 3, CURRENT_STEP being 3
         assertEquals(0, r.refundPoints());
         assertEquals(0, draws.get(), "never drew");
         // Mutation: step 2 ignores Gear.unbreakable -> reddens here.
@@ -183,7 +185,7 @@ class EnchantConversionStepTwoTest {
                 () -> { next.incrementAndGet(); return 0.0; });
         Result r = EnchantConversion.convert(0, chest, gear, () -> fresh);
         assertEquals(0, r.fromStep());
-        assertEquals(2, r.toStep());
+        assertEquals(3, r.toStep());   // RESTATED 2026-12-21 (Fragmentation, update 7): 2 -> 3; step 3 leaves armour alone
         assertEquals(List.of(new Removed(0, "chronos", 3), new Removed(2, "unbreaking", 1)), r.removed());
         assertEquals(4182 + 352, r.refundPoints(), "one refund for both steps");
         assertEquals(slot(c("protection", 0)), r.state().slots().get(2), "Protection, the pool's first not already there");
@@ -194,7 +196,8 @@ class EnchantConversionStepTwoTest {
     @Test
     void theLogLineOfAStepTwoConversion() {
         Result r = EnchantConversion.convert(1, OLD_SWORD, unbreakable(SWORD_POOLS, 0.0, 0.99), () -> null);
-        assertEquals("ENCHANT-CONVERT player=Ben item=iron_sword step=1->2 removed=[unbreaking=3@col2, unbreaking=0@col3]"
+        // RESTATED 2026-12-21 (Fragmentation, update 7): step=1->2 -> step=1->3, CURRENT_STEP being 3.
+        assertEquals("ENCHANT-CONVERT player=Ben item=iron_sword step=1->3 removed=[unbreaking=3@col2, unbreaking=0@col3]"
                 + " refunded=4182", EnchantConversion.logLine("Ben", "iron_sword", r));
     }
 }

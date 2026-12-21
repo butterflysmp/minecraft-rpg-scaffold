@@ -159,7 +159,7 @@ class CastTuneContentTest {
                 new io.github.butterflysmp.rpg.core.enchant.CandidateCascade.Tier(1, 1.0)));
         Map<String, List<String>> want = Map.of(
                 "flint_staff", List.of("large_sparks"),
-                "crystal_shard_staff", List.of("sharp_crystals"),
+                "crystal_shard_staff", List.of("fragmentation", "sharp_crystals"),   // RESTATED 2026-12-21 (Fragmentation, update 7): both guaranteed, file order
                 "lapis_staff", List.of("polished_scepter", "lapis_crystal"),
                 "cursed_emerald", List.of("echo_beam", "focused_beam"),
                 "knell_beam", List.of("early_toll"),

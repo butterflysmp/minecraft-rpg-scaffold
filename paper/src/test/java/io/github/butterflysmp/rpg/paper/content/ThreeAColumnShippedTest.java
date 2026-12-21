@@ -90,7 +90,9 @@ class ThreeAColumnShippedTest {
                 + maxGuaranteed + " columnsOfThree=" + sawThree);
         assertTrue(withGuaranteed > 0, "the control: some shipped gear guarantees an enchant");
         assertTrue(sawThree > 0, "the control: a column of three was rolled, so the bound was reached");
-        assertEquals(1, maxGuaranteed, "no shipped gear guarantees more than one");
+        // RESTATED 2026-12-21 (Fragmentation, update 7): 1 -> 2. The Crystal Shard Staff guarantees Sharp Crystals AND Fragmentation
+        // (guaranteed: true is a SEAT PLACEHOLDER 2026-12-21); both are listed first, in file order, and still within the cap.
+        assertEquals(2, maxGuaranteed, "only the Crystal Shard Staff guarantees two");
     }
 
     /**
