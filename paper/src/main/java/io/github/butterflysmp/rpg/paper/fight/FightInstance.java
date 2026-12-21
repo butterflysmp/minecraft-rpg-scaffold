@@ -14,6 +14,7 @@ import io.github.butterflysmp.rpg.core.mob.MobRegistry;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.BukkitCombatant;
 import io.github.butterflysmp.rpg.paper.content.FightContent;
+import io.github.butterflysmp.rpg.paper.health.MobPouncer;
 import io.github.butterflysmp.rpg.paper.health.MobSpawner;
 import io.github.butterflysmp.rpg.paper.scheduler.RepeatingTask;
 import io.github.butterflysmp.rpg.paper.scheduler.RepeatingTaskTarget;
@@ -128,7 +129,7 @@ public final class FightInstance {
     /** As above; {@code withDragon} spawns the fight's dragon at its start (step F9: the arena fight only). No waves. */
     FightInstance(AdapterContext adapters, FightContent fight, MobRegistry mobs, FightSite site, String startedBy,
                   boolean withDragon, Consumer<FightInstance> onFinished) {
-        this(adapters, fight, mobs, site, startedBy, withDragon, false, onFinished);
+        this(adapters, fight, mobs, site, startedBy, withDragon, false, null, onFinished);
     }
 
     /**
@@ -141,7 +142,7 @@ public final class FightInstance {
      * re-run. Off, {@link #waves} is null and no director call is reachable.
      */
     FightInstance(AdapterContext adapters, FightContent fight, MobRegistry mobs, FightSite site, String startedBy,
-                  boolean withDragon, boolean withWaves, Consumer<FightInstance> onFinished) {
+                  boolean withDragon, boolean withWaves, MobPouncer pouncer, Consumer<FightInstance> onFinished) {
         this.adapters = adapters;
         this.fight = fight;
         this.mobs = mobs;
@@ -159,7 +160,7 @@ public final class FightInstance {
         if (withDragon) spawnDragon();
         // F10 part 3: the waves, only when asked for. The fight's own tick is their one clock (READ, RingFixture: its only
         // write is fightTick++ in tick(), so it never repeats or runs backwards while the loop runs).
-        this.waves = withWaves ? new FightWaves(adapters, fight.waves(), mobs, site, id, random) : null;
+        this.waves = withWaves ? new FightWaves(adapters, fight.waves(), mobs, site, id, random, pouncer) : null;
         adapters.log().info(WaveLines.armed(fixture.fightTick(), withWaves,
                 withWaves ? fight.waves().start().fileName() : "-", withWaves ? fight.waves().gearScore() : 0));
         // Amendment A2: each call into the waves is contained; a throw ends the waves, never the fight (wavesFailed).

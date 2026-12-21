@@ -284,7 +284,8 @@ class GateFourthUpdateNumbersTest {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         dev.forEach(l -> System.out.println("G4DEV " + l));
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + l + "`");
+        // SPLIT 2026-12-21 (update 7, the fight's waves): the fight's line is read as the gate's own head printed it.
+        for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + GateSixthUpdateNumbersTest.atGateHead(l) + "`");
         inDoc("`" + GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
         assertEquals(GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV,
                 dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 76 visuals, ", " 73 visuals, ")

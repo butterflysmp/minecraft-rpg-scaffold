@@ -132,6 +132,8 @@ class FightLoaderTest {
               spawn_radius_blocks: 30.0
               gear_score: 150
               fodder_mob: enderman
+              hunt_recheck_ticks: 13
+              stage_at_spawn: first
               groups:
                 zeta: { knell: 2, enderman: 1 }
                 alpha: { phage: 3 }
@@ -186,6 +188,8 @@ class FightLoaderTest {
                 + " waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5,"
                 + " host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0"
                 + " blocks; fodder enderman, 1 every 100 ticks, at most 12 alive"
+                // RESTATED 2026-12-21 (update 7, the fight's waves): the hunt's and the spawn stage's clause, appended.
+                + "; hunt every 20 ticks holding 88.0 blocks, staged members at their last stage"
                 // RESTATED 2026-12-18 (F11, the reward): the reward's clause, appended; everything before it is unchanged.
                 // This loader is built without the cascade, so the source is recorded unchecked (FightRewardLoaderTest).
                 + "; reward from 'dragon_fight'"), lines);

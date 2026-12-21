@@ -124,6 +124,8 @@ public final class MobPouncer {
         Vec3 windupFrom;
         long launchTick;
         String brokenReason;
+        /** Update 7 (R1): whether this tick's own choice found a target inside the acquire range. */
+        volatile boolean chose;
         Pair(Mob mount, Mob rider, String riderId, String mountId, MobPounce pounce) {
             this.mount = mount;
             this.rider = rider;
@@ -137,6 +139,13 @@ public final class MobPouncer {
     private final Map<UUID, Pair> byMount = new ConcurrentHashMap<>();
     /** Every live pair's two uuids: the target block's set. */
     private final Set<UUID> paired = ConcurrentHashMap.newKeySet();
+    /**
+     * UPDATE 7 (the seat's ruling R1, 2026-12-21): THE HUNT TARGETS, by the RIDER's uuid. IN MEMORY ONLY: nothing about a
+     * hunt is written to an entity, so nothing of it is saved. Only a dragon fight's waves write here ({@link #hunt}),
+     * so a pair outside any fight has no entry and behaves exactly as before. Keyed by the rider, not the pair, because
+     * the fight hands a target the tick it spawns the pair, and the pair's loop starts on the mount's next tick.
+     */
+    private final Map<UUID, LivingEntity> huntTargets = new ConcurrentHashMap<>();
     private final Supplier<MobRegistry> mobs;
     private final AdapterContext adapters;
 
@@ -243,6 +252,43 @@ public final class MobPouncer {
         return paired.contains(e.getUniqueId());
     }
 
+    // --- the hunt (update 7, the seat's ruling R1, 2026-12-21) --------------------------------------------------------
+
+    /**
+     * A DRAGON FIGHT'S HUNT TARGET for the pair this {@code rider} steers, or {@code null} to clear it. Never a vanilla
+     * target: step R8's block stands. The mount walks toward it only when the cycle chose nobody inside its acquire range
+     * ({@link io.github.butterflysmp.rpg.core.mob.PounceHunt}). Called on the fight's thread, which on Paper is the one
+     * main thread the pair's loop also runs on.
+     *
+     * @return whether the hunt target changed
+     */
+    public boolean hunt(LivingEntity rider, LivingEntity target) {
+        LivingEntity before = target == null ? huntTargets.remove(rider.getUniqueId())
+                : huntTargets.put(rider.getUniqueId(), target);
+        return !java.util.Objects.equals(before, target);
+    }
+
+    /** Forget any hunt target held for this rider's uuid (the fight's body is gone, or the fight ended). */
+    public void forgetHunt(UUID rider) {
+        huntTargets.remove(rider);
+    }
+
+    /**
+     * Whether the pair this {@code rider} steers chose a target of its own inside its acquire range on its last tick
+     * (the seat's R1: for a pair, "has no target" is "the cycle chose nobody"). False when it is in no running pair.
+     */
+    public boolean choseSomeone(LivingEntity rider) {
+        for (Pair q : byMount.values()) if (q.rider.getUniqueId().equals(rider.getUniqueId())) return q.chose;
+        return false;
+    }
+
+    /** A hunt target the pair may walk toward: live, in the mount's world, not hidden, and if a player, in play. */
+    private boolean huntLive(Mob mount, LivingEntity t) {
+        if (t == null || !LiveTargets.isLive(t) || !t.getWorld().equals(mount.getWorld())) return false;
+        if (adapters.targetGuard().hides(t)) return false;
+        return !(t instanceof Player pl) || pl.getGameMode() == GameMode.SURVIVAL || pl.getGameMode() == GameMode.ADVENTURE;
+    }
+
     private void widow(Mob mount, MobDefinition mountDef) {
         Keys keys = adapters.keys();
         var pdc = mount.getPersistentDataContainer();
@@ -255,6 +301,7 @@ public final class MobPouncer {
         byMount.remove(p.mount.getUniqueId(), p);
         paired.remove(p.mount.getUniqueId());
         paired.remove(p.rider.getUniqueId());
+        huntTargets.remove(p.rider.getUniqueId());   // update 7: a broken pair hunts no more; a widowed rider is a plain mob
         if (p.mount.isValid()) unroot(p.mount);
         if (p.brokenReason != null) return;   // the body ended it and said why
         // The mount ended it: dead, removed or unloaded. A dead mount's rider dismounts where it is (vanilla keeps it
@@ -338,6 +385,14 @@ public final class MobPouncer {
         boolean forced = p.forcedAim != null && (p.cycle.stage() == PounceCycle.Stage.RECOVER
                 || p.cycle.stage() == PounceCycle.Stage.HOLD);
         PounceCycle.Step s = p.cycle.tick(mount.hasAI(), d, mount.isOnGround());
+        p.chose = target != null;
+        // UPDATE 7 (R1): a fight's hunt replaces ONLY a STAND for want of anyone inside the acquire range. The cycle was
+        // told nothing about it above, so no wind-up, leap or stuck count starts from it.
+        LivingEntity hunt = huntTargets.get(rider.getUniqueId());
+        if (io.github.butterflysmp.rpg.core.mob.PounceHunt.walks(s, p.chose, mount.hasAI(), huntLive(mount, hunt))) {
+            mount.getPathfinder().moveTo(hunt.getLocation(), p.pounce.pathSpeed());
+            return true;
+        }
         switch (s) {
             case STAND -> mount.getPathfinder().stopPathfinding();
             case CLOSE_IN -> {

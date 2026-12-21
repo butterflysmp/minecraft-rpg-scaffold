@@ -148,6 +148,16 @@ public final class WaveLines {
                 fodderAlive, onParticipant);
     }
 
+    /**
+     * Update 7 (the seat's brief W4, 2026-12-21): a hunt beat that gave at least one group body a target, or found nobody
+     * eligible ({@link WaveHunt#logs}): the group bodies alive, how many were given a target, how many wanted one and
+     * found no eligible participant.
+     */
+    public static String hunt(long t, int alive, int targeted, int noneEligible) {
+        return String.format(Locale.ROOT, "FIGHT wave-hunt t=%d alive=%d targeted=%d none_eligible=%d", t, alive,
+                targeted, noneEligible);
+    }
+
     /** The probe's clause when the fight runs without waves. */
     public static String probeOff() {
         return " waves=off";

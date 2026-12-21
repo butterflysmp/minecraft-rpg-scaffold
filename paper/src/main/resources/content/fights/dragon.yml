@@ -189,11 +189,21 @@ waves:
   # The fodder mob, a vanilla entity key with NO mob file (mob_elements.yml: an Enderman is Void and has no mob file).
   # Ben, 2026-11-18: "the enderman are now the main fodder enemy". It does not count toward a group's 25% or the cap above.
   fodder_mob: enderman
+  # THE HUNT (update 7). Ben, 2026-12-21: "the wave mobs spawn too far away to agro the player when they're in the
+  # mage's storm circle"; he chose "They hunt the nearest player". Every group body (never the fodder) is given the
+  # nearest living player as its target when it spawns, and again whenever it has none, from anywhere in the arena.
+  # SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN: the re-check for a body with no target runs every this many ticks (1 or
+  # more). The distance a target is held at is NOT a key: it is spawn_radius_blocks + settings.border_radius_blocks.
+  hunt_recheck_ticks: 20
+  # Ben's, 2026-12-21: "Phages should spawn at their largest size". The stage a group member whose mob file has stages
+  # is spawned at: first or last. A member without stages ignores it.
+  stage_at_spawn: last
   # FIVE SEAT PLACEHOLDER GROUPS, 2026-12-18, small to large: Ben changes them after he has fought them. Each id is a
   # plain label of the seat's, never a name a player sees. Each member is a mob file's id (content/mobs/) or the
   # fodder_mob, and how many. The roll picks among them in THIS order (a seed reproduces).
   #   skreel  ONE Skreel with its Withered Mount (skreel.yml's mount:): the mount is spawned with it and is not a member.
-  #   phage   spawned at stage 1, the stage /rpg spawn gives a Phage with no stage (phage.yml: "default 1").
+  #   phage   spawned at its LAST stage, stage 5 (stage_at_spawn below). Ben, 2026-12-21: "Phages should spawn at their
+  #           largest size". Its split children still arrive at phage.yml's child_stage (1).
   groups:
     scouts: { enderman: 3, phage: 2 }
     bells: { knell: 2, enderman: 2 }

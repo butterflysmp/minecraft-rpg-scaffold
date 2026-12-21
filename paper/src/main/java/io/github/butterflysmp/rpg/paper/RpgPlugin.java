@@ -1099,7 +1099,8 @@ public final class RpgPlugin extends JavaPlugin {
                         io.github.butterflysmp.rpg.paper.fight.FightFixtures.FIGHT_ID)),
                 () -> this.mobs, profiles,
                 new io.github.butterflysmp.rpg.paper.fight.FightWorlds(adapters.scheduler(), getLogger()),
-                new File(getDataFolder(), "arenas").toPath());   // its revive line holds through adapters.notices()
+                new File(getDataFolder(), "arenas").toPath(),   // its revive line holds through adapters.notices()
+                pouncer);   // update 7 (the seat's R1, 2026-12-21): a fight's waves hand Skreel pairs their hunt target
         fightFixtures.bindRewardGear(this::gearDefinition);   // F11: the reward's rolled id, minted as /rpg give mints it
         // PYLONS AND THE RIFT (the seat's brief of 2026-12-03): the one book and the one channel, in memory. The store's ear
         // feeds the fight AND the channel (W3: any damage taken ends his channel, whatever dealt it).

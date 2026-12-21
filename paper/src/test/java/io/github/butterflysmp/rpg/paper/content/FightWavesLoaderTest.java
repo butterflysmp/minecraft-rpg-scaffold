@@ -241,6 +241,78 @@ class FightWavesLoaderTest {
         assertEquals(30.0, w.settings().spawnRadiusBlocks(), 0.0);
         assertEquals("enderman", w.settings().fodderMobId());
         assertEquals(new FodderSettings(60, 2, 5), w.fodder());
+        // Update 7 (2026-12-21): the two new keys, each different from the shipped one.
+        assertEquals(13, w.huntRecheckTicks());
+        assertEquals(io.github.butterflysmp.rpg.core.fight.SpawnStage.FIRST, w.stageAtSpawn());
+        assertEquals(30.0 + 48.0, w.followRangeBlocks(), 0.0, "the fixture's spawn radius plus its border");
+    }
+
+    // --- update 7 (the seat's brief W3, W5 and its ruling R2, 2026-12-21) ----------------------------------------------
+
+    /** The shipped hunt: the re-check's SEAT PLACEHOLDER, Ben's "largest size", and the held range from the file. */
+    @Test
+    void theShippedHuntAndSpawnStageLoad() {
+        FightContent.Waves w = shipped();
+        assertEquals(20, w.huntRecheckTicks(), "SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN");
+        assertEquals(io.github.butterflysmp.rpg.core.fight.SpawnStage.LAST, w.stageAtSpawn(),
+                "Ben, 2026-12-21: \"Phages should spawn at their largest size\"");
+    }
+
+    /**
+     * R2: the follow range a group body is given is DERIVED, the shipped spawn radius plus the shipped border, read from
+     * the shipped file itself, never a literal and never a key.
+     */
+    @Test
+    void theShippedFollowRangeIsTheSpawnRadiusPlusTheBorder() {
+        Map<String, FightContent> fights = loader().loadAll(SHIPPED);
+        FightContent f = fights.get("dragon");
+        assertEquals(40.0, f.waves().settings().spawnRadiusBlocks(), 0.0);
+        assertEquals(48.0, f.settings().borderRadiusBlocks(), 0.0);
+        assertEquals(88.0, f.waves().followRangeBlocks(), 0.0);
+        assertEquals(f.waves().settings().spawnRadiusBlocks() + f.settings().borderRadiusBlocks(),
+                f.waves().followRangeBlocks(), 0.0);
+    }
+
+    /** The range moves with the border: a control that it is read, not fixed at 48. */
+    @Test
+    void theFollowRangeMovesWithTheBorder() throws IOException {
+        String wider = GOOD.replace("border_radius_blocks: 48.0", "border_radius_blocks: 50.0");
+        assertNotEquals(GOOD, wider);
+        assertEquals(80.0, good(wider).followRangeBlocks(), 0.0);
+        assertEquals(42.0, good(GOOD.replace("spawn_radius_blocks: 30.0", "spawn_radius_blocks: 12.5")
+                .replace("border_radius_blocks: 48.0", "border_radius_blocks: 29.5")).followRangeBlocks(), 0.0);
+    }
+
+    @Test
+    void aBadHuntRecheckIsRefusedByName() throws IOException {
+        refusedNaming(GOOD.replace("  hunt_recheck_ticks: 13\n", ""), "'hunt_recheck_ticks:'", "missing");
+        refusedNaming(GOOD.replace("hunt_recheck_ticks: 13", "hunt_recheck_ticks: often"), "'hunt_recheck_ticks:'",
+                "'often'");
+        refusedNaming(GOOD.replace("hunt_recheck_ticks: 13", "hunt_recheck_ticks: 2.5"), "'hunt_recheck_ticks:'",
+                "'2.5'");
+        refusedNaming(GOOD.replace("hunt_recheck_ticks: 13", "hunt_recheck_ticks: 0"),
+                "waves.hunt_recheck_ticks must be 1 or more, got 0");
+        refusedNaming(GOOD.replace("hunt_recheck_ticks: 13", "hunt_recheck_ticks: -20"),
+                "waves.hunt_recheck_ticks must be 1 or more, got -20");
+        // The edge is legal.
+        lines.clear();
+        assertEquals(1, good(GOOD.replace("hunt_recheck_ticks: 13", "hunt_recheck_ticks: 1")).huntRecheckTicks(),
+                lines.toString());
+    }
+
+    @Test
+    void aBadStageAtSpawnIsRefusedByName() throws IOException {
+        refusedNaming(GOOD.replace("  stage_at_spawn: first\n", ""), "waves.stage_at_spawn must be 'first' or 'last'",
+                "missing");
+        refusedNaming(GOOD.replace("stage_at_spawn: first", "stage_at_spawn: largest"),
+                "waves.stage_at_spawn must be 'first' or 'last', got 'largest'");
+        refusedNaming(GOOD.replace("stage_at_spawn: first", "stage_at_spawn: LAST"),
+                "waves.stage_at_spawn must be 'first' or 'last', got 'LAST'");
+        refusedNaming(GOOD.replace("stage_at_spawn: first", "stage_at_spawn: 5"),
+                "waves.stage_at_spawn must be 'first' or 'last', got '5'");
+        lines.clear();
+        assertEquals(io.github.butterflysmp.rpg.core.fight.SpawnStage.LAST,
+                good(GOOD.replace("stage_at_spawn: first", "stage_at_spawn: last")).stageAtSpawn(), lines.toString());
     }
 
     // --- refusals, one per key ------------------------------------------------------------------------------------------

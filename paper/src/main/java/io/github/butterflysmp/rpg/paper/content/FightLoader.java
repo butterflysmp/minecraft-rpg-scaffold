@@ -180,11 +180,14 @@ public final class FightLoader {
         }
         return String.format(Locale.ROOT,
                 "waves from %s at GS %d: %d groups [%s] (counting/all), the next at %s left, at most %d alive, "
-                        + "%d ticks apart, within %.1f blocks; fodder %s, %d every %d ticks, at most %d alive",
+                        + "%d ticks apart, within %.1f blocks; fodder %s, %d every %d ticks, at most %d alive"
+                        // Update 7 (2026-12-21): the hunt and the spawn stage, appended.
+                        + "; hunt every %d ticks holding %.1f blocks, staged members at their %s stage",
                 waves.start().fileName(), waves.gearScore(), w.groups().size(), groups, w.nextGroupAtFractionLeft(),
                 w.maxAlive(), w.minTicksBetweenGroups(), w.spawnRadiusBlocks(), w.fodderMobId(),
                 waves.fodder().tricklePerSpawn(), waves.fodder().trickleIntervalTicks(),
-                waves.fodder().maxAliveAllFodder());
+                waves.fodder().maxAliveAllFodder(), waves.huntRecheckTicks(), waves.followRangeBlocks(),
+                waves.stageAtSpawn().fileName());
     }
 
     FightContent parse(String id, ConfigurationSection root) {
@@ -245,7 +248,8 @@ public final class FightLoader {
         double reach = positive(fx, "participant_radius_blocks");
         return new FightContent(id, settings, look, mob, refused, crystalRadius, crystalHeight, lit, reach,
                 arena(section(root, "arena"), settings), dragon(section(root, "dragon")), landingLightning,
-                revive(section(root, "revive")), waves(section(root, "waves"), section(root, "fodder")), reward(root));
+                revive(section(root, "revive")),
+                waves(section(root, "waves"), section(root, "fodder"), settings.borderRadiusBlocks()), reward(root));
     }
 
     /**
@@ -272,8 +276,13 @@ public final class FightLoader {
      * <p><b>THE GROUPS' ORDER IS THE FILE'S</b>, because the director's roll indexes the list and a seed must reproduce:
      * {@code getKeys(false)} is a {@code LinkedHashSet} over the section's {@code LinkedHashMap} (READ, {@code javap -c}
      * on {@code MemorySection}), and {@code FightLoaderTest} proves it on an order no sort produces.
+     *
+     * <p><b>UPDATE 7 (2026-12-21):</b> {@code hunt_recheck_ticks} (W3), a whole number of 1 or more; {@code stage_at_spawn}
+     * (W5), exactly {@code first} or {@code last}. Both REQUIRED, refused by name as every other key here. The follow
+     * range a group body is given is NOT a key (the seat's R2): it is derived here from {@code spawn_radius_blocks} and
+     * the border's radius ({@code borderRadiusBlocks}, {@code settings.border_radius_blocks}).
      */
-    private FightContent.Waves waves(ConfigurationSection w, ConfigurationSection f) {
+    private FightContent.Waves waves(ConfigurationSection w, ConfigurationSection f, double borderRadiusBlocks) {
         String startKey = w.getString("start");
         FightContent.WavesStart start;
         if ("first_slow_close".equals(startKey)) start = FightContent.WavesStart.FIRST_SLOW_CLOSE;
@@ -344,7 +353,18 @@ public final class FightLoader {
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("fodder: " + ex.getMessage());
         }
-        return new FightContent.Waves(start, gearScore, settings, fodder);
+        int recheck = whole(w, "hunt_recheck_ticks");
+        if (recheck < 1) {
+            throw new IllegalArgumentException("waves.hunt_recheck_ticks must be 1 or more, got " + recheck);
+        }
+        String stageKey = w.getString("stage_at_spawn");
+        io.github.butterflysmp.rpg.core.fight.SpawnStage stage = io.github.butterflysmp.rpg.core.fight.SpawnStage
+                .of(stageKey).orElseThrow(() -> new IllegalArgumentException(
+                        "waves.stage_at_spawn must be 'first' or 'last'"
+                                + (stageKey == null ? ", and it is missing" : ", got '" + stageKey + "'")));
+        double followRange = io.github.butterflysmp.rpg.core.fight.WaveHunt.followRangeBlocks(
+                settings.spawnRadiusBlocks(), borderRadiusBlocks);
+        return new FightContent.Waves(start, gearScore, settings, fodder, recheck, stage, followRange);
     }
 
     /**

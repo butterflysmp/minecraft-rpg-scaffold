@@ -61,9 +61,12 @@ class FightWavesWiringSourceTest {
     @Test
     void theWavesAreBuiltOnlyWhenTheFightAsks() throws IOException {
         String i = instance();
-        once(i, "this.waves = withWaves ? new FightWaves(adapters, fight.waves(), mobs, site, id, random) : null;");
+        // RESTATED 2026-12-21 (update 7, the seat's R1): the waves are also handed the pouncer; the older constructor
+        // passes none, and builds no waves.
+        once(i, "this.waves = withWaves ? new FightWaves(adapters, fight.waves(), mobs, site, id, random, pouncer)"
+                + " : null;");
         assertEquals(1, i.split("new FightWaves\\(", -1).length - 1, "one construction");
-        once(i, "this(adapters, fight, mobs, site, startedBy, withDragon, false, onFinished);");
+        once(i, "this(adapters, fight, mobs, site, startedBy, withDragon, false, null, onFinished);");
         once(i, "this(adapters, fight, mobs, site, startedBy, false, onFinished);");
     }
 
@@ -246,8 +249,11 @@ class FightWavesWiringSourceTest {
         assertFalse(block.contains("director."), "no director call for a mount: " + block);
         assertFalse(block.contains("fightWaveToken"), "no token on a mount: " + block);
         assertFalse(block.contains("roster.owned("), "not a tokened body: " + block);
-        assertTrue(s.contains("MobSpawner.spawn(at, o.mobId(), mobs, keys(), content.gearScore(), null, this::mark);"),
-                "the seam, at the waves' gear score, no stage, marked before the add event: " + s);
+        // RESTATED 2026-12-21 (update 7, W5; Ben: "Phages should spawn at their largest size"): the stage is no longer
+        // null but stage_at_spawn's (FightHuntWiringSourceTest pins it); the gear score and the mark are unchanged.
+        assertTrue(s.contains("MobSpawner.spawn(at, o.mobId(), mobs, keys(), content.gearScore(),\n"
+                        + "                stageAtSpawn(o.mobId()), this::mark);"),
+                "the seam, at the waves' gear score, at stage_at_spawn, marked before the add event: " + s);
         assertTrue(s.contains("WaveGround.MIN_PLAYER_DISTANCE_BLOCKS,")
                 && s.contains("(dx, dz) -> site.mageFloorAt(centre.getX() + dx, centre.getZ() + dz));"), s);
     }
@@ -375,7 +381,9 @@ class FightWavesWiringSourceTest {
         String w = waves();
         assertFalse(w.contains("setTarget("), "no bare setTarget in FightWaves");
         assertFalse(w.contains("setCancelled("), "no target event is cancelled");
-        assertEquals(1, w.split("MobTargets\\.set\\(", -1).length - 1, "one target, through the seam");
+        // RESTATED 2026-12-21 (update 7, W1; Ben: "They hunt the nearest player"): the hunt is the second targeting, and
+        // it too goes through the seam (FightHuntWiringSourceTest pins it to the non-riding arm). Still no bare setTarget.
+        assertEquals(2, w.split("MobTargets\\.set\\(", -1).length - 1, "the channel's and the hunt's, through the seam");
     }
 
     /** The probe carries the count, which lives in the roster and dies with it. */

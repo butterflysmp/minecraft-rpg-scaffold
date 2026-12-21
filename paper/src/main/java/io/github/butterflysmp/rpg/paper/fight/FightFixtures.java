@@ -3,6 +3,7 @@ package io.github.butterflysmp.rpg.paper.fight;
 import io.github.butterflysmp.rpg.core.mob.MobRegistry;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.content.FightContent;
+import io.github.butterflysmp.rpg.paper.health.MobPouncer;
 import io.github.butterflysmp.rpg.paper.profile.ProfileService;
 import io.github.butterflysmp.rpg.storage.FightReturn;
 import org.bukkit.Bukkit;
@@ -56,6 +57,8 @@ public final class FightFixtures {
     private final Supplier<MobRegistry> mobs;
     private final ProfileService profiles;
     private final FightWorlds worlds;
+    /** Update 7 (the seat's R1, 2026-12-21): handed to each fight's waves, which give Skreel pairs their hunt target. */
+    private final MobPouncer pouncer;
 
     /** Every fight running, by its id, in the order started. */
     private final Map<UUID, FightInstance> fights = new LinkedHashMap<>();
@@ -72,12 +75,13 @@ public final class FightFixtures {
     /** {@code fight} and {@code mobs} are read at each start, so a content reload is picked up by the next fight. */
     public FightFixtures(AdapterContext adapters, Supplier<Optional<FightContent>> fight, Supplier<MobRegistry> mobs,
                          ProfileService profiles, FightWorlds worlds,
-                         java.nio.file.Path arenasDir) {
+                         java.nio.file.Path arenasDir, MobPouncer pouncer) {
         this.adapters = adapters;
         this.fight = fight;
         this.mobs = mobs;
         this.profiles = profiles;
         this.worlds = worlds;
+        this.pouncer = pouncer;
         this.templates = new ArenaTemplates(arenasDir, adapters.log());
     }
 
@@ -184,7 +188,7 @@ public final class FightFixtures {
         FightContent f = content.get();
         FightSite site = new OrdinaryWorldSite(at, f);
         FightInstance started = new FightInstance(adapters, f, mobs.get(), site, caller.getName(), false, withWaves,
-                this::forget);
+                pouncer, this::forget);
         fights.put(started.id(), started);
         current = started;
         Location c = site.centre();
@@ -383,7 +387,7 @@ public final class FightFixtures {
         ArenaSite site = new ArenaSite(w, buildArena(w, f), f.arena().allDownSeconds() * 20);
         site.addEntrant(p.getUniqueId());
         FightInstance started = new FightInstance(adapters, f, mobs.get(), site, p.getName(), withDragon, withWaves,
-                this::forget);
+                pouncer, this::forget);
         ArenaFight a = new ArenaFight(started, site, w, FightWorlds.folderOf(w));
         started.reviveHook(new FightInstance.ReviveHook() {
             @Override public boolean revive(UUID down, Player by, Location at) {
