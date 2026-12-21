@@ -7515,3 +7515,23 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
   second as built); Mana Burn's tooltip; one cooldown shared by two summon copies; the recast Aspect's name. The
   full list is section C of the notes.
 - **Writers on the repo: 0. Nothing is building. No server is running.**
+
+### 2026-12-21, 11:18 (clock read). UPDATE 7 OPENS: Ben's first piece, armour tooltips' enchant name colours; builder launched
+
+- **Ben, typed:** "First piece for Update 7, I've noticed that the enchants on armor appear Yellow and Blue from the
+  first and second column in the tool tip of the item even though we changed the columns for armor to all common"
+- **A bug fix under rulings he has already given** (2026-12-19: the name's colour matches its column's dye, "Both
+  places"; 2026-12-20: armour's four columns are Common, white panes), so nothing new for him to decide: on an armour
+  piece's tooltip every enchant name is white.
+- **The seat's READ of the cause, at `origin/docs/sixth-update-notes` (`cefeafe9`):** `EnchantMenuLayout.columnPane(slot,
+  gearClass)` is the one colour table and is right for armour; `EnchantMenu` passes the held class, so the screen is
+  right. `ArmorItems.tooltip` calls the two-argument `EnchantLore.lines(state, enchants)`, which passes a null class,
+  so the tooltip is coloured as a weapon's (yellow, blue). Not executed: the builder confirms it by a red test.
+  **The seat's miss in update 6:** #635's review and the gate read the screen's panes (EN2) and never the armour
+  tooltip's colours.
+- **CI on notes PR #650 (`cefeafe9`):** `pull_request completed success | push completed success` (READ).
+- **Builder launched** (Opus, own worktree): branch `u7/a-armour-tooltip-colour` from `cefeafe9`, PR base
+  `docs/sixth-update-notes`. Brief `u7\brief-armour-tooltip-colour.md`: the fix at the cause, the no-class overload
+  deleted so a caller cannot forget again, a test that holds tooltip and screen together for every gear class, a STOP
+  if any tool, shield or weapon colour would move. The seat's tier reading: LIGHT (the builder cites the line).
+- Builders running: 1.
