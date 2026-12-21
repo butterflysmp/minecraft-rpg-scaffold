@@ -8,14 +8,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * SCORCH.YML'S COMMENT STATES WHAT THE CODE DOES (the seat's A2, 2026-11-27, after its comment had told the seat the cap
  * was "the damage of whatever applied the stacks" while the code halves it). Each number the comment names is rebuilt
  * here FROM THE CONSTANT, so a retuned constant with a stale comment is a red row, and the old false sentence cannot
- * come back. What a string cannot pin (the refresh keeping the phase and the larger cap) is DotStatusTest's.
+ * come back. What a string cannot pin (the refresh keeping the phase) is DotStatusTest's.
+ *
+ * <p>RESTATED 2026-12-20 (the burn pool, Update 6). The row {@code everyRateTheCommentNamesIsTheConstants} pinned the
+ * old rule's constants (rate, cap fraction, stacks, Smolder's cap of 80), all deleted; it is replaced by
+ * {@code theCommentStatesThePoolRule}. The pool's numbers are DATA in this file's keys now, pinned by
+ * {@code StatusLoaderTest}.
  */
 class ScorchYmlCommentTest {
 
@@ -29,25 +33,24 @@ class ScorchYmlCommentTest {
     }
 
     @Test
-    void everyRateTheCommentNamesIsTheConstants() throws IOException {
+    void theCommentStatesThePoolRule() throws IOException {
         String c = comment();
-        assertTrue(c.contains("Scorch.RATE_PER_SECOND " + Scorch.RATE_PER_SECOND), "rate");
-        assertTrue(c.contains("min(" + Math.round(Scorch.RATE_PER_SECOND * 100) + "% of the victim's MAX health"), "rate in %");
-        assertTrue(c.contains("Scorch.PERIOD_TICKS " + Scorch.PERIOD_TICKS), "period");
-        assertTrue(c.contains("every " + Scorch.PERIOD_TICKS + " ticks"), "period in words");
-        assertTrue(c.contains("Scorch.CAP_FRACTION " + Scorch.CAP_FRACTION), "cap fraction");
-        assertTrue(c.contains("Scorch.DEFAULT_DURATION_TICKS " + Scorch.DEFAULT_DURATION_TICKS), "window");
-        assertTrue(c.contains("1 per " + Math.round(Scorch.DAMAGE_PER_STACK) + " damage dealt"), "stacks");
-        assertEquals(80.0, 160 * Scorch.CAP_FRACTION, "the worked figure: Smolder's 160 caps at 80");
-        assertTrue(c.contains("Smolder's 160 caps its burn at 80"), "the worked figure, stated");
+        assertTrue(c.contains("every " + Scorch.PERIOD_TICKS + " ticks (Scorch.PERIOD_TICKS)"), "period, from the constant");
+        assertTrue(c.contains("pool / seconds remaining"), "the tick");
+        assertTrue(c.contains("the last tick pays all that is left"), "the last tick");
+        assertTrue(c.contains("AFTER Defense, crits included, not clamped"), "what the share is of");
+        assertTrue(c.contains("(30% becomes 33/36/39%)"), "Mana Burn on the input");
+        assertTrue(c.contains("the ticks do not go through Defense again"), "armour");
+        assertTrue(c.contains("Mana Burn raises that minimum, not the pool"), "the blast floor");
     }
 
-    /** The sentences A2 retired: the cap as the whole hit, and the ability deciding the duration. */
+    /** The sentences A2 retired, and (2026-12-20) the old rule's worked figure. */
     @Test
     void theRetiredSentencesAreGone() throws IOException {
         String c = comment();
         assertTrue(!c.contains("the damage of whatever applied the stacks"), "the cap is HALF the hit");
         assertTrue(!c.contains("The ability that applies it still decides for how long"), "the element's window is 120");
+        assertTrue(!c.contains("Smolder's 160 caps its burn at 80"), "the cap is gone");
     }
 
     /** Water puts out Scorch (Y1 to Y3, E1), stated in the file a content author reads, naming its classes. */

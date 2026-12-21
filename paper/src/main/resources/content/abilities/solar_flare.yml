@@ -40,8 +40,9 @@
 # its launch sound (SEAT PLACEHOLDERS). "A fireball that explodes like a firework": ROUTE B, built from particles and
 # sounds, with NO firework entity (solar_flare_burst.yml says what it draws and why not a real firework).
 #
-# SCORCH: by the element (no status step here): each burst's 250 is FIRE damage, so its burn's cap is half the hit as
-# declared, 125 for an uncrit 250 (a crit does not raise it), window 120, restarted by each hit. Ignite and the water rule
+# SCORCH: by the element (no status step here): each burst's 250 is FIRE damage, so each adds 30% of what it DEALT to
+# the mob's burn pool (the burn pool, Ben, 2026-12-20; until then a cap of half the hit, 125), window 120, set back to
+# full by each hit. Ignite and the water rule
 # apply as to every fire hit.
 #
 # WHO IT HITS (Ben: "7. Yes", hostile mobs only, no players, no summons, as Smolder): the sides table,

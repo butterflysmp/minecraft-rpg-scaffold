@@ -197,7 +197,7 @@ class RepeatingTaskIsolationTest {
         // the victim could never be scorched again and trackedVictims() counted them forever.
         // THIS ROW IS THEREFORE ABOUT THE ISOLATION ALONE, not about the release rule.
         sink.throwOnDeal = true;
-        status.apply(id, target, sink, 1, 999, UUID.randomUUID(), 100, "fire", 0);
+        status.apply(id, target, sink, 999, 0.30, 5, UUID.randomUUID(), "fire", 0, io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
         assertEquals(1, status.trackedVictims(), "precondition: the victim is scorched");
 
         target.advance(Scorch.PERIOD_TICKS);
@@ -207,7 +207,7 @@ class RepeatingTaskIsolationTest {
                         + "session and apply() refreshes a dead timer instead of starting a live one");
 
         sink.throwOnDeal = false;
-        status.apply(id, target, sink, 1, 999, UUID.randomUUID(), 100, "fire", 0);
+        status.apply(id, target, sink, 999, 0.30, 5, UUID.randomUUID(), "fire", 0, io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
         assertEquals(1, status.trackedVictims(), "and a fresh scorch can be applied");
         assertTrue(status.isScorched(id));
     }

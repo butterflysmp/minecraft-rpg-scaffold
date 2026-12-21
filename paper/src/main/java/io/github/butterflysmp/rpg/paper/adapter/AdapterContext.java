@@ -60,7 +60,7 @@ import java.util.logging.Logger;
  * hold nothing but a player and this context. Loaded once at enable, before this context, like {@code weapons}.
  *
  * <p>{@code wither} is the second instance of {@code scorch}'s store ({@link DotStatus}, at
- * {@code Wither.RATES}; WITHER-STATUS). A separate instance on purpose: Ignite reads {@code scorch} alone.
+ * {@code Wither.PERIOD_TICKS}; WITHER-STATUS). A separate instance on purpose: Ignite reads {@code scorch} alone.
  * <p>{@code safeLandings} is a status store like {@code scorch}: a leap's fall-damage mark (section 7.6), armed by
  * the dash's handle and read by the FALL arm of {@code RpgListeners.onEnvironmentalDamage}.
  *
@@ -129,7 +129,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // THE SECOND INSTANCE OF THE ONE STORE, AND IT MUST BE A SEPARATE ONE (WS1, WS2): Ignite
                 // reads scorch() only, so handing this slot the scorch instance would make every withered
                 // death explode. DotStatusTest.aWitherApplicationNeverScorches holds it.
-                new DotStatus(Wither.RATES, "wither",
+                new DotStatus(Wither.PERIOD_TICKS, "wither",
                         statusIdOf(statuses, StatusDefinition.Wither.class, "wither"),
                         dotTrace(log, mobTrace)),
                 stats, anchorDrift, craftResults, weapons, armor, accessories, stones, new SafeLandings(), mobTrace,
@@ -198,8 +198,25 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
      * The tick time is the server's ({@code Bukkit.getCurrentTick}), read on the victim's thread.
      */
     static DotTrace dotTrace(Logger log, BooleanSupplier mobTrace) {
-        return tick -> {
-            if (mobTrace.getAsBoolean()) log.info(tick.line(Bukkit.getCurrentTick()));
+        return new DotTrace() {
+            @Override public void tick(DotTick tick) {
+                if (mobTrace.getAsBoolean()) log.info(tick.line(Bukkit.getCurrentTick()));
+            }
+
+            /**
+             * THE BURN POOL'S {@code BURN add} LINE (R13, 2026-12-20). The applier is written as an online player's name
+             * (CC'S CALL: {@code Bukkit.getPlayer(UUID)} is the server's player map, a read with no world in it), else
+             * the uuid (a mob or a summon's credit), else {@code -}.
+             */
+            @Override public void add(BurnAdd add) {
+                if (!mobTrace.getAsBoolean()) return;
+                String name = null;
+                if (add.applier() != null) {
+                    org.bukkit.entity.Player p = Bukkit.getPlayer(add.applier());
+                    name = p != null ? p.getName() : add.applier().toString();
+                }
+                log.info(add.line(name, Bukkit.getCurrentTick()));
+            }
         };
     }
 

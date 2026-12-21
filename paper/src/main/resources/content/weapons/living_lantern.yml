@@ -77,12 +77,12 @@ triggers:
       - type: damage                       # BEN: 45, fire. A literal damage effect, as the other staves
         amount: 45
         element: fire
-    # FIRE'S BURN, NAMED TERM BY TERM (READ: content/elements/fire.yml `applies_status: scorch`; core Scorch): a fire hit
-    # accrues SCORCH when it lands (one stack per 2 damage dealt, a yes/no gate). The burn deals min(5% of the victim's
-    # MAX health, the cap) every Scorch.PERIOD_TICKS (20), for Scorch.DEFAULT_DURATION_TICKS (120; this ability authors
-    # no duration), and the cap is the hit's damage x Scorch.CAP_FRACTION (0.5): 45 x 0.5 = 22.5 at score 100. On a
-    # 100-max mob that is min(5.0, 22.5) = 5.0 a burn. A scorched mob that dies Ignites (Ignite.DAMAGE 6, fire, to every
-    # non-player within 4, 20 ticks later). None of it is new: the cone's 14 bought the same burn at a cap of 7.
+    # FIRE'S BURN, NAMED TERM BY TERM (READ: content/elements/fire.yml `applies_status: scorch`; the burn pool, Ben,
+    # 2026-12-20): a fire hit that lands adds 30% of what it DEALT to the victim's pool (scorch.yml `share`), and the
+    # pool pays pool / seconds left every Scorch.PERIOD_TICKS (20) over 120 ticks (scorch.yml `duration_ticks`; this
+    # ability authors no duration). At score 100 on an unarmoured mob, 45 dealt adds 13.5: 2.25 a second. A scorched mob
+    # that dies Ignites 20 ticks later: every non-player within 4 takes its unspent pool, or 10% of its max health if
+    # that is more. (Until 2026-12-20: min(5% of max, a cap of half the hit) a second, and a flat 6 blast.)
 
 # NO craft_result, as on the other staves: it would claim every vanilla lantern. The recipe claims this weapon:
 # content/recipes/living_lantern.yml. It joins NO loot pool.

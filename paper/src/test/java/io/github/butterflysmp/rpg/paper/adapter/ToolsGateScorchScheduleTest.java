@@ -21,6 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * as 4 on the boot of 95d2c76d (every shot's hit 4 later, 3133 to 3137). The row reads at R = S + 74 with A in [S, S + 1].
  * THE ROW HOLDS FOR EVERY f IN [3, 6] AT BOTH PARITIES: three burns before the read, the fourth after it, none within 3
  * ticks of it. That margin is why the read moved from BL3RA's 64, where a third burn could share the read's tick.
+ *
+ * <p><b>FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither).</b> The gate ran on the old burn, every
+ * tick {@code min(5% of max, cap)}, and its row's figure {@link #BURN} = 18 is that rule's: it is kept, computed by
+ * {@link #frozenBurn} as the gate predicted it. The burn TIMES are still the live store's (the pool kept the clock, the
+ * refresh and the phase). Under the pool the six hits would burn other amounts, so GATE-tools BL3RAR's health figure is
+ * STALE.
  */
 public class ToolsGateScorchScheduleTest {
 
@@ -35,17 +41,21 @@ public class ToolsGateScorchScheduleTest {
         FakeScorchSink mob = new FakeScorchSink(clock, 1000.0);
         ScorchStatus scorch = new ScorchStatus();
         UUID id = new UUID(7, 7);
-        double cap = 36.0 * Scorch.CAP_FRACTION;
         long first = parity + f;   // S = 0
         long[] hits = {first, first + 4, first + 8, first + 50, first + 54, first + 58};
         for (long h : hits) {
             clock.advance((int) (h - clock.now()));
-            scorch.apply(id, clock, mob, Scorch.stacksFor(36.0), cap, new UUID(1, 1), Scorch.DEFAULT_DURATION_TICKS,
-                    "fire", 0);
+            scorch.apply(id, clock, mob, 36.0, Scorch.DEFAULT_SHARE,
+                    io.github.butterflysmp.rpg.core.combat.BurnPool.ticksFor(Scorch.DEFAULT_DURATION_TICKS, Scorch.PERIOD_TICKS),
+                    new UUID(1, 1), "fire", 0, io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
         }
         clock.advance((int) (readAfter - clock.now()));
-        for (FakeScorchSink.Burn b : mob.burns) assertEquals(BURN, b.amount(), 1e-9, "each burn min(50, 18)");
         return mob.burns.stream().map(FakeScorchSink.Burn::atTick).toList();
+    }
+
+    /** FROZEN 2026-12-20 (the burn pool): the deleted tick as the gate ran it, min(5% of max, half the hit). */
+    static double frozenBurn(double maxHealth, double hit) {
+        return Math.min(0.05 * maxHealth, hit * 0.5);
     }
 
     @Test
@@ -60,7 +70,7 @@ public class ToolsGateScorchScheduleTest {
             }
         }
         assertEquals(BURNS_BEFORE_READ, burnsBeforeRead(0, 4, READ_AFTER_MOB).size());
-        assertEquals("18.000", String.format(java.util.Locale.ROOT, "%.3f", Scorch.damagePerTick(1000.0, 18.0)));
+        assertEquals("18.000", String.format(java.util.Locale.ROOT, "%.3f", frozenBurn(1000.0, 36.0)));
     }
 
     /** The control: BL3RA's read at 64 is AMBIGUOUS, a third burn at H1 + 60 = 64 when A = S and f = 4 (its read tick). */

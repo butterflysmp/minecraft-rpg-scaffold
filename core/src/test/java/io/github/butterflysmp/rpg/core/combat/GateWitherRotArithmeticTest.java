@@ -24,6 +24,20 @@ class GateWitherRotArithmeticTest {
         return MobScaling.maxHealth(ZOMBIE_BASE, false, true, 500);
     }
 
+    /**
+     * FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither): Withering as GATE-wither-rot ran it,
+     * before Ben's pool rule deleted Wither.CAP_FRACTION and Wither.RATES. A tick was min(5% of max, the cap), the cap
+     * half the strike, five ticks over 200. NOT the live rule: under the pool an 80 strike adds 32 and pays 6.4 a tick.
+     * GATE-wither-rot's WR2 and WR3 rows predict this old burn and are STALE; the gate file is frozen and not edited.
+     */
+    private static final double FROZEN_WITHER_CAP_FRACTION = 0.5;
+    private static final double FROZEN_WITHER_RATE_PER_TICK = 0.05;
+    private static final int FROZEN_WITHER_TICKS = 5;
+
+    private static double frozenWitherTick(double max, double cap) {
+        return Math.min(FROZEN_WITHER_RATE_PER_TICK * max, cap);
+    }
+
     /** FROZEN 2026-12-20: GearScore.scaledDefense as GATE-wither-rot ran it, before the Defense rework. Not the live rule. */
     private static double frozenScaledDefense(double authored, int score) {
         return authored * score / 100.0;
@@ -62,11 +76,11 @@ class GateWitherRotArithmeticTest {
         double max = zombieMax();
         double after1 = struck(max, 80);
         assertEquals(420, after1, 1e-9, "no Defense on a mob: the 80 lands whole");
-        double cap = Wither.CAP_FRACTION * 80;
+        double cap = FROZEN_WITHER_CAP_FRACTION * 80;
         assertEquals(40, cap, 1e-9);
-        double tick = Wither.RATES.damagePerTick(max, cap);
+        double tick = frozenWitherTick(max, cap);
         assertEquals(25, tick, 1e-9);
-        int ticks = Wither.RATES.damageTicksFor(Wither.DEFAULT_DURATION_TICKS);
+        int ticks = FROZEN_WITHER_TICKS;   // FROZEN 2026-12-20 (the burn pool): the gate's five
         assertEquals(5, ticks);
         assertEquals(295, after1 - ticks * tick, 1e-9);
         assertEquals(215, struck(max, 80) - ticks * tick - 80, 1e-9);
@@ -77,8 +91,8 @@ class GateWitherRotArithmeticTest {
     @Test
     void wr3_eachBodyReads380_andItsWitheringCapIs60() {
         assertEquals(380, struck(zombieMax(), 120), 1e-9);
-        assertEquals(60, Wither.CAP_FRACTION * 120, 1e-9);
-        assertEquals(25, Wither.RATES.damagePerTick(zombieMax(), 60), 1e-9, "the percent arm binds, not the cap");
+        assertEquals(60, FROZEN_WITHER_CAP_FRACTION * 120, 1e-9);   // FROZEN 2026-12-20 (the burn pool)
+        assertEquals(25, frozenWitherTick(zombieMax(), 60), 1e-9, "the percent arm binds, not the cap");
         assertEquals(40, Wither.PERIOD_TICKS, "the first tick is 40 after the strike, after the +10 read");
     }
 

@@ -82,10 +82,92 @@ public final class StatusLoader {
             case "rooted" -> new StatusDefinition.Immobilize(id, false);
             case "freeze" -> new StatusDefinition.Immobilize(id, true);
             case "soaked" -> new StatusDefinition.Soaked(id);
-            case "scorch" -> new StatusDefinition.Scorch(id);
-            case "wither" -> new StatusDefinition.Wither(id, immuneTypes(id, s));
+            case "scorch" -> new StatusDefinition.Scorch(id,
+                    share(id, s, "share", io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_SHARE),
+                    duration(id, s, io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_DURATION_TICKS,
+                            io.github.butterflysmp.rpg.core.combat.Scorch.PERIOD_TICKS),
+                    igniteRules(id, s));
+            case "wither" -> new StatusDefinition.Wither(id, immuneTypes(id, s),
+                    share(id, s, "share", io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_SHARE),
+                    duration(id, s, io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_DURATION_TICKS,
+                            io.github.butterflysmp.rpg.core.combat.Wither.PERIOD_TICKS));
             default -> throw new IllegalArgumentException("Unknown status kind: " + kind);
         };
+    }
+
+    // --- THE BURN POOL'S TUNABLES (the seat's R11, 2026-12-20; A3, the same day) ---------------------------------------
+    //
+    // A key that is absent takes the default named in core (Scorch, Wither, Ignite). A key that is present and bad is
+    // REFUSED FOR THAT KEY ALONE (the seat's A3, 2026-12-20: Ben tunes these by hand, and one typo must not switch the
+    // status off): one WARN starting "Refusing", naming the file, the key, the bad value and the default used instead;
+    // the status loads with that key's default and every other key as written. Only StatusLoaderTest feeds these arms a
+    // bad value: no shipped file carries one. A file malformed in any OTHER way (an unknown kind, a bad immune row) keeps
+    // the behaviour it had.
+
+    private void refuse(String id, String key, Object bad, Object fallback, String why) {
+        log.warning("Refusing " + id + ".yml '" + key + "': " + why + ", was " + bad + "; using the default " + fallback
+                + " instead.");
+    }
+
+    /** A YAML number at {@code key}, int or decimal; null when it is anything else (a word, a list, a section). */
+    private static Double number(ConfigurationSection s, String key) {
+        // For Ben: `raw instanceof Number n` asks "is it a number?" and, if so, names it n, in one step.
+        return s.get(key) instanceof Number n ? n.doubleValue() : null;
+    }
+
+    /** A share ({@code share}, {@code ignite.min_health_share}): a finite number above 0. */
+    private double share(String id, ConfigurationSection s, String key, double fallback) {
+        if (!s.contains(key)) return fallback;
+        Double v = number(s, key);
+        if (v == null || !(v > 0) || !Double.isFinite(v)) {
+            refuse(id, key, s.get(key), fallback, "it must be a finite number above 0");
+            return fallback;
+        }
+        return v;
+    }
+
+    /** {@code duration_ticks}: a positive whole number of the status's period, so the window pays whole ticks. */
+    private int duration(String id, ConfigurationSection s, int fallback, int periodTicks) {
+        if (!s.contains("duration_ticks")) return fallback;
+        Object raw = s.get("duration_ticks");
+        if (!(raw instanceof Integer v) || v <= 0 || v % periodTicks != 0) {
+            refuse(id, "duration_ticks", raw, fallback,
+                    "it must be a positive multiple of " + periodTicks + " (this status's period)");
+            return fallback;
+        }
+        return v;
+    }
+
+    /**
+     * {@code ignite:} -- {@code min_health_share}, {@code radius}, {@code chain_limit}; each absent or bad key its default.
+     * {@code ignite:} written as a plain value rather than a section is one refusal, and all three take their defaults.
+     */
+    private io.github.butterflysmp.rpg.core.combat.Ignite.Rules igniteRules(String id, ConfigurationSection s) {
+        io.github.butterflysmp.rpg.core.combat.Ignite.Rules d = io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS;
+        if (s.contains("ignite") && !s.isConfigurationSection("ignite")) {
+            refuse(id, "ignite", s.get("ignite"), d, "it must be a section holding min_health_share, radius, chain_limit");
+            return d;
+        }
+        double minShare = share(id, s, "ignite.min_health_share", d.minHealthShare());
+        double radius = d.radius();
+        if (s.contains("ignite.radius")) {
+            Double v = number(s, "ignite.radius");
+            if (v == null || !(v > 0) || !Double.isFinite(v)) {
+                refuse(id, "ignite.radius", s.get("ignite.radius"), d.radius(), "it must be a finite number above 0");
+            } else {
+                radius = v;
+            }
+        }
+        int chainLimit = d.chainLimit();
+        if (s.contains("ignite.chain_limit")) {
+            Object raw = s.get("ignite.chain_limit");
+            if (!(raw instanceof Integer v) || v < 0) {
+                refuse(id, "ignite.chain_limit", raw, d.chainLimit(), "it must be a whole number of 0 or more");
+            } else {
+                chainLimit = v;
+            }
+        }
+        return new io.github.butterflysmp.rpg.core.combat.Ignite.Rules(minShare, radius, chainLimit);
     }
 
     /**

@@ -2,7 +2,8 @@ display_name: "<dark_gray>Wither</dark_gray>"
 damage_symbol: "<dark_gray>✖</dark_gray>"
 
 # THE STATUS THIS ELEMENT'S DAMAGE ACCRUES (WITHER-STATUS; the seat's WS3 ruling: Wither sits on the
-# ELEMENT, as fire's scorch does). Every hit wearing element: wither that lands applies OUR wither,
-# capped at half the hit, for 200 ticks (statuses/withering.yml, core.combat.Wither). A weapon of this
+# ELEMENT, as fire's scorch does). Every hit wearing element: wither that lands adds 40% of what it
+# dealt to OUR wither's pool, paid every 40 ticks over 200 (statuses/withering.yml `share` and
+# `duration_ticks`; the burn pool, Ben, 2026-12-20; until then capped at half the hit). A weapon of this
 # element needs no `type: status` in its on_hit. The status id is "withering"; the element is "wither".
 applies_status: withering

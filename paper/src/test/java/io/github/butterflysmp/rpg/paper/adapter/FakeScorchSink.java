@@ -40,7 +40,7 @@ final class FakeScorchSink implements ScorchSink {
      */
     boolean throwOnDeal = false;
 
-    @Override public double victimMaxHealth() { return maxHealth; }
+    double victimMaxHealth() { return maxHealth; }   // no longer on the seam (2026-12-20); kept for old fixtures
 
     /** What DOTTICK reports as the victim's type. A zombie, as the gate rows' victims are. */
     String victimType = "zombie";

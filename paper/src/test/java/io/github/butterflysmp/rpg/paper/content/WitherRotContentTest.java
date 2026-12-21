@@ -183,11 +183,14 @@ class WitherRotContentTest {
         ElementRegistry elements = new ElementLoader(log).loadAll(content("elements"));
         StatusRegistry statuses = new StatusLoader(log).loadAll(content("statuses"));
         DamageOutcome survived = new DamageOutcome(70.0, 130.0);   // the strike landed 70 of 80; the mob lives
-        var withering = ElementAccrual.forHit(elements, statuses, TWO.element(), AccrualRule.ACCRUES, survived, 80);
+        var withering = ElementAccrual.forHit(elements, statuses, TWO.element(),
+                io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon(), survived);
         assertEquals("WITHER", withering.orElseThrow().kind().name(), "the shipped element applies withering");
-        assertEquals(40, withering.get().cap(), 1e-9, "capped at half the strike (core.combat.Wither CAP_FRACTION)");
+        // RESTATED 2026-12-20 (the burn pool, Update 6): "capped at half the strike", 40, became 40% of what it DEALT.
+        assertEquals(28, withering.get().added(), 1e-9, "40% of the 70 dealt (withering.yml share)");
         // The same strike authored with another element accrues no withering: the status comes from the element alone.
-        var kinetic = ElementAccrual.forHit(elements, statuses, "kinetic", AccrualRule.ACCRUES, survived, 80);
+        var kinetic = ElementAccrual.forHit(elements, statuses, "kinetic",
+                io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon(), survived);
         assertTrue(kinetic.isEmpty() || !kinetic.get().kind().name().equals("WITHER"), String.valueOf(kinetic));
     }
 }

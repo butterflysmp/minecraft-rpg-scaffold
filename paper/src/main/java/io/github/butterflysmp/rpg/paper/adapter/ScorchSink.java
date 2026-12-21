@@ -10,25 +10,18 @@ import java.util.UUID;
  * without a server -- {@link SpeedAttribute}'s role for Soaked, filled for a DoT.
  *
  * <p>Read and write are SEPARATE for the reason {@code CombatantHandle} states: you cannot hop a
- * thread and still return a value. {@link #victimMaxHealth()} is a READ, legal only on the thread that
+ * thread and still return a value. {@link #victimType()} is a READ, legal only on the thread that
  * owns the victim -- which is where the tick body already runs, because {@code RepeatingTask} fires on
  * the target's own thread. {@link #deal} is a DISPATCH and returns nothing.
  */
 public interface ScorchSink {
 
-    /**
-     * The victim's CUSTOM max health -- the pool the 5% is a percentage of.
-     *
-     * Custom, not vanilla: vanilla's max is a puppet written from the custom numbers, and a percentage
-     * of a puppet would be a percentage of a display. Returns the same figure {@code CombatantStats.max}
-     * would, and reads it fresh each tick so a mid-burn max change is honoured rather than frozen at
-     * application.
-     */
-    double victimMaxHealth();
+    // (victimMaxHealth(), the base of the 5%-of-max burn, was DELETED with that rule on 2026-12-20: the burn pool reads
+    // no health. Ignite's floor reads the dead mob's max on the death frame, from the health store, not through here.)
 
     /**
      * The victim's entity type key ({@code zombie}, {@code wither_skeleton}), for the {@code DOTTICK}
-     * line's type field. A READ, on the victim's own thread, like {@link #victimMaxHealth()}. Abstract
+     * line's type field. A READ, on the victim's own thread. Abstract
      * rather than {@code default}, so a fixture cannot compile without saying what it reports.
      */
     String victimType();

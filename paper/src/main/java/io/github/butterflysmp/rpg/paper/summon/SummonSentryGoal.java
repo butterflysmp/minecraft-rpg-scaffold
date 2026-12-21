@@ -60,7 +60,8 @@ import java.util.UUID;
  * APPLIES, the weapon's element, HitAccrual.weapon())}: 30 x the cast score / 100, the owner credited, no crit, never an
  * enchant "hit". SCORCH needs no argument: READ, {@code BukkitCombatant.applyNow} accrues the element's status through
  * {@code ElementAccrual.forHit} on the hit's element, so a FIRE weapon's summon scorches by the same route every fire hit
- * does (its numbers are the element's: {@code Scorch.CAP_FRACTION} 0.5, {@code DEFAULT_DURATION_TICKS} 120).
+ * does (its numbers are the loaded scorch status's since the burn pool, 2026-12-20: {@code share} 0.30 of what the
+ * hit dealt, over {@code duration_ticks} 120).
  *
  * <p>Server calls, each READ in paper-api by javap: {@code Entity#getNearbyEntities}, {@code LivingEntity#hasLineOfSight(Entity)}
  * (from this body's eye to the other's eye, blocks by their collision shape, fluids ignored, false beyond 128),

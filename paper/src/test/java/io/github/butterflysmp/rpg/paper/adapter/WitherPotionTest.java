@@ -23,15 +23,15 @@ class WitherPotionTest {
      */
     @Test
     void onlyALiveWitherHasItsPotionStripped() {
-        var wither = new DotStatus(Wither.RATES, "wither");
+        var wither = new DotStatus(Wither.PERIOD_TICKS, "wither");
         var clock = new FakeTickTarget();
         var strips = new AtomicInteger();
         UUID live = UUID.randomUUID();
         UUID ended = UUID.randomUUID();
         UUID never = UUID.randomUUID();
 
-        wither.apply(live, clock, new FakeScorchSink(clock, 100.0), 1, 2.0, null, 200, null);
-        wither.apply(ended, clock, new FakeScorchSink(clock, 100.0), 1, 2.0, null, 40, null);
+        wither.apply(live, clock, new FakeScorchSink(clock, 100.0), 50, 0.40, 5, null, null);
+        wither.apply(ended, clock, new FakeScorchSink(clock, 100.0), 50, 0.40, 1, null, null);
         clock.advance(80);   // `ended`'s 40-tick window is over; `live`'s 200 is not
 
         assertTrue(WitherPotion.forgetAndStrip(wither, live, strips::incrementAndGet), "a live wither");

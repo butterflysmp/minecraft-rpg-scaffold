@@ -83,12 +83,12 @@ display_name: "<red>Fire</red>"
 # damage_symbol draws must be in the pack: ElementIconsPackTest. The ▲ paragraphs above are history.
 damage_symbol: "<gold><font:rpg:icons>\uE000</font></gold>"
 
-# THE STATUS THIS ELEMENT'S DAMAGE ACCRUES. Every hit wearing element: fire buys scorch stacks in
-# proportion to what actually LANDED -- post-mitigation, so armour delays the burn rather than
-# blunting it (the operator's ruling; see Scorch and CombatantStats.damage).
+# THE STATUS THIS ELEMENT'S DAMAGE ACCRUES. Every hit wearing element: fire adds a share of what it
+# actually DEALT (after Defense, crits included) to the victim's burn pool (Ben, 2026-12-20; until then
+# it bought stacks, one per 2 damage landed).
 #
-# THE RATE IS NOT AUTHORED HERE. One stack per 2 post-mitigation damage lives in
-# Scorch.DAMAGE_PER_STACK, and the duration in Scorch.DEFAULT_DURATION_TICKS. This field names WHAT
+# THE RATE IS NOT AUTHORED HERE. The share and the window are the status's own keys, `share` and
+# `duration_ticks` in content/statuses/scorch.yml. This field names WHAT
 # accrues and nothing else: an element that could declare arbitrary effects, rates and durations is
 # a far bigger feature than either thing this slice was for, and nobody has asked for it.
 #

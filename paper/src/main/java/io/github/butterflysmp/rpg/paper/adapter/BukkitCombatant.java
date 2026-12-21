@@ -9,7 +9,6 @@ import io.github.butterflysmp.rpg.core.combat.CombatantHandle;
 import io.github.butterflysmp.rpg.core.combat.Crit;
 import io.github.butterflysmp.rpg.core.combat.CritState;
 import io.github.butterflysmp.rpg.core.combat.DefenseRule;
-import io.github.butterflysmp.rpg.core.combat.Ignite;
 import io.github.butterflysmp.rpg.core.combat.CombatantSnapshot;
 import io.github.butterflysmp.rpg.core.combat.Scorch;
 import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
@@ -456,12 +455,35 @@ public final class BukkitCombatant {
                 // the owner's either way). Nothing else reads the mark; the hit itself is unchanged.
                 boolean summonBlow = attackerSide == io.github.butterflysmp.rpg.core.mob.MobHostility.Side.SUMMON;
                 if (summonBlow) ctx.summons().blowStarted(entity.getUniqueId());
+                // R6 (the burn pool, 2026-12-20): A FIRE HIT MARKS ITS VICTIM for exactly this store call, inside which the
+                // death chain runs, so a scorched death is HELD for this hit to price (see ScorchStatus, R6). The victim's
+                // max health is read now, for the blast's floor, while it is certainly still tracked.
+                //
+                // A1 (the seat, 2026-12-20): A CORPSE IGNITES NOTHING. aliveBefore is read now, before the store call: the
+                // store's current health above 0 (its entry outlives the death until EntityRemoveEvent, at 0) AND not
+                // entity.isDead() (READ by javap on the pinned 26.3 server: CraftEntity.isDead is !Entity.isAlive, and
+                // LivingEntity.isAlive is !isRemoved && getHealth() > 0 && !dead -- so it also catches a body vanilla
+                // killed that our store still holds above 0). A hit on a body that was not alive sets no mark.
+                boolean aliveBefore = ctx.stats().tracks(entity.getUniqueId())
+                        && ctx.stats().current(entity.getUniqueId()) > 0 && !entity.isDead();
+                boolean fireBlow = ElementAccrual.accruesScorch(ctx.elements(), ctx.statuses(), element, accrual.rule());
+                double maxBefore = fireBlow && ctx.stats().tracks(entity.getUniqueId())
+                        ? ctx.stats().max(entity.getUniqueId()) : 0.0;
+                boolean marked = fireBlow && aliveBefore;
+                if (marked) ctx.scorch().fireBlowStarted(entity.getUniqueId());
                 DamageOutcome outcome;
+                ScorchStatus.Held held = null;
                 try {
                     outcome = ctx.stats().damage(entity.getUniqueId(), amount, sourceId,
                             dealerIsPlayer, crit, defense, element);
                 } finally {
-                    if (summonBlow) ctx.summons().blowEnded(entity.getUniqueId());
+                    // A2: THE MARK IS CLEARED FIRST, and each in its own finally, so a throw from one cannot leave the
+                    // other set (a leaked fire mark would make this mob's later death hold and never blast).
+                    try {
+                        if (marked) held = ctx.scorch().fireBlowEnded(entity.getUniqueId());
+                    } finally {
+                        if (summonBlow) ctx.summons().blowEnded(entity.getUniqueId());
+                    }
                 }
 
                 // STACK ACCRUAL. This is the one site where the hit's PRE-mitigation magnitude and
@@ -483,10 +505,11 @@ public final class BukkitCombatant {
                 // UPGRADE TRIGGER: the day a SECOND consumer needs a crit-free magnitude, this stops
                 // being a local convenience and a HitAmount(total, preCrit) record is owed -- the
                 // symmetric twin of DamageOutcome, two facts in as two facts come out.
-                double declaredMagnitude = amount / crit.multiplier();
-
-                ElementAccrual.forHit(ctx.elements(), ctx.statuses(), element, accrual.rule(), outcome,
-                                declaredMagnitude)
+                //
+                // SUPERSEDED 2026-12-20 (the burn pool): the cap basis above, `amount / crit.multiplier()`, is gone with the
+                // cap. What goes into the pool is share x outcome.dealt() -- after Defense, crit included, not clamped --
+                // which is Ben's "the hit's damage after Defense and including crits" exactly.
+                ElementAccrual.forHit(ctx.elements(), ctx.statuses(), element, accrual, outcome)
                         .ifPresent(accrued -> {
                             // IMMUNITY (Q-W6): a listed entity type is never accrued onto. Empty for
                             // scorch; wither's list is withering.yml's.
@@ -504,10 +527,10 @@ public final class BukkitCombatant {
                                     if (ctx.scorch().apply(entity.getUniqueId(),
                                             new EntityTaskTarget(entity, ctx.scheduler(), ctx.log()),
                                             new EntityScorchSink(entity, ctx),
-                                            accrued.stacks(), accrued.cap(), sourceId,
-                                            accrued.durationTicks(), element, accrual.depth() + 1,
-                                            // MANA BURN (F1, 2026-11-24): the hit's stamp, 0 unless a weapon carrying it made the hit
-                                            accrual.scorchStampPercent())) {
+                                            accrued.dealt(), accrued.effectiveShare(), accrued.ticks(), sourceId,
+                                            element, accrual.depth() + 1,
+                                            // MANA BURN (F1, 2026-11-24; R8 2026-12-20): the hit decides the stored percent
+                                            accrual)) {
                                         entity.setFireTicks(
                                                 Math.max(entity.getFireTicks(), accrued.durationTicks()));
                                     }
@@ -519,8 +542,8 @@ public final class BukkitCombatant {
                                     ctx.wither().apply(entity.getUniqueId(),
                                             new EntityTaskTarget(entity, ctx.scheduler(), ctx.log()),
                                             new EntityScorchSink(entity, ctx),
-                                            accrued.stacks(), accrued.cap(), sourceId,
-                                            accrued.durationTicks(), element);
+                                            accrued.dealt(), accrued.effectiveShare(), accrued.ticks(), sourceId,
+                                            element);
                                 }
                             }
                         });
@@ -545,11 +568,25 @@ public final class BukkitCombatant {
                 // KNOWN LIMITATION, which named this consumer before it existed.
                 //
                 // wasScorched: if it was already alight the listener owns this death and has
-                // already blasted. Without this the two clauses would BOTH fire and a neighbour
-                // would take 12 instead of 6.
-                if (!wasScorched
-                        && outcome.dealt() > 0 && outcome.newCurrent() <= 0
-                        && ElementAccrual.accruesScorch(ctx.elements(), ctx.statuses(), element, accrual.rule())) {
+                // already blasted (or, since R6, HELD it for the arm above). Without this the two clauses would BOTH
+                // fire and a neighbour would take two blasts.
+                //
+                // R6 (the burn pool, 2026-12-20): A FIRE HIT THAT KILLS ADDS ITS SHARE BEFORE THE BLAST IS PRICED, on both
+                // clauses, once. A scorched mob that died inside this hit's store call was captured, forgotten and HELD by
+                // RpgListeners.onEntityDeath (after its wet check), not blasted: it is blasted HERE, its unspent pool plus
+                // this hit's share, credited and deepened exactly as clause 1 would have (CC'S CALL: the killing hit moves
+                // the pool and the stored Mana Burn percent, which price the blast; it does not move the credit or the
+                // depth, which clause 1 owned before the pool). `held` is non-null only when that happened.
+                // A1: the decision is core's (Ignite.onHit), pure and tested; this only performs it.
+                io.github.butterflysmp.rpg.core.combat.Ignite.OnHit ignites = io.github.butterflysmp.rpg.core.combat.Ignite.onHit(
+                        aliveBefore, wasScorched, held != null, fireBlow, outcome.dealt(), outcome.newCurrent());
+                double killShare = ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.NONE ? 0.0
+                        : ElementAccrual.scorchAddedOnKill(ctx.elements(), ctx.statuses(), element, accrual, outcome);
+                if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.HELD) {
+                    IgniteBlasts.blast(ctx, entity, held.applier(), held.depth() + 1, held.pool() + killShare,
+                            accrual.storedStampAfter(held.stamp()), maxBefore);
+                }
+                if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.FRESH) {
                     // ATTRIBUTION HERE IS NOT AN EXCEPTION TO "THE IGNITION IS THE FIRE'S DOING,
                     // NOT THE KILLING BLOW'S". A mob that was never scorched has no lighter, so
                     // there is no competing candidate -- and in this case THE KILLING BLOW IS THE
@@ -565,10 +602,9 @@ public final class BukkitCombatant {
                             == io.github.butterflysmp.rpg.core.combat.Douse.Ignition.REFUSED) {
                         ctx.scorch().igniteRefused(entity.getUniqueId(), entity.getType().key().value(), wet.get());
                     } else {
-                        Location at = entity.getLocation();
-                        Ignite.detonate(new PaperCombatWorld(entity.getWorld(), ctx),
-                                new Vec3(at.getX(), at.getY(), at.getZ()), sourceId,
-                                entity.getUniqueId(), accrual.depth() + 1);
+                        // The pool is this hit's share alone (the mob had none); the stored percent is this hit's (R8).
+                        IgniteBlasts.blast(ctx, entity, sourceId, accrual.depth() + 1, killShare,
+                                accrual.storedStampAfter(0.0), maxBefore);
                     }
                 }
 
@@ -859,34 +895,35 @@ public final class BukkitCombatant {
                     // A SHARED VISUAL IS A COUPLING. Here the coupling is deliberate and both ends
                     // are named: this line and the suppression gate. Delete either and the burn
                     // either doubles or goes invisible.
-                    case StatusDefinition.Scorch ignored -> {
+                    case StatusDefinition.Scorch scorchDef -> {
 
-                        // Non-positive means the payload declared no damage, so there is no BASIS for
-                        // a cap. Fall back to a conservative constant, LOUDLY -- never to the 5%
-                        // figure, which would make min(x, x) and hand an undeclared applier an
-                        // uncapped percent-max-health DoT. See Scorch.UNDECLARED_CAP.
-                        double cap = sourceDamage;
-                        if (cap <= 0) {
+                        // R10 (the burn pool, 2026-12-20): the pool gains share x the declared damage. Non-positive means
+                        // the payload declared no damage, so there is no BASIS: fall back to today's figure, LOUDLY. See
+                        // Scorch.UNDECLARED_DAMAGE. No Mana Burn on this route (no weapon's hit is behind it).
+                        double basis = sourceDamage;
+                        if (basis <= 0) {
                             ctx.warnOnce("Status '" + statusId + "' was applied by a payload declaring"
-                                    + " no damage, so it has no basis for a cap; falling back to "
-                                    + Scorch.UNDECLARED_CAP + ". Give the payload a damage effect.");
-                            cap = Scorch.UNDECLARED_CAP;
+                                    + " no damage, so it has no basis for its burn; falling back to "
+                                    + Scorch.UNDECLARED_DAMAGE + ". Give the payload a damage effect.");
+                            basis = Scorch.UNDECLARED_DAMAGE;
                         }
                         // FORWARD COVER, AND THE REASON THIS ARM HAS NO CONTENT CALLERS TODAY.
                         // The content pass stripped every `type: status, status_id: scorch`, so only
                         // the dev apply command reaches this. THE SCHEMA STILL PERMITS ONE, though --
-                        // and if explicit scorch is ever authored again, ITS CAP IS THE UNHALVED
-                        // headline (caster.payloadDamage()) while accrual caps at
-                        // amount * Scorch.CAP_FRACTION. The two paths would then disagree by a
-                        // factor of two on the same weapon, with nothing watching: the invariant
-                        // that used to compare them was retired when the content pass removed its
-                        // second authoring route. Halve here too, or do not author one.
+                        // and if explicit scorch is ever authored again, ITS BASIS IS THE CAST'S HEADLINE
+                        // (caster.payloadDamage(), before Defense, with no crit) while accrual's is the hit's
+                        // dealt, after Defense. On a fire hit both would add to one pool. Do not author one.
+                        // (Until 2026-12-20 this warned that the two CAPS would disagree by a factor of two.)
                         // THE FLAME FOLLOWS THE APPLICATION (A4, Y3), as the accrual arm: a wet body is refused
                         // inside apply and gets no flame. The flame used to be set first, before the cap.
                         boolean applied = ctx.scorch().apply(entity.getUniqueId(),
                                 new EntityTaskTarget(entity, ctx.scheduler(), ctx.log()),
                                 new EntityScorchSink(entity, ctx),
-                                1, cap, applierId, durationTicks,
+                                // THE WINDOW: this route's own duration, in whole periods rounded up (CC'S CALL: the dev
+                                // command's operator-chosen duration is kept, as before the pool; content cannot reach here)
+                                basis, scorchDef.share(),
+                                io.github.butterflysmp.rpg.core.combat.BurnPool.ticksFor(durationTicks, Scorch.PERIOD_TICKS),
+                                applierId,
                                 // NO ELEMENT: a dev-applied scorch has no element behind it, so its
                                 // burn draws an unmarked number. Honest rather than tidy -- inventing
                                 // "fire" here would mark a burn nothing elemental lit.
@@ -894,30 +931,33 @@ public final class BukkitCombatant {
                                 // DEPTH 0: no blast caused a dev application, so a mob scorched this
                                 // way ignites at depth 1 -- identical to a player weapon kill, which
                                 // is the same 0 arriving through HitAccrual.weapon().
-                                0);
+                                0, HitAccrual.weapon());
                         if (applied) entity.setFireTicks(Math.max(entity.getFireTicks(), durationTicks));
                     }
 
                     // Wither (WITHER-STATUS): the explicit route, which only the dev apply command
                     // reaches -- no content authors `type: status, status_id: withering`; the bow's
                     // wither comes from its element. Immunity first (Q-W6), then the Scorch arm's
-                    // undeclared-cap fallback, SHARED rather than copied into a second constant: it
-                    // belongs to this apply path, not to a status. WS2b's rows read it (cap 2.0).
+                    // undeclared-damage fallback, SHARED rather than copied into a second constant: it
+                    // belongs to this apply path, not to a status. WS2b's rows read it (as cap 2.0, before the pool).
                     case StatusDefinition.Wither wither -> {
                         if (wither.isImmune(entity.getType().key().value())) return;
-                        double cap = sourceDamage;
-                        if (cap <= 0) {
+                        double basis = sourceDamage;   // R10, as the Scorch arm
+                        if (basis <= 0) {
                             ctx.warnOnce("Status '" + statusId + "' was applied by a payload declaring"
-                                    + " no damage, so it has no basis for a cap; falling back to "
-                                    + Scorch.UNDECLARED_CAP + ". Give the payload a damage effect.");
-                            cap = Scorch.UNDECLARED_CAP;
+                                    + " no damage, so it has no basis for its burn; falling back to "
+                                    + Scorch.UNDECLARED_DAMAGE + ". Give the payload a damage effect.");
+                            basis = Scorch.UNDECLARED_DAMAGE;
                         }
                         witherLook(durationTicks);
                         // NO ELEMENT, as the Scorch arm: nothing elemental applied a dev wither.
                         ctx.wither().apply(entity.getUniqueId(),
                                 new EntityTaskTarget(entity, ctx.scheduler(), ctx.log()),
                                 new EntityScorchSink(entity, ctx),
-                                1, cap, applierId, durationTicks, null);
+                                basis, wither.share(),
+                                io.github.butterflysmp.rpg.core.combat.BurnPool.ticksFor(durationTicks,
+                                        io.github.butterflysmp.rpg.core.combat.Wither.PERIOD_TICKS),
+                                applierId, null);
                     }
 
                     case StatusDefinition.Potion potion -> {

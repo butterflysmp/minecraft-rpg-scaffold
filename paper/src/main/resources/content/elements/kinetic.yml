@@ -14,7 +14,7 @@ display_name: "<white>Kinetic</white>"
 #   absent   a GAP. ContentValidator names it, because saveResource(path, false) never overwrites
 #            and a data folder predating the field would otherwise look like this decision.
 #
-# Same rule Scorch.UNDECLARED_CAP states for a different field: ABSENCE IS NOT A NEUTRAL VALUE.
+# Same rule Scorch.UNDECLARED_DAMAGE (UNDECLARED_CAP until 2026-12-20) states for a different field: ABSENCE IS NOT A NEUTRAL VALUE.
 #
 # WHY UNMARKED RATHER THAN MARKED. This carried "<white>◆</white>" and it was wrong: kinetic is what
 # a hit wears when it wears nothing, so a mark on it announces an element the hit does not have.

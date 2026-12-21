@@ -30,10 +30,11 @@
 #
 # SCORCH (Ben: "7. Yes it applies scorch"; the seat's A1): MET BY THE ELEMENT, with no status step here. Each pulse's
 # 160 is FIRE damage, and fire damage applies Scorch by the element (content/elements/fire.yml applies_status scorch;
-# ElementAccrual), as on every fire ability: the burn's cap is half the hit as declared (Scorch.CAP_FRACTION 0.5, so 80
-# for an uncrit 160, and a crit does not raise it: the cap is taken with the crit divided out), its window
-# Scorch.DEFAULT_DURATION_TICKS 120 (six seconds), restarted by each hit. DO NOT add `type: status, status_id: scorch`:
-# that is a second route, capped at the UNHALVED 160, and the two would apply together.
+# ElementAccrual), as on every fire ability. Since the burn pool (Ben, 2026-12-20) each pulse adds 30% of what it
+# DEALT (crits included) to the mob's pool, paid over the next six seconds, and each hit sets the six seconds back to
+# full (content/statuses/scorch.yml). (Until then: a cap of half the hit as declared, 80 for an uncrit 160.) DO NOT
+# add `type: status, status_id: scorch`: that is a second route, adding again from the payload's headline damage,
+# and the two would apply together.
 #
 # WHO IT HITS (Ben: "Every hostile. No Summons and No players for now just like the summoner weapon"): the sides table,
 # MobHostility.PvpPath.PULSE (spared), and PLAYER -> SUMMON's "no". Never the caster.

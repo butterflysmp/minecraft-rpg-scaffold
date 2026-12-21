@@ -2,6 +2,8 @@ package io.github.butterflysmp.rpg.paper.adapter;
 
 import io.github.butterflysmp.rpg.core.combat.Douse;
 import io.github.butterflysmp.rpg.core.combat.DouseLine;
+import io.github.butterflysmp.rpg.core.combat.BurnPool;
+import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.combat.Scorch;
 import io.github.butterflysmp.rpg.core.combat.Wither;
 import org.junit.jupiter.api.Test;
@@ -20,8 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * staged on the fake sink; what the server reads as wet is {@code EntityScorchSink.wetness}'s, and the death half is
  * {@code DouseTest}'s table and {@code DouseWiringTest}'s sites.
  *
- * <p>Staged at max health 400 and cap 50, so the burn is min(5% of 400 = 20, 50) = 20 and no two figures this class
- * reads are equal: the cap (50), the burn (20), the window (120) and the period (20 ticks).
+ * <p>Staged (since the burn pool, 2026-12-20) at a hit that dealt 400 at a share of 0.30: a pool of 120 over six ticks, so
+ * the burn is 20 and no two figures this class reads are equal: the pool (120), the burn (20), the ticks (6) and the
+ * period (20 ticks). Until then: max health 400 and cap 50, a burn of min(5% of 400, 50) = 20.
  */
 class ScorchDouseTest {
 
@@ -34,7 +37,8 @@ class ScorchDouseTest {
     }
 
     private boolean light(ScorchStatus s, FakeTickTarget clock, FakeScorchSink sink) {
-        return s.apply(zombie, clock, sink, 3, 50.0, him, Scorch.DEFAULT_DURATION_TICKS, "fire", 0);
+        return s.apply(zombie, clock, sink, 400, Scorch.DEFAULT_SHARE,
+                BurnPool.ticksFor(Scorch.DEFAULT_DURATION_TICKS, Scorch.PERIOD_TICKS), him, "fire", 0, HitAccrual.weapon());
     }
 
     @Test
@@ -53,12 +57,12 @@ class ScorchDouseTest {
     }
 
     @Test
-    void anApplicationThatBuysNoStacksIsNotARefusal() {
+    void anApplicationThatAddsNothingIsNotARefusal() {
         var s = scorch();
         var clock = new FakeTickTarget();
         var sink = new FakeScorchSink(clock, 400);
         sink.wet = Optional.of(Douse.Cause.RAIN);
-        assertFalse(s.apply(zombie, clock, sink, 0, 50.0, him, 120, "fire", 0));
+        assertFalse(s.apply(zombie, clock, sink, 0, 0.30, 6, him, "fire", 0, HitAccrual.weapon()));
         assertTrue(lines.isEmpty(), "nothing would have applied, so nothing is refused");
     }
 
@@ -119,11 +123,11 @@ class ScorchDouseTest {
     @Test
     void witherIsNotPutOutByWaterBecauseTheRuleIsScorchsAlone() {
         // Y6: no other status. The shared store's hook answers false; only ScorchStatus overrides it.
-        var wither = new DotStatus(Wither.RATES, "wither");
+        var wither = new DotStatus(Wither.PERIOD_TICKS, "wither");
         var clock = new FakeTickTarget();
         var sink = new FakeScorchSink(clock, 400);
         sink.wet = Optional.of(Douse.Cause.WATER);
-        assertTrue(wither.apply(zombie, clock, sink, 3, 50.0, him, 120, "decay"));
+        assertTrue(wither.apply(zombie, clock, sink, 400, Wither.DEFAULT_SHARE, 5, him, "decay"));
         clock.advance(40);
         assertTrue(sink.count() >= 1, "a wet withered body still burns");
         assertEquals(0, sink.flameClears);

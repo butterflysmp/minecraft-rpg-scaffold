@@ -34,24 +34,57 @@ package io.github.butterflysmp.rpg.core.combat;
  *              this hit applies multiplies its tick and its Ignite by, as {@code 1 + percent / 100} (F2). 0 from every
  *              factory below, so a status tick, an Ignite link and every unenchanted hit carry none; only
  *              {@link #withScorchStamp}, called by the damage arms for a primary hit by a weapon carrying the enchant
- *              ({@code BehaviourHits.scorchStamp}), sets one.
+ *              ({@code BehaviourHits.scorchStamp}), sets one. SINCE THE BURN POOL (2026-12-20): this hit's Mana Burn
+ *              boost on what it ADDS to the pool ({@code BurnPool.added}), and the percent the scorch stores for the
+ *              blast's minimum ({@link #storedStampAfter}).
+ * @param handedStampPercent THE HAND-ON (the seat's R8, 2026-12-20), in percent: a blast's hits carry the dead mob's stored
+ *              Mana Burn percent, NOT as a boost (they add no Mana Burn to anyone's pool, R7) but so that a survivor whose
+ *              scorch has none takes it, and a chain's later blasts keep the minimum's boost. 0 on every non-blast hit.
  */
-public record HitAccrual(AccrualRule rule, int depth, double scorchStampPercent) {
+public record HitAccrual(AccrualRule rule, int depth, double scorchStampPercent, double handedStampPercent) {
 
     public HitAccrual {
         if (!(scorchStampPercent >= 0) || Double.isInfinite(scorchStampPercent)) {
             throw new IllegalArgumentException("a scorch stamp is a percent of 0 or more, was " + scorchStampPercent);
         }
+        if (!(handedStampPercent >= 0) || Double.isInfinite(handedStampPercent)) {
+            throw new IllegalArgumentException("a handed stamp is a percent of 0 or more, was " + handedStampPercent);
+        }
     }
 
     /** The two-fact accrual every factory builds: no stamp. */
     public HitAccrual(AccrualRule rule, int depth) {
-        this(rule, depth, 0);
+        this(rule, depth, 0, 0);
+    }
+
+    /** The three-fact accrual: a Mana Burn stamp and nothing handed on. */
+    public HitAccrual(AccrualRule rule, int depth, double scorchStampPercent) {
+        this(rule, depth, scorchStampPercent, 0);
     }
 
     /** This accrual, stamped with Mana Burn's {@code percent} (F1). */
     public HitAccrual withScorchStamp(double percent) {
-        return new HitAccrual(rule, depth, percent);
+        return new HitAccrual(rule, depth, percent, handedStampPercent);
+    }
+
+    /** This accrual, handing on a dead mob's stored Mana Burn {@code percent} (R8). Only a blast's hits carry one. */
+    public HitAccrual withHandedStamp(double percent) {
+        return new HitAccrual(rule, depth, scorchStampPercent, percent);
+    }
+
+    /**
+     * THE STORED MANA BURN PERCENT after this hit lands on a scorch whose stored percent was {@code existing} (R8).
+     *
+     * <ul>
+     *   <li>A hit no blast caused ({@code depth == 0}): its own percent, NEWEST WINS, as before the pool. A plain fire hit
+     *       sets 0; a Mana Burn hit sets its percent.</li>
+     *   <li>A blast's hit ({@code depth > 0}): the survivor KEEPS a percent it already has, and one that has none takes
+     *       the dead mob's ({@link #handedStampPercent}).</li>
+     * </ul>
+     */
+    public double storedStampAfter(double existing) {
+        if (depth > 0) return existing > 0 ? existing : handedStampPercent;
+        return scorchStampPercent;
     }
 
     /** An ordinary hit: a weapon, an ability, a dev command. Accrues, and no blast caused it. */

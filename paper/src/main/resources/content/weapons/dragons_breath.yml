@@ -46,8 +46,12 @@ display_name: "Dragon's Breath"
 # *** SEVEN ARROWS IS SEVEN ACCRUAL EVENTS, AND A FULL MAGAZINE AT POINT BLANK IS THIRTY-FIVE.
 # *** NOTHING IN THE TREE HAS EVER DELIVERED FIRE AT THAT RATE. SO IT WAS EXECUTED, NOT REASONED.
 #
-# SevenArrowScorchTest drives the real ScorchStatus through the real clock and reads the real burns
-# off the sink. THE ANSWER IS THE OPPOSITE OF THE WORRY:
+# SINCE THE BURN POOL (Ben, 2026-12-20) EVERY ARROW ADDS: each adds 30% of what it DEALT to the
+# victim's pool, so seven arrows burn seven times one. SevenArrowScorchTest executes it. THE
+# ANALYSIS BELOW IS THE HISTORY OF THE RULE THAT POOL REPLACED, and its conclusions are reversed.
+#
+# (HISTORY) SevenArrowScorchTest drove the real ScorchStatus through the real clock and read the real
+# burns off the sink. THE ANSWER WAS THE OPPOSITE OF THE WORRY:
 #
 #   SEVEN ARROWS BURN EXACTLY AS MUCH AS ONE.
 #

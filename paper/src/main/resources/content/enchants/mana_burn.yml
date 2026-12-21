@@ -2,13 +2,15 @@
 # day: F1, F2, F3 as PLAN-enchant-columns.md section 25 proposed). Ben, verbatim: "Increases Scorch and Ignite damage by
 # 10/20/30%"; on Blaze King's Staff: "Yes, BKS can take it too".
 #
-# WHAT IT DOES: a primary hit by the weapon carrying it, at the level it has then (B2), STAMPS the scorch that hit applies
-# (core BehaviourHits.scorchStamp, carried in HitAccrual). The stamped scorch's TICK, settled as min(5% of max health,
-# cap), is multiplied by 1 + percent / 100, so it shows on every mob (5.0 becomes 5.5 / 6.0 / 6.5 on a 100-health mob),
-# and the Ignite of a mob that dies with it deals 6 x (1 + percent / 100) = 6.6 / 7.2 / 7.8. THE CAP IS NOT CHANGED (the
-# seat's ruling). When scorches meet, the cap stays the larger and THE STAMP FOLLOWS THE CREDIT, the newest applier's, so
-# an unenchanted hit on a stamped scorch clears it. A scorch applied by a status tick, a secondary or an unenchanted hit
-# carries none, and an Ignite's own blast never stamps what it scorches. Ignite cannot hurt a player.
+# WHAT IT DOES (the burn pool, Ben, 2026-12-20: "Mana Burn's +10/20/30% applies to the pool input, so 30% becomes
+# 33/36/39%, and to the blast minimum, not again to the blast"): a primary hit by the weapon carrying it, at the level it
+# has then (B2), adds 30% x (1 + percent / 100) of what it dealt to the victim's burn pool, and STAMPS the scorch with its
+# percent (core BehaviourHits.scorchStamp, carried in HitAccrual). The stamp raises the Ignite MINIMUM of a mob that dies
+# with it (10% of its max health x 1.1 / 1.2 / 1.3); the pool part of the blast is not raised again. THE STAMP FOLLOWS
+# THE CREDIT, the newest applier's, so an unenchanted hit on a stamped scorch clears it; a blast hands the dead mob's
+# stamp to a survivor that has none (the seat's R8). A scorch applied by a status tick, a secondary or an unenchanted hit
+# carries none. Ignite cannot hurt a player. (Until 2026-12-20 the stamp multiplied each settled TICK, 5.0 becoming
+# 5.5 / 6.0 / 6.5, and the flat 6 blast, 6.6 / 7.2 / 7.8.)
 #
 # ELIGIBLE: element fire AND class mage, so the unique pool of the Flint Staff, the Living Lantern and Blaze King's Staff
 # (every fire mage weapon), and of no other gear: Dragon's Breath is fire but ranger. NOT guaranteed, no weapon: it rolls

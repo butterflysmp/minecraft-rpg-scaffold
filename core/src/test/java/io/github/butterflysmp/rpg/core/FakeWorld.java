@@ -1205,6 +1205,8 @@ public final class FakeWorld implements CombatWorld {
 
         /** MANA BURN (F1, 2026-11-24): the scorch stamp, in percent, the last applyDamage's {@code HitAccrual} carried. */
         public double lastDamageStamp;
+        /** The handed-on Mana Burn percent the last hit carried (R8, 2026-12-20): only a blast's hits carry one. */
+        public double lastDamageHandedStamp;
 
         /** The last velocity a dash impulse set on this dummy, or null if never dashed. */
         public Vec3 lastImpulse;
@@ -1302,6 +1304,7 @@ public final class FakeWorld implements CombatWorld {
             lastDamageAccrual = accrual.rule();
             lastDamageDepth = accrual.depth();
             lastDamageStamp = accrual.scorchStampPercent();
+            lastDamageHandedStamp = accrual.handedStampPercent();
             damageCalls++;
         }
         @Override public void applyHeal(double a) { health += a; }

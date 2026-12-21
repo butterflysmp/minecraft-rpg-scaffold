@@ -7,6 +7,19 @@ import java.util.UUID;
 /**
  * Ignite: a scorched mob that dies explodes, a short delay later, damaging nearby mobs.
  *
+ * <h2>WHAT IS TRUE NOW: THE BLAST IS THE UNSPENT POOL (Ben, 2026-12-20)</h2>
+ *
+ * <i>"Blast damage = the dead mob's unspent pool, with a minimum of 10% of its max health. Replaces the flat 6. The
+ * blast is still fire damage: reduced by Defense, and it adds 30% of what it deals to each survivor's pool."</i> And for
+ * Mana Burn: <i>"+10/20/30% applies to what goes into the pool ... and to the blast's minimum. Do not apply it a second
+ * time to the blast itself."</i> So {@link #price}: {@code max(pool, minHealthShare x (1 + stamp / 100) x max health)}.
+ * The trigger, the one-second fuse, who it can hit and the wet rule are unchanged. The minimum's share, the radius and
+ * the chain limit are CONTENT ({@code scorch.yml}'s {@code ignite:} section, read into {@link Rules}); the constants
+ * below are only what an absent key means, and {@link #detonate} reads the {@link Rules} it is handed, never them.
+ *
+ * <p><b>DELETED 2026-12-20:</b> {@code DAMAGE}, the flat 6.0 every blast dealt, and its Mana Burn multiple
+ * (6.6 / 7.2 / 7.8). Everything below about "the numbers" is the HISTORY of the flat blast.
+ *
  * <b>THE TRIGGER IS THE OPERATOR'S RULING, 2026-09-09: ANY MOB THAT DIES WHILE SCORCHED IGNITES.</b>
  * Binary -- no stack count, no threshold -- and <b>the killing blow need not be a Scorched attack</b>,
  * so a scorched mob that drowns, falls, or is killed by anything at all still ignites. See
@@ -62,7 +75,7 @@ import java.util.UUID;
  * They began as defensible STARTING values chosen from content that already ships, on the argument
  * that nobody can tune what does not exist. <b>{@code GATE-ignite.md} was named as the authority that
  * would rule them, it ran green, and no tuning was requested -- so all four are ADOPTED:</b>
- * {@link #RADIUS} 4.0, {@link #DAMAGE} 6.0, {@link #DELAY_TICKS} 20, {@link #MAX_CHAIN_DEPTH} 4.
+ * {@link #RADIUS} 4.0, {@code DAMAGE} 6.0 (deleted 2026-12-20), {@link #DELAY_TICKS} 20, {@link #MAX_CHAIN_DEPTH} 4.
  *
  * <p><b>THE LABEL MATTERS MORE THAN IT LOOKS, WHICH IS WHY IT IS MOVED RATHER THAN LEFT.</b> A value
  * still marked provisional is <b>a value nobody owns</b>: the next person to read
@@ -149,7 +162,7 @@ public final class Ignite {
      * is bounded only by the mob population -- and see {@link #DELAY_TICKS} for why that is far
      * longer in seconds than the link count suggests.
      */
-    public static final int MAX_CHAIN_DEPTH = 4;
+    public static final int MAX_CHAIN_DEPTH = 4;   // since 2026-12-20 the DEFAULT, when scorch.yml gives no ignite.chain_limit
 
     /**
      * Blast radius, in blocks.
@@ -161,22 +174,93 @@ public final class Ignite {
      * {@code emberblade} (deleted 2026-11) is 3.0. Reusing the prevailing number means a player who has felt a grenade
      * has already felt this.
      */
-    public static final double RADIUS = 4.0;
+    public static final double RADIUS = 4.0;   // since 2026-12-20 the DEFAULT, when scorch.yml gives no ignite.radius
 
     /**
-     * Blast damage, dealt once to each mob in radius.
+     * The blast's minimum, as a share of the DEAD mob's max health, when {@code scorch.yml} gives no
+     * {@code ignite.min_health_share}: 0.10. Ben, 2026-12-20: <i>"with a minimum of 10% of its max health"</i>.
      *
-     * <p><b>ADOPTED 2026-09-10 on the gate, AND STILL THE ONE TO HOLD LOOSEST -- BUT IT WAS NEVER AN ARBITRARY STARTING POINT.
-     * IT WAS CHOSEN TO SIT BELOW A FULL-HEALTH VANILLA MOB'S 20.</b> That is what makes a cascade
-     * something you SET UP rather than something that happens to you: the blast alone does not kill
-     * a healthy zombie, so a chain only propagates through a pack something has already softened.
-     *
-     * <p><b>So raising this past 20 changes the mechanism's CHARACTER, not just its number</b> --
-     * every blast becomes lethal to a full-health mob, and a single ignition clears a pack unaided.
-     * If it is ever raised that far, the propagation argument above has to be re-made rather than
-     * inherited. 6.0 is {@code solar_grenade} (deleted 2026-12-20)'s burst damage.
+     * <p>HISTORY, the flat {@code DAMAGE} 6.0 this replaced: <i>"ADOPTED 2026-09-10 on the gate ... CHOSEN TO SIT BELOW A
+     * FULL-HEALTH VANILLA MOB'S 20. That is what makes a cascade something you SET UP rather than something that happens
+     * to you ... raising this past 20 changes the mechanism's CHARACTER, not just its number."</i> The pool blast is
+     * NOT bounded that way: a mob that died with a large unspent pool (an overkill, R6) can blast for more than a
+     * full-health mob has. That is Ben's rule as written; the argument above is the record of what it replaced.
      */
-    public static final double DAMAGE = 6.0;
+    public static final double DEFAULT_MIN_HEALTH_SHARE = 0.10;
+
+    /**
+     * IGNITE'S THREE TUNABLES (the seat's R11, 2026-12-20), as {@code scorch.yml}'s {@code ignite:} section authors them
+     * and {@code StatusLoader} reads them. Published with the status registry, so nothing reads a static at blast time.
+     *
+     * <p>For Ben: a "record" is a small class that only holds values; this one holds three.
+     *
+     * @param minHealthShare the blast's minimum, as a share of the dead mob's max health (0.10)
+     * @param radius         blocks from the corpse a mob can be and still take the blast (4.0)
+     * @param chainLimit     the depth at which a blast stops propagating: the link at this depth still damages, and
+     *                       scorches nobody (4)
+     */
+    public record Rules(double minHealthShare, double radius, int chainLimit) {
+
+        /** The shipped values, and what each absent key means. */
+        public static final Rules DEFAULTS = new Rules(DEFAULT_MIN_HEALTH_SHARE, RADIUS, MAX_CHAIN_DEPTH);
+    }
+
+    /**
+     * A blast as priced, the three figures the {@code IGNITE} trace line reports (R13).
+     *
+     * @param pool   the dead mob's unspent pool, the killing hit's share included (R6)
+     * @param floor  {@code minHealthShare x (1 + stamp / 100) x max health}
+     * @param damage what every mob in the radius is offered: the larger of the two, before its own Defense
+     */
+    public record Price(double pool, double floor, double damage) {}
+
+    /**
+     * WHAT THE BLAST OFFERS (R7): {@code max(pool, minHealthShare x (1 + stampPercent / 100) x maxHealth)}. Mana Burn's
+     * {@code stampPercent} boosts the FLOOR only: the pool already carries it, from every hit that added to it, so it is
+     * not multiplied onto the pool part again (Ben: "Do not apply it a second time to the blast itself").
+     *
+     * @param maxHealth the DEAD mob's max health, read on the death frame before anything forgets it
+     */
+    public static Price price(double pool, double minHealthShare, double stampPercent, double maxHealth) {
+        double floor = minHealthShare * (1 + stampPercent / 100.0) * maxHealth;
+        return new Price(pool, floor, Math.max(pool, floor));
+    }
+
+    /**
+     * What a hit ignites, as the hit's own adapter decides it after the store call (R6; the seat's A1, 2026-12-20).
+     * For Ben: an "enum" is a fixed list of named values, here three.
+     */
+    public enum OnHit {
+        /** Nothing: not a fire hit, not a kill, a body already dead, or a death the listener owned. */
+        NONE,
+        /** The scorched mob died inside this hit: blast its HELD unspent pool plus this hit's share. */
+        HELD,
+        /** An unscorched mob this fire hit killed: blast this hit's share alone (the floor will usually win). */
+        FRESH
+    }
+
+    /**
+     * ONE DEATH, ONE BLAST. {@code aliveBefore} is read BEFORE the store call: a fire hit on a corpse (a body that died
+     * earlier this tick, whose health entry lives until its removal) reads {@code dealt > 0, newCurrent 0} like a kill,
+     * and without this would price a second blast at the floor.
+     */
+    public static OnHit onHit(boolean aliveBefore, boolean wasScorched, boolean heldPresent, boolean fireBlow,
+                              double dealt, double newCurrent) {
+        if (!aliveBefore || !fireBlow) return OnHit.NONE;
+        if (heldPresent) return OnHit.HELD;
+        if (!wasScorched && dealt > 0 && newCurrent <= 0) return OnHit.FRESH;
+        return OnHit.NONE;
+    }
+
+    /**
+     * The {@code IGNITE} trace line (R13), at server tick {@code tick}:
+     * {@code IGNITE victim=<type> pool=<%.3f> floor=<%.3f> damage=<%.3f> depth=<n> tick=<n>}. Locale.ROOT, so the
+     * decimal point is a point on every machine.
+     */
+    public static String traceLine(String victimType, Price price, int depth, long tick) {
+        return String.format(java.util.Locale.ROOT, "IGNITE victim=%s pool=%.3f floor=%.3f damage=%.3f depth=%d tick=%d",
+                victimType, price.pool(), price.floor(), price.damage(), depth, tick);
+    }
 
     /**
      * The visual played at the blast.
@@ -252,28 +336,24 @@ public final class Ignite {
      *                  otherwise the depth of the blast that scorched or killed this mob, plus one.
      *                  At {@link #MAX_CHAIN_DEPTH} the blast still fires and still damages -- it
      *                  simply carries {@link HitAccrual#terminal()} and propagates nothing.
-     */
-    public static void detonate(CombatWorld world, Vec3 at, UUID applierId, UUID victimId, int depth) {
-        detonate(world, at, applierId, victimId, depth, 0.0);
-    }
-
-    /**
-     * MANA BURN (F2, the seat's ruling of 2026-11-24 on PR F): as above, and every bystander takes {@link #DAMAGE} times
-     * {@code 1 + stampPercent / 100}, the stamp of the scorch the corpse died with (read on the death frame, beside the
-     * applier and the depth). 6 becomes 6.6 / 7.2 / 7.8 at levels I / II / III. The blast's own hits carry NO stamp (their
-     * accrual is {@code chained} or {@code terminal}), so a scorch an Ignite applies is plain. Players are still skipped.
+     * @param damage    what every mob in the radius is offered, already priced on the death frame ({@link #price}).
+     *                  The blast's own hits carry NO Mana Burn boost (R7), so the pool a survivor gains from it is
+     *                  plain {@code share x what it dealt}.
+     * @param handedStampPercent the dead mob's stored Mana Burn percent, HANDED ON to a survivor whose scorch has none
+     *                  (R8), through {@link HitAccrual#withHandedStamp}. Never a boost.
+     * @param rules     the radius and the chain limit, read from the loaded {@code scorch.yml}
      */
     public static void detonate(CombatWorld world, Vec3 at, UUID applierId, UUID victimId, int depth,
-                                double stampPercent) {
-        double damage = DAMAGE * (1 + stampPercent / 100.0);
-        // The whole limit, in one expression. >= rather than > because depth is 1-based: the FOURTH
-        // explosion is the terminal one, so depth 4 must already be inert.
-        HitAccrual accrual = depth >= MAX_CHAIN_DEPTH
+                                double damage, double handedStampPercent, Rules rules) {
+        double radius = rules.radius();
+        // The whole limit, in one expression. >= rather than > because depth is 1-based: at the shipped limit of 4 the
+        // FOURTH explosion is the terminal one, so depth 4 must already be inert.
+        HitAccrual accrual = depth >= rules.chainLimit()
                 ? HitAccrual.terminal()
-                : HitAccrual.chained(depth);
+                : HitAccrual.chained(depth).withHandedStamp(handedStampPercent);
         world.schedule(at, DELAY_TICKS, () -> {
             world.present(at, VISUAL_ID);
-            for (Combatant c : world.combatantsNear(at, RADIUS)) {
+            for (Combatant c : world.combatantsNear(at, radius)) {
                 // The corpse, and the exclusion is here for a PLAYER-VISIBLE reason rather than as a
                 // shrug. A dying mob stays a LivingEntity while its death animation plays, so it can
                 // still be found here and can still be tracked. A tracked corpse taking the blast
@@ -300,12 +380,10 @@ public final class Ignite {
                         io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
                         world.allegiance().allied(applierId, c.id()),   // A2: the applier is the attacker
                         io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.IGNITE_SPLASH)) continue;
-                // DefenseRule.APPLIES, deliberately, and NOT the burn's BYPASSED. The burn's
-                // exemption exists because it is a percent-of-max effect on a clock -- armour
-                // blunting it would mean armour reducing a fraction of your own health. A blast is
-                // a flat number dealt once, like every other discrete hit, so it goes through
-                // Defense like every other discrete hit. See Scorch's armour section, which names
-                // this as the BOUNDARY of that rule rather than an exception to it.
+                // DefenseRule.APPLIES, deliberately, and NOT the burn's BYPASSED (Ben, 2026-12-20: "The blast is still
+                // fire damage: reduced by Defense"). The burn's ticks bypass because Defense was already counted at the
+                // hit that filled the pool; the blast is a new hit on a new body, and its Defense has counted nothing.
+                // (HISTORY: the bypass was first argued from the percent-of-max burn, deleted 2026-12-20.)
                 //
                 // THE BLAST RECRUITS -- it scorches its survivors -- UNTIL THE LAST LINK, which
                 // passes terminal() and recruits nobody. See the class javadoc: this REVERSED an

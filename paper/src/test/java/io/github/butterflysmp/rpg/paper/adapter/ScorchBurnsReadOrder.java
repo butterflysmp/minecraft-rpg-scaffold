@@ -21,6 +21,12 @@ import java.util.UUID;
  * walk it from 0), so the burn, booked 20 ticks earlier, runs before the refresh booked this tick. So here: the first
  * hit is applied at fake 0 (its burn at exactly 20); each later hit at offset {@code h} is applied after every burn due
  * at or before {@code h}. A refresh uses no clock, so only that order matters.
+ *
+ * <p><b>FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither).</b> The gates that read this (Smolder,
+ * the second ultimates) ran on the OLD burn: every tick {@code min(5% of max, cap)}, constant across refreshes. Ben's
+ * pool replaced it, so the TIMES still come from the real store (the clock, the refresh and the order are unchanged by
+ * the pool) and the AMOUNT is the old rule's, computed here as those gates predicted it. Not the live rule: the live
+ * burn's amounts are {@code ScorchStatusTest}'s. The gates' burn-size rows are STALE.
  */
 final class ScorchBurnsReadOrder {
 
@@ -35,14 +41,27 @@ final class ScorchBurnsReadOrder {
         var sink = new FakeScorchSink(clock, maxHealth);
         UUID id = UUID.randomUUID();
         UUID applier = UUID.randomUUID();
-        scorch.apply(id, clock, sink, 80, cap, applier, Scorch.DEFAULT_DURATION_TICKS, "fire", 0);
+        hit(scorch, id, clock, sink, applier);
         for (int i = 1; i < hitOffsets.length; i++) {
             clock.advance((int) (hitOffsets[i] - clock.now()));   // every burn due AT OR BEFORE this hit's tick
-            scorch.apply(id, clock, sink, 80, cap, applier, Scorch.DEFAULT_DURATION_TICKS, "fire", 0);
+            hit(scorch, id, clock, sink, applier);
         }
         clock.advance(1000);
         List<Long> offsets = new ArrayList<>();
         for (var b : sink.burns) offsets.add(b.atTick());
-        return new Burns(offsets, sink.burns.isEmpty() ? 0 : sink.burns.get(0).amount(), sink.totalDealt());
+        double each = offsets.isEmpty() ? 0 : frozenTick(maxHealth, cap);
+        return new Burns(offsets, each, each * offsets.size());
+    }
+
+    /** FROZEN 2026-12-20 (the burn pool): the deleted tick, min(5% of max, cap), as the gates ran it. */
+    static double frozenTick(double maxHealth, double cap) {
+        return Math.min(0.05 * maxHealth, cap);
+    }
+
+    /** A hit on the live store, for its clock only: the pool's size is not read here. */
+    private static void hit(ScorchStatus scorch, UUID id, FakeTickTarget clock, FakeScorchSink sink, UUID applier) {
+        scorch.apply(id, clock, sink, 80, Scorch.DEFAULT_SHARE,
+                io.github.butterflysmp.rpg.core.combat.BurnPool.ticksFor(Scorch.DEFAULT_DURATION_TICKS, Scorch.PERIOD_TICKS),
+                applier, "fire", 0, io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
     }
 }

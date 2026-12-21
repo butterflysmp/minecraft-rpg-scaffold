@@ -20,8 +20,16 @@ public sealed interface StatusDefinition
     record Fire(String id) implements StatusDefinition {}
 
     /**
-     * A stacking damage-over-time on an OWNED 20-tick clock: {@code min(5% of max health, the cap)}
-     * per second, capped by the damage of whatever applied it, credited to the most recent applier.
+     * A BURN POOL on an OWNED 20-tick clock (Ben, 2026-12-20): each fire hit adds {@code share} of its damage after
+     * Defense to the pool and sets the window back to {@code durationTicks}; each tick pays {@code pool / ticks left};
+     * credited to the most recent applier. {@code ignite} is the blast's minimum share, radius and chain limit.
+     *
+     * <p>THE SEVEN TUNABLES (the seat's R11): this record carries five of them and {@link Wither} the other two, read by
+     * {@code StatusLoader} from {@code scorch.yml} and published with the status registry, so a hit reads the loaded
+     * status and never a static constant. An absent key takes {@code core.combat.Scorch}'s or {@code Ignite}'s default.
+     *
+     * <p>HISTORY: until 2026-12-20 this was {@code min(5% of max health, the cap)} per second, capped by half the damage
+     * of whatever applied it.
      *
      * <p><b>A separate kind from {@link Fire}, not a replacement for it.</b> {@code Fire} means "make
      * this thing burn, vanilla-rated" and is still the right answer for anything that wants only the
@@ -34,13 +42,23 @@ public sealed interface StatusDefinition
      * <p>The mechanic is {@code ScorchStatus}; the arithmetic is {@code core.combat.Scorch}. Duration
      * comes from the ability, as every other status's does.
      */
-    record Scorch(String id) implements StatusDefinition {}
+    record Scorch(String id, double share, int durationTicks,
+                  io.github.butterflysmp.rpg.core.combat.Ignite.Rules ignite) implements StatusDefinition {
+
+        /** Scorch on the shipped defaults: what a {@code scorch.yml} with no tunable keys loads as. */
+        public Scorch(String id) {
+            this(id, io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_SHARE,
+                    io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_DURATION_TICKS,
+                    io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS);
+        }
+    }
 
     /**
-     * OUR wither: a damage-over-time on an owned 40-tick clock, shaped like {@link Scorch} and run by
-     * the same store, created a second time ({@code AdapterContext.wither()}). {@code min(5% of max,
-     * the cap)} per tick, the cap half the applying hit, 200 ticks, a re-hit resets the window, credit to
-     * the most recent applier, armour bypassed. The numbers are {@code core.combat.Wither}'s.
+     * OUR wither: a BURN POOL on an owned 40-tick clock, the same rule as {@link Scorch} and run by the same store,
+     * created a second time ({@code AdapterContext.wither()}): a hit adds {@code share} (0.40) of its damage after
+     * Defense, a tick pays {@code pool / ticks left}, a re-hit adds and resets the window ({@code durationTicks}, 200),
+     * credit to the most recent applier, armour bypassed by the ticks. Mana Burn never touches it. No blast.
+     * (HISTORY: until 2026-12-20, {@code min(5% of max, the cap)} per tick, the cap half the applying hit.)
      *
      * <p><b>A NEW KIND, NOT A PARAMETERISED SCORCH (the seat's WS1 ruling), and the sealed type is why.</b>
      * Every exhaustive switch over this interface -- accrual, the boot validator, {@code applyStatus} --
@@ -55,10 +73,16 @@ public sealed interface StatusDefinition
      * is per type, which is why a type key is right here and not the per-entity trap
      * {@code MobDefinition} warns about.
      */
-    record Wither(String id, java.util.Set<String> immune) implements StatusDefinition {
+    record Wither(String id, java.util.Set<String> immune, double share, int durationTicks) implements StatusDefinition {
 
         public Wither {
             immune = java.util.Set.copyOf(immune);
+        }
+
+        /** Wither on the shipped defaults: what a {@code withering.yml} with no tunable keys loads as. */
+        public Wither(String id, java.util.Set<String> immune) {
+            this(id, immune, io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_SHARE,
+                    io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_DURATION_TICKS);
         }
 
         /** True when an entity of type {@code typeKey} (e.g. {@code wither_skeleton}) is immune. */
