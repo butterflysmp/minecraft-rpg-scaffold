@@ -7477,3 +7477,41 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
   items, which EN1 and EN2 also read. #631 and #632 are the seat's own docs and rules. No defect.
 - **Ben was given patch notes in his own layout** (General Changes, Unbreakable Gear, Enchanting, Artifacts, Fire
   Mage, Scorch Ignite and Wither, Bug Fixes).
+
+### 2026-12-21, 11:00 (clock read). UPDATE 6 IS MERGED: master `d29350c1`, 19 squashes; notes PR #650; bundle built (jar AND pack changed)
+
+- **The bodies:** both helpers reported (their word: 19 drafts, ASCII, LF). The seat READ all 19 and checked a sample
+  against the code at each head (every test class named in ten of them exists at its head; `purify.yml`'s numbers;
+  `CURRENT_STEP = 2`; `ownsChunk` in `PaperScheduler`; #631's 146 lines). No wording changed. Stale PR text the
+  helpers corrected to the state at each head: #635's pool before #639, #634's held weapons before #639, every
+  "nothing was booted".
+- **The chain (EXECUTED, `CARRY_CI=1 bash merge6/chain.sh`, 10:34:08 to "STOP: chain complete" 10:51:58, exit 0):**
+  19 squashes in the table's order, 0 other STOP lines, 0 CI re-runs. CI carried for 17 under Ben's rule of
+  2026-12-17; #631 on its own green checks; #637 awaited on its rebased head (its original head carried a cancelled
+  run). `scripts/check-absorbed.sh` itself gave all 19 verdicts (no piped copy), each posted with its control line.
+- **READ from the wire after the chain:** master `d29350c1183332fc8082484dec5cd3d618859c4a`, tree
+  `7eec7207f9a6869e86044a3d64ab36fdfca89626` EQUAL to the required final tree; 19 commits on `a2189441`, 0 merges,
+  the 19 subjects EQUAL to `subjects.txt`; master's push run `completed success`.
+- **THE SEAT'S OWN SLIPS, each caught by its own output before anything was acted on:** the first count of the
+  absorbed verdicts read 0 of 19 (a pattern and an awk split that could not match); recounted with a control: 19
+  `control: PASS`, 19 `ABSORBED`, 0 other verdicts. And filling the notes' gaps, a first `perl` ran without its two
+  input files and wrote EMPTY clean-up and bundle paragraphs; the line count (146, not 156) showed it, and the
+  paragraphs were put in before the file was appended anywhere.
+- **Clean-up:** #564 pointed at `master` FIRST (read back OPEN); the 19 PRs each read MERGED, none stacked on (check
+  with a control, own command); 19 branches deleted on origin in one push (wire 23 heads before, 4 after; 0 PRs
+  closed unmerged). 17 clean helper worktrees removed; 24 local branches deleted, each commit recorded first in
+  `merge6\local-branches-deleted.txt`.
+- **The live bundle (EXECUTED, `./scripts/live-bundle.sh`, exit 0, 10:54:06 to 10:56:35) on `d29350c1`:** plugin jar
+  SHA-256 `8cdcbde4...` (4531171 bytes), CHANGED. **Pack sha1 `66ad5c7350423898a116248d98333e78a4ff758a` (32864
+  bytes), CHANGED** from `382ea14f`. `custom.jar` and PacketEvents byte-identical. `SERVER-SETTINGS.txt` differs in
+  the build id and `resource-pack-sha1` (READ, `diff`).
+- **Notes PR #650** (`docs/sixth-update-notes` `cefeafe9` on master, LIGHT, docs only): 156 lines appended to
+  `GATE-sixth-update.md`, first 128202 bytes identical (`cmp`); `GateSixthUpdateCommandTest` (10) and
+  `GateSixthUpdateNumbersTest` (29) EXECUTED against it, 0 failures. It is the next base.
+- **The seat's three PRs re-homed onto it, each commit unchanged** (range-diff all `=`, diffs identical but for line
+  numbers, wire EQUAL): `docs/seat-handoff` `ef07aee2` to `f171cfbb` (262 commits), `docs/merge-ci-carried` to
+  `4bb57bfa`, `docs/seat-helpers` to `ec0187c6`. Open PRs now: #650 on master, #564 on #650, #566, #567.
+- **OPEN FOR BEN, unanswered (each ships as built):** the Ignite chain ending before four links; trail overlap (20 a
+  second as built); Mana Burn's tooltip; one cooldown shared by two summon copies; the recast Aspect's name. The
+  full list is section C of the notes.
+- **Writers on the repo: 0. Nothing is building. No server is running.**
