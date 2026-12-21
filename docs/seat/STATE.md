@@ -7146,3 +7146,19 @@ is being built: update 6's contents are Ben's to name.
   Opus as the rule book says. Its work was read and reviewed as usual; the cost may have been higher. This launch
   names `opus`.
 - **Writers now: one.**
+
+### 2026-12-20, 21:30 (clock read). THE BURN-POOL BUILDER WAS CUT OFF BY A LOGIN TIMEOUT; BEN LOGGED IN AGAIN; THE BUILDER IS RESUMED IN ITS OWN WORKTREE
+
+- **What happened:** the builder ended with "Login reached its time limit" (an authentication error, not a STOP and
+  not a finding). Ben ran `/login` ("Login successful").
+- **READ by the seat before resuming:** wire: `u6/n-tidy` = `02aaedf8`, no `u6/o-*` branch (nothing pushed). The
+  builder's worktree `agent-abf368e2d4d85251e` is on `u6/o-burn-pool` at `02aaedf8` with 31 changed or new files,
+  nothing committed: new `BurnPool.java`, `BurnPoolTest.java`, `StoredStampTest.java`, `BurnAdd.java`,
+  `IgniteBlasts.java`; staged deletions of `DotRates.java`, `ScorchTest.java`, `WitherTest.java`,
+  `ManaBurnIgniteTest.java`; edits in `Scorch`, `Wither`, `Ignite`, `HitAccrual`, `CombatantStats`, the paper
+  adapters, `StatusLoader`, `RpgListeners` and both status files. Its last line was "Now RpgListeners.onEntityDeath."
+- **Resumed with its context** (one message): re-read what was in flight, check no scripted edit landed in part,
+  confirm the four deletions and what covers the deleted tests, then continue from the unchanged brief.
+- **Note for the read of its PR:** `CombatantStats.java` is edited (the brief did not name it; R6's mechanism may be
+  why). Read that change first.
+- **Writers now: one.**
