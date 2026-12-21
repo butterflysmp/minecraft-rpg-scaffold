@@ -7610,3 +7610,16 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
 **The seat's rulings:** listed per cell (a class-wide `mage.yml` only if the loader expects it: the builder STOPs first); the ability's own `element: fire` is read and reported, never changed; a saved build holding the removed placeholder must fall to the slot's default by the EXISTING rule, or the builder STOPs (stop 7).
 
 **Not launched:** two builders are running (`u7/b-fight-waves`, `u7/c-fight-immune`), the limit. Mid file `u7\mid-shatter-step-all-mages.md`; it is assembled on the line's tip when a builder slot frees.
+
+### 2026-12-21, 12:04 (clock read). THE WAVES BUILDER STOPPED ON THE SKREEL; THE SEAT RULED AND RESUMED IT
+
+**The builder's STOP (its word, brief section 10 rule 2; nothing built, nothing pushed):** W1 told it to give the hunt target to "whichever of the rider and the mount steers". A paired Skreel may hold no vanilla target by design (R8: `blocksTarget` cancels every target event), the pounce cycle never reads `getTarget()`, and with nobody inside `acquire_range` (32) the cycle answers STAND and stops the mount's path every tick. So a vanilla target would do nothing, and a wave Skreel spawned far away stands still. **The seat's brief was wrong on this mob.**
+
+**The seat's READ from `origin/master` before ruling:** `MobPouncer.step`'s STAND arm calls `stopPathfinding()`; `choose` bounds by `pounce.acquireRange()`; `RpgListeners.onPairTargeted` cancels through `blocksTarget`; `skreel.yml` `acquire_range: 32`, `path_speed: 1.6`; `dragon.yml` `border_radius_blocks: 48.0`, `spawn_radius_blocks: 40.0`. The builder's reading held on each.
+
+**The seat's rulings (mechanism; sent to the builder, which resumed in its worktree):**
+- R1: the pair keeps an in-memory hunt target on the pouncer's own pair state (no PDC, nothing saved). Only when the cycle answers STAND does the mount walk toward it at the file's `path_speed`; the cycle is told nothing, so no leap starts from a hunt. A pair outside a fight is unchanged, pinned by a test.
+- R2: group bodies' follow range is derived from content, spawn radius + border radius (88 as shipped). No new literal, no new key. Never the fodder.
+- R3: nearest is straight-line 3D, tie as `ChannelAggro`. R4: a body with a valid living target keeps it. R5: the Knell's walk toward a far target is READ, not inferred, before it is relied on.
+
+**The builder's W5 reading, for Ben (its word):** every wave Phage now splits into two stage-1 children at death (before, only one that had grown to 5 did); the cap of 24 rises by one net per split; children count toward the cap only, never a group's 25%. A stage 5 as authored: 3 blocks tall, 160 health x GS/100, half a creeper's speed, blast reach 6 and 150 damage at the centre x GS/100.
