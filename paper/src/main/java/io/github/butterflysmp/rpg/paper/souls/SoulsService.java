@@ -3,6 +3,8 @@ package io.github.butterflysmp.rpg.paper.souls;
 import io.github.butterflysmp.rpg.core.combat.ResourcePool;
 import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
 import io.github.butterflysmp.rpg.core.souls.SoulGain;
+import io.github.butterflysmp.rpg.core.souls.SoulKillRule;
+import io.github.butterflysmp.rpg.core.souls.SoulSiphon;
 import io.github.butterflysmp.rpg.core.souls.Souls;
 import io.github.butterflysmp.rpg.core.souls.SoulsTransition;
 import io.github.butterflysmp.rpg.paper.profile.ProfileService;
@@ -15,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
 /**
@@ -52,9 +55,24 @@ public final class SoulsService {
     private final BooleanSupplier trace;
     private final LongSupplier tick;
     private final Set<UUID> seeded = ConcurrentHashMap.newKeySet();
+    /**
+     * SOUL SIPHON (the seat's brief of 2026-12-20, F4): each player's main-hand Soul Siphon as of the last pass, kept by
+     * {@link #siphon} beside the harvesting stat that pass reconciled, read by {@link #onKill}. Immutable values in a
+     * concurrent map: the pass writes on the player's thread, the kill reads on the mob's. Absent is none.
+     */
+    private final Map<UUID, SoulSiphon.Held> siphons = new ConcurrentHashMap<>();
+    /** Soul Siphon's one draw a counted kill, in [0, 1). Injected so a test can pin the boundary. */
+    private final DoubleSupplier draw;
 
     public SoulsService(CombatantStats stats, ResourcePool pool, ProfileService profiles, Consumer<String> log,
                         BooleanSupplier trace, LongSupplier tick) {
+        this(stats, pool, profiles, log, trace, tick, () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble());
+    }
+
+    /** With Soul Siphon's draw supplied (a test's fixed value; production's is {@code ThreadLocalRandom}, per thread). */
+    public SoulsService(CombatantStats stats, ResourcePool pool, ProfileService profiles, Consumer<String> log,
+                        BooleanSupplier trace, LongSupplier tick, DoubleSupplier draw) {
+        this.draw = draw;
         this.stats = stats;
         this.pool = pool;
         this.profiles = profiles;
@@ -104,9 +122,20 @@ public final class SoulsService {
      * player gains nothing: the seed would overwrite it.
      */
     public SoulGain.Result onKill(UUID killer, String killerName, String victim, double harvesting) {
-        SoulGain.Result r = seeded.contains(killer)
-                ? SoulGain.apply(pool, killer, harvesting)
-                : new SoulGain.Result(current(killer), current(killer), pool.max(killer, Souls.RESOURCE));
+        // SOUL SIPHON (F3): only a kill SoulKillRule judged COUNTS reaches here (SoulKills returns before it on any other
+        // verdict), so the roll is asked with COUNTS. One draw when his main hand had it active last pass; its line first.
+        // AMENDMENT 1, A1 (the seat, 2026-12-20): only a SEEDED killer rolls. An unseeded one's gain is refused, so a
+        // paid=true line there would log a pay that never reached his pool: no draw, no siphon line, extra 0.
+        SoulGain.Result r;
+        if (seeded.contains(killer)) {
+            java.util.Optional<SoulSiphon.Roll> siphon = SoulSiphon.roll(SoulKillRule.Verdict.COUNTS,
+                    siphons.getOrDefault(killer, SoulSiphon.Held.NONE), draw);
+            if (siphon.isPresent() && trace.getAsBoolean()) log.accept(Souls.siphonLine(killerName, siphon.get(), tick.getAsLong()));
+            int extra = siphon.map(SoulSiphon.Roll::extra).orElse(0);
+            r = SoulGain.apply(pool, killer, harvesting, extra);
+        } else {
+            r = new SoulGain.Result(current(killer), current(killer), pool.max(killer, Souls.RESOURCE));
+        }
         if (trace.getAsBoolean()) {
             log.accept(Souls.gainLine(killerName, victim, harvesting, r.before(), r.after(), r.max(), tick.getAsLong()));
         }
@@ -185,7 +214,21 @@ public final class SoulsService {
      * only if he was seeded (an unseeded player's profile still holds the right value). Then forgotten.
      */
     public void onQuit(UUID id) {
+        siphons.remove(id);
         if (seeded.remove(id)) profiles.setSouls(id, storedOrZero(id));
+    }
+
+    /**
+     * SOUL SIPHON (F4): his main hand's Soul Siphon, read by the reconcile loop in the SAME pass, off the SAME item, as
+     * the harvesting it hands {@link #reconcile}. None removes the entry.
+     */
+    public void siphon(UUID id, SoulSiphon.Held held) {
+        if (held == null || !held.active()) siphons.remove(id); else siphons.put(id, held);
+    }
+
+    /** What {@link #siphon} last kept for him: none when absent. */
+    public SoulSiphon.Held siphonOf(UUID id) {
+        return siphons.getOrDefault(id, SoulSiphon.Held.NONE);
     }
 
     /**

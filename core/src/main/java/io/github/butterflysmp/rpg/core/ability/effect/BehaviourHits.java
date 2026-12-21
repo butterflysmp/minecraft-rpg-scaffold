@@ -140,6 +140,8 @@ public final class BehaviourHits {
                 case EnchantBehaviour.Blink ignored -> { }
                 // Voidpiercer acts on the SHOT (CastExecutor, the arrow's count and its row), never on a hit.
                 case EnchantBehaviour.VoidPull ignored -> { }
+                // Soul Siphon acts on a KILL (SoulsService.onKill, the souls code's one gain), never on a hit.
+                case EnchantBehaviour.SoulSiphon ignored -> { }
             }
         }
     }

@@ -13,7 +13,29 @@ import java.util.List;
 public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, EnchantBehaviour.Airburst,
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
-        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink, EnchantBehaviour.VoidPull {
+        EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink, EnchantBehaviour.VoidPull,
+        EnchantBehaviour.SoulSiphon {
+
+    /**
+     * {@code effect: soul_siphon}'s block (the seat's brief of 2026-12-20, F2): the CHANCE beside its value_by_level (the
+     * extra souls), as Radiant Pulse's block carries its radius beside its heal. {@code chancePercent} is the percent of a
+     * counted kill that pays (the old game's "20% flat proc chance ... regardless of tier"), above 0 and at most 100. No
+     * per-level list: the chance is one for every level, so any max_level fits it. The rule is {@code core.souls.SoulSiphon};
+     * it acts on a KILL, never on a hit, a cast or a flight.
+     */
+    record SoulSiphon(double chancePercent) implements EnchantBehaviour {
+        public SoulSiphon {
+            if (!(chancePercent > 0 && chancePercent <= 100)) {
+                throw new IllegalArgumentException("soul_siphon chance_percent must be above 0 and at most 100, was "
+                        + chancePercent);
+            }
+        }
+
+        /** The chance as a draw in [0, 1) is compared against it: {@code chancePercent / 100}. */
+        public double chance() {
+            return io.github.butterflysmp.rpg.core.souls.SoulSiphon.chanceFromPercent(chancePercent);
+        }
+    }
 
     /**
      * {@code effect: void_pull} (Voidpiercer, the Whisper of the Void's; the seat's brief R1, 2026-12-18). Ben, verbatim:

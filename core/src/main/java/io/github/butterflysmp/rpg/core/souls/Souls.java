@@ -56,6 +56,17 @@ public final class Souls {
                 + " before=" + whole(before) + " after=" + whole(after) + " max=" + whole(max) + " tick=" + tick;
     }
 
+    /**
+     * SOUL SIPHON'S trace line (the seat's brief of 2026-12-20, F5), written for every roll, one that does not pay too, so a
+     * gate can tell "did not proc" from "did not run". The pool's movement is the {@link #gainLine} that follows it.
+     */
+    public static String siphonLine(String player, SoulSiphon.Roll roll, long tick) {
+        return "SOULS siphon player=" + player + " level=" + roll.level()
+                + " roll=" + String.format(Locale.ROOT, "%.3f", roll.draw())
+                + " chance=" + String.format(Locale.ROOT, "%.3f", roll.chance())
+                + " paid=" + roll.paid() + " extra=" + roll.extra() + " tick=" + tick;
+    }
+
     /** The S2 trace line: his current lowered to a fallen max, once. */
     public static String clampLine(String player, double before, double after, double max, long tick) {
         return "SOULS clamp player=" + player + " before=" + whole(before) + " after=" + whole(after)

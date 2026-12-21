@@ -342,6 +342,11 @@ public final class PlayerHealthSystem implements HealthListener {
         UUID id = player.getUniqueId();
         stats.register(id, CombatantStats.DEFAULT_PLAYER_BASE, true);
         if (arrivals != null) arrivals.begin(id, io.github.butterflysmp.rpg.core.combat.stat.HealthArrival.Cause.RESPAWN);
+        // AMENDMENT 1, A2 (the seat, 2026-12-20): the register above zeroes his harvesting until the loop's first pass (5
+        // ticks out, scheduled, not inline), so the siphon that pass kept is dropped HERE, beside the stats it rode with:
+        // a kill credited in that window must not pay Soul Siphon's extra on a base of 0. The next pass keeps it again.
+        // (Below the window's open, not between: H3 pins arrivals.begin to the line right after the register.)
+        if (souls != null) souls.siphon(id, io.github.butterflysmp.rpg.core.souls.SoulSiphon.Held.NONE);
         if (armorStrikes != null) armorStrikes.forget(id);   // A4: a respawn starts the strike on cooldown
         scheduler.onEntity(player, () ->
                 renderer.render(new EntityHeartBar(player), stats.current(id), stats.max(id)));
@@ -533,6 +538,12 @@ public final class PlayerHealthSystem implements HealthListener {
                                         io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(
                                                 player.getInventory().getItemInMainHand())),
                                 fromFragments.sources(AccessoryStat.SOUL_HARVESTING)));                              // U2
+                // SOUL SIPHON (the seat's brief of 2026-12-20, F4): the SAME main hand as the harvesting above, in the SAME
+                // pass, under the same two conditions (a minted weapon, not broken), kept beside the stat for the kill.
+                org.bukkit.inventory.ItemStack siphonHand = player.getInventory().getItemInMainHand();
+                souls.siphon(id, io.github.butterflysmp.rpg.paper.souls.SoulSiphonItems.held(siphonHand,
+                        WeaponItems.heldWeaponId(player, keys).flatMap(weapons::find).isPresent(),
+                        io.github.butterflysmp.rpg.paper.weapon.WeaponDurability.isBroken(siphonHand), keys, enchants));
             }
 
 

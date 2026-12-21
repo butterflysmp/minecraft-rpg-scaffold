@@ -811,12 +811,12 @@ class GateThirdUpdateNumbersTest {
     void r0_theLoadedLine_49Enchants() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        assertTrue(dev.getLast().contains(" 50 enchants, "));
+        assertTrue(dev.getLast().contains(" 51 enchants, "));   // RESTATED 2026-12-20 (Soul Siphon, update 6): 50 -> 51
         assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV + "`"));
         assertTrue(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 49 enchants, ")
                 && GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV.contains(" 42 weapons, "), "the gate's own head's figures");
         assertEquals(GATE_THIRD_UPDATE_OWN_HEAD_MAIN_DEV,
-                dev.getLast().replace(" 50 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 76 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 37 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
+                dev.getLast().replace(" 51 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 76 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 37 armor, ", " 32 armor, "),   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }
 
