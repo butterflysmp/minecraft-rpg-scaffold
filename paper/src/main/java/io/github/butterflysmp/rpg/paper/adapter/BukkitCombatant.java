@@ -684,6 +684,56 @@ public final class BukkitCombatant {
             });
         }
 
+        /**
+         * PURIFY'S CLEANSE (Update 6, 2026-12-20; Ben: "Ours and the normal game's", and "Fire on the player is put out"),
+         * on this body's own thread. In order, each named in the line only if it was there:
+         * <ol>
+         *   <li>{@code scorch}: the burn forgotten and its flame cleared, as a splash douses it ({@code ScorchStatus.douse}'s
+         *       two steps, without its douse line);</li>
+         *   <li>{@code withering}: forgotten, and its WITHER potion (its look) stripped ({@link WitherPotion});</li>
+         *   <li>{@code freeze}, {@code rooted}, {@code soaked}: ended ({@code ImmobilizeStatus.end},
+         *       {@code SoakedStatus.end}); each releases its speed modifier at its next tick, on this thread, as an
+         *       expiry does;</li>
+         *   <li>every vanilla effect the server classes HARMFUL ({@code PotionEffectType#getEffectCategory}, read from the
+         *       pinned paper-api jar; the server's own list, not a hand-written one), by its key;</li>
+         *   <li>{@code fire}: fire ticks set to 0.</li>
+         * </ol>
+         * {@code PURIFY cleanse player=<caster> target=<body> removed=[...] tick=<n>} under the mob trace switch.
+         */
+        @Override public void cleanse(UUID casterId) {
+            ctx.scheduler().onEntity(entity, () -> {
+                UUID id = entity.getUniqueId();
+                java.util.List<String> removed = new java.util.ArrayList<>();
+                if (ctx.scorch().isScorched(id)) {
+                    ctx.scorch().forget(id);
+                    new EntityScorchSink(entity, ctx).clearFlame();
+                    removed.add("scorch");
+                }
+                if (ctx.wither().isActive(id)) {
+                    WitherPotion.forgetAndStrip(ctx.wither(), entity);
+                    removed.add("withering");
+                }
+                if (ctx.freeze().end(id)) removed.add("freeze");
+                if (ctx.immobilize().end(id)) removed.add("rooted");
+                if (ctx.soaked().end(id)) removed.add("soaked");
+                for (PotionEffect effect : java.util.List.copyOf(entity.getActivePotionEffects())) {
+                    if (effect.getType().getEffectCategory() != PotionEffectType.Category.HARMFUL) continue;
+                    entity.removePotionEffect(effect.getType());
+                    removed.add(effect.getType().getKey().value());
+                }
+                if (entity.getFireTicks() > 0) {
+                    entity.setFireTicks(0);
+                    removed.add("fire");
+                }
+                if (ctx.mobTrace().getAsBoolean()) {
+                    Player caster = Bukkit.getPlayer(casterId);
+                    String target = entity instanceof Player p ? p.getName() : entity.getType().key().value();
+                    ctx.log().info("PURIFY cleanse player=" + (caster == null ? casterId.toString() : caster.getName())
+                            + " target=" + target + " removed=" + removed + " tick=" + Bukkit.getCurrentTick());
+                }
+            });
+        }
+
         @Override public void applyKnockback(Vec3 direction, double strength) {
             ctx.scheduler().onEntity(entity, () -> {
                 // A push is part of an attack: on a shot it destroys it (step R7a), and the shot is never moved.

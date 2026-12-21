@@ -254,6 +254,8 @@ public final class AspectApplication {
                 case EffectSpec.AmmoImpact a -> a;
                 // Update 6 (2026-12-20): no AspectField names a trail; it passes through unchanged, its damage included.
                 case EffectSpec.Trail t -> t;
+                // Update 6 (2026-12-20): no AspectField names Purify; it passes through unchanged.
+                case EffectSpec.Purify p -> p;
             };
         }
 

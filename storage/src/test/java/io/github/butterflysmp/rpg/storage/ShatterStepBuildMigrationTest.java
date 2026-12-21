@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * player who had Ember Step equipped has Shatter Step equipped); Cinder Wake was removed, so every saved Aspect slot naming
  * {@code cinder_wake} is EMPTIED. Nothing else in the file moves, and the step runs once, by the stamp.
  */
+// RESTATED 2026-12-20 (Purify, update 6 piece three): migrate() now also runs the v3 -> v4 step, which empties the Fire
+// Mage's solar_grenade, solar_lance and lingering_sun. So every expectation below reads schema 4, and the slots those ids
+// held read empty; what this file pins about the v2 -> v3 step (the carry and the emptying of cinder_wake) is unchanged.
 class ShatterStepBuildMigrationTest {
 
     private static final UUID PLAYER = UUID.fromString("00000000-0000-0000-0000-00000000000c");
@@ -32,10 +35,10 @@ class ShatterStepBuildMigrationTest {
     @Test
     void emberStepIsCarriedToShatterStep_andCinderWakeIsEmptied() {
         PlayerBuild migrated = BuildMigrations.migrate(v2());
-        assertEquals(3, migrated.schemaVersion());
+        assertEquals(4, migrated.schemaVersion());
         CellLoadout mage = migrated.loadout("mage", "fire").orElseThrow();
-        assertEquals(Arrays.asList("shatter_step", "solar_grenade"), mage.actives(), "the same slot, the new id");
-        assertEquals(Arrays.asList(null, "lingering_sun"), mage.aspects(), "Cinder Wake's slot is empty");
+        assertEquals(Arrays.asList("shatter_step", null), mage.actives(), "the same slot, the new id");
+        assertEquals(Arrays.asList(null, null), mage.aspects(), "Cinder Wake's slot is empty");
         assertEquals("smolder", mage.ultimate());
         assertEquals(Arrays.asList("fragment_keen", null, null, null), mage.fragments());
         assertEquals(v2().loadout("ranger", "fire"), migrated.loadout("ranger", "fire"), "another cell is untouched");
@@ -47,15 +50,17 @@ class ShatterStepBuildMigrationTest {
         PlayerBuild right = new PlayerBuild(2, PLAYER, List.of(new CellLoadout("mage", "fire", null,
                 Arrays.asList("solar_lance", "ember_step"), Arrays.asList("lingering_sun", "cinder_wake"), null)));
         CellLoadout mage = BuildMigrations.migrate(right).loadout("mage", "fire").orElseThrow();
-        assertEquals(Arrays.asList("solar_lance", "shatter_step"), mage.actives());
-        assertEquals(Arrays.asList("lingering_sun", null), mage.aspects());
+        assertEquals(Arrays.asList(null, "shatter_step"), mage.actives());
+        assertEquals(Arrays.asList(null, null), mage.aspects());
     }
 
     /** ONCE: a file already at 3 is not touched by the step (even one that somehow names the old ids: a hand edit). */
     @Test
     void theStepRunsOnceByTheStamp() {
         PlayerBuild atThree = new PlayerBuild(3, PLAYER, v2().cells());
-        assertEquals(atThree, BuildMigrations.migrate(atThree));
+        CellLoadout mage = BuildMigrations.migrate(atThree).loadout("mage", "fire").orElseThrow();
+        assertEquals("ember_step", mage.actives().get(0), "the v2 -> v3 carry did not run again");
+        assertEquals("cinder_wake", mage.aspects().get(0), "nor its emptying");
     }
 
     /** A v1 file runs both steps: its Kinetic cells dropped, then its Ember Step carried. */
@@ -65,7 +70,7 @@ class ShatterStepBuildMigrationTest {
                 new CellLoadout("mage", "kinetic", null, Arrays.asList("placeholder_active_a_kinetic", null), null, null),
                 new CellLoadout("mage", "fire", null, Arrays.asList("ember_step", null), null, null)));
         PlayerBuild migrated = BuildMigrations.migrate(v1);
-        assertEquals(3, migrated.schemaVersion());
+        assertEquals(4, migrated.schemaVersion());
         assertEquals(1, migrated.cells().size());
         assertEquals(Arrays.asList("shatter_step", null), migrated.loadout("mage", "fire").orElseThrow().actives());
     }
@@ -79,7 +84,7 @@ class ShatterStepBuildMigrationTest {
                    "aspects": ["cinder_wake", null]}
                 ]}""".formatted(PLAYER));
         PlayerBuild loaded = new FileBuildRepository(dir, Runnable::run).load(PLAYER).join().orElseThrow();
-        assertEquals(3, loaded.schemaVersion());
+        assertEquals(4, loaded.schemaVersion());
         assertEquals(Arrays.asList("shatter_step", null), loaded.loadout("mage", "fire").orElseThrow().actives());
         assertEquals(Arrays.asList(null, null), loaded.loadout("mage", "fire").orElseThrow().aspects());
     }

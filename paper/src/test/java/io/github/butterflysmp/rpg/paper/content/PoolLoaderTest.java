@@ -126,6 +126,8 @@ class PoolLoaderTest {
     // Ben's words; every ember_step and cinder_wake in this file was renamed with them.
     @Test
     void theBundledFireMagePoolLoads() throws IOException {
+        // RESTATED 2026-12-20 (Purify, update 6 piece three): the default's right Active is Purify, on Ben's words; every
+        // solar_grenade in this file's own pools became purify, since Solar Grenade is deleted.
         copyBundled("mage_fire.yml");
 
         PoolRegistry registry = load(BUNDLED_ABILITY);
@@ -133,7 +135,7 @@ class PoolLoaderTest {
         assertTrue(warnings.isEmpty(), warningText());
         PoolDefinition pool = registry.find("mage", "fire").orElseThrow();
         assertEquals("shatter_step", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_1));
-        assertEquals("solar_grenade", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_2));
+        assertEquals("purify", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_2));
         assertEquals("smolder", pool.defaultLoadout().idFor(LoadoutSlot.ULTIMATE));
     }
 
@@ -225,7 +227,8 @@ class PoolLoaderTest {
         PoolRegistry registry = load(BUNDLED_ABILITY);
         assertTrue(warnings.isEmpty(), warningText());
         assertEquals(List.of("searing_lance", "updraft"), registry.find("ranger", "fire").orElseThrow().aspects());
-        assertEquals(List.of("second_step", "lingering_sun"), registry.find("mage", "fire").orElseThrow().aspects());
+        // RESTATED 2026-12-20 (Purify, update 6 piece three): Lingering Sun went with Solar Grenade; the Fire Mage offers ONE.
+        assertEquals(List.of("second_step"), registry.find("mage", "fire").orElseThrow().aspects());
         assertEquals(List.of("keen_arc", "restless_quake"), registry.find("melee", "fire").orElseThrow().aspects());
     }
 
@@ -431,11 +434,11 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [smolder]
-                actives: [shatter_step, solar_grenade]
+                actives: [shatter_step, purify]
                 fragments: [fragment_vigor, fragment_ember_cache]
                 default:
                   ultimate: smolder
-                  actives: [shatter_step, solar_grenade]
+                  actives: [shatter_step, purify]
                 """);
         assertEquals(0, load(BUNDLED_ABILITY).size());
         assertTrue(warningText().contains("fragment_ember_cache") && warningText().contains("recall"), warningText());
@@ -467,7 +470,7 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [smolder]
-                actives: [shatter_step, solar_grenade]
+                actives: [shatter_step, purify]
                 default:
                   ultimate: smolder
                   actives: [shatter_step, solar_lance]
@@ -481,11 +484,11 @@ class PoolLoaderTest {
         write("mage_fire.yml", """
                 class: mage
                 element: fire
-                ultimates: [solar_grenade]
-                actives: [shatter_step, solar_grenade]
+                ultimates: [purify]
+                actives: [shatter_step, purify]
                 default:
-                  ultimate: solar_grenade
-                  actives: [shatter_step, solar_grenade]
+                  ultimate: purify
+                  actives: [shatter_step, purify]
                 """);
         assertEquals(0, load(BUNDLED_ABILITY).size());
         assertTrue(warningText().contains("both an ultimate and an active"), warningText());
@@ -497,7 +500,7 @@ class PoolLoaderTest {
                 class: mage
                 element: fire
                 ultimates: [smolder]
-                actives: [shatter_step, solar_grenade]
+                actives: [shatter_step, purify]
                 default:
                   ultimate: smolder
                   actives: [shatter_step]

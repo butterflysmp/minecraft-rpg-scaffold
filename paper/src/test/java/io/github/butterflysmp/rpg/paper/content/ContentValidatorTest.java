@@ -265,15 +265,16 @@ class ContentValidatorTest {
     @Test
     void bundledContentHasNoDanglingReferences(@TempDir Path dir) throws IOException {
         var log = Logger.getLogger("ContentValidatorTest-" + System.nanoTime());
-        var abilities = new AbilityLoader(log).loadAll(copyBundled(dir, "abilities", "solar_grenade.yml"));
-        var visuals = new VisualLoader(log).loadAll(copyBundled(dir, "visuals", "solar_detonation.yml"));
-        // rooted.yml is staged alongside scorch because the grenade now references rooted
-        // (the rooted_TEMP burst fixture). Back to scorch.yml only / size 1 when it is removed.
-        var statuses = new StatusLoader(log).loadAll(copyBundled(dir, "statuses", "scorch.yml", "rooted.yml"));
+        // RESTATED 2026-12-20 (Purify, update 6 piece three): solar_grenade.yml is deleted, and with it the rooted_TEMP
+        // burst fixture, so rooted.yml is no longer staged (scorch.yml only, size 1, as this note predicted). The shipped
+        // ability is now purify.yml, whose two visuals (its sound, and the purify effect's own) must resolve.
+        var abilities = new AbilityLoader(log).loadAll(copyBundled(dir, "abilities", "purify.yml"));
+        var visuals = new VisualLoader(log).loadAll(copyBundled(dir, "visuals", "recall_cast.yml", "crystal_motes.yml"));
+        var statuses = new StatusLoader(log).loadAll(copyBundled(dir, "statuses", "scorch.yml"));
 
         assertEquals(1, abilities.size(), "bundled ability failed to load");
-        assertEquals(1, visuals.size(), "bundled visual failed to load");
-        assertEquals(2, statuses.size(), "bundled statuses failed to load");
+        assertEquals(2, visuals.size(), "bundled visual failed to load");
+        assertEquals(1, statuses.size(), "bundled statuses failed to load");
 
         var problems = validator(visuals, statuses).validate(abilities);
 

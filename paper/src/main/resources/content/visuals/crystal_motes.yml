@@ -4,6 +4,8 @@
 # rgb(40, 90, 240), so the motes read as the crystal's. EVERY FIGURE A SEAT PLACEHOLDER 2026-11-23: a few small blue
 # dust motes. Its cost: one DUST step is ONE spawnParticle call with count 3 (READ, PaperCombatWorld), so one particle
 # packet per beat to each player in range (INFERRED: the packet per player is not read).
+# SHARED SINCE 2026-12-20: Purify borrows it, as a SEAT PLACEHOLDER, for the look on each body it reaches, so a retune of
+# the Lapis motes moves Purify's look until Ben picks one.
 
 steps:
   - type: particle

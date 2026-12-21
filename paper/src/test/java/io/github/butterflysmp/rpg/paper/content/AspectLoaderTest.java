@@ -222,7 +222,8 @@ class AspectLoaderTest {
     void theShippedAspectsLoadPassAndAreMarkedPlaceholders() throws IOException {
         File shipped = new File("src/main/resources/content/aspects");
         File[] files = shipped.listFiles((d, n) -> n.endsWith(".yml"));
-        assertTrue(files != null && files.length == 7, "seven shipped aspects (U5, 2026-11-29: + thrash)");
+        // RESTATED 2026-12-20 (Purify, update 6 piece three): - lingering_sun, so six.
+        assertTrue(files != null && files.length == 6, "six shipped aspects (U5, 2026-11-29: + thrash; 2026-12-20: - lingering_sun)");
         AspectRegistry parsed = new AspectLoader(log).loadAll(shipped);
         PoolRegistry pools = new PoolRegistry();
         pools.register(new PoolDefinition(new CellKey("ranger", "fire"), "Fire Ranger",
@@ -230,10 +231,11 @@ class AspectLoaderTest {
                 new Loadout("solar_flare", "recall", "solar_lance"), List.of(),
                 List.of("searing_lance", "updraft")));
         pools.register(new PoolDefinition(new CellKey("mage", "fire"), "Fire Mage",
-                List.of("smolder"), List.of("shatter_step", "solar_grenade", "solar_lance"),
-                new Loadout("smolder", "shatter_step", "solar_grenade"), List.of(),
+                List.of("smolder"), List.of("shatter_step", "purify"),
+                new Loadout("smolder", "shatter_step", "purify"), List.of(),
                 // RESTATED 2026-12-20 (Shatter Step, update 6 piece two): cinder_wake removed, second_step added, on Ben's words.
-                List.of("second_step", "lingering_sun")));
+                // RESTATED 2026-12-20 (Purify, update 6 piece three): Solar Grenade, Solar Lance and Lingering Sun left the pool.
+                List.of("second_step")));
         pools.register(new PoolDefinition(new CellKey("melee", "fire"), "Fire Melee",
                 List.of("ultimate_placeholder_melee"),
                 List.of("active_placeholder_melee_thrust", "active_placeholder_melee"),
@@ -243,7 +245,7 @@ class AspectLoaderTest {
         pools.register(new PoolDefinition(new CellKey("melee", "undead"), "Undead Melee", List.of("harvester"),
                 List.of("hunger", "sunder"), new Loadout("harvester", "sunder", "hunger"), List.of(), List.of("thrash")));
         AspectRegistry kept = checked(parsed, pools);
-        assertEquals(7, kept.size(), "every shipped aspect passes: " + warningText());
+        assertEquals(6, kept.size(), "every shipped aspect passes: " + warningText());
         assertFalse(warningText().contains("Refusing"), warningText());
         // Every shipped aspect is a placeholder EXCEPT updraft, which is RULED (rulings 28-30) and says so.
         for (File f : files) {

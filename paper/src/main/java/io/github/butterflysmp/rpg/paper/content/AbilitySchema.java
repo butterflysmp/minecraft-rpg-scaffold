@@ -728,6 +728,13 @@ final class AbilitySchema {
                     strOrNull(m, "visual"),
                     (int) numOr(m, type, "visual_interval_ticks", num(m, type, "tick_interval")),
                     parseNestedEffects(m, type));
+            // Purify (Update 6, 2026-12-20): cleanse and heal the caster and his allies. See EffectSpec.Purify.
+            case "purify" -> new EffectSpec.Purify(
+                    num(m, type, "radius"),
+                    num(m, type, "heal"),
+                    (int) num(m, type, "heals"),
+                    (int) num(m, type, "heal_interval_ticks"),
+                    strOrNull(m, "visual"));
             // The void implosion (2026-11-17): core's reusable shape, named by a use. See EffectSpec.Implosion.
             case "implosion" -> parseImplosion(m, type);
             // The Whisper of the Void's pull (R1, 2026-12-18): the shape above, carried by every Nth arrow. See EffectSpec.ShotPull.

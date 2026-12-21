@@ -3,6 +3,8 @@
 #
 # STATED, NOT CHANGED: a fire-charge sound on a now-KINETIC ability. Changing it is presentation, and Ben's call
 # (PLAN-build-system.md section 7.2).
+# SHARED SINCE 2026-12-20: Purify borrows it, as a SEAT PLACEHOLDER, for its cast sound, so a retune of Recall's sound
+# moves Purify's until Ben picks one.
 
 steps:
   - type: sound

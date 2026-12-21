@@ -46,7 +46,7 @@
 # content/ KEPT THEIR VALUES WHILE CHANGING THEIR MEANING. `duration_ticks: 80`
 # used to mean "burn for four seconds"; it now means "the stack window stays
 # open four seconds, refreshed by each new stack." Mostly the same, and NOT the
-# same for anything that applies scorch repeatedly -- solar_grenade's field
+# same for anything that applies scorch repeatedly -- solar_grenade's (deleted 2026-12-20) field
 # re-applies five times over its life. No diff anywhere shows this; that is why
 # it is written down here.
 

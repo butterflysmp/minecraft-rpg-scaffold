@@ -499,15 +499,18 @@ class AbilityLoaderTest {
     }
 
     /**
-     * The content we actually ship, parsed by the loader we actually run. Both its burst
-     * and its area nest a status effect, which is the shape that used to NPE at runtime
-     * and the shape the Targeted-only nesting rule must still allow.
+     * The content we actually ship, parsed by the loader we actually run.
+     *
+     * <p>RESTATED 2026-12-20 (Purify, update 6 piece three): this was {@code bundledSolarGrenadeContentLoads}. Solar Grenade
+     * is deleted (Ben: "Fire Mage remove Solar Lance and Solar Grenade"), and with it the {@code rooted_TEMP} burst fixture
+     * this test guarded (docs/NEXT.md's TEMP entry). It now reads the Fire Mage's new shipped Active, Purify: Ben's
+     * cooldown 600 and 40 mana, a self cast, its sound, and the purify effect with his 8 blocks and ten heals of 10.
      */
     @Test
-    void bundledSolarGrenadeContentLoads() throws IOException {
-        try (var in = getClass().getResourceAsStream("/content/abilities/solar_grenade.yml")) {
+    void bundledPurifyContentLoads() throws IOException {
+        try (var in = getClass().getResourceAsStream("/content/abilities/purify.yml")) {
             assertNotNull(in, "bundled content is missing from the classpath");
-            Files.write(dir.resolve("solar_grenade.yml"), in.readAllBytes());
+            Files.write(dir.resolve("purify.yml"), in.readAllBytes());
         }
 
         AbilityRegistry registry = load();
@@ -515,46 +518,16 @@ class AbilityLoaderTest {
         assertTrue(warnings.isEmpty(), warningText());
         assertEquals(1, registry.size());
 
-        AbilityDefinition def = registry.find("solar_grenade").orElseThrow();
+        AbilityDefinition def = registry.find("purify").orElseThrow();
         assertEquals("fire", def.element());
-        // Bounded, not pinned: 200 is balance. The bound is still real -- an ability with no
-        // cooldown is spammable, and no shipped ability declares one.
-        //
-        // Note this is deliberately NOT symmetric with the bow's fire rate in WeaponLoaderTest,
-        // which asserts nothing at all: the old ability_stone dev weapon (since deleted) shipped `cooldown_ticks: 0` (a dev
-        // instrument you spam while tuning), so "> 0" is a real invariant for an ABILITY and not one
-        // for a WEAPON TRIGGER. If a cost-gated 0-cooldown ability is ever wanted, delete this line
-        // then -- as a deliberate call, not as a tidy-up of an apparent inconsistency.
-        assertTrue(def.cooldownTicks() > 0, "a shipped ability declares a cooldown");
+        assertEquals(600, def.cooldownTicks());
         assertEquals("mana", def.cost().resourceId());
-
-        // The blast: splash damage plus the ignition, on the detonation frame.
-        var burst = def.onHit().stream()
-                .filter(EffectSpec.Burst.class::isInstance)
-                .map(EffectSpec.Burst.class::cast)
-                .findFirst().orElseThrow(() -> new AssertionError("no burst: mobs would ignite late"));
-        // TWO effects now: splash damage, and rooted_TEMP -- a boot-test fixture on the grenade
-        // burst. THE EXPLICIT SCORCH IS GONE and is not missing: the splash damage wears
-        // element: fire, and fire declares applies_status in content/elements/fire.yml, so the
-        // burst accrues scorch from the damage rather than naming it twice. When rooted_TEMP is
-        // removed this count returns to 1.
-        assertEquals(2, burst.effects().size());
-        var splash = assertInstanceOf(EffectSpec.Damage.class, burst.effects().get(0));
-        assertEquals("fire", splash.element(),
-                "and THIS is what applies the burn now -- the element, not a status effect");
-        var rootedTemp = assertInstanceOf(EffectSpec.Status.class, burst.effects().get(1));
-        assertEquals("rooted", rootedTemp.statusId()); // rooted_TEMP: remove with the fixture
-
-        // The field: a fire damage pulse, which accrues the burn that keeps you alight while you stand in it.
-        var area = def.onHit().stream()
-                .filter(EffectSpec.Area.class::isInstance)
-                .map(EffectSpec.Area.class::cast)
-                .findFirst().orElseThrow();
-        assertEquals(1, area.effects().size(),
-                "the pulse is DAMAGE ALONE now -- its explicit scorch is gone, and the fire element"
-                        + " accrues the burn that keeps you alight while you stand in it");
-        var pulse = assertInstanceOf(EffectSpec.Damage.class, area.effects().get(0));
-        assertEquals("fire", pulse.element());
+        assertEquals(40, def.cost().amount());
+        assertInstanceOf(CastSpec.Self.class, def.cast());
+        assertEquals(List.of("Cleanse yourself and allies within 8 blocks, and heal 10 a second for 10 seconds."),
+                def.description());
+        assertEquals(List.of(new EffectSpec.Visual("recall_cast"), new EffectSpec.Purify(8.0, 10.0, 10, 20, "crystal_motes")),
+                def.onHit());
     }
 
     /**
