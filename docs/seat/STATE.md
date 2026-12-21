@@ -7401,3 +7401,46 @@ is being built: update 6's contents are Ben's to name.
 
 - Asked: "Are you ready for me to boot the dev server for this gate?" Ben typed, exactly: *"Ready"*.
 - The boot is of `gate/sixth-update` `866309b3b3355249eba512efee0005960c27c240`, the head the seat approved. Checklist: `.claude/rules/booting.md` and the gate's CARRIED STATE C1 to C15, each ticked in `boot6\readings.md` (scratch) and appended to the gate after the run.
+
+### 2026-12-21, 10:19 (clock read). THE GATE OF UPDATE 6 IS RUN AND READ: 31 OF 34 ROWS RAN, NONE FAILED; SH1 TO SH3 ARE VOID; NO DAMAGE TO BEN. STOP 5 IS ASKED
+
+**The boot of `866309b3`.** "R0 PASSED" was sent after R0 was read at 01:25:46 with nobody online. Ben joined at
+09:57:46, typed `/rpg selftest sixth-update` at 09:57:50; the run ended 10:02:52; he then played for eight minutes
+(26 commands of his own) and typed `/stop` at 10:11:05. He wrote *"done"*. The server stopped cleanly
+(`dev-server exited 0`); `java.exe` is 1 again (pid 24184, not mine); my feeder `tail` (pid 172) was stopped by me,
+count 0 after. The log was copied and size-checked first (480806 = 480806 bytes, 3535 lines).
+
+**Read by the seat, from the log:** 35 `START`, 32 `DONE`, 3 `SKIPPED`; 0 `HURT`; 1 WARN, the one BP3 predicts; C15's
+three absences 0 with the control at 35. 26 rows SAME to the letter; 5 SAME in what they test with a wrong word in the
+prediction (BP4, BP5, BP8: `depth=2` where the gate wrote `depth=1`; EN6: `vanilla=looting:3` without brackets; MD1:
+Lifetime XP read twice, not three times). FG2: Ben answered *"yes"*.
+
+**SH1, SH2, SH3 ARE VOID, AND IT IS THE GATE'S DEFECT.** Each printed `SKIPPED no slot of BuildPickerMenu matches
+name^="Empty this slot"`. READ, `BuildPickerMenu`: the bucket is offered only when the slot holds something, and his
+slots were empty. The builder wrote the click, the reviewer did not flag it, **and the seat approved it without reading
+the picker.** Shatter Step's hit and cooldown, Second Step and the Ember Step trail are read by no boot.
+
+**THE `depth=`: the prediction was wrong, the game is as master was.** READ at `866309b3` and at master `a2189441`:
+`BukkitCombatant` applies Scorch from a weapon hit with `accrual.depth() + 1` (stored 1) and `RpgListeners.onEntityDeath`
+blasts at stored `+ 1` (2). #647 changed neither. The gate's test handed a literal 1 to `Ignite.traceLine`: derived, not
+executed. **A FINDING FOR BEN, older than this update (INFERRED from that READ, not executed):** a body scorched by a
+weapon blasts at link 2, and a survivor scorched by a blast at link d that later dies of its burn blasts at d + 2, so
+a chain stops after fewer than Ben's four links. Told to Ben; his to rule; not a reason to hold this merge.
+
+**THE SEAT WAS WRONG, C7.** Its before-reading of the game rules read another dimension's `game_rules.dat` (`spawn_mobs
+= 1b`, `DataVersion 4790`: byte-for-byte what the Nether's and the End's files hold) and recorded it as Ben's change.
+The overworld's file in the backup says `spawn_mobs = 0b`, `advance_time = 0b`; the overworld's file after the run
+differs from the backup's in 0 lines. **Lesson: name the dimension in the path, never take the first `find` hit.**
+
+**After:** his profile `schemaVersion` 6 (was 5), `lifetimeXp` 712668 (the run restored 712607; the 61 are his own play);
+builds file `schemaVersion` 4 (was 1). The dev server cannot go back to update 5's jar without the backup
+`rpg-run-backups\2026-12-21-pre-sixth-update`.
+
+**Written down:** 120 lines appended to `docs/gates/GATE-sixth-update.md` under THE BOOT'S READINGS, commit
+`7c4123ae64a96cecd9fc37115de89f845eb6bf7a` (parent `866309b3`, numstat 120 / 0, the 110642 bytes above identical by
+`cmp`), pushed and read back from the wire. PR #649 retitled (read back from the remote: "… (run 2026-12-21: 31 rows
+read, SH1 to SH3 void)") and its description opens with the run. The main tree is back on `docs/number-change-rule`.
+
+**STOP 5, asked of Ben:** re-run the three void rows (a corrected scenario in a NEW gate file, one review, one more boot
+of about two minutes of his time), or merge with Shatter Step tested on the live server. The seat recommends the re-run.
+Nothing is building. Writers 0.
