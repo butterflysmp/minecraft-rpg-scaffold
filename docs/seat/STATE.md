@@ -7121,3 +7121,28 @@ is being built: update 6's contents are Ben's to name.
 - **THE SEAT'S PLAN, PUT TO BEN (not built until he says so):** one FULL piece on Update 6's tip (`core/**/combat`),
   core tests first; the seven tunables in `content/statuses/scorch.yml` and `withering.yml`; readings and
   placeholders listed in the message to him.
+
+### 2026-12-20, 19:17 (clock read). BEN APPROVES THE BURN-POOL PLAN ("Go ahead I approve"); THE BUILDER IS LAUNCHED AS UPDATE 6'S FIFTEENTH PIECE
+
+- **Ben, verbatim, to "Do you approve this plan, built now as the next piece of Update 6?":** "Go ahead I approve".
+  **So the rework is IN Update 6, and Update 6 is not complete until it is built.** No gate is designed yet.
+- **What he approved, beyond his own task text (the seat's five readings, told to him in the plan):** a fire hit that
+  kills adds its share before the blast is priced (an unscorched mob killed by fire still ignites); burn ticks never
+  add to a pool; every fire hit counts (summon bolts, the Ember Step trail's ticks, blasts); the blast minimum uses
+  the Mana Burn level of the last player who scorched the mob; `/rpg apply` pools 30% of its declared damage.
+- **THE SEAT'S MECHANISM RULINGS IN THE BRIEF (`u6\brief-burn-pool.md`, 121 lines; rules R1 to R14), not put to Ben
+  one by one:** the last tick pays whatever is left; a re-hit resets the tick count and does NOT restart the task's
+  clock (today's rule); the tick periods (1 s, 2 s) stay in code; **R6 applies to an ALREADY scorched mob too** (the
+  killing fire hit's share is in the pool the blast reads; the seat told Ben only the unscorched case: TELL HIM);
+  **R8: a blast hands the dead mob's stored Mana Burn percent to a survivor that has none**, and adds a plain share
+  to survivors' pools (TELL HIM: it is a number in a chain); Mana Burn does not touch Wither (today's rule); the
+  content key names (`share`, `duration_ticks`, `ignite.min_health_share`, `ignite.radius`, `ignite.chain_limit`);
+  a bad value is refused by the loader; new trace lines `BURN add`, `IGNITE`, and `DOTTICK`'s `cap=` becomes
+  `pool= left=`.
+- **Builder launched (Opus, own worktree):** branch `u6/o-burn-pool` from `u6/n-tidy` `02aaedf8` (READ on the wire
+  before the launch). FULL by path (`core/**/combat`). A first-pass review follows its PR.
+- **NOT VERIFIED, about the seat's own launch of the tidy builder (#646):** that launch named no model, so it ran
+  on whatever a model-less helper gets here (the seat's own model unless a default is configured), not necessarily
+  Opus as the rule book says. Its work was read and reviewed as usual; the cost may have been higher. This launch
+  names `opus`.
+- **Writers now: one.**
