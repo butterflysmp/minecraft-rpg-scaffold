@@ -7714,3 +7714,10 @@ Also move fortune to common enchant pool"
 - An OLDER `dragon.yml` kept on a server by `follow-jar: false` lacks the two new keys and the loader refuses the whole fight. Ben is told to check that setting at each live update; it matters more now.
 **Not checked by the reviewer:** how the pair forms relative to spawn; a world unload's path to a fight's end; vanilla's unseen-memory drop of a hunted target (the 20-tick re-check would re-give it).
 **Seat's ruling:** nothing to correct on #653 before the gate. Its restack onto #652 waits on the seat's own build of `074c4ac2`.
+
+### 2026-12-21, 12:35 (clock read). #653 RESTACKED ONTO #652 AND PUSHED; THE LINE IS a, c, b
+
+**The seat's build of the rebased commit `074c4ac2` (EXECUTED, `./mvnw -B clean verify` in scratch `wt-restack`, exit 0, BUILD SUCCESS):** rpg-core `Tests run: 4199, Failures: 0, Errors: 0, Skipped: 1`; rpg-storage `155, 0, 0, 0`; rpg-paper `4604, 0, 0, 0`. The pattern that read those lines matches a failing line (control: 1). The sums reconcile: core 4169 at #651, +10 from #652, +20 from #653; paper 4588, +3, +13.
+**Pushed (guard and action in separate commands):** the wire read `u7/b-fight-waves` at `297b67be` before; `git push --force-with-lease=u7/b-fight-waves:297b67be` printed `+ 297b67be...074c4ac2 (forced update)`; the wire reads `074c4ac2` after. PR #653's base moved to `u7/c-fight-immune`; read back OPEN, head `074c4ac2`, title unchanged.
+**The line of update 7 now:** #651 `u7/a-armour-tooltip-colour` `cbd0be74` (on #650) -> #652 `u7/c-fight-immune` `43223452` -> #653 `u7/b-fight-waves` `074c4ac2`. The two builders at work (`u7/e-fragmentation`, `u7/d-shatter-step-all-mages`) both started from `43223452` and are rebased onto the tip by the seat when they are in.
+**CI on #652's `43223452`:** pull_request completed success | push completed success. CI on `074c4ac2` has just started.
