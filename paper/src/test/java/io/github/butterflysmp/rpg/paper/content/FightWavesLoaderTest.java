@@ -101,7 +101,8 @@ class FightWavesLoaderTest {
     void theShippedWavesLoadWithEveryNumber() {
         FightContent.Waves w = shipped();
         assertEquals(FightContent.WavesStart.FIRST_SLOW_CLOSE, w.start(), "SEAT PLACEHOLDER: the first slow close");
-        assertEquals(100, w.gearScore(), "SEAT PLACEHOLDER: as the dragon's and the Mage's");
+        // RESTATED 2026-12-21 (update 7, N): was 100, a SEAT PLACEHOLDER; Ben: "gear score 350", all of them.
+        assertEquals(350, w.gearScore(), "Ben, 2026-12-21: 350, as the dragon's and the Mage's");
         WaveSettings s = w.settings();
         assertEquals(0.25, s.nextGroupAtFractionLeft(), 0.0, "Ben: \"say 25% of them left\"");
         assertEquals(24, s.maxAlive(), "SEAT PLACEHOLDER");

@@ -137,12 +137,12 @@ class ShatterStepContentTest {
             }
         }
         assertTrue(files > 300, "the walk found the content tree (" + files + " files)");
-        // fights/dragon.yml says `gear_score: 100`: a FIGHT's mob score, another key, and the walk's positive control.
+        // fights/dragon.yml says `gear_score: 350` (RESTATED 2026-12-21, update 7 N: was 100): a FIGHT's mob score, another key, and the walk's positive control.
         // THE MESSAGE TELLS THE AUTHOR WHAT TO DO (the seat's ruling on T10 (a), 2026-12-20). This walk reads EVERY .yml
         // under content/, so it covers the files a vanilla-driven shot's trigger (weapons/), a summon cast (weapons/,
         // armor/) and a summon's own numbers (summons/) are authored in: the two paths whose Caster keeps the baseline
         // own score. The loaded walk below covers less: content/abilities, on_hit only.
-        assertEquals(List.of("abilities/shatter_step.yml gear_score: own", "fights/dragon.yml gear_score: 100",
+        assertEquals(List.of("abilities/shatter_step.yml gear_score: own", "fights/dragon.yml gear_score: 350",
                 "fragments/fragment_ember_step.yml gear_score: own"), saying.stream().sorted().toList(),
                 "the gear_score: lines in shipped content changed. `gear_score: own` is priced by the caster's own score"
                         + " only on an ability's on_hit or a dash's on_land (CastExecutor.ownScoreFor). The own score is NOT"

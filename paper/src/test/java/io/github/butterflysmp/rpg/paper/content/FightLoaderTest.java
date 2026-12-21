@@ -185,7 +185,8 @@ class FightLoaderTest {
                 + " revive within 1.50 blocks for 3 s at 0.50 of max, no limit,"
                 + " label '{player} is down: sneak on them for {seconds} seconds to revive';"
                 // F10 part 2 (W2, 2026-12-18): the waves' clause, appended; everything before it is unchanged.
-                + " waves from first_slow_close at GS 100: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5,"
+                // RESTATED 2026-12-21 (update 7, N): at GS 100 became at GS 350 (Ben: all of the fight's mobs).
+                + " waves from first_slow_close at GS 350: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5,"
                 + " host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0"
                 + " blocks; fodder enderman, 1 every 100 ticks, at most 12 alive"
                 // RESTATED 2026-12-21 (update 7, the fight's waves): the hunt's and the spawn stage's clause, appended.

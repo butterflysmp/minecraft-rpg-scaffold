@@ -87,7 +87,7 @@ public record FightContent(String id, FightSettings settings, RingLook look, Str
     /**
      * THE ARENA FIGHT'S DRAGON (step F9).
      *
-     * @param mob             the mob file it is spawned from ({@code content/mobs/<id>.yml}), at gear score 100
+     * @param mob             the mob file it is spawned from ({@code content/mobs/<id>.yml}), at gear score 350 (2026-12-21; was 100)
      * @param mageThresholds  Ben's fractions of its maximum, strictly falling: each one it falls strictly below lands a
      *                        Mage (the queue is core's {@code DragonCrossings})
      * @param winReturnTicks  its death is the win; the arena's normal end follows this many ticks later

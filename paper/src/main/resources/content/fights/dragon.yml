@@ -71,7 +71,7 @@ mage:
 
 # THE DRAGON (step F9). The arena's fight only: an ordinary-world fight has none.
 dragon:
-  # The mob file it is spawned from (content/mobs/), at gear score 100.
+  # The mob file it is spawned from (content/mobs/), at gear score 350 (Ben, 2026-12-21; was 100).
   mob: ender_dragon
   # Ben's, 2026-11-18 ("let's do 80 60 40 and 20 percent"): each fraction of its maximum it falls STRICTLY BELOW lands
   # one Mage. One hit across two lands two, one after the other: the next only once no Mage is alive and the ring is
@@ -83,7 +83,7 @@ dragon:
   # The boss bar every participant sees, titled with its name and tracking our store (SEAT PLACEHOLDER: purple).
   boss_bar_color: purple
   # ITS ATTACKS (F9b, section 4). Ben, 2026-11-19: "Yes those numbers are fine to start with" (the seat's suggestion).
-  # Each is a mob's base hit: scaled by its gear score as any mob's hit is (at 100, as written) and reduced by armour.
+  # Each is a mob's base hit: scaled by its gear score as any mob's hit is (at 350 since 2026-12-21, so 80 is 280) and reduced by armour.
   # A bite is a hit from its head or neck; a wing, from a wing (its push stays vanilla's).
   bite: 80.0
   wing: 40.0
@@ -184,8 +184,10 @@ waves:
   # SEAT PLACEHOLDER 2026-12-18 (Ben's "spread out throughout the arena"): each body's spot is drawn evenly over the disc
   # of this radius about the arena's centre, blocks.
   spawn_radius_blocks: 40.0
-  # SEAT PLACEHOLDER 2026-12-18: every wave and fodder body's gear score, as the dragon's and the Mage's (1 to 500).
-  gear_score: 100
+  # Ben's, 2026-12-21: "The dragon fight mobs are intened to be gear score 350"; asked which, he chose "All of them" (the wave mobs,
+  # the Endermen, the Mage and the dragon). Every wave and fodder body's gear score, as the dragon's and the Mage's
+  # (FightInstance.MAGE_GEAR_SCORE, also 350) (1 to 500). HISTORY: 100 until 2026-12-21, a SEAT PLACEHOLDER of 2026-12-18.
+  gear_score: 350
   # The fodder mob, a vanilla entity key with NO mob file (mob_elements.yml: an Enderman is Void and has no mob file).
   # Ben, 2026-11-18: "the enderman are now the main fodder enemy". It does not count toward a group's 25% or the cap above.
   fodder_mob: enderman
