@@ -7700,3 +7700,17 @@ Also move fortune to common enchant pool"
 **RESTACK, A STEP THAT DID NOT GO AS WRITTEN:** `git rebase --onto 43223452 cbd0be74` of `297b67be`, in scratch `wt-restack`, stopped on ONE conflict, `docs/PLAYTEST.md`: both pieces appended two lines at the file's end. The seat resolved it by keeping all four (the breath's two, then the waves' two); no code line was touched. EXECUTED after: 163 lines / 163 CR in the working file, 0 markers, blob 0 CR; the rebased commit is `074c4ac2` (parent `43223452`, tree `b1d04ef3`); patch-id of everything but `PLAYTEST.md` EQUAL old and new (`b2ae5d30`); `PLAYTEST.md` numstat 2/0 both. **Not pushed:** a full `./mvnw -B clean verify` of `074c4ac2` is running first (rebase and build, never rebase and read the merge).
 
 **Launched:** a first-pass reviewer for #653 (Sonnet, read-only, at `297b67be` against `cbd0be74`). **Building:** Fragmentation (`u7/e-fragmentation`), Shatter Step (`u7/d-shatter-step-all-mages`). **Queue:** Smelting Touch with Fortune (after Fragmentation), the number piece.
+
+### 2026-12-21, 12:33 (clock read). #653'S FIRST-PASS REVIEW: NO BLOCKING DEFECT; TWO ITEMS QUEUED FOR THE UPDATE'S TIDY PIECE
+
+**The reviewer's word (Sonnet, read-only at `297b67be` against `cbd0be74`; it ran nothing):** no blocking defect.
+- The hunt can never reach a fodder body or a mount, never gives a paired rider a vanilla target, never steals a target from a body fighting a living player, and runs after the channel without touching the fodder. A downed player is a spectator and is never chosen.
+- In `MobPouncer.step` the hunt is consulted after the cycle's own tick and only for STAND with nobody chosen; it cannot move the mount in a wind-up, leap, root or flight. It DOES walk in the recover and hold stages after a landing (those answer STAND): inside the seat's ruling R1.
+- The follow range is only ever raised, on group bodies and the Skreel's mount, from content (40 + 48), never on the fodder or outside a fight.
+- `atGateHead` cannot pass with the clause absent or present twice, and strips one literal string from one line: a split, not a weakening. No test deleted. Nothing under gates, selftest, `.claude` or `CLAUDE.md`; no `flavor`.
+**Queued for the tidy piece (scratch `u7\tidy-queue.md`):** the three `forgetHunt` calls are pinned by no test; `WaveHunt.choose` throws on a first participant at an infinite distance (unreachable by a real position).
+**Notes the seat keeps:**
+- Raising FOLLOW_RANGE to 88 also raises vanilla's own detection range, so a group body can notice a player in sight from 88 blocks by itself. Inside Ben's ruling ("from anywhere in the arena"); a line for the gate's writer.
+- An OLDER `dragon.yml` kept on a server by `follow-jar: false` lacks the two new keys and the loader refuses the whole fight. Ben is told to check that setting at each live update; it matters more now.
+**Not checked by the reviewer:** how the pair forms relative to spawn; a world unload's path to a fight's end; vanilla's unseen-memory drop of a hunted target (the 20-tick re-check would re-give it).
+**Seat's ruling:** nothing to correct on #653 before the gate. Its restack onto #652 waits on the seat's own build of `074c4ac2`.
