@@ -409,8 +409,12 @@ public final class FakeWorld implements CombatWorld {
                     "schedule requires delayTicks >= 1, got " + delayTicks
                             + "; to act on the current frame, act inline");
         }
+        scheduledNear.add(near);
         queue.add(new Scheduled(now + delayTicks, seq++, task));
     }
+
+    /** Every point {@link #schedule} was asked to run a task at, in order (Update 6: a trail's marks run where they lie). */
+    public final List<Vec3> scheduledNear = new ArrayList<>();
 
     /** {@link #schedule} with a handle: its sequence number, which {@link #cancelScheduled} takes OUT of the queue. */
     @Override public long scheduleCancellable(Vec3 near, int delayTicks, Runnable task) {
@@ -519,6 +523,27 @@ public final class FakeWorld implements CombatWorld {
                 .findFirst()
                 .map(d -> d.triggerScore)
                 .orElse(GearScore.BASELINE);
+    }
+
+    /** How many times {@link #ownScoreOf} was asked (the seat's S-A3, 2026-12-20: it is read only for a cast that uses it). */
+    public int ownScoreReads;
+
+    /** The dummy's OWN gear score (Update 6), read live off it as {@link #triggerScoreOf} reads the held one. */
+    @Override public int ownScoreOf(UUID combatantId) {
+        ownScoreReads++;
+        return entities.stream()
+                .filter(d -> d.id().equals(combatantId))
+                .findFirst()
+                .map(d -> d.ownScore)
+                .orElse(GearScore.BASELINE);
+    }
+
+    /** The ground's height for {@link #groundBelow} (Update 6). NaN, the default: no ground in reach, the point itself. */
+    public double groundY = Double.NaN;
+
+    @Override public Vec3 groundBelow(Vec3 at, double maxDrop) {
+        if (Double.isNaN(groundY) || groundY > at.y() || at.y() - groundY > maxDrop) return at;
+        return new Vec3(at.x(), groundY, at.z());
     }
 
     /** The held weapon's active behaviours, read LIVE off the dummy, as {@link #triggerScoreOf} reads its score. */
@@ -1036,6 +1061,9 @@ public final class FakeWorld implements CombatWorld {
          * projectile still lands the value frozen at launch.
          */
         public int triggerScore = GearScore.BASELINE;
+
+        /** The dummy's OWN gear score (Update 6, 2026-12-20), what {@link FakeWorld#ownScoreOf} answers. BASELINE, as above. */
+        public int ownScore = GearScore.BASELINE;
 
         /** The held weapon's active behaviours (B2); on the dummy so a test can change them mid-flight. */
         public List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours = List.of();

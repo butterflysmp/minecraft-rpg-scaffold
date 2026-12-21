@@ -166,8 +166,13 @@ public final class StoneCaster {
         // already used, or the hold that cast the target) falls through to it, and the player sees the target's
         // own cooldown line.
         RecastTracker tracker = recasts.computeIfAbsent(playerId, id -> new RecastTracker());
-        Optional<String> followUp = tracker.input(slot, inputTick, abilityId.get(),
-                stones.recastFor(playerId, profile, abilityId.get()).isPresent());
+        Optional<io.github.butterflysmp.rpg.core.build.AspectDefinition.Recast> recast =
+                stones.recastFor(playerId, profile, abilityId.get());
+        Optional<String> followUp = tracker.input(slot, inputTick, abilityId.get(), recast.isPresent());
+        // A REPEAT (Update 6, 2026-12-20; Second Step): the recast names this very ability. It is cast again DERIVED (its
+        // fragments ride, so the second dash hits and trails), free, and its cooldown starts again from it; the first
+        // cast's cooldown was held by the window (AbilityService.recastRepeat, AspectDefinition.Recast#repeats).
+        boolean repeat = recast.isPresent() && recast.get().repeats(abilityId.get());
 
         // The /rpg cast shape exactly: aim and snapshot on the caster's own thread, decide inline so the
         // cooldown and mana are spent before any hop, then run the effects on the region that owns the aim.
@@ -175,7 +180,11 @@ public final class StoneCaster {
         Aim aim = ViewAim.of(eye);
         CombatantSnapshot caster = BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys());
         if (followUp.isPresent()) {
-            switch (abilityService.castUnchecked(caster, followUp.get(), aim)) {
+            AbilityService.CastResult followed = repeat
+                    ? abilityService.recastRepeat(caster, followUp.get(), aim, stones.deriveFor(playerId, profile),
+                            io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ofSlot(slot))
+                    : abilityService.castUnchecked(caster, followUp.get(), aim);
+            switch (followed) {
                 case CastResult.Success success -> run(player, eye, success);
                 // The loader refuses a recast naming no loaded ability, so this is a registry that changed after.
                 case CastResult.UnknownAbility unknown ->
@@ -190,12 +199,14 @@ public final class StoneCaster {
         // (never: BEN, "This does not include ultimate abilities").
         CastResult result = abilityService.cast(caster, abilityId.get(), aim, castable,
                 stones.deriveFor(playerId, profile),
-                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ofSlot(slot));
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.ofSlot(slot),
+                // A repeat's window holds the cooldown: it starts when the window runs out (Update 6). 0 for every other.
+                recast.map(r -> r.cooldownHoldTicks(abilityId.get())).orElse(0));
 
         switch (result) {
             case CastResult.Success success -> {
                 // A recast aspect active on this ability opens its window; a cast of it without one closes any.
-                tracker.castSucceeded(abilityId.get(), inputTick, stones.recastFor(playerId, profile, abilityId.get()));
+                tracker.castSucceeded(abilityId.get(), inputTick, recast);
                 // W1: a window cast is never run by the engine. Its cost is spent and its cooldown started; the window opens.
                 if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window window) {
                     windows.open(player, success.ability(), window);

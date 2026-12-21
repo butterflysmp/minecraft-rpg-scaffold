@@ -229,7 +229,46 @@ public final class AbilityService {
         // moved it after them is what AbilityServiceTest's order-pinning test guards.
         if (!castable.contains(abilityId)) return new CastResult.Locked(abilityId);
 
-        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind);
+        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind, 0);
+    }
+
+    /**
+     * {@link #cast(CombatantSnapshot, String, Aim, Set, java.util.function.UnaryOperator, io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind)},
+     * with the cooldown HELD {@code cooldownHoldTicks} longer (Update 6, 2026-12-20): a REPEAT recast's window
+     * ({@code AspectDefinition.Recast#cooldownHoldTicks}), so the cooldown starts when the window runs out unless
+     * {@link #recastRepeat} starts it sooner. 0 holds nothing and is every other cast.
+     */
+    public CastResult cast(CombatantSnapshot caster, String abilityId, Aim aim, Set<String> castable,
+                           java.util.function.UnaryOperator<AbilityDefinition> derive,
+                           io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind, int cooldownHoldTicks) {
+        if (cooldownHoldTicks < 0) throw new IllegalArgumentException("cooldown hold must be >= 0, got " + cooldownHoldTicks);
+        AbilityDefinition def = registry.find(abilityId).orElse(null);
+        if (def == null) return new CastResult.UnknownAbility(abilityId);
+        if (!castable.contains(abilityId)) return new CastResult.Locked(abilityId);   // access before cost, as above
+        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind, cooldownHoldTicks);
+    }
+
+    /**
+     * THE REPEAT (Update 6, 2026-12-20; Ben, of Second Step: "within 3 seconds, free, one recast", and "the cooldown starts
+     * after the second dash, or when the window expires"): the ability cast AGAIN, derived as an ordinary cast is (so its
+     * fragments and aspects apply), at NO cost and with NO cooldown check (the first cast's cooldown is still running:
+     * that is what the window is), and its cooldown STARTED AGAIN from now, at the length an ordinary cast would stamp. The
+     * caller has already decided this input is the window's one recast ({@code RecastTracker}).
+     */
+    public CastResult recastRepeat(CombatantSnapshot caster, String abilityId, Aim aim,
+                                   java.util.function.UnaryOperator<AbilityDefinition> derive,
+                                   io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind) {
+        AbilityDefinition base = registry.find(abilityId).orElse(null);
+        if (base == null) return new CastResult.UnknownAbility(abilityId);
+        AbilityDefinition def = derive.apply(base);
+        io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start start =
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.start(
+                        stampedCooldownTicks(def, java.util.List.of(), caster.attackSpeed()),
+                        caster.cooldownReductionPercent(), kind, CastSpec.minimumCooldownTicks(def.cast()));
+        cooldowns.trigger(caster.id(), def.id(), start.ticks());
+        cooldownStarts.started(caster.id(), def.id(), start);
+        castAccepted.accepted(caster.id(), def);
+        return new CastResult.Success(def, caster, aim, false, 0.0);
     }
 
     /**
@@ -255,7 +294,7 @@ public final class AbilityService {
                                   java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours) {
         // T4 (i): every weapon trigger is a WEAPON cooldown, whatever its class or cast shape (a summon's charge included).
         return resolve(caster, trigger, aim, true, behaviours,
-                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.WEAPON);
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.WEAPON, 0);
     }
 
     /**
@@ -282,7 +321,7 @@ public final class AbilityService {
      */
     private CastResult resolve(CombatantSnapshot caster, AbilityDefinition def, Aim aim, boolean weaponTrigger,
                                java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours,
-                               io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind) {
+                               io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind, int cooldownHoldTicks) {
         String id = def.id();
         if (!cooldowns.isReady(caster.id(), id)) {
             return new CastResult.OnCooldown(cooldowns.ticksRemaining(caster.id(), id));
@@ -349,6 +388,13 @@ public final class AbilityService {
         // Consumed here, at call time -- not when the effects finally run. If it
         // were consumed at execution time, a player could spam-cast during the
         // hop onto the region thread.
+        // A REPEAT recast's window (Update 6, 2026-12-20) HOLDS the cooldown: it is stamped the window longer, so it starts
+        // when the window runs out; recastRepeat stamps it afresh if the repeat comes. Added AFTER the reduction, so Chronos
+        // shortens the cooldown and never the window. The start reported is the one stamped.
+        if (cooldownHoldTicks > 0) {
+            start = new io.github.butterflysmp.rpg.core.combat.CooldownReduction.Start(start.base(), start.reduction(),
+                    start.ticks() + cooldownHoldTicks, start.kind());
+        }
         cooldowns.trigger(caster.id(), id, start.ticks());
         cooldownStarts.started(caster.id(), id, start);
         castAccepted.accepted(caster.id(), def);   // B4: after every gate, before the Success leaves

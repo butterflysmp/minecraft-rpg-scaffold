@@ -435,6 +435,37 @@ public final class PaperCombatWorld implements CombatWorld {
     }
 
     /**
+     * Update 6 (2026-12-20): his OWN gear score, the best-five figure his sidebar shows ({@code GearScoreItems.averageOf}),
+     * read on his own thread where {@link #triggerScoreOf} reads the held one. Anything that is not a player: the baseline.
+     */
+    @Override
+    public int ownScoreOf(UUID combatantId) {
+        if (!(world.getEntity(combatantId) instanceof Player player)) return GearScore.BASELINE;
+        Regions.requireOwned(player);
+        return GearScoreItems.averageOf(player, ctx.keys(), ctx.weapons(), ctx.armor());
+    }
+
+    /**
+     * Update 6 (2026-12-20): the top of the first solid block at or below {@code at}, at most {@code maxDrop} down; {@code at}
+     * itself when none. Read on the region that owns {@code at} (the trail's mark task is scheduled there).
+     */
+    @Override
+    public Vec3 groundBelow(Vec3 at, double maxDrop) {
+        int top = (int) Math.floor(at.y());
+        int bottom = (int) Math.floor(at.y() - maxDrop);
+        int bx = (int) Math.floor(at.x());
+        int bz = (int) Math.floor(at.z());
+        // S-A1 (2026-12-20): NEVER LOAD A CHUNK FOR A MARK. World#getBlockAt(..).getType() reads Level.getBlockState, which
+        // calls getChunk(x >> 4, z >> 4, FULL, true): the `true` loads it (READ in the 26.3 server jar with javap). A chunk
+        // that is not loaded is "no ground found": the mark draws at its own point.
+        if (!world.isChunkLoaded(bx >> 4, bz >> 4)) return at;
+        for (int y = top; y >= bottom; y--) {
+            if (world.getBlockAt(bx, y, bz).getType().isSolid()) return new Vec3(at.x(), y + 1.0, at.z());
+        }
+        return at;
+    }
+
+    /**
      * B2 (2026-11-23): the behaviours of the MINTED WEAPON in his main hand, read where {@link #triggerScoreOf} reads the
      * score, on his own thread. Anything that is not a minted weapon (an empty hand, a shield, a tool) gives none.
      */

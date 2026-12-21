@@ -29,7 +29,7 @@ public final class BehaviourCasts {
     public static List<EffectSpec> replaceDamage(List<EffectSpec> onHit, double amount, String element) {
         List<EffectSpec> out = new ArrayList<>(onHit.size());
         for (EffectSpec effect : onHit) {
-            out.add(effect instanceof EffectSpec.Damage ? new EffectSpec.Damage(amount, element) : effect);
+            out.add(effect instanceof EffectSpec.Damage d ? new EffectSpec.Damage(amount, element, d.scoredBy()) : effect);
         }
         return out;
     }
@@ -105,7 +105,7 @@ public final class BehaviourCasts {
             if (effect instanceof EffectSpec.Burst b) {
                 List<EffectSpec.Targeted> inner = new ArrayList<>(b.effects().size());
                 for (EffectSpec.Targeted t : b.effects()) {
-                    inner.add(t instanceof EffectSpec.Damage ? new EffectSpec.Damage(amount, element) : t);
+                    inner.add(t instanceof EffectSpec.Damage d ? new EffectSpec.Damage(amount, element, d.scoredBy()) : t);
                 }
                 out.add(new EffectSpec.Burst(radius, inner, needsSight));
             } else {

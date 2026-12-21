@@ -288,7 +288,7 @@ class GateFourthUpdateNumbersTest {
         inDoc("`" + GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV + "`");
         assertEquals(GATE_FOURTH_UPDATE_OWN_HEAD_MAIN_DEV,
                 dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 76 visuals, ", " 73 visuals, ")
-                        .replace(" 53 enchants, ", " 50 enchants, ").replace("Loaded 32 abilities, ", "Loaded 35 abilities, ").replace(" 24 pools, ", " 28 pools, "),   // RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools)
+                        .replace(" 53 enchants, ", " 50 enchants, ").replace("Loaded 32 abilities, ", "Loaded 35 abilities, ").replace(" 24 pools, ", " 28 pools, ").replace(" 9 fragments, ", " 8 fragments, "),   // RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9. RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools)
                           // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting, + critical, 51 -> 53 enchants)   // RESTATED 2026-12-20 (Soul Siphon, update 6: + soul_siphon, 50 -> 51 enchants)   // RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 fireball visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the armour, weapon and visual counts moved from the gate's line");
     }

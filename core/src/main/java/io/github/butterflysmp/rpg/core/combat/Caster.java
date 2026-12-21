@@ -75,7 +75,7 @@ import java.util.UUID;
  */
 public record Caster(UUID id, double attackDamage, double classDamageBonus,
                      double enchantDamagePercent, double chargeScale, double critMultiplier,
-                     double payloadDamage, int triggerScore, String source,
+                     double payloadDamage, int triggerScore, int ownScore, String source,
                      boolean weaponHit,
                      java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours, boolean countsAsHit) {
 
@@ -101,7 +101,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withWeaponHit() {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, true, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, true, behaviours, countsAsHit);
     }
 
     /**
@@ -124,7 +124,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withPayloadDamage(double payloadDamage) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit, behaviours, countsAsHit);
     }
 
     /**
@@ -163,7 +163,18 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withTriggerScore(int triggerScore) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit, behaviours, countsAsHit);
+    }
+
+    /**
+     * THE CASTER'S OWN GEAR SCORE (Update 6, 2026-12-20): the best-five figure ({@code GearScoreItems.averageOf} on the
+     * server), read on his own thread at the cast and frozen here beside {@link #triggerScore}, for the same reason: a
+     * hit that lands later (the Ember Step trail's tick) is priced by the cast that made it. Read only by a damage that
+     * says {@code gear_score: own} ({@code EffectSpec.ScoredBy.OWN}); {@link GearScore#BASELINE} until a cast path sets it.
+     */
+    public Caster withOwnScore(int ownScore) {
+        return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit, behaviours, countsAsHit);
     }
 
     /**
@@ -180,7 +191,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withSource(String source) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit, behaviours, countsAsHit);
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit, behaviours, countsAsHit);
     }
 
     /**
@@ -212,7 +223,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
     /** The behaviours of the weapon that made this cast, frozen now (B2). */
     public Caster withBehaviours(java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit,
                 behaviours, countsAsHit);
     }
 
@@ -223,13 +234,13 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster withChargeScale(double newChargeScale) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                newChargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
+                newChargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit,
                 behaviours, countsAsHit);
     }
 
     public Caster asNotAHit() {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit,
                 behaviours, false);
     }
 
@@ -239,7 +250,7 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
      */
     public Caster asSecondary(String source) {
         return new Caster(id, attackDamage, classDamageBonus, enchantDamagePercent,
-                chargeScale, critMultiplier, payloadDamage, triggerScore, source, weaponHit,
+                chargeScale, critMultiplier, payloadDamage, triggerScore, ownScore, source, weaponHit,
                 java.util.List.of(), false);
     }
 
@@ -284,6 +295,6 @@ public record Caster(UUID id, double attackDamage, double classDamageBonus,
         // with withWeaponHit.
         return new Caster(snapshot.id(), snapshot.attackDamage(), snapshot.classDamageBonus(),
                 snapshot.enchantDamagePercent(), chargeScale, snapshot.critMultiplier(), 0.0,
-                GearScore.BASELINE, null, false, java.util.List.of(), true);
+                GearScore.BASELINE, GearScore.BASELINE, null, false, java.util.List.of(), true);
     }
 }

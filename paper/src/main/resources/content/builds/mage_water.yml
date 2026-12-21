@@ -6,7 +6,7 @@
 # Fire Melee placeholders in water), the default, and the display name's colour, water's (aqua, elements/water.yml).
 # There is no mage.yml: the Mage has no class-wide ability. So both Actives are this cell's own.
 # FRAGMENTS: the Fire Mage's list (mage_fire.yml), none of which it marks as one cell's only.
-# ASPECTS: none. The Fire Mage's two (cinder_wake, lingering_sun) are on its own abilities, not a class-wide one.
+# ASPECTS: none. The Fire Mage's two (second_step, lingering_sun) are on its own abilities, not a class-wide one.
 
 class: mage
 element: water

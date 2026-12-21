@@ -153,8 +153,15 @@ class ScorchContentInvariantTest {
      * {@code damage 9} and its burst's {@code damage 5}), {@code placeholder_active_b_fire} +1 (its burst's
      * {@code damage 9}), {@code placeholder_ultimate_fire} +1 (its burst's {@code damage 25}). The other eighteen
      * placeholders are of other elements. Predicted +4 before the run; the run read 23.
+     *
+     * <p><b>23 -> 22 on 2026-12-20, Shatter Step (update 6 piece two): -2 +1.</b> Minus two: Ember Step's fire hit (it
+     * became {@code shatter_step}, whose hit is KINETIC, on Ben's words) and {@code cinder_wake}'s area (deleted, Ben).
+     * Plus one: {@code fragment_ember_step}'s trail damage, 10 fire. That site is written in BLOCK form on purpose: this
+     * pattern finds an inline map's {@code element: fire} only when the map ends after it, so
+     * {@code { type: damage, amount: 10, element: fire, gear_score: own }} would have been missed (measured: the first run
+     * read 21 with it inline). Predicted 22 for the block form.
      */
-    private static final int KNOWN_FIRE_DAMAGE_SITES = 23;
+    private static final int KNOWN_FIRE_DAMAGE_SITES = 22;
 
     /**
      * An EFFECT-LEVEL `element: fire`, block or inline-map. INDENTED on purpose: a bare

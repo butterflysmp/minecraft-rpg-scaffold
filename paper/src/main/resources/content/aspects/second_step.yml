@@ -1,0 +1,23 @@
+# An aspect with a REPEAT recast (Update 6, 2026-12-20; Ben: "An Aspect to recast Shatter Step: within 3 seconds, free, one
+# recast"). Its recast names its OWN target, so pressing Shatter Step's input again inside the window casts Shatter Step
+# again: derived like the first (the Ember Step fragment's trail rides it), for no mana, once (AspectDefinition.Recast,
+# repeats).
+#
+# The cooldown is Ben's: the 160 ticks start after the second dash, or when the window runs out. So the first dash stamps
+# 160 + 60, and the second dash stamps 160 again from its own tick (AbilityService.recastRepeat). The cooldown line on the
+# action bar reads that stamp, so it is true at every moment.
+#
+# The window is 60 ticks, both edges inclusive (RecastRule): a fresh press 60 ticks after the dash dashes again, at 61 it
+# does not. A press must begin a NEW hold (InputHold: more than 8 ticks after the last input on that button), so a held or
+# rapidly repeated click never fires it; from_ticks 1 is the smallest the schema allows and adds no floor of its own.
+#
+# HE HAS NOT NAMED IT: the name and the description are SEAT PLACEHOLDERS 2026-12-20.
+# The id of this aspect is its filename: second_step.
+
+display_name: "<gold>Second Step</gold>"   # SEAT PLACEHOLDER 2026-12-20
+description: ["Recast Shatter Step within 3 seconds to dash again."]   # SEAT PLACEHOLDER 2026-12-20
+target: shatter_step
+recast:
+  ability: shatter_step      # its own target: a repeat
+  from_ticks: 1              # CC's call: no floor beyond the hold rule
+  window_ticks: 60           # Ben: 3 seconds

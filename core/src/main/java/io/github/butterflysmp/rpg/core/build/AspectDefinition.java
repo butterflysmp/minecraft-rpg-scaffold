@@ -51,6 +51,24 @@ public record AspectDefinition(String id, String displayName, List<String> descr
                         + " and " + windowTicks);
             }
         }
+
+        /**
+         * A REPEAT (Update 6, 2026-12-20; Ben, of Shatter Step: "An Aspect to recast Shatter Step within 3 seconds, free,
+         * one recast"): a recast naming its OWN target casts that ability again, DERIVED as the first was (its fragments
+         * and aspects apply, so the second dash hits and trails like the first), free, once. Its cooldown is Ben's: it
+         * starts "after the second dash, or when the window runs out". So the first cast stamps the cooldown PLUS the
+         * window ({@link #cooldownHoldTicks}), and the repeat stamps it again, from its own tick.
+         *
+         * <p>Every recast before it names another ability (Updraft's {@code recall_updraft}) and is not a repeat.
+         */
+        public boolean repeats(String targetId) {
+            return ability.equals(targetId);
+        }
+
+        /** The ticks the target's own cast adds to its cooldown: the window for a repeat, else none. */
+        public int cooldownHoldTicks(String targetId) {
+            return repeats(targetId) ? windowTicks : 0;
+        }
     }
 
     /** An aspect with no recast -- every aspect before section 7.4. */

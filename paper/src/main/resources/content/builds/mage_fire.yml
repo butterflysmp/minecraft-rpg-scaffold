@@ -14,23 +14,25 @@ display_name: "<gold>Fire Mage</gold>"
 ultimates:
   - smolder
 actives:
-  - ember_step
+  - shatter_step     # Ember Step until 2026-12-20 (Update 6)
   - solar_grenade
   - solar_lance
 # PLACEHOLDER -- Ben designs. Slice 4's fragments (PLAN-build-system.md section 2.3): the same five
-# placeholders in both cells, so each cell can fill its four slots. One of each (ruling 11).
+# placeholders in both cells, so each cell can fill its four slots. One of each (ruling 11). Update 6 (2026-12-20)
+# added a sixth, the Fire Mage's own Ember Step.
 fragments:
   - fragment_vigor
   - fragment_focus
   - fragment_keen
   - fragment_mending
   - fragment_ward
+  - fragment_ember_step   # Update 6 (2026-12-20): Shatter Step's burning trail, Fire Mage only
 # PLACEHOLDER -- Ben designs. Slice 5's aspects (PLAN-build-system.md section 2.4): each targets one of
 # THIS pool's abilities (the loader refuses one that does not). Two slots; the same aspect twice is refused.
 aspects:
-  - cinder_wake
+  - second_step      # Update 6 (2026-12-20): replaces cinder_wake, removed by Ben
   - lingering_sun
 
 default:
   ultimate: smolder
-  actives: [ember_step, solar_grenade]    # left, right
+  actives: [shatter_step, solar_grenade]    # left, right

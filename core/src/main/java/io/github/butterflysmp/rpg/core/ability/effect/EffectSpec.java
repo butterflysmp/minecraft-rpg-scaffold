@@ -52,7 +52,52 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
 
     /** Acts on the world rather than a victim. Always runs. */
     sealed interface Untargeted extends EffectSpec
-            permits Area, Burst, Implosion, ThrowEmbers, Visual, AmmoImpact {}
+            permits Area, Burst, Implosion, ThrowEmbers, Visual, AmmoImpact, Trail {}
+
+    /**
+     * A BURNING TRAIL ALONG THE PATH THE CASTER ACTUALLY TRAVELS (Update 6, 2026-12-20; Ben, of the Ember Step fragment:
+     * "leaves a burning trail", "Scorch enemies hit"). Applied once at the cast's origin, it follows the caster on his
+     * own thread ({@link TrailPath}) and lays a mark at every block of the path; every second mark (and the end) BURNS.
+     *
+     * <p>Each mark is its own task, scheduled AT the mark: every {@code visualIntervalTicks} it draws {@code visual} once
+     * at the ground there, and every {@code tickInterval} a burning mark applies {@code effects} to each body in a box of
+     * half-extent {@code width / 2} about it, for {@code durationTicks} from when it was laid. A body is struck at most
+     * ONCE per {@code tickInterval} by the whole trail, however many marks it stands in ({@link TrailGuard}, one per cast).
+     *
+     * <p><b>WHY THE LOOK IS A FIELD AND NOT A NESTED {@code visual}</b>: {@link Area}'s rule (a nested Visual would present
+     * once per combatant per pulse) holds here too, so {@code effects} are Targeted only, and the look is drawn by the
+     * mark's own loop, once per mark per interval, whoever stands there.
+     *
+     * <p>Mobs only: the dash line's sides ({@code PvpPath.DASH_LINE}), never a player, a summon or the caster.
+     */
+    record Trail(double width, int durationTicks, int tickInterval, String visual, int visualIntervalTicks,
+                 List<Targeted> effects) implements Untargeted {
+
+        public Trail {
+            if (!(width > 0)) throw new IllegalArgumentException("Effect 'trail' width must be > 0, got: " + width);
+            if (durationTicks <= 0) {
+                throw new IllegalArgumentException("Effect 'trail' duration_ticks must be > 0, got: " + durationTicks);
+            }
+            if (tickInterval <= 0) {
+                throw new IllegalArgumentException("Effect 'trail' tick_interval must be > 0, got: " + tickInterval);
+            }
+            if (visualIntervalTicks <= 0) {
+                throw new IllegalArgumentException("Effect 'trail' visual_interval_ticks must be > 0, got: "
+                        + visualIntervalTicks);
+            }
+            // One loop per mark runs at the visual's interval and burns on the beats that are also a damage beat.
+            if (visual != null && tickInterval % visualIntervalTicks != 0) {
+                throw new IllegalArgumentException("Effect 'trail' tick_interval (" + tickInterval
+                        + ") must be a whole multiple of visual_interval_ticks (" + visualIntervalTicks + ")");
+            }
+            effects = List.copyOf(effects);
+        }
+
+        /** The loop's beat: the visual's interval when there is a look, else the damage interval. */
+        public int beatTicks() {
+            return visual != null ? visualIntervalTicks : tickInterval;
+        }
+    }
 
     /**
      * A SLINGSHOT AMMUNITION'S IMPACT (S6, the seat's brief, 2026-12-06): its named effect where the shot landed, on the
@@ -65,8 +110,46 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
      */
     record AmmoImpact(io.github.butterflysmp.rpg.core.weapon.AmmoEffect effect, String item) implements Untargeted {}
 
-    /** element is a content id ("fire", "kinetic", ...) -- pure identity, validated at boot; never null. */
-    record Damage(double amount, String element) implements Targeted {}
+    /**
+     * element is a content id ("fire", "kinetic", ...) -- pure identity, validated at boot; never null.
+     *
+     * <p>{@code scoredBy} (Update 6, 2026-12-20; Ben, of Shatter Step: "scaling with gear score", like weapons): WHICH
+     * gear score scales {@code amount}. {@link ScoredBy#HELD}, the default and every damage authored before it, is the
+     * item in the main hand ({@code Caster.triggerScore}); {@link ScoredBy#OWN} is the caster's own best-five score
+     * ({@code Caster.ownScore}). Content key {@code gear_score: held | own}.
+     */
+    record Damage(double amount, String element, ScoredBy scoredBy) implements Targeted {
+
+        public Damage {
+            if (scoredBy == null) scoredBy = ScoredBy.HELD;
+        }
+
+        /** A damage scaled by the held item: every damage authored before 2026-12-20. */
+        public Damage(double amount, String element) {
+            this(amount, element, ScoredBy.HELD);
+        }
+
+        /** The same scoring, another amount: what a rewrite (an aspect's modify, a tune) builds, so the flag survives. */
+        public Damage withAmount(double newAmount) {
+            return new Damage(newAmount, element, scoredBy);
+        }
+    }
+
+    /**
+     * WHICH GEAR SCORE SCALES A LITERAL DAMAGE (Update 6, 2026-12-20). Both are frozen on the {@code Caster} at the cast,
+     * on the caster's own thread, so a hit landing later (a trail's tick) is priced by the cast that made it.
+     */
+    enum ScoredBy {
+        /** The item in the main hand: {@code Caster.triggerScore}. The default. */
+        HELD,
+        /** The caster's own gear score, the best-five figure: {@code Caster.ownScore}. */
+        OWN;
+
+        /** The score this choice reads off {@code caster}. */
+        public int scoreOf(io.github.butterflysmp.rpg.core.combat.Caster caster) {
+            return this == OWN ? caster.ownScore() : caster.triggerScore();
+        }
+    }
 
     /**
      * Deals the CASTER'S attack-damage stat (base + modifiers), FROZEN AT CAST TIME -- not a literal

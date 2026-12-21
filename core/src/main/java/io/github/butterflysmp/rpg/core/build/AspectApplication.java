@@ -252,6 +252,8 @@ public final class AspectApplication {
                 case EffectSpec.Visual v -> v;
                 // S6 (2026-12-06): never authored, so no aspect can reach one; passed through if one ever did.
                 case EffectSpec.AmmoImpact a -> a;
+                // Update 6 (2026-12-20): no AspectField names a trail; it passes through unchanged, its damage included.
+                case EffectSpec.Trail t -> t;
             };
         }
 
@@ -268,7 +270,7 @@ public final class AspectApplication {
 
         private EffectSpec.Targeted rewriteTargeted(EffectSpec.Targeted t) {
             return switch (t) {
-                case EffectSpec.Damage d -> new EffectSpec.Damage(dbl(AspectField.DAMAGE_AMOUNT, d.amount()), d.element());
+                case EffectSpec.Damage d -> d.withAmount(dbl(AspectField.DAMAGE_AMOUNT, d.amount()));
                 case EffectSpec.Heal h -> new EffectSpec.Heal(dbl(AspectField.HEAL_AMOUNT, h.amount()));
                 case EffectSpec.Knockback k -> new EffectSpec.Knockback(dbl(AspectField.KNOCKBACK_STRENGTH, k.strength()));
                 case EffectSpec.Status s -> {

@@ -48,7 +48,7 @@ public final class CastTunes {
             case DAMAGE -> {
                 List<EffectSpec> onHit = new ArrayList<>(a.onHit().size());
                 for (EffectSpec e : a.onHit()) {
-                    onHit.add(e instanceof EffectSpec.Damage d ? new EffectSpec.Damage(d.amount() + value, d.element()) : e);
+                    onHit.add(e instanceof EffectSpec.Damage d ? d.withAmount(d.amount() + value) : e);
                 }
                 yield with(a, a.cast(), onHit);
             }

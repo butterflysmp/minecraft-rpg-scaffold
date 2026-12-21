@@ -318,7 +318,8 @@ class WhisperVoidPullShotTest {
         }
         // 44: FakeWorld's 45 `public final` List, Map and Set fields at this branch, less `entities` (the dummies, compared
         // field by field below). A field added to the fake moves this, so a new record cannot be silently left out.
-        assertEquals(44, compared, "every collection and map the fake world declares");
+        // 45 since Update 6 piece two (2026-12-20): FakeWorld gained `scheduledNear` (where a scheduled task was asked to run).
+        assertEquals(45, compared, "every collection and map the fake world declares");
         assertEquals(List.of("void_implosion"), carrying.presented, "the pull's visual, and nothing else drawn");
         assertEquals(List.of(), plain.presented);
         assertEquals(List.of(4.0), carrying.presentedRadius);

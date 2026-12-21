@@ -110,7 +110,7 @@ class AspectApplicationTest {
     @Test
     void anInactiveAspectContributesNothing() {
         List<AspectDefinition> slotted = List.of(SEARING);
-        assertEquals(List.of(), AspectApplication.activeFor("solar_lance", slotted, Set.of("recall", "ember_step")),
+        assertEquals(List.of(), AspectApplication.activeFor("solar_lance", slotted, Set.of("recall", "shatter_step")),
                 "solar_lance is not equipped: the aspect is inactive");
         assertEquals(List.of(SEARING), AspectApplication.activeFor("solar_lance", slotted, Set.of("solar_lance")));
         AbilityDefinition derived = AspectApplication.deriveUncached(LANCE,
@@ -121,7 +121,7 @@ class AspectApplicationTest {
     /** An aspect for another ability never reaches this one, even if handed in. */
     @Test
     void anAspectForAnotherTargetIsIgnored() {
-        AspectDefinition other = aspect("o", "ember_step", List.of(new EffectSpec.Visual("x")), List.of());
+        AspectDefinition other = aspect("o", "shatter_step", List.of(new EffectSpec.Visual("x")), List.of());
         assertSame(LANCE, AspectApplication.deriveUncached(LANCE, List.of(other)));
     }
 

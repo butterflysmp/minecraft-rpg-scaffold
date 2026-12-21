@@ -365,13 +365,19 @@ class StoneLoreTest {
     private static final File CONTENT = Path.of("src", "main", "resources", "content").toFile();
 
     /**
-     * THE CAST-AGREEMENT TEST, over SHIPPED aspects: Cinder Wake (+40 ticks on Ember Step's cooldown) and Thrash (Sunder's
+     * THE CAST-AGREEMENT TEST, over SHIPPED aspects: Restless Quake (-240 ticks on its ultimate's cooldown) and Thrash (Sunder's
      * cost replaced). The derive is built the way {@code Stones.deriveFor} builds it ({@code AspectApplication.derive}
      * over {@code activeFor} and {@code activeFragmentsFor}); {@code Stones} itself needs a running plugin for its
      * {@code Keys}, so it is not constructed here. The stone's cadence carries the DERIVED numbers (the object the cast is
      * handed), and they are the numbers the Build screen's number lines ({@code AspectLore.lines}, which
      * {@code BuildMenu.numberLines} wraps) print for the same derived definition.
      */
+    // RESTATED 2026-12-20 (Shatter Step, update 6 piece two): Cinder Wake was removed on Ben's word; Restless Quake is the
+    // shipped aspect that now moves a cooldown, as Cinder Wake did.
+    // 2026-12-20 (the seat's S-A4): NO shipped aspect now moves a stone ACTIVE's cooldown, so no Active pair can be
+    // restored. Read over every `field:` line of content/aspects/*.yml at u6/k-shatter-step: keen_arc damage.amount,
+    // lingering_sun area and status duration, restless_quake cooldown_ticks (its target is the ULTIMATE placeholder), and
+    // searing_lance damage.amount. Second Step holds the cooldown by its window and does not modify cooldown_ticks.
     @Test
     void theStoneTheCastAndTheBuildScreenAgreeUnderAShippedAspect() {
         Logger log = quietLog();
@@ -379,7 +385,7 @@ class StoneLoreTest {
         var aspects = new io.github.butterflysmp.rpg.paper.content.AspectLoader(log).loadAll(new File(CONTENT, "aspects"));
         io.github.butterflysmp.rpg.core.build.AspectApplication application =
                 new io.github.butterflysmp.rpg.core.build.AspectApplication();
-        for (String[] pair : new String[][] {{"ember_step", "cinder_wake"}, {"sunder", "thrash"}}) {
+        for (String[] pair : new String[][] {{"ultimate_placeholder_melee", "restless_quake"}, {"sunder", "thrash"}}) {
             String abilityId = pair[0];
             List<io.github.butterflysmp.rpg.core.build.AspectDefinition> slotted =
                     List.of(aspects.find(pair[1]).orElseThrow(() -> new AssertionError(pair[1] + " is not shipped")));

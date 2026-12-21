@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
  * The one place a dash's direction is decided -- and the only reason getCurrentInput() is
  * read at all. A dash goes the way the player is MOVING (WASD), not the way they are LOOKING,
  * so facing an enemy while pressing strafe-left steps you left, still aimed at them. That is
- * what makes Ember Step an evasive step rather than a charge.
+ * what makes Shatter Step (Ember Step until 2026-12-20) an evasive step rather than a charge.
  *
  * It lives paper-side because both inputs are Bukkit: the WASD key states and the facing yaw.
  * Core's Dash arm is handed the resolved direction as the aim and never knows which it was.

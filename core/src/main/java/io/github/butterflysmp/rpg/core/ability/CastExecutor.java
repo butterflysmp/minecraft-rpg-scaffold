@@ -290,6 +290,17 @@ public final class CastExecutor {
      * scaler and every other reader of {@code isBasicAttack} see it as before. Only the Breacher's {@code right_click}
      * authors it. Public so the content test can name every shipped trigger that wears.
      */
+    /**
+     * THE CASTER'S OWN GEAR SCORE, READ ONLY WHEN THIS ABILITY'S EFFECTS USE IT (the seat's S-A3, 2026-12-20). The read
+     * walks his whole inventory, and only a {@code gear_score: own} damage reads the value, so every other cast, swing and
+     * shot keeps {@link io.github.butterflysmp.rpg.core.weapon.GearScore#BASELINE} and reads nothing. {@code ability} is the DERIVED definition (its aspects and
+     * fragments already appended by {@code AspectApplication}), so an Ember Step trail added by its fragment is seen.
+     */
+    private int ownScoreFor(AbilityDefinition ability, UUID casterId) {
+        return io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(ability.onHit())
+                ? world.ownScoreOf(casterId) : io.github.butterflysmp.rpg.core.weapon.GearScore.BASELINE;
+    }
+
     public static boolean charges(AbilityDefinition ability) {
         return DamagePayload.isBasicAttack(ability.onHit()) || ability.wears();
     }
@@ -320,6 +331,9 @@ public final class CastExecutor {
                 // a staff's bolt is priced by the staff that FIRED it, not by what is in hand when it
                 // lands. It scales the authored literal in EffectApplier's Damage arm.
                 .withTriggerScore(world.triggerScoreOf(caster.id()))
+                // His OWN gear score (Update 6, 2026-12-20), frozen beside it on his thread: what a `gear_score: own` damage
+                // reads, Shatter Step's and every tick of its trail.
+                .withOwnScore(ownScoreFor(ability, caster.id()))
                 // Which ability this is, for the PLAYERHIT trace only (Caster.withSource).
                 .withSource(ability.id());
         // A WEAPON TRIGGER is a weapon hit (Caster.withWeaponHit; until 2026-12-12 it also carried the level damage
@@ -721,6 +735,7 @@ public final class CastExecutor {
         effects.applyAllLandedByMelee(ability.onHit(), Caster.of(caster, chargeScale)
                 .withPayloadDamage(DamagePayload.headlineDamage(ability.onHit(), caster.attackDamage()))
                 .withTriggerScore(world.triggerScoreOf(caster.id()))
+                .withOwnScore(ownScoreFor(ability, caster.id()))   // Update 6: read where the trigger score is, when used
                 .withSource(ability.id())
                 .withWeaponHit()
                 // B2: the swing is made by the weapon in hand NOW, so its behaviours are read now.
@@ -1896,6 +1911,7 @@ public final class CastExecutor {
         Caster source = Caster.of(self.state())
                 .withPayloadDamage(DamagePayload.headlineDamage(ability.onHit(), self.state().attackDamage()))
                 .withTriggerScore(world.triggerScoreOf(casterId))
+                .withOwnScore(ownScoreFor(ability, casterId))   // Update 6: read where the trigger score is, when used
                 .withSource(ability.id());
         // The flag is NOT re-read per shot -- there is nothing to re-read it from. It is how the volley
         // was PRESSED (a weapon trigger or a stone), carried down from commit's Caster by dispatch.
