@@ -7444,3 +7444,13 @@ read, SH1 to SH3 void)") and its description opens with the run. The main tree i
 **STOP 5, asked of Ben:** re-run the three void rows (a corrected scenario in a NEW gate file, one review, one more boot
 of about two minutes of his time), or merge with Shatter Step tested on the live server. The seat recommends the re-run.
 Nothing is building. Writers 0.
+
+### 2026-12-21, 10:24 (clock read). BEN'S WORDS: THE VOID ROWS ARE NOT RE-RUN, AND UPDATE 6 IS GOOD TO MERGE
+
+Asked "Do you want the three Shatter Step rows re-run in one more short boot, or should I prepare to merge Update 6 as
+it stands?", Ben typed, exactly: *"It will be tested on the live server. good to merge. Right up a summary of the patch
+notes"*.
+
+**So:** SH1, SH2 and SH3 stay VOID and unread by any boot; Shatter Step's hit and cooldown, Second Step and the Ember
+Step trail are Ben's to test on the live server (his ruling, stop 5). **Stop 2 is answered: "good to merge"** covers the
+line #631, #632, #633 to #649. The seat runs the merge procedure itself and writes the patch notes in Ben's format.
