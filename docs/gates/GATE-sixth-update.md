@@ -1180,3 +1180,159 @@ chain limit is written to Ben as a finding, his to rule.
   frozen) and another boot, and is asked of Ben.
 - **The five wrong words** (three `depth=`, EN6's brackets, MD1's third Lifetime XP reading) change no verdict.
 - **Planned damage to Ben 0.000; damage read 0** (0 `HURT` lines).
+
+## NOTES AFTER THE MERGE OF UPDATE 6 (#631, #632, #633 TO #649)
+
+*Appended 2026-12-21 by the seat (the lead session). Nothing above this heading is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-21)
+
+**GATE-sixth-update: RUN on `866309b3` (readings `7c4123ae`). PART A every line SAME. 31 of 34 rows ran. No clause
+FAILED. 3 rows are VOID: SH1, SH2 and SH3.** 26 rows read SAME to the letter. 5 rows read SAME in the clause that
+tests and carry a wrong word in the prediction, each the gate's error and each approved by the seat: BP4, BP5 and BP8
+predicted `depth=1` on an `IGNITE` line that prints `depth=2` (derived, not executed: the gate's test handed a literal
+1 to `Ignite.traceLine`); EN6 predicted brackets around `vanilla=looting:3`; MD1 predicted three Lifetime XP readings
+and the row takes two. The game was right in each, so by the failed-clause rule no second boot was owed for them.
+
+**SH1 to SH3 are void by the gate's own staging, and that is the seat's miss.** Each clicked "Empty this slot" on a
+Fragment slot that was already empty; `BuildPickerMenu` offers that bucket only when the slot holds something, so
+each row printed `SKIPPED no slot of BuildPickerMenu matches name^="Empty this slot"` and cast no dash. The builder
+wrote the click, the first-pass reviewer did not flag it, and the seat approved the rows without reading the picker.
+A void row may be re-run. Asked "Do you want the three Shatter Step rows re-run in one more short boot, or should I
+prepare to merge Update 6 as it stands?", **Ben typed: "It will be tested on the live server. good to merge. Right up
+a summary of the patch notes"**. So no boot has read Shatter Step's hit or cooldown, Second Step, or the Ember Step
+trail. FG2 was answered "yes". 0 `HURT` lines: no damage to Ben. CI on the readings commit read `completed success`
+on both runs (after one re-run of the known Maven download failure) before the merge began.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+Ben's word: **"good to merge"** (quoted whole in section A). Nineteen squashes on `a2189441`, in the line's order,
+each a single-parent commit whose tree equals its PR's original head's tree and whose subject is the one given (read
+by the chain after each squash, and again by the seat from the wire after the chain: 19 commits, 0 merges, the 19
+subjects EQUAL to the given list):
+
+| PR | squash | tree |
+|---|---|---|
+| #631 | `8cd97637` | `deff0944` |
+| #632 | `0744253e` | `7915d439` |
+| #633 | `f1116e11` | `9c03fef0` |
+| #635 | `986fb1dd` | `e29d4024` |
+| #634 | `e5ff4787` | `8c35c786` |
+| #636 | `f1540646` | `99ceeca5` |
+| #637 | `9d59de6a` | `03700363` |
+| #638 | `fc29b666` | `f3a4280e` |
+| #640 | `7ba419be` | `b908124c` |
+| #644 | `26ccbf68` | `8d3671c4` |
+| #645 | `b882e4c4` | `6e18db33` |
+| #639 | `ba99bf20` | `e94c878e` |
+| #641 | `950aff76` | `a8eeb63f` |
+| #642 | `0bf90837` | `5976e7e4` |
+| #643 | `20020ccf` | `44ad6841` |
+| #646 | `5bc42475` | `e5cb4aac` |
+| #647 | `0c558f27` | `cde43620` |
+| #648 | `4062aff9` | `53c2a0a6` |
+| #649 | `d29350c1` | `7eec7207` |
+
+`master` is `d29350c1183332fc8082484dec5cd3d618859c4a`; its tree `7eec7207f9a6869e86044a3d64ab36fdfca89626` equals
+`gate/sixth-update`'s at `7c4123ae`, the required final tree of the seat's merge approval. #631 needed no rebase (its
+base was master's tip). Each of the other 18 was rebased onto the squash below it (`git range-diff`: every commit `=`;
+the tree EQUAL before and after), with its base moved to `master` before the rebased head was pushed. The order is the
+line's own, as the update's join left it: #635 before #634, #640, #644 and #645 before #639, and #646 after #643.
+
+**BEN'S CI-CARRIED RULE (2026-12-17) was used for 17 of the 19.** #631 was squashed on green checks read on its own
+head. #637's original head carried one cancelled, superseded run beside its two green ones, so its CI was not carried:
+the chain waited for the rebased head's own checks (`build COMPLETED SUCCESS` twice). After the last squash the push
+run on `d29350c1` read `completed success` before the bundle was built.
+
+**THE CHAIN RAN ONCE, WITHOUT A STOP** (started 10:34:08, complete 10:51:58; 0 `STOP` lines before "chain complete", 0
+CI re-runs). `scripts/check-absorbed.sh` itself gave every verdict, under a 300-second limit: master had 812 commits
+before the first squash, outside the one size (65536 to 65663 bytes of history, 800 commits) at which its here-string
+hangs in Git Bash, and the seat executed it once on an unmerged branch before the chain (`control: PASS`, `NOT
+ABSORBED`, exit 1, no hang). The script's one-line hardening is still owed (section C). **All 19 PR conversations
+carry a verdict with its control line: 19 of 19 `control: PASS` and `ABSORBED` at the PR's own squash, counted before
+the delete** (the seat's first count used a pattern that could not match and read 0; the second, with a control, read
+19).
+
+**Squash subjects were given explicitly for all 19**, built from the titles as read from the remote with #632's
+"(Ben, date)" tail dropped; #649's says what the boot read. **The bodies** were drafted by two read-only helpers from
+each PR's body, its diff, the seat's log and the readings; the seat read all 19 and checked a sample of their claims
+against the code at each head (test classes named, `purify.yml`'s numbers, `CURRENT_STEP = 2`, `ownsChunk`, #631's
+line count) and changed nothing. Where a PR's body was stale at merge time the squash body says the state at the head:
+#635's Common pool before #639 removed Unbreaking, #634's held weapons before #639's step 2, and every "nothing was
+booted". **The one review a LIGHT PR owes after the boot** was done by the seat from origin for #631, #632, #633 and
+#643: no defect.
+
+**Clean-up:** #564 was pointed at `master` first (read back: `master OPEN`). Every one of the 19 PRs read MERGED and
+no open PR was stacked on any of their branches (a check with its own control, in a command of its own). Then the 19
+branches were deleted on origin in one push (19 "deleted" lines; the wire read 23 heads before and 4 after; 0 of the
+19 PRs closed unmerged).
+
+**The live bundle was built on `d29350c1`** by `./scripts/live-bundle.sh` (the seat ran it, 2026-12-21, 10:54:06 to
+10:56:35, exit 0): plugin jar SHA-256 `8cdcbde4331b90c41dcbd9c7e0a5049fe9b40a30d89efe353ef6aa78089f9695` (4531171
+bytes), CHANGED from update 5's `74cc9b4a`. **Pack sha1 `66ad5c7350423898a116248d98333e78a4ff758a`, 32864 bytes,
+CHANGED** from `382ea14f` (31826 bytes): #637 added the Blast Fungus picture and its model (zip SHA-256 `20a42082...`).
+`custom.jar` and the PacketEvents jar are byte-identical to the last bundle's; Paper (`26.3.build.273-stable`) and
+PacketEvents (`2.14.0`) are its pins. `SERVER-SETTINGS.txt` differs in two lines (READ, by `diff`): the build id on
+its first line and `resource-pack-sha1`. So the live server needs the plugin jar swapped, the pack file uploaded
+again, and the new `resource-pack-sha1` written into `server.properties`. Ben was told.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+- **READ BY NO BOOT, and Ben's to try on the live server:** Shatter Step's hit and cooldown, Second Step, and the
+  Ember Step trail (SH1 to SH3 void); a wet mob refusing to burn; a chain of blasts past its first link; Wither from a
+  real wither hit; a Kinetic player's reset and its chat line at login; old armour, weapons and shields converting at
+  login, with the reroll and the refund; Purify on a party member, and not on a stranger; Looting's extra drops, a
+  villager kill's price change and a raid kill; Soul Siphon's 20% roll; a 96-block Focused Beam and where its drawn
+  beam stops; Mending on a gliding elytra; a summon-weapon copy dropped and picked up by another player; an Accessory
+  refused from the Artifact slot by a click; everything only a client draws (the grey of the empty panes, the
+  unbreakable tooltip, the trail, Purify's look and sound), except the Blast Fungus picture, which Ben saw.
+- **FOUND BY THE BOOT, OLDER THAN THIS UPDATE, AND BEN'S TO RULE: an Ignite chain ends before four links.** A weapon
+  hit stores Scorch at depth 1 and a death blast runs at the stored depth plus 1, so a body scorched by a weapon
+  blasts at link 2 (READ: the three `depth=2` lines; the same code on `a2189441`). INFERRED from the read, not
+  executed: a survivor scorched by a blast at depth d that later dies of its burn blasts at d plus 2, so some links
+  are counted twice. Told to Ben on 2026-12-21 with the seat's recommendation to fix it in update 7; not answered.
+- **Told to Ben, not answered (each ships as built):** where a dash's trail and its Second Step's trail overlap, a
+  mob is burned by both (20 a second at score 100; the seat recommended 10); Mana Burn's tooltip still reads "+10%
+  Scorch and Ignite damage" though it now raises the pool share and the blast's minimum; two copies of a summon weapon
+  share one cooldown; at a full limit a cast with another copy replaces the OLDEST summon of that weapon; Looting
+  follows the main hand at the moment the mob dies, not the weapon that dealt the hit; a piece taken from a chest
+  mid-session stays unconverted (and can still wear) until the next login, `/rpg refresh`, table or grindstone;
+  weapons and tools already held do not offer Looting, Critical or Mending; a player holding only an undead weapon
+  has max souls 0, so Soul Siphon shows him nothing; the Boltor lost its travel delay with every other beam; three
+  things are named "Mending". Carried from update 5 and still unanswered: Cursed Emerald and Lapis Staff at 35 or 32,
+  the Crystal Shard Staff's speed, the Cluster Bombs hover, lava and fall damage under Defense, and level Defense and
+  the Ward Charm ("We will cover this later").
+- **SEAT PLACEHOLDERS, OPEN FOR BEN:** the grey panes carry no name; armour shows four white "Common Enchants" panes;
+  "lime" read as the Enchanting name's green; one lore for the Enchanting item with and without gear; "Current
+  discount: N%"; a removed Unbreaking replaced by one fresh roll; the refund at the full undiscounted price and its
+  line "Enchants changed on your (item). Refunded N XP."; unbreakable gear shows no durability line; Soul Siphon's
+  icon and hover; Looting's and Critical's icons and Looting's line; Mending's icon, hover and item order; the Blast
+  Fungus carried in `popped_chorus_fruit`; "Artifact slot", "Accessory slot" and their three refusal lines; the recast
+  Aspect's name "Second Step" and its description (Ben has not named it); Shatter Step's white name and look; the
+  trail's 2-block width, look and `fire_charge` icon; Purify's gold name, description, look and sound; the Kinetic
+  reset's chat line.
+- **FOR THE LIVE SERVER:** the pack CHANGED (section B), so the pack file must be swapped as well as the jar; a
+  player without the pack sees the missing-model cube for the Blast Fungus. Once update 6's jar has run there is NO
+  ROLLBACK to update 5's jar: profiles go to schema 6 and saved builds to schema 4, and the older jar refuses both.
+  The content follows the jar unless `follow-jar: false` was set by hand in the live `config.yml`.
+- **THE REGENERATION BUG'S CAUSE IS STILL UNKNOWN.** The boot read 0 `LOOP stopped ... dead=false`, 0 `REGEN
+  untracked` and 0 `REGEN unpaid` lines; the live server's log is where the cause will show.
+- **OWED, for the next base:** `scripts/check-absorbed.sh`'s search must not pass the history through a here-string
+  (it hangs only when that input is 65536 to 65663 bytes, which master has passed; the fix is one line), and
+  `scripts/check-crlf.sh` is to be read for the same limit; a comment at the two `MobDeathSystem` Folia sites exists,
+  but which advancements' `killing_blow` predicates a player-sourced kill changes was not read; the review's
+  unreached files (#638's 25 changed tests, #639's three new test files, #640's five gate-number restatements, the
+  two new gate test classes); `GATE-third-update.md` still cites a test by its old name.
+- **OWED, for the next gate's writer:** a click on "Empty this slot" needs a filled slot, so read the picker before
+  staging a build (SH1 to SH3); execute a `depth=` or any other printed term, never hand the trace line a literal;
+  a body scorched by a weapon blasts at `depth=2`; `vanilla=` prints no brackets; game rules are per dimension, so a
+  before-reading names the dimension in its path; a `damage` on a summon is multiplied (40 priced at 320 on a wolf);
+  a kill placed inside a pool's last payment writes an unpredicted line.
+- **OWED, carried and still waiting for Ben:** PR #566 (his CI-carried merge rule, used again here), #567 and #564;
+  `.claude/rules/gate-rows.md` lists `weaponLevelDamage` as a term of every weapon hit; `CLAUDE.md` says Java 25
+  while the dev server runs Java 26.
+- Ben's dev world after this boot: his profile is at schema 6 and his builds at schema 4 (the backup
+  `2026-12-21-pre-sixth-update` is the only way back to update 5's jar); `lifetimeXp` 712668 (the run restored 712607;
+  the rest is his own play after it); the overworld's game rules are as before the run. After the run he played for 8
+  minutes and ran 26 commands of his own; a later gate's carried state reads his inventory fresh.
+- Whether Ben's live server now runs this master is not known to the seat: he updates it himself.
