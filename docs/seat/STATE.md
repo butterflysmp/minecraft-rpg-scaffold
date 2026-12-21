@@ -7291,3 +7291,33 @@ is being built: update 6's contents are Ben's to name.
   told to him:** which summon a full cap replaces (the oldest of that kind); two copies share the cast's one
   cooldown (unchanged).
 - **Builder launched:** Opus (model named), worktree, from `u6/o-burn-pool` `54dd6833` (wire READ). **Writers: one.**
+
+### 2026-12-20, 23:16 (clock read). SUMMON COPIES IS UP AS PR #648 (`c578ff73`); READ IN PART BY THE SEAT; FIRST-PASS REVIEW RUNNING
+
+- **Wire (READ):** `u6/p-summon-copies` = `c578ff731e9e98977d0fe3c55ac1b11acdb7af85` (tree `53c2a0a6`), one commit on
+  `u6/o-burn-pool` `54dd6833`. PR #648 OPEN, base `u6/o-burn-pool`, title "Summons: each copy of a summon weapon keeps
+  its own summon", first line `Tier: FULL (reason 1)`. 36 files, 0 frozen, 0 `flavor:`, 0 YAML. **CI: pull_request in_progress  | push in_progress .**
+- **READ BY THE SEAT (main lines): no defect seen.** `SummonCap.decide(weaponId, itemId, live, max)` -> `Decision(verdict,
+  replaces)`: own live REPLACES own (refused if the count is over a lowered max); room is NEW; full with a
+  same-weapon summon REPLACES the oldest; else REFUSED_FULL; set keys never count. `SummonStore` slot =
+  `weaponId` or `weaponId#itemId`; `place(s, evict)`; `bodyOf(owner, weaponId)` answers the newest; the three-argument
+  form answers empty for an empty id. `SummonService.cast` reads the main hand's id for the cap, stamps AFTER a
+  successful charge (`SummonItemIds.stamp`: `editMeta` then `setItemInMainHand`), spawns with the id and the evicted
+  body; `direct` and `dismiss` read the main hand's id. `GearItems.carryInstanceData` calls `SummonItemIds.carry`.
+  `SUMMON refused` and `SUMMONPROBE` end with `item=`.
+- **The builder's word:** C1 to C8 built, no STOP; mounting needs an EMPTY main hand, so it is not tied to a copy and
+  is unchanged; `SummonRides.heldChanged` also asks the item id; seven mutations red then green; suite core 4169 /
+  storage 155 / paper 4544, 0 failures; sweep CLEAN with its control line (3010 files, 0 MIXED); re-mint routes read
+  and named (accessories' re-mint does not carry the id and cannot cast). **The stamp on a real player's hand cannot
+  be executed headless: owed to a gate row.**
+- **QUESTIONS THE SEAT PUT TO THE REVIEWER (Sonnet, read-only, by SHA; brief `u6\review-summon-copies.md`):** can a
+  summon cast come from the off hand or a delayed route, so the id lands on the wrong item; what `heldChanged`'s
+  added line does to a rider; any remaining two-argument `bodyOf` in main code; every re-mint route; two items
+  with one id; which rules only a source-text pin holds.
+- **GATE NOTES (collected):** two whistles at limit 1 (second replaces the first's: `SUMMON removed ... cause=replace`),
+  at limit 2 with Copper (two `SUMMON spawn` with different `item=`), a third copy replaces the oldest; wolf + golem
+  full and a second whistle replaces the wolf only; golem + blaze full and a whistle is `SUMMON refused ...
+  verdict=REFUSED_FULL item=-`; an order with copy A moves only A's wolf; a hit with copy B on A's wolf gives no
+  `SUMMON removed`; the same `item=` before and after an enchant or `/rpg gearscore set`; an unstamped give shows
+  `item=-` on its refusal. A staged item needs no id: the first cast stamps it.
+- **Writers: none. Reviewers: one.**
