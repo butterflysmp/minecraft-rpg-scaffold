@@ -7454,3 +7454,26 @@ notes"*.
 **So:** SH1, SH2 and SH3 stay VOID and unread by any boot; Shatter Step's hit and cooldown, Second Step and the Ember
 Step trail are Ben's to test on the live server (his ruling, stop 5). **Stop 2 is answered: "good to merge"** covers the
 line #631, #632, #633 to #649. The seat runs the merge procedure itself and writes the patch notes in Ben's format.
+
+### 2026-12-21, 10:33 (clock read). THE MERGE OF UPDATE 6 IS PREPARED; THE LIGHT REVIEW DONE; PATCH NOTES GIVEN; NOTHING MERGED YET
+
+- **CI on the readings commit `7c4123ae`:** the pull_request run failed on the known Maven `wget` flake (READ, its log),
+  re-run once; both runs now `completed success` (READ).
+- **Prepared in scratch `merge6\`:** `table.txt` (19 rows in the line's order, read from the wire: 631, 632, 633, 635,
+  634, 636, 637, 638, 640, 644, 645, 639, 641, 642, 643, 646, 647, 648, 649; every head EQUAL to the wire, each an
+  ancestor of the next), `subjects.txt` (titles; 632's "(Ben, date)" tail removed; 649's given explicitly),
+  `approval.txt` (Ben's words), `chain.sh` (update 5's chain before its piped copy, five lines changed; FINAL_TREE
+  `7eec7207f9a6869e86044a3d64ab36fdfca89626`). CI on all 19 heads success; #637 also carries one cancelled,
+  superseded run, so its CI is awaited, not carried.
+- **`scripts/check-absorbed.sh` itself is used, not a piped copy:** master has 812 commits, outside the one size at
+  which its here-string hangs; EXECUTED once under `timeout` on `origin/docs/fifth-update-notes`: `control: PASS`,
+  `NOT ABSORBED` (true: not merged yet), exit 1, no hang.
+- **The bodies:** being drafted by two read-only helpers (Sonnet) from the PR bodies, the diffs, this log and the
+  boot's readings; the seat reads all 19 and checks a sample against the code at each head before the chain starts.
+- **THE LIGHT REVIEW AFTER THE BOOT (gate-tiers section 2), by the seat, from origin, once:** #631, #632, #633, #643.
+  The boot's three lines: `[Rpg] Build: 866309b3` (the stack's tip under the gate), the 14 loaded lines whole, 0
+  `Skipping malformed`. #643's changed content lines are Ben's two numbers (range 48 to 96; 4/8/12 to 10/20/30) and
+  their comments; #633's changed main lines are the glass panes, the grey header and Ben's words on the two info
+  items, which EN1 and EN2 also read. #631 and #632 are the seat's own docs and rules. No defect.
+- **Ben was given patch notes in his own layout** (General Changes, Unbreakable Gear, Enchanting, Artifacts, Fire
+  Mage, Scorch Ignite and Wither, Bug Fixes).
