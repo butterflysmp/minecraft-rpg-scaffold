@@ -7222,3 +7222,33 @@ is being built: update 6's contents are Ben's to name.
 - **Not read by the reviewer:** test bodies (names only), each `forget` caller (unchanged code), every fire source
   reaching `applyNow` (unchanged code), `docs/PLAYTEST.md`.
 - **Writers now: one.**
+
+### 2026-12-20, 22:26 (clock read). #647'S AMENDMENT 1 IS IN AND READ; CI GREEN; UPDATE 6 IS FIFTEEN PULL REQUESTS, NONE BOOTED
+
+- **Wire (READ):** `u6/o-burn-pool` = `54dd6833` on `d39351a4` on n `02aaedf8` (plain push). PR #647 head `54dd6833`,
+  base `u6/n-tidy`, OPEN, `Tier: FULL (reason 1)`. **CI on `54dd6833` (READ): pull_request success, push success.**
+- **READ BY THE SEAT, the follow-up's main lines: no defect seen.**
+  - A1: `Ignite.onHit(aliveBefore, wasScorched, heldPresent, fireBlow, dealt, newCurrent)` -> NONE / HELD / FRESH
+    (not alive before or not fire: NONE; a held death: HELD; unscorched, dealt above 0 and left at 0 or below:
+    FRESH). `applyNow` reads `aliveBefore = tracks && current > 0 && !entity.isDead()` BEFORE the store call, marks
+    only `fireBlow && aliveBefore`, and performs the answer; the kill share is 0 on NONE.
+  - A2: `fireBlowEnded` in a `try` whose `finally` runs the summon mark's `blowEnded`.
+  - A3: `StatusLoader.share / duration / igniteRules`: an ABSENT key returns the default silently
+    (`if (!s.contains(key)) return fallback`); a bad one logs `Refusing <file>.yml '<key>': <why>, was <bad>; using
+    the default <default> instead.` and returns the default; a scalar `ignite:` is one refusal, three defaults.
+- **The builder's word:** `IgniteOnHitTest` (8 rows: R6 now has an executed test); five mutations red then green
+  (two first attempts did not apply on the CRLF tree and were re-run; the table is the re-runs); A4 added no row
+  (`theShippedWindowsAreSixAndFiveTicks` already pins the round-up at 50 -> 3, 1 -> 1, 0 -> 0); A5's PR text in;
+  suite core 4151 / storage 155 / paper 4533, 0 failures; sweep CLEAN with its control line (3006 files, 0 MIXED).
+  `isDead()` READ by it with javap on the pinned jar (`!isAlive()`).
+- **GATE NOTES for the burn pool (collected):** `BURN add` (dealt, share, added, pool, ticks) on a fire hit and a
+  wither hit; `DOTTICK ... pool= left=` at 20-tick and 40-tick spacing, the six and five payments summing to the
+  additions; a re-hit resets `left=`; no `BURN add` follows a `DOTTICK`; `IGNITE victim= pool= floor= damage=
+  depth=` beside the dead mob's last lines, for (i) a scorched mob killed by a fire hit (pool = unspent + the hit's
+  share), (ii) an unscorched mob killed by a fire hit, (iii) a death by a burn tick (the floor prices it), (iv) a
+  wet body (`IGNITE_REFUSED`, no blast); survivors' `BURN add` at share x what the blast dealt; Mana Burn: share
+  0.33 / 0.36 / 0.39 on `BURN add`, the floor boosted, the pool part not; a chain's last link adds nothing; a boot
+  with a bad tunable in the data folder prints one `Refusing` line and still burns (a staged file; the dev server
+  needs `--refresh-content` for the shipped keys to reach the data folder at all).
+- **OPEN FOR BEN (told, unanswered):** Mana Burn's tooltip words; the overlapping trails.
+- **UPDATE 6: #633 to #647, one line, every head green on CI, none booted. Writers: none. Reviewers: none.**
