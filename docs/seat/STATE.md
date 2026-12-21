@@ -7267,3 +7267,27 @@ is being built: update 6's contents are Ben's to name.
   apart at low level. Offered: Growth and Recovery as percentages. NOT checked: which pieces can roll each.
 - **Ben, verbatim, to "Do you want Growth and Recovery changed to percentages, or left as they are?":** "these
   numbers are fine". **RULED: no change to any of the three.**
+
+### 2026-12-20, 22:47 (clock read). BEN ASKS FOR DUPLICATE SUMMONS; FOUR ANSWERS; THE SIXTEENTH PIECE OF UPDATE 6 IS BUILDING (`u6/p-summon-copies`)
+
+- **Ben, verbatim:** "I want to make a change to summons. Right now if a player has 2 of the same summon weapon,
+  using the second one after the first will just recast it. I want players to be able to use duplicates of summons
+  if they have multiple weapons for it"
+- **READ by the seat at `54dd6833`:** `SummonStore.byOwner` is owner -> (weaponId -> body), so one summon per weapon
+  KIND; `SummonCap.decide` counts only OTHER weapon ids; `MaxSummons.DEFAULT = 1`, the Copper set's bonus adds 1
+  (`copper.yml`, Ben 2026-11-25); `direct`, `dismiss` and the riding check all find the summon by weapon id; no item
+  carries an id of its own (`Keys.java`); summons live only in memory.
+- **His four answers (dialog, each the option's own words):**
+  - Summon limit: "Yes, it uses a slot (Recommended)" (two whistles give two wolves only at a limit of 2 or more; at
+    a limit of 1 the second whistle replaces the first whistle's wolf, as today).
+  - Orders: "Only that whistle's wolf (Recommended)" (each copy commands, recasts and dismisses its own summon).
+  - Hidden ID: "Yes, stamp a hidden ID (Recommended)" (STOP 7, saved item data: his word given).
+  - Build when: "Now, in Update 6 (Recommended)".
+- **RULED BY THE SEAT (mechanism; brief `u6\brief-summon-copies.md`, 93 lines, rules C1 to C8):** the id is a new PDC
+  key stamped at the item's FIRST summon cast that passes the cap, carried by every re-mint route; the store is
+  keyed by the item; at a full cap a cast replaces the OLDEST live summon of the same weapon id, else REFUSED_FULL;
+  `direct`, the ridden clicks and `dismiss` resolve from the held item's id; `SUMMON` lines gain `item=` at the END;
+  `bodyOf(owner, weaponId)` keeps answering for the frozen scenarios (most recently placed). **Not ruled by Ben,
+  told to him:** which summon a full cap replaces (the oldest of that kind); two copies share the cast's one
+  cooldown (unchanged).
+- **Builder launched:** Opus (model named), worktree, from `u6/o-burn-pool` `54dd6833` (wire READ). **Writers: one.**
