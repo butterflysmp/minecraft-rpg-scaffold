@@ -7743,3 +7743,18 @@ Also move fortune to common enchant pool"
 - Harm only: `allied` keeps meaning party; a new harm question spares friends; every caller is classed HARM or HELP in a table; an unclear caller is a STOP. Purify and the Healing Tome still help party only (his ruling of 2026-12-20 stands).
 
 **Mid files:** `u7\mid-friends.md` (51 lines), `u7\mid-friends-spare.md`. **Queue for a free builder slot:** Friends piece 1 (disjoint from everything in flight), Smelting Touch with Fortune (after Fragmentation), Friends piece 2 (after piece 1), the number piece, the tidy piece.
+
+### 2026-12-21, 12:45 (clock read). PR #654 IN (SHATTER STEP ON EVERY MAGE); REBASED ONTO THE TIP LOCALLY; FRIENDS PIECE 1 LAUNCHED
+
+**PR #654 (`u7/d-shatter-step-all-mages` `85f457f3`, parent `43223452`, tree `3107b4df`), the seat's READ from origin:** title "Shatter Step on every Mage element: it replaces the first placeholder Active, and Second Step comes with it", base `u7/c-fight-immune`, first body line `Tier: FULL (reason 2)`, 14 files, +445 / -42; 0 files under `docs/gates`, `resources/selftest`, `.claude` or `CLAUDE.md`; 0 `flavor:` lines in the diff. Read in the diff: `PlayerBuild.CURRENT_SCHEMA_VERSION` 4 to 5; `BuildMigrations.everyMageDashes` returns the cell unchanged unless class is `mage` and the element is one of water, nature, undead, void, wither, then maps `placeholder_active_a_<e>` to `shatter_step` in the Actives; `mage_water.yml` lists `shatter_step` then `placeholder_active_b_water`, default left `shatter_step`, aspects `second_step`. CI at this entry: both runs in progress.
+- **The builder's word, not the seat's:** suite core 4179 (1 skipped) / storage 167 / paper 4597, 0 failures; eight mutations red then restored; sweep `control: PASS`, 0 MIXED. The step runs in memory at every login (`BuildService.onJoin` to `FileBuildRepository.load` to `migrate`); the file on disk stays stamped 4 until the player's next Build-screen save; an OLDER jar refuses a file stamped 5 (SEVERE, pool defaults, no build written that session). `placeholder_active_a_<e>` is still listed by 15 other cells. A file cannot hold the placeholder twice (the `CellLoadout` constructor keeps the first copy).
+- **Left for the seat, queued for the tidy piece:** `abilities/shatter_step.yml`'s header still calls it "the Fire Mage's dash" and its `element: fire` comment says "a Fire Mage ability" (comments only, now stale).
+
+**RESTACK, THE SAME STEP THAT DID NOT GO AS WRITTEN:** `git rebase --onto 074c4ac2 43223452` of `85f457f3` stopped on ONE conflict, `docs/PLAYTEST.md` (every piece appends at the file's end). Resolved by keeping every line, the waves' two then Shatter Step's one. EXECUTED after: 164 lines / 164 CR, 0 markers, blob 0 CR; the rebased commit is `184b22fc` (parent `074c4ac2`, tree `19730014`); patch-id of everything but `PLAYTEST.md` EQUAL old and new (`c55ebca9`); `PLAYTEST.md` numstat 1/0 both. **Not pushed:** the seat's `./mvnw -B clean verify` of `184b22fc` is running first.
+
+**CI on `074c4ac2` (#653 restacked):** pull_request completed success | push completed success.
+
+**Launched:**
+- A first-pass reviewer for #654 (Sonnet, read-only, at `85f457f3` against `43223452`; brief `u7\review-shatter-step.md`).
+- **Friends piece 1** (Opus, own worktree, `u7/g-friends` from `074c4ac2`, PR base `u7/b-fight-waves`, brief `u7\brief-friends.md`, 83 lines, scratch prefix `fd-`). The brief tells it to append its PLAYTEST lines at the file's end and to leave the restack to the seat.
+**Building:** Fragmentation (`u7/e-fragmentation`), Friends piece 1. **Queue:** Smelting Touch with Fortune (after Fragmentation), Friends piece 2 (after piece 1), the number piece, the tidy piece (`u7\tidy-queue.md`).
