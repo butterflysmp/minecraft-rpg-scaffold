@@ -7347,3 +7347,25 @@ is being built: update 6's contents are Ben's to name.
 - **HELD BY SOURCE-TEXT PINS ONLY (owed to the gate):** the stamp on a real item; `dismiss` passing the id; the
   evicted body leaving the world with `cause=replace`; a recast from the saddle.
 - **UPDATE 6: #633 to #648, one line, every head green on CI, none booted. Writers: none. Reviewers: none.**
+
+### 2026-12-20, 23:25 (clock read). BEN: "That is it for this update". STOP 4 PASSED; THE GATE FOR UPDATE 6 IS BRIEFED AND ITS BUILDER LAUNCHED (`gate/sixth-update`)
+
+- **Ben, verbatim, to "Is Update 6's content complete, so I can design its gate, or is there more to add first?":**
+  "That is it for this update". UPDATE 6 IS #633 TO #648, sixteen pull requests in one line, top
+  `u6/p-summon-copies` `c578ff731e9e98977d0fe3c55ac1b11acdb7af85` (wire READ 23:22 and again at launch; no `gate/*`
+  branch exists). The number piece #643 is in the line and has no gate row (his rule).
+- **THE SEAT'S BRIEF: `u6\brief-gate-sixth-update.md` (157 lines).** One boot, one command (`/rpg selftest
+  sixth-update`), one ask. Planned damage to Ben 0.000; a row whose failure price is above 20 is not in the gate.
+  The three burn-pool safety facts the builder must prove or STOP on: an Ignite blast skips players; his fire hit
+  starts no pool on him; the Ember Step trail does not burn its caster.
+- **ROWS SELECTED (ids the seat's):** BP1 to BP8 (pool, re-hit, Wither, three Ignite deaths, wet, Mana Burn); SC1 to
+  SC6 (limit 1 replace, limit 2 side by side, order, dismiss by the wrong and the right copy, the id across a
+  re-mint, refused when full of another kind); SH1 to SH3 (kinetic 40 at his own score, Second Step, the trail);
+  PU1, PU2 (cleanse on him with a harmless status, heal on his wounded summon); IB1 (a ray across two chunk
+  borders, `waited=0`), IB2 if cheap; UB1 to UB3 and MD1 (no wear, the conversion if it needs no relog, a tool
+  still wears, Mending); EN1 to EN6 (grey panes, coloured panes, armour's pools, Soul Siphon offered, Critical,
+  the Looting line); AR1, AR2; KN1 only without a relog and without touching `run/`; FG1 and FG2.
+- **THE ONE ASK (FG2):** whether the Blast Fungus in his hand shows its new picture. It is the one thing in the
+  update only his screen shows that the new resource pack decides.
+- **STOP list for the builder:** BP1, BP4, SC2, SH1, IB1 are the five that may not silently go UNREAD.
+- **Builder launched:** Opus (model named), worktree, from `c578ff73`. **Writers: one.**
