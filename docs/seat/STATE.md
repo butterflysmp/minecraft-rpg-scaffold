@@ -7660,3 +7660,15 @@ Also move fortune to common enchant pool"
 - Two frozen gates (`GATE-fight-end.md`, `GATE-fight-rules.md`) read the `DRAGONBREATH apply` line, whose `affected=` now means what is left. Not edited.
 
 **Launched:** the Shatter Step builder (Opus, `u7/d-shatter-step-all-mages`, from `u7/c-fight-immune` `43223452`); a first-pass reviewer for #652 (Sonnet, read-only, brief `u7\review-fight-immune.md`). **Still building:** `u7/b-fight-waves` (from `cbd0be74`; the seat restacks it onto the line's tip when it is in). **Queue:** Fragmentation, then Smelting Touch with Fortune, then the number piece.
+
+### 2026-12-21, 12:25 (clock read). #652'S FIRST-PASS REVIEW: NO DEFECT
+
+**The reviewer's word (Sonnet, read-only at head `43223452` against base `cbd0be74`; it ran nothing):** no defect.
+- `DamageGate.refuses` old against new: the same answer, the same report and the same allowance state on every input; the one change is that `damageable()` is now read before the allowance is removed, and the three real rules read fight state and never touch the gate.
+- The homing skip sits after the hostility skip and before the distance bound and the sight trace; `nearestMob` is the only pick and nothing caches a target between ticks.
+- `CombatWorld` has exactly two implementations (`PaperCombatWorld`, the tests' `FakeWorld` on a real gate).
+- The breath's list is passed by reference all the way; the own-dragon check runs before the removal, so one fight cannot empty another's cloud. The listener never had `ignoreCancelled`.
+- No existing test deleted or weakened; nothing under gates, selftest, `.claude` or `CLAUDE.md`; no `flavor` text.
+**What nobody has checked but the builder:** that removing from the event's list is what stops vanilla applying the effect (its javap read), and the threading claim about `PaperScheduler.ownsChunk`. **Owed to the gate:** a real cloud on a real Mage (no `MOBHEAL ... reason=MAGIC` on him, `removed=[WITHER_SKELETON]`), and a homing shot near an immortal Mage.
+**CI on `43223452` at this entry:** pull_request completed success | push in_progress .
+**Seat's ruling:** nothing to correct on #652. It waits for the update's gate.
