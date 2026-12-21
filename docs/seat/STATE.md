@@ -7897,3 +7897,15 @@ Also move fortune to common enchant pool"
 - **Its design call, asked of the reviewer:** the friend port does not resolve a summon to its owner (that would take `SummonStore`'s lock). The seat's question: with A and B friends and no party, is B's summon spared A's engine hit and A's vanilla hit, as Ben was told ("your attacks, blasts and summons never damage a friend")?
 - **Its calls, for Ben later:** the holes parties already have apply to friends (TNT, lava and fire with no causing player; a splash potion's effects); an `affects: players` drag still drags a friend as it drags a party member.
 **Launched:** a first-pass reviewer for #658 (Sonnet, read-only, brief `u7\review-friends-spare.md`). **Reviewing:** #657. **Building:** the number piece.
+
+### 2026-12-21, 14:00 (clock read). #658'S FIRST-PASS REVIEW: NO DEFECT AGAINST THE RULINGS
+
+**Sonnet, read-only at `306f0eb3` against `bfc795c2`; it ran nothing and did not read CI.** No defect that breaks Ben's ruling or the seat's.
+- **The seat's question, answered (its READ):** a friend's summon was ALREADY spared, and so is a stranger's: the table refuses PLAYER on SUMMON, SUMMON on PLAYER and SUMMON on SUMMON at the base and at the head, whoever owns it; the vanilla route refuses a player's hit on any summon by the sides guard. So the port not resolving owners loses nothing, and "your summons never damage a friend" held before this piece.
+- **Every harm caller (22 in main code) passes the friend answer for the same pair it asks the party of**, the candidate and not the struck body; no path passes a summon's or projectile's entity id as the attacker. The friend answer is read in one cell and matters on seven paths (swing, ray, projectile, cone, burst, area, implosion); the rest spared every player already.
+- **Threads (its READ):** no lock, no Bukkit, immutable collections behind volatile references; no packet listener or async task asks it; before the bind it answers nobody, and no player can be online then.
+- **Minor, queued for the tidy piece (T8 to T10):** the PLAYTEST line overstates (the pull, and the vanilla holes); two stale javadocs; no armour-strike row with a friend.
+- **For Ben (to tell him), each the same as a party member today:** a players-affecting implosion still PULLS a friend, unhurt; a burn or wither put on someone before they became friends keeps ticking; lava, fire, TNT with no causing player and a potion's effects are not stopped; if `friends.json` cannot be read at startup nobody is a friend that session, so friends can hurt each other, and only the server log says so.
+- **Not checked by it:** which shipped abilities use `affects: players`; Paper's causing entity for TNT and thrown potions (inferred from the code's own javadoc).
+**Seat's ruling:** nothing to correct on #658 before the gate. Gate lines for its writer: a friend's custom health before and after an engine hit on one of the seven paths; `ALLY refused` on a vanilla hit with mobtrace on (it needs a second player, so most of this is unit-test ground and Ben's live server).
+**Reviewing:** #657. **Building:** the number piece.
