@@ -278,6 +278,23 @@ public final class PaperCombatWorld implements CombatWorld {
     }
 
     /**
+     * INSTANT BEAMS (2026-12-20): the next segment of a ray runs NOW when this thread owns the chunk column {@code near}
+     * lies in, asked through the {@code Scheduler} ({@code ownsChunk}, which is {@code Bukkit.isOwnedByCurrentRegion}),
+     * and otherwise is {@link #schedule}d one tick later exactly as every segment was before. On Paper the cast runs on
+     * the main thread, which owns every column, so a ray resolves in the tick it is fired and registers nothing in
+     * {@link PendingWork}: there is nothing in flight for a clean to cancel.
+     */
+    @Override
+    public void continueAt(Vec3 near, Runnable task) {
+        if (ctx.scheduler().ownsChunk(world, io.github.butterflysmp.rpg.core.combat.ChunkTraversal.columnOf(near.x()),
+                io.github.butterflysmp.rpg.core.combat.ChunkTraversal.columnOf(near.z()))) {
+            task.run();
+            return;
+        }
+        schedule(near, 1, task);
+    }
+
+    /**
      * {@link #schedule}, returning its {@link PendingWork} id as the handle (2026-11-23, the seat's item 6). Cancelling
      * takes the id out of the pending set, so the task finds itself gone when its delay ends and does not run: the same
      * mechanism the selftest's row-start clean already uses ({@code cancelNear}).

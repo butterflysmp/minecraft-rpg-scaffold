@@ -45,6 +45,16 @@ public final class PaperScheduler implements Scheduler {
         Bukkit.getRegionScheduler().runDelayed(plugin, location, t -> task.run(), delay);
     }
 
+    /**
+     * READ on the pinned 26.3 server jar: {@code CraftServer.isOwnedByCurrentRegion(World, int, int)} is
+     * {@code TickThread.isTickThreadFor(level, chunkX, chunkZ)}, which on Paper is {@code isTickThread()}: true on the
+     * main thread for every column, false on any other thread (a packet thread, the async pool).
+     */
+    @Override
+    public boolean ownsChunk(org.bukkit.World world, int chunkX, int chunkZ) {
+        return Bukkit.isOwnedByCurrentRegion(world, chunkX, chunkZ);
+    }
+
     @Override
     public void onGlobal(Runnable task) {
         Bukkit.getGlobalRegionScheduler().execute(plugin, task);

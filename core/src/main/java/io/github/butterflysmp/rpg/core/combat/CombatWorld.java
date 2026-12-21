@@ -44,6 +44,10 @@ public interface CombatWorld {
      * range at once, and a Projectile casts the short segment it travelled this
      * tick. Empty means the segment reached {@code to} unobstructed.
      *
+     * (2026-12-20, INSTANT BEAMS: a Ray does not trace its whole range in one call. It
+     * traces one chunk column per call and hands the next column on with
+     * {@link #continueAt}, which on Paper runs it in the same tick.)
+     *
      * Like combatantsNear, this reads the world and is only legal on the thread
      * that owns the region containing the segment.
      */
@@ -103,6 +107,26 @@ public interface CombatWorld {
      * would quietly get you 1. To act on the current frame, act inline.
      */
     void schedule(Vec3 near, int delayTicks, Runnable task);
+
+    /**
+     * Run {@code task} NOW, on this thread, when this thread may touch the world at {@code near}; otherwise defer it
+     * there exactly as {@code schedule(near, 1, task)} does (INSTANT BEAMS, Ben, 2026-12-20: "yes", to "Do you want
+     * beams to hit instantly at any range, as described?").
+     *
+     * <p><b>Only the ray walk calls it</b> ({@code CastExecutor.stepRay} and {@code stepSweep}), to hand the next chunk
+     * column's segment on. {@code near} must lie INSIDE the column the task will read, never on a chunk plane: a plane
+     * coordinate belongs to the column on its positive side ({@link ChunkTraversal#columnOf}), which for a ray
+     * travelling {@code -x} or {@code -z} is the column behind it, not the one ahead.
+     *
+     * <p><b>Why this does not reintroduce the region problem the walk exists to prevent.</b> Each segment is still
+     * bounded by chunk planes and still traced on its own; only the hand-off between segments changed. The answer is
+     * asked per segment, of the column that segment lies in, so a task runs inline only on a thread that owns that
+     * column. On Paper every column is owned by the main thread, so a whole ray resolves in the tick it is fired; on
+     * Folia it would hop a tick only where a real region border lies across the ray.
+     *
+     * <p>Abstract, so a world that has not answered does not compile.
+     */
+    void continueAt(Vec3 near, Runnable task);
 
     /**
      * {@link #schedule}, returning a HANDLE that {@link #cancelScheduled} ends it by (2026-11-23, the seat's item 6: the

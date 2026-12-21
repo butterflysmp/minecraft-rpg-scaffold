@@ -321,7 +321,8 @@ class WhisperVoidPullShotTest {
         // 45 since Update 6 piece two (2026-12-20): FakeWorld gained `scheduledNear` (where a scheduled task was asked to run).
         // RESTATED 2026-12-20 (Purify's amendment, the seat's P-A1): 46, FakeWorld gained `elsewhere` (bodies in another
         // world, which its combatant() does not find). Empty in both runs here, so it compares equal.
-        assertEquals(46, compared, "every collection and map the fake world declares");
+        // 2026-12-20, INSTANT BEAMS: 45, for `continuedAt` (every continueAt the ray walk asked); FakeWorld now has 46.
+        assertEquals(47, compared, "every collection and map the fake world declares");
         assertEquals(List.of("void_implosion"), carrying.presented, "the pull's visual, and nothing else drawn");
         assertEquals(List.of(), plain.presented);
         assertEquals(List.of(4.0), carrying.presentedRadius);

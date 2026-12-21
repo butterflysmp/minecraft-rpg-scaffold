@@ -331,10 +331,15 @@ class CastExecutorTest {
         cast(world, caster, ability(new CastSpec.Ray(30),
                 new EffectSpec.Damage(12, "fire"), new EffectSpec.Visual("boom")));
 
-        // The miss detonates at the END of the aim, which is now a segment away: the ray
-        // crosses x=16 and the second segment resolves a tick later.
-        assertEquals(List.of(), world.presented, "the far end has not been reached yet");
-        world.advanceTicks(1);
+        // The miss detonates at the END of the aim, which is a segment away: the ray crosses x=16.
+        // 2026-12-20, INSTANT BEAMS (Ben: beams hit instantly at any range): the second segment now
+        // runs on the cast frame, because the world owns its column, so the miss lands with NO tick
+        // advanced. This row used to assert the far end was not yet reached here and advance one
+        // tick; that per-tick walk is now the not-owning path, pinned by
+        // rayCrossingAChunkPlaneCostsATick and InstantBeamTest.
+        assertEquals(1, world.continuedAt.size(),
+                "CONTROL: one hand-off -- the miss really is past a chunk plane, not in column 0");
+        assertEquals(0, world.pendingTasks(), "and nothing was left waiting for a later tick");
 
         assertEquals(100, offToTheSide.health, 1e-9);
         assertEquals(List.of("boom"), world.presented, "an untargeted effect still fires on a miss");
@@ -369,10 +374,16 @@ class CastExecutorTest {
      * A ray no longer resolves in one trace. Its first chunk column runs inline on the cast
      * frame; every column after that costs a tick, because crossing a chunk plane means
      * handing the trace to the region that owns the next chunk.
+     *
+     * <p>2026-12-20, INSTANT BEAMS: this is now the NOT-OWNING path only (a Folia region border
+     * across the ray). The world here owns no column, so the hand-off waits a tick exactly as every
+     * hand-off did before; on Paper the world owns every column and InstantBeamTest pins that the
+     * same ray strikes on the cast frame. The assertions are unchanged.
      */
     @Test
     void rayCrossingAChunkPlaneCostsATick() {
         var world = new FakeWorld();
+        world.ownsColumnAt = near -> false;   // 2026-12-20: the not-owning path, see the javadoc
         var caster = new FakeWorld.Dummy(Vec3.ZERO);
         var beyondThePlane = new FakeWorld.Dummy(new Vec3(20, 0, 0)); // x=20 is column 1
         world.entities.add(caster);
@@ -387,10 +398,14 @@ class CastExecutorTest {
         assertEquals(88, beyondThePlane.health, 1e-9, "the second segment strikes it");
     }
 
-    /** Two planes crossed, two ticks. The cost of a ray varies with how far it reaches. */
+    /**
+     * Two planes crossed, two ticks. The cost of a ray varies with how far it reaches.
+     * 2026-12-20, INSTANT BEAMS: on the not-owning path only, as the row above.
+     */
     @Test
     void rayCrossingTwoChunkPlanesCostsTwoTicks() {
         var world = new FakeWorld();
+        world.ownsColumnAt = near -> false;   // 2026-12-20: the not-owning path
         var caster = new FakeWorld.Dummy(Vec3.ZERO);
         var far = new FakeWorld.Dummy(new Vec3(35, 0, 0)); // column 2
         world.entities.add(caster);
@@ -1016,10 +1031,15 @@ class CastExecutorTest {
      * <p>Mutation: draw the whole aim once from launchRay instead of per segment -> the count
      * becomes 1 and the "before advancing" assertion reddens. Draw from aim.origin() each time
      * rather than from the segment's own start -> the contiguity assertion reddens.
+     *
+     * <p>2026-12-20, INSTANT BEAMS: "one tick apart" now holds on the NOT-OWNING path only, which is
+     * what this row stages. On the owning path (Paper) the same spans are drawn, in the same order,
+     * all on the cast frame: InstantBeamTest compares the two lists. The assertions are unchanged.
      */
     @Test
     void theBeamIsDrawnOncePerChunkSegmentOneTickApart() {
         var world = new FakeWorld();
+        world.ownsColumnAt = near -> false;   // 2026-12-20: the not-owning path, see the javadoc
         var caster = new FakeWorld.Dummy(Vec3.ZERO);
         world.entities.add(caster);
 
@@ -1071,10 +1091,15 @@ class CastExecutorTest {
      *
      * <p>Mutation: apply the gap only when {@code index == 0} -> the first drawn point lands 0.4
      * from the origin instead of 1.0 and the distance assertion reddens.
+     *
+     * <p>2026-12-20, INSTANT BEAMS: staged on the NOT-OWNING path, so its tick-by-tick reads stand
+     * unchanged. InstantBeamTest stages this same -x fixture on the owning path and asserts the
+     * drawn spans are the same list, drawn on the cast frame.
      */
     @Test
     void theGapIsMeasuredFromTheORIGINEvenWhenTheFirstSegmentIsShorterThanIt() {
         var world = new FakeWorld();
+        world.ownsColumnAt = near -> false;   // 2026-12-20: the not-owning path, see the javadoc
         var origin = new Vec3(32.4, 0, 0);
         var caster = new FakeWorld.Dummy(origin);
         world.entities.add(caster);
@@ -1149,10 +1174,14 @@ class CastExecutorTest {
      *
      * <p>Mutation: collapse to {@code beamEnd} instead of the segment's own {@code from} -> the
      * column assertion reddens HERE, on the case it guards, rather than only on a coordinate.
+     *
+     * <p>2026-12-20, INSTANT BEAMS: staged on the NOT-OWNING path, so "the first segment ran" is
+     * still read alone, before any later segment. InstantBeamTest stages this +x fixture owning.
      */
     @Test
     void theSuppressedSegmentCollapsesToAPointInItsOwnCHUNKCOLUMN() {
         var world = new FakeWorld();
+        world.ownsColumnAt = near -> false;   // 2026-12-20: the not-owning path, see the javadoc
         // THE FIXTURE IS DESCRIBED ONCE. Both the cast and the control below read these, so the
         // control cannot end up describing a staging that no longer exists -- see the note at the
         // control for the third draft this took.
