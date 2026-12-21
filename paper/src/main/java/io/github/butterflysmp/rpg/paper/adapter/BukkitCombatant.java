@@ -458,18 +458,32 @@ public final class BukkitCombatant {
                 // R6 (the burn pool, 2026-12-20): A FIRE HIT MARKS ITS VICTIM for exactly this store call, inside which the
                 // death chain runs, so a scorched death is HELD for this hit to price (see ScorchStatus, R6). The victim's
                 // max health is read now, for the blast's floor, while it is certainly still tracked.
+                //
+                // A1 (the seat, 2026-12-20): A CORPSE IGNITES NOTHING. aliveBefore is read now, before the store call: the
+                // store's current health above 0 (its entry outlives the death until EntityRemoveEvent, at 0) AND not
+                // entity.isDead() (READ by javap on the pinned 26.3 server: CraftEntity.isDead is !Entity.isAlive, and
+                // LivingEntity.isAlive is !isRemoved && getHealth() > 0 && !dead -- so it also catches a body vanilla
+                // killed that our store still holds above 0). A hit on a body that was not alive sets no mark.
+                boolean aliveBefore = ctx.stats().tracks(entity.getUniqueId())
+                        && ctx.stats().current(entity.getUniqueId()) > 0 && !entity.isDead();
                 boolean fireBlow = ElementAccrual.accruesScorch(ctx.elements(), ctx.statuses(), element, accrual.rule());
                 double maxBefore = fireBlow && ctx.stats().tracks(entity.getUniqueId())
                         ? ctx.stats().max(entity.getUniqueId()) : 0.0;
-                if (fireBlow) ctx.scorch().fireBlowStarted(entity.getUniqueId());
+                boolean marked = fireBlow && aliveBefore;
+                if (marked) ctx.scorch().fireBlowStarted(entity.getUniqueId());
                 DamageOutcome outcome;
                 ScorchStatus.Held held = null;
                 try {
                     outcome = ctx.stats().damage(entity.getUniqueId(), amount, sourceId,
                             dealerIsPlayer, crit, defense, element);
                 } finally {
-                    if (summonBlow) ctx.summons().blowEnded(entity.getUniqueId());
-                    if (fireBlow) held = ctx.scorch().fireBlowEnded(entity.getUniqueId());
+                    // A2: THE MARK IS CLEARED FIRST, and each in its own finally, so a throw from one cannot leave the
+                    // other set (a leaked fire mark would make this mob's later death hold and never blast).
+                    try {
+                        if (marked) held = ctx.scorch().fireBlowEnded(entity.getUniqueId());
+                    } finally {
+                        if (summonBlow) ctx.summons().blowEnded(entity.getUniqueId());
+                    }
                 }
 
                 // STACK ACCRUAL. This is the one site where the hit's PRE-mitigation magnitude and
@@ -563,14 +577,16 @@ public final class BukkitCombatant {
                 // this hit's share, credited and deepened exactly as clause 1 would have (CC'S CALL: the killing hit moves
                 // the pool and the stored Mana Burn percent, which price the blast; it does not move the credit or the
                 // depth, which clause 1 owned before the pool). `held` is non-null only when that happened.
-                double killShare = fireBlow && outcome.dealt() > 0 && outcome.newCurrent() <= 0
-                        ? ElementAccrual.scorchAddedOnKill(ctx.elements(), ctx.statuses(), element, accrual, outcome) : 0.0;
-                if (held != null) {
+                // A1: the decision is core's (Ignite.onHit), pure and tested; this only performs it.
+                io.github.butterflysmp.rpg.core.combat.Ignite.OnHit ignites = io.github.butterflysmp.rpg.core.combat.Ignite.onHit(
+                        aliveBefore, wasScorched, held != null, fireBlow, outcome.dealt(), outcome.newCurrent());
+                double killShare = ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.NONE ? 0.0
+                        : ElementAccrual.scorchAddedOnKill(ctx.elements(), ctx.statuses(), element, accrual, outcome);
+                if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.HELD) {
                     IgniteBlasts.blast(ctx, entity, held.applier(), held.depth() + 1, held.pool() + killShare,
                             accrual.storedStampAfter(held.stamp()), maxBefore);
                 }
-                if (!wasScorched && held == null
-                        && outcome.dealt() > 0 && outcome.newCurrent() <= 0 && fireBlow) {
+                if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.FRESH) {
                     // ATTRIBUTION HERE IS NOT AN EXCEPTION TO "THE IGNITION IS THE FIRE'S DOING,
                     // NOT THE KILLING BLOW'S". A mob that was never scorched has no lighter, so
                     // there is no competing candidate -- and in this case THE KILLING BLOW IS THE

@@ -72,14 +72,35 @@ class BurnPoolWiringTest {
         assertEquals(1, count(s, ".applyDamage("), "the one road");
     }
 
-    /** The fire hit marks its victim around the store call, and takes the hold in a finally. */
+    /**
+     * The fire hit marks a LIVE victim around the store call (A1: a corpse gets no mark), and takes the hold in a finally,
+     * FIRST, in a finally of its own around the summon mark's clear (A2). Mutation: clear the summon mark first, or mark
+     * without aliveBefore -> reddens.
+     */
     @Test
-    void theFireHitMarksItsVictimAroundTheStoreCall() throws IOException {
+    void theFireHitMarksItsLiveVictimAroundTheStoreCallAndClearsTheMarkFirst() throws IOException {
         String b = read("adapter/BukkitCombatant.java");
-        int mark = b.indexOf("if (fireBlow) ctx.scorch().fireBlowStarted(entity.getUniqueId());");
+        int alive = b.indexOf("boolean aliveBefore = ctx.stats().tracks(entity.getUniqueId())");
+        int marked = b.indexOf("boolean marked = fireBlow && aliveBefore;", alive);
+        int mark = b.indexOf("if (marked) ctx.scorch().fireBlowStarted(entity.getUniqueId());", marked);
         int damage = b.indexOf("outcome = ctx.stats().damage(entity.getUniqueId(), amount, sourceId,", mark);
-        int end = b.indexOf("if (fireBlow) held = ctx.scorch().fireBlowEnded(entity.getUniqueId());", damage);
-        assertTrue(mark > 0 && damage > mark && end > damage, "mark, damage, take the hold");
+        int end = b.indexOf("if (marked) held = ctx.scorch().fireBlowEnded(entity.getUniqueId());", damage);
+        int summon = b.indexOf("if (summonBlow) ctx.summons().blowEnded(entity.getUniqueId());", damage);
+        assertTrue(alive > 0 && marked > alive && mark > marked && damage > mark && end > damage,
+                "aliveBefore, mark, damage, take the hold");
         assertTrue(b.substring(damage, end).contains("} finally {"), "in a finally, so a throw cannot leave a mark");
+        assertTrue(summon > end && b.substring(end, summon).contains("} finally {"),
+                "the fire mark is cleared first, and the summon mark in a finally after it");
+        assertTrue(b.contains("ctx.stats().current(entity.getUniqueId()) > 0 && !entity.isDead();"), "alive, by both reads");
+    }
+
+    /** The adapter performs core's decision and decides nothing itself. Mutation: re-inline a clause -> reddens. */
+    @Test
+    void theAdapterPerformsCoresIgnitionDecision() throws IOException {
+        String b = read("adapter/BukkitCombatant.java");
+        assertEquals(1, count(b, "Ignite.onHit("), "decided once");
+        assertEquals(1, count(b, "aliveBefore, wasScorched, held != null, fireBlow, outcome.dealt(), outcome.newCurrent());"));
+        assertEquals(1, count(b, "if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.HELD) {"));
+        assertEquals(1, count(b, "if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.FRESH) {"));
     }
 }

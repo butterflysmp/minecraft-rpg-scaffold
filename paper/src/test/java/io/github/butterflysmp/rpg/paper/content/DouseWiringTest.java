@@ -31,8 +31,8 @@ class DouseWiringTest {
     @Test
     void clauseTwoAsksTheWetReadingBeforeItDetonates() throws IOException {
         String b = read("adapter/BukkitCombatant.java");
-        // RESTATED 2026-12-20 (the burn pool, R6): the predicate is read once into `fireBlow` before the damage.
-        int clause = b.indexOf("&& outcome.dealt() > 0 && outcome.newCurrent() <= 0 && fireBlow) {");
+        // RESTATED 2026-12-20 (the burn pool, R6 and the seat's A1): core's Ignite.onHit decides; FRESH is clause 2.
+        int clause = b.indexOf("if (ignites == io.github.butterflysmp.rpg.core.combat.Ignite.OnHit.FRESH) {");
         assertTrue(clause > 0, "clause 2's guard");
         String block = b.substring(clause, b.indexOf("Aggro-on-hit", clause));
         int wet = block.indexOf("EntityScorchSink.wetness(entity);");

@@ -227,6 +227,32 @@ public final class Ignite {
     }
 
     /**
+     * What a hit ignites, as the hit's own adapter decides it after the store call (R6; the seat's A1, 2026-12-20).
+     * For Ben: an "enum" is a fixed list of named values, here three.
+     */
+    public enum OnHit {
+        /** Nothing: not a fire hit, not a kill, a body already dead, or a death the listener owned. */
+        NONE,
+        /** The scorched mob died inside this hit: blast its HELD unspent pool plus this hit's share. */
+        HELD,
+        /** An unscorched mob this fire hit killed: blast this hit's share alone (the floor will usually win). */
+        FRESH
+    }
+
+    /**
+     * ONE DEATH, ONE BLAST. {@code aliveBefore} is read BEFORE the store call: a fire hit on a corpse (a body that died
+     * earlier this tick, whose health entry lives until its removal) reads {@code dealt > 0, newCurrent 0} like a kill,
+     * and without this would price a second blast at the floor.
+     */
+    public static OnHit onHit(boolean aliveBefore, boolean wasScorched, boolean heldPresent, boolean fireBlow,
+                              double dealt, double newCurrent) {
+        if (!aliveBefore || !fireBlow) return OnHit.NONE;
+        if (heldPresent) return OnHit.HELD;
+        if (!wasScorched && dealt > 0 && newCurrent <= 0) return OnHit.FRESH;
+        return OnHit.NONE;
+    }
+
+    /**
      * The {@code IGNITE} trace line (R13), at server tick {@code tick}:
      * {@code IGNITE victim=<type> pool=<%.3f> floor=<%.3f> damage=<%.3f> depth=<n> tick=<n>}. Locale.ROOT, so the
      * decimal point is a point on every machine.
