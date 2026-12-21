@@ -2,7 +2,7 @@ package io.github.butterflysmp.rpg.storage;
 
 /**
  * Brings a loaded {@link PlayerBuild} up to the current schema. v1 is the first shape; v2 (Update 6) drops the
- * removed Kinetic cells; v3 (Update 6, piece two) carries Ember Step to Shatter Step and empties Cinder Wake; v4 (Update 6, piece three) empties the Fire Mage's Solar Grenade, Solar Lance and Lingering Sun. It refuses a NEWER version, the rule every store here follows: an older server must not load a
+ * removed Kinetic cells; v3 (Update 6, piece two) carries Ember Step to Shatter Step and empties Cinder Wake; v4 (Update 6, piece three) empties the Fire Mage's Solar Grenade, Solar Lance and Lingering Sun; v5 (Update 7) carries the five non-fire Mages' first placeholder Active to Shatter Step. It refuses a NEWER version, the rule every store here follows: an older server must not load a
  * file a newer one wrote and then write its losses back.
  */
 public final class BuildMigrations {
@@ -42,7 +42,15 @@ public final class BuildMigrations {
         if (build.schemaVersion() < 4) {
             build = new PlayerBuild(4, build.playerId(), build.cells().stream().map(BuildMigrations::purify).toList());
         }
-        // v4 -> v5: add the next step here.
+        // v4 -> v5: SHATTER STEP ON EVERY MAGE (Update 7, 2026-12-21; the seat's M1; Ben: "Shatter step should be available on
+        // all mage elements", and for saved builds "Swap in Shatter Step (Recommended)"). Shatter Step took the place of
+        // placeholder_active_a_<element> in the Water, Nature, Undead, Void and Wither Mage pools, so in THOSE five Mage cells
+        // only, an Active naming that cell's placeholder is CARRIED to shatter_step in the same slot. Every other id, slot,
+        // cell and class rides through: the other classes' cells still list the placeholder.
+        if (build.schemaVersion() < 5) {
+            build = new PlayerBuild(5, build.playerId(), build.cells().stream().map(BuildMigrations::everyMageDashes).toList());
+        }
+        // v5 -> v6: add the next step here.
         return build;
     }
 
@@ -58,6 +66,29 @@ public final class BuildMigrations {
     static final String REMOVED_SOLAR_GRENADE = "solar_grenade";
     static final String REMOVED_LINGERING_SUN = "lingering_sun";
     static final String FIRE_MAGE_LOSES_SOLAR_LANCE = "solar_lance";
+
+    /**
+     * The v4 -&gt; v5 step's cells (Update 7, 2026-12-21): the Mage elements whose first placeholder Active Shatter Step
+     * replaced. Historical, never read from content. Public for {@code MageShatterStepContentTest} (paper), which checks
+     * this set against the shipped pools.
+     */
+    public static final java.util.Set<String> MAGES_GAINING_SHATTER_STEP = java.util.Set.of("water", "nature", "undead", "void", "wither");
+
+    /** The id the v4 -&gt; v5 step carries to Shatter Step in a Mage cell of {@code element}. */
+    public static String removedMagePlaceholder(String element) {
+        return "placeholder_active_a_" + element;
+    }
+
+    private static CellLoadout everyMageDashes(CellLoadout cell) {
+        if (!"mage".equals(cell.classId()) || !MAGES_GAINING_SHATTER_STEP.contains(cell.elementId())) return cell;
+        String removed = removedMagePlaceholder(cell.elementId());
+        // Stream.toList keeps a null element, so an empty slot stays empty in its place. A carry that would put Shatter Step
+        // in both slots (a hand-edited file: no shipped pool offered both) is blanked in the SECOND by CellLoadout's own
+        // duplicate rule, which keeps the first.
+        java.util.List<String> actives = cell.actives().stream()
+                .map(id -> removed.equals(id) ? SHATTER_STEP : id).toList();
+        return new CellLoadout(cell.classId(), cell.elementId(), cell.ultimate(), actives, cell.aspects(), cell.fragments());
+    }
 
     private static CellLoadout purify(CellLoadout cell) {
         boolean fireMage = "mage".equals(cell.classId()) && "fire".equals(cell.elementId());

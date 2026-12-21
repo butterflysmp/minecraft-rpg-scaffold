@@ -2,11 +2,16 @@
 # more elements selectable in the build menu, even if they have place holders"; "I'd like to start with opening all
 # 28 pairs".
 #
-# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every ability below (abilities/placeholder_*_void.yml, copies of Ben's
+# SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every placeholder ability below (abilities/placeholder_*_void.yml, copies of Ben's
 # Fire Melee placeholders in void), the default, and the display name's colour, void's (dark_purple, elements/void.yml).
-# There is no mage.yml: the Mage has no class-wide ability. So both Actives are this cell's own.
+# UPDATE 7 (2026-12-21; Ben: "Shatter step should be available on all mage elements", and "Replaces a placeholder,
+# equipped (Recommended)"): Shatter Step (abilities/shatter_step.yml, the Fire Mage's dash, its hit kinetic) took
+# placeholder_active_a_void's place, in the list and on the left by default. It is listed in each Mage cell: there is
+# no mage.yml, and a class file may not carry the default or the aspect. A saved build naming placeholder_active_a_void
+# is carried to Shatter Step by BuildMigrations' v4 -> v5 step (Ben: "Swap in Shatter Step (Recommended)").
 # FRAGMENTS: the Fire Mage's list (mage_fire.yml), none of which it marks as one cell's only.
-# ASPECTS: none. The Fire Mage's one (second_step) is on its own ability, not a class-wide one.
+# ASPECTS: second_step, Shatter Step's (Update 7, 2026-12-21; Ben: "Second Step only (Recommended)"). The Ember Step
+# fragment stays the Fire Mage's alone.
 
 class: mage
 element: void
@@ -15,7 +20,7 @@ display_name: "<dark_purple>Void Mage</dark_purple>"
 ultimates:
   - placeholder_ultimate_void
 actives:
-  - placeholder_active_a_void
+  - shatter_step     # Update 7 (2026-12-21): replaces placeholder_active_a_void
   - placeholder_active_b_void
 fragments:
   - fragment_vigor
@@ -23,8 +28,9 @@ fragments:
   - fragment_keen
   - fragment_mending
   - fragment_ward
-aspects: []
+aspects:
+  - second_step      # Update 7 (2026-12-21)
 
 default:
   ultimate: placeholder_ultimate_void
-  actives: [placeholder_active_a_void, placeholder_active_b_void]    # left, right
+  actives: [shatter_step, placeholder_active_b_void]    # left, right (Update 7, 2026-12-21: Shatter Step on the left)

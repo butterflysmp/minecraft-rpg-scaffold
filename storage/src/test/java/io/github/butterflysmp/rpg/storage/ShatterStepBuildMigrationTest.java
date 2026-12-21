@@ -35,7 +35,7 @@ class ShatterStepBuildMigrationTest {
     @Test
     void emberStepIsCarriedToShatterStep_andCinderWakeIsEmptied() {
         PlayerBuild migrated = BuildMigrations.migrate(v2());
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());   // 2026-12-21 (Update 7, Shatter Step on every Mage): the v4 -> v5 step runs on; was 4
         CellLoadout mage = migrated.loadout("mage", "fire").orElseThrow();
         assertEquals(Arrays.asList("shatter_step", null), mage.actives(), "the same slot, the new id");
         assertEquals(Arrays.asList(null, null), mage.aspects(), "Cinder Wake's slot is empty");
@@ -70,7 +70,7 @@ class ShatterStepBuildMigrationTest {
                 new CellLoadout("mage", "kinetic", null, Arrays.asList("placeholder_active_a_kinetic", null), null, null),
                 new CellLoadout("mage", "fire", null, Arrays.asList("ember_step", null), null, null)));
         PlayerBuild migrated = BuildMigrations.migrate(v1);
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());   // 2026-12-21 (Update 7, Shatter Step on every Mage): the v4 -> v5 step runs on; was 4
         assertEquals(1, migrated.cells().size());
         assertEquals(Arrays.asList("shatter_step", null), migrated.loadout("mage", "fire").orElseThrow().actives());
     }
@@ -84,7 +84,7 @@ class ShatterStepBuildMigrationTest {
                    "aspects": ["cinder_wake", null]}
                 ]}""".formatted(PLAYER));
         PlayerBuild loaded = new FileBuildRepository(dir, Runnable::run).load(PLAYER).join().orElseThrow();
-        assertEquals(4, loaded.schemaVersion());
+        assertEquals(5, loaded.schemaVersion());   // 2026-12-21 (Update 7, Shatter Step on every Mage): the v4 -> v5 step runs on; was 4
         assertEquals(Arrays.asList("shatter_step", null), loaded.loadout("mage", "fire").orElseThrow().actives());
         assertEquals(Arrays.asList(null, null), loaded.loadout("mage", "fire").orElseThrow().aspects());
     }
