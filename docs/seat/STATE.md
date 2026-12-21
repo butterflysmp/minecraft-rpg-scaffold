@@ -8007,3 +8007,12 @@ Also move fortune to common enchant pool"
 **NOT CHECKED by it, and not by the seat:** the dragon's perched body and breath reach (the seat's memory, said as such to Ben); the PLAYTEST line's lava, fire, TNT and potion claims against code.
 **CI `b2a420fc`:** pull_request completed success | push completed success. **The play boot:** port=2 joins=2 leaves=2 stopping=0 (still up, nobody online since 14:15).
 **Building:** the Eye of Enderman (two pieces, from i). **Waiting on Ben:** the Mage's landing distance; the three questions about attacks on a boss that cannot be hurt.
+
+### 2026-12-21, 15:12 (clock read). BEN: "pause everything". THE EYE'S BUILDER STOPPED; NOTHING ELSE IS RUNNING BUT HIS TEST SERVER
+
+**Ben, typed:** "pause everything"
+**Done:** the Eye of Enderman builder stopped by the seat (TaskStop). It had pushed nothing: no `u7/j-*` or `u7/k-*` on the wire. Its work is in its own worktree `.claude/worktrees/agent-afc0d247937212d06`, on a local branch `u7/j-eye-item` at `89e57c5b` with 19 changed or new files, UNCOMMITTED and UNREVIEWED (piece 1, part way: its last word was that the paper tests were next). To resume: the same builder in the same worktree, with the brief `u7\brief-eye.md` unchanged.
+**No helper is running.** The seat launches nothing and pushes nothing until Ben says to go on.
+**Left as it is, because he may be using it:** the play boot (task `bncgh41b2`, build `ef3b9bb9`, port 25565 listening, 2 joins and 2 leaves, no stop). It is stopped on his `/stop`, or on his word.
+**Update 7 at the pause, all on origin:** a `cbd0be74` (#651), c `43223452` (#652), b `074c4ac2` (#653), d `184b22fc` (#654), e `594eb62f` (#655), g `bfc795c2` (#656), h `306f0eb3` (#658), f `0f64233c` (#657), n `d3ae01a7` (#659), i `89e57c5b` (#660), t `b2a420fc` (#661). Every one reviewed; CI success on every head. The seat built the line at i (0 failures); t is the builder's build only.
+**Waiting on Ben:** to go on; the Mage's landing distance (16 as built, or 20, or 26); whether other attacks (summons, the Blaze Lantern's burst, sweeps, the void pull) skip a boss that cannot be hurt; whether a player's own potions still heal the Mage and dragon.
