@@ -15,7 +15,8 @@ import java.util.UUID;
 
 /**
  * WHO OWNS WHICH SUMMON BODY (D6, D7; the seat's 3b, 2026-11-24). Never saved: it lives in memory, and every body it
- * owns is removed at stop. One summon per owner per WEAPON ID. A body is "owned" exactly while its record is here: the
+ * owns is removed at stop. One summon per owner per WEAPON ID until summon copies (Ben, 2026-12-20); since then one per
+ * owner per ITEM ({@link #slot}: the weapon id and the casting item's hidden id), and one per set key as before. A body is "owned" exactly while its record is here: the
  * orphan sweep and the backstop remove any tagged body that is not.
  *
  * <p>Thread-safe by {@code synchronized}: a summon is placed on the caster's thread and removed on the body's.
@@ -30,10 +31,25 @@ public final class SummonStore {
      */
     public record Summon(UUID owner, String weaponId, UUID body, String summonId, int score, double health,
                          double damage, double authoredDamage, String element,   // element: the WEAPON's (E1)
-                         SummonEnchants.AtCast enchants, boolean canBeHurt) {
+                         SummonEnchants.AtCast enchants, boolean canBeHurt, String itemId) {
 
+        // SUMMON COPIES (2026-12-20): weaponId stays the KIND (every trace, the dismiss rule and the selftest read it);
+        // itemId is the hidden id of the ITEM that cast it ("" for none: a set's summon, which no item casts).
         public Summon {
             if (enchants == null) throw new IllegalArgumentException("a summon's enchants are NONE or a value, never null");
+            if (itemId == null) throw new IllegalArgumentException("a summon's item id is \"\" or a value, never null");
+        }
+
+        /** A summon no item cast (every summon before summon copies, and a set's): its item id is {@code ""}. */
+        public Summon(UUID owner, String weaponId, UUID body, String summonId, int score, double health, double damage,
+                      double authoredDamage, String element, SummonEnchants.AtCast enchants, boolean canBeHurt) {
+            this(owner, weaponId, body, summonId, score, health, damage, authoredDamage, element, enchants, canBeHurt, "");
+        }
+
+        /** This summon, cast by the item with this id. */
+        public Summon withItem(String item) {
+            return new Summon(owner, weaponId, body, summonId, score, health, damage, authoredDamage, element, enchants,
+                    canBeHurt, item);
         }
 
         /**
@@ -81,7 +97,24 @@ public final class SummonStore {
     }
 
     private final Map<UUID, Summon> byBody = new LinkedHashMap<>();
+    /**
+     * His bodies by SLOT ({@link #slot}), OLDEST PLACED FIRST: a {@code LinkedHashMap} keeps the order its keys went in,
+     * and {@link #place} removes a slot's key before it puts it back, so a recast moves to the newest place.
+     */
     private final Map<UUID, Map<String, UUID>> byOwner = new HashMap<>();
+
+    /**
+     * THE STORE KEY OF ONE SUMMON (summon copies, 2026-12-20): the weapon id alone when no item cast it (a set's key,
+     * {@code armorset:<tier>}, exactly as before), else the weapon id and the item's id. A weapon id is never a set key and
+     * holds no {@code #}, so no two kinds of key meet.
+     */
+    static String slot(String weaponId, String itemId) {
+        return itemId.isEmpty() ? weaponId : weaponId + "#" + itemId;
+    }
+
+    private static String slot(Summon s) {
+        return slot(s.weaponId(), s.itemId());
+    }
     /** D5: a summon's DIRECTED target (set only by the left click), by body; gone with the body. */
     private final Map<UUID, UUID> directed = new HashMap<>();
 
@@ -258,11 +291,29 @@ public final class SummonStore {
         return lastBite.size();
     }
 
-    /** Own a body. If his summon of this weapon lived, it is no longer owned, and is handed back for removal. */
+    /** Own a body. If his summon of this SLOT (weapon and item) lived, it is no longer owned, and is handed back for removal. */
     public synchronized Optional<Summon> place(Summon s) {
+        return place(s, Optional.empty());
+    }
+
+    /**
+     * Own a body, replacing as {@link SummonCap#decide(String, String, List, OptionalInt)} ruled (summon copies,
+     * 2026-12-20). The summon of the same slot, if it lived, is replaced as before. Otherwise {@code evict}, when present
+     * and one of HIS bodies, is: the oldest summon of another copy of this weapon, which a full cap replaces. Either way
+     * the one body replaced is no longer owned and is handed back for removal (cause REPLACE).
+     */
+    public synchronized Optional<Summon> place(Summon s, Optional<UUID> evict) {
         Map<String, UUID> his = byOwner.computeIfAbsent(s.owner(), k -> new LinkedHashMap<>());
-        UUID replaced = his.put(s.weaponId(), s.body());
+        String key = slot(s);
+        UUID replaced = his.remove(key);   // removed, then put: a recast is the newest placed
+        his.put(key, s.body());
         byBody.put(s.body(), s);
+        if (replaced == null && evict.isPresent() && !evict.get().equals(s.body())) {
+            Summon other = byBody.get(evict.get());
+            if (other != null && other.owner().equals(s.owner()) && his.remove(slot(other), evict.get())) {
+                replaced = evict.get();
+            }
+        }
         if (replaced != null) forget(replaced);   // R3: the replaced body's order, current target and clocks go with it
         return replaced == null ? Optional.empty() : Optional.ofNullable(byBody.remove(replaced));
     }
@@ -275,10 +326,28 @@ public final class SummonStore {
         return Optional.ofNullable(byBody.get(body));
     }
 
-    /** The weapon ids whose summon of his is alive: what {@link SummonCap#decide} counts. */
+    /** The weapon ids (and set keys) whose summon of his is alive, each once however many copies cast one. */
     public synchronized Set<String> liveWeapons(UUID owner) {
         Map<String, UUID> his = byOwner.get(owner);
-        return his == null ? Set.of() : Set.copyOf(new TreeSet<>(his.keySet()));
+        if (his == null) return Set.of();
+        Set<String> out = new TreeSet<>();
+        for (UUID body : his.values()) {
+            Summon s = byBody.get(body);
+            if (s != null) out.add(s.weaponId());
+        }
+        return Set.copyOf(out);
+    }
+
+    /** His live summons, OLDEST PLACED FIRST: what {@link SummonCap#decide(String, String, List, OptionalInt)} counts. */
+    public synchronized List<SummonCap.Live> live(UUID owner) {
+        Map<String, UUID> his = byOwner.get(owner);
+        if (his == null) return List.of();
+        List<SummonCap.Live> out = new ArrayList<>();
+        for (UUID body : his.values()) {
+            Summon s = byBody.get(body);
+            if (s != null) out.add(new SummonCap.Live(s.weaponId(), s.itemId(), body));
+        }
+        return List.copyOf(out);
     }
 
     /** Stop owning one body. */
@@ -288,7 +357,7 @@ public final class SummonStore {
         if (s == null) return Optional.empty();
         Map<String, UUID> his = byOwner.get(s.owner());
         if (his != null) {
-            his.remove(s.weaponId(), body);
+            his.remove(slot(s), body);
             if (his.isEmpty()) byOwner.remove(s.owner());
         }
         return Optional.of(s);
@@ -426,10 +495,39 @@ public final class SummonStore {
         directed.remove(body);
     }
 
-    /** The owned body of HIS summon of this weapon, if it lives: the left click directs that one (D5). */
+    /**
+     * The owned body of HIS summon of this weapon id (or set key), if one lives; with several copies' summons alive, the
+     * MOST RECENTLY PLACED (summon copies, 2026-12-20). The form the selftest's steps and a set's driver ask. A weapon's
+     * left click asks {@link #bodyOf(UUID, String, String)}, by the item in his hand.
+     */
     public synchronized Optional<UUID> bodyOf(UUID owner, String weaponId) {
         Map<String, UUID> his = byOwner.get(owner);
-        return his == null ? Optional.empty() : Optional.ofNullable(his.get(weaponId));
+        if (his == null) return Optional.empty();
+        UUID last = null;
+        for (UUID body : his.values()) {
+            Summon s = byBody.get(body);
+            if (s != null && s.weaponId().equals(weaponId)) last = body;
+        }
+        return Optional.ofNullable(last);
+    }
+
+    /**
+     * The owned body of the summon THIS ITEM cast (summon copies, C4: "Each copy commands, recasts and dismisses its own
+     * summon"), if it lives. An item never stamped ({@code itemId} empty) owns no summon: empty, always.
+     */
+    public synchronized Optional<UUID> bodyOf(UUID owner, String weaponId, String itemId) {
+        if (itemId.isEmpty()) return Optional.empty();
+        Map<String, UUID> his = byOwner.get(owner);
+        return his == null ? Optional.empty() : Optional.ofNullable(his.get(slot(weaponId, itemId)));
+    }
+
+    /**
+     * The body in exactly this slot, if it lives: for a cast, its item's own summon; for a set ({@code itemId} empty), its
+     * key's. The spawn asks it for R13's "recast from the saddle of the body it replaces".
+     */
+    public synchronized Optional<UUID> slotBody(UUID owner, String weaponId, String itemId) {
+        Map<String, UUID> his = byOwner.get(owner);
+        return his == null ? Optional.empty() : Optional.ofNullable(his.get(slot(weaponId, itemId)));
     }
 
     public synchronized List<Summon> all() {

@@ -88,8 +88,10 @@ class SummonDismissWiringTest {
     @Test
     void theRuleReadsTheMainHand_andTheRemovalIsADismiss_andNothingIsCharged() throws IOException {
         String b = body(flat("summon/SummonService.java"), "public boolean dismiss(Player clicker, Entity attacked) {");
+        // SUMMON COPIES (2026-12-20, C4): and the MAIN hand's hidden id beside its weapon id.
         int rule = b.indexOf("SummonDismiss.dismisses(store().of(body), clicker.getUniqueId(),"
-                + " io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(clicker, ctx.keys()))");
+                + " io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(clicker, ctx.keys()),"
+                + " SummonItemIds.read(clicker.getInventory().getItemInMainHand(), ctx.keys()))");
         int remove = b.indexOf("if (!SummonRemovals.remove(ctx, body, SummonRemoval.DISMISS)) return false;");
         int mark = b.indexOf("dismissedAt.put(clicker.getUniqueId(), (long) Bukkit.getCurrentTick());");
         assertTrue(rule > 0 && remove > rule && mark > remove, "the rule, then the removal, then the mark: " + rule + " "

@@ -352,7 +352,7 @@ class SummonBiteTest {
     @Test
     void theTraceLineReadsByNamedFields() {
         SummonStore.Summon s = summon(new UUID(5, 1), "bone_whistle", new UUID(5, 2));
-        assertEquals("SUMMON bite owner=00000000-0000-0005-0000-000000000001 weapon=bone_whistle"
+        TraceLines.assertLineThenNoItem("SUMMON bite owner=00000000-0000-0005-0000-000000000001 weapon=bone_whistle"
                         + " body=00000000-0000-0005-0000-000000000002 at=1.00 2.00 3.00 ridden=false yaw=-90.00 hits=0 tick=77",
                 SummonTrace.bite(s, new Vec3(1, 2, 3), false, -90, 0, 77), "hits=0 is still written");
     }

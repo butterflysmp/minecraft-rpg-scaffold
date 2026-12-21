@@ -229,13 +229,13 @@ class SummonWatcherTest {
         Vec3 at = new Vec3(1, 2, 3);
         String head = "owner=00000000-0000-0001-0000-000000000001 weapon=voidren_eye body=00000000-0000-0001-0000-000000000002"
                 + " at=1.00 2.00 3.00";
-        assertEquals("SUMMON beam " + head + " victim=" + A + " why=damaged dist_him=6.250 tick=77",
+        TraceLines.assertLineThenNoItem("SUMMON beam " + head + " victim=" + A + " why=damaged dist_him=6.250 tick=77",
                 SummonTrace.beam(s, at, A, Why.DAMAGED, 6.25, 77));
-        assertEquals("SUMMON push " + head + " victim=" + A + " push=0.480 0.400 0.640 tick=78",
+        TraceLines.assertLineThenNoItem("SUMMON push " + head + " victim=" + A + " push=0.480 0.400 0.640 tick=78",
                 SummonTrace.push(s, at, A, Optional.of(new Vec3(0.48, 0.4, 0.64)), 78));
-        assertEquals("SUMMON push " + head + " victim=" + A + " push=none reason=immovable tick=79",
+        TraceLines.assertLineThenNoItem("SUMMON push " + head + " victim=" + A + " push=none reason=immovable tick=79",
                 SummonTrace.push(s, at, A, Optional.empty(), 79));
-        assertEquals("SUMMON hit " + head + " victim=" + A + " authored=44.000 score=120 sent=52.800 crit=none class=0"
+        TraceLines.assertLineThenNoItem("SUMMON hit " + head + " victim=" + A + " authored=44.000 score=120 sent=52.800 crit=none class=0"
                 + " level=0 element=void tick=80", SummonTrace.hit(s, at, A, s.authoredDamage(), "void", 80),
                 "the beam's damage line is the existing hit line, unchanged: 44 x 120 / 100");
     }

@@ -80,10 +80,14 @@ class ArmorSummonDriverWiringTest {
                 "the one path, opened package-private");
         assertFalse(service.contains("public void spawn("), "never public");
         assertFalse(service.contains("private void spawn("), "control: no second, private copy");
-        assertTrue(service.contains("spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants, true);"),
-                "a weapon's cast: hurtable, as before");
+        // SUMMON COPIES (2026-12-20): a weapon's cast now passes its item's id and the body its cap ruled replaced, through
+        // the longer form the set's form delegates to (with "" and nothing to evict); the World.spawn is still ONE.
+        assertTrue(service.contains("spawn(player, weapon.id(), itemId, decision.replaces(), def.get(), score,"
+                + " weapon.element(), enchants, true);"), "a weapon's cast: hurtable, as before");
+        assertTrue(service.contains("spawn(owner, weaponId, \"\", Optional.empty(), def, score, element, enchants, canBeHurt);"),
+                "the set's form: no item, nothing evicted");
         assertTrue(service.contains("SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, "
-                + "element, enchants, canBeHurt);"), "the flag reaches the record");
+                + "element, enchants, canBeHurt).withItem(itemId);"), "the flag reaches the record");
     }
 
     @Test

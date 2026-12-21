@@ -113,7 +113,7 @@ class SummonWatcherWiringTest {
             if (low.contains("guardian") || low.contains("voidren")) named.add("SummonLoader.java: " + line.trim());
         }
         assertEquals(List.of(), named);
-        assertEquals(41, read, "control: the summon code was walked (core summon 24, paper summon 17, RESTATED 2026-12-19, the Blaze Lantern polish: + SummonFireball; 40, core summon 23, RESTATED 2026-12-19, the Voidren set: + SetSummon, + ArmorSummonDriver; 38, core summon 22, paper summon 16, 2026-12-19; was 37, core 21, 2026-12-18)");
+        assertEquals(42, read, "control: the summon code was walked (42: core summon 24, paper summon 18, RESTATED 2026-12-20, summon copies: + SummonItemIds; 41: core summon 24, paper summon 17, RESTATED 2026-12-19, the Blaze Lantern polish: + SummonFireball; 40, core summon 23, RESTATED 2026-12-19, the Voidren set: + SetSummon, + ArmorSummonDriver; 38, core summon 22, paper summon 16, 2026-12-19; was 37, core 21, 2026-12-18)");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "voidren_eye_guardian.yml"))
                 .contains("entity: guardian"), "control: the needle matches where the name IS (content)");
     }

@@ -126,7 +126,7 @@ class SummonLifecycleTest {
     @Test
     void aGoneBodyIsLoggedAtUnknown() {
         SummonStore.Summon s = SummonStore.Summon.cast(HIM, "whistle", B1, WOLF, 150, "nature");
-        assertEquals("SUMMON removed owner=" + HIM + " weapon=whistle body=" + B1 + " at=unknown cause=death",
+        TraceLines.assertLineThenNoItem("SUMMON removed owner=" + HIM + " weapon=whistle body=" + B1 + " at=unknown cause=death",
                 SummonTrace.removed(s, null, SummonRemoval.DEATH));
     }
 
@@ -135,29 +135,29 @@ class SummonLifecycleTest {
         SummonStore.Summon s = SummonStore.Summon.cast(HIM, "whistle", B1, WOLF, 150, "nature");
         Vec3 at = new Vec3(1.5, 64, -2.25);
         String where = "owner=" + HIM + " weapon=whistle body=" + B1 + " at=1.50 64.00 -2.25";
-        assertEquals("SUMMON spawn " + where + " summon=test_wolf score=150 health=150.000 damage=30.000",
+        TraceLines.assertLineThenNoItem("SUMMON spawn " + where + " summon=test_wolf score=150 health=150.000 damage=30.000",
                 SummonTrace.spawn(s, at));
         // G7 (the seat, 2026-11-26): the line names the target, the tier it is HELD at, a drop, and the reason it changed.
-        assertEquals("SUMMON target " + where + " target=" + B2 + " why=damaged reason=acquired:damaged tick=4100",
+        TraceLines.assertLineThenNoItem("SUMMON target " + where + " target=" + B2 + " why=damaged reason=acquired:damaged tick=4100",
                 SummonTrace.target(s, at, new SummonGuard.Decision(java.util.Optional.of(new SummonGuard.Held(B2,
                         SummonGuard.Why.DAMAGED, false)), SummonGuard.Change.ACQUIRED, java.util.Optional.empty(),
                         java.util.Optional.empty(), false, false), 4100L));
-        assertEquals("SUMMON target " + where + " target=none why=none dropped=range reason=dropped:range tick=4101",
+        TraceLines.assertLineThenNoItem("SUMMON target " + where + " target=none why=none dropped=range reason=dropped:range tick=4101",
                 SummonTrace.target(s, at, new SummonGuard.Decision(java.util.Optional.empty(), SummonGuard.Change.DROPPED,
                         java.util.Optional.empty(), java.util.Optional.of(SummonGuard.Dropped.RANGE), false, false), 4101L));
-        assertEquals("SUMMON target " + where + " target=" + B2 + " why=targeting reason=kept tick=4102",
+        TraceLines.assertLineThenNoItem("SUMMON target " + where + " target=" + B2 + " why=targeting reason=kept tick=4102",
                 SummonTrace.target(s, at, new SummonGuard.Decision(java.util.Optional.of(new SummonGuard.Held(B2,
                         SummonGuard.Why.TARGETING, true)), SummonGuard.Change.KEPT, java.util.Optional.empty(),
                         java.util.Optional.empty(), false, false), 4102L));
-        assertEquals("SUMMON target " + where + " target=" + B2 + " why=directed reason=switched:targeting->directed tick=4103",
+        TraceLines.assertLineThenNoItem("SUMMON target " + where + " target=" + B2 + " why=directed reason=switched:targeting->directed tick=4103",
                 SummonTrace.target(s, at, new SummonGuard.Decision(java.util.Optional.of(new SummonGuard.Held(B2,
                         SummonGuard.Why.DIRECTED, false)), SummonGuard.Change.SWITCHED,
                         java.util.Optional.of(SummonGuard.Why.TARGETING), java.util.Optional.empty(), false, false), 4103L));
-        assertEquals("SUMMON hit " + where + " victim=" + B3
+        TraceLines.assertLineThenNoItem("SUMMON hit " + where + " victim=" + B3
                         + " authored=20.000 score=150 sent=30.000 crit=none class=0 level=0 element=nature tick=4321",
                 SummonTrace.hit(s, at, B3, WOLF.damage(), "nature", 4321L));   // X2: the tick the cadence is read on
-        assertEquals("SUMMON teleport " + where + " from=9.00 64.00 0.00", SummonTrace.teleport(s, at, new Vec3(9, 64, 0)));
-        assertEquals("SUMMON removed " + where + " cause=owner-death", SummonTrace.removed(s, at, SummonRemoval.OWNER_DEATH));
-        assertEquals("SUMMON goals restored " + where + " foreign=2", SummonTrace.goalsRestored(s, at, 2));
+        TraceLines.assertLineThenNoItem("SUMMON teleport " + where + " from=9.00 64.00 0.00", SummonTrace.teleport(s, at, new Vec3(9, 64, 0)));
+        TraceLines.assertLineThenNoItem("SUMMON removed " + where + " cause=owner-death", SummonTrace.removed(s, at, SummonRemoval.OWNER_DEATH));
+        TraceLines.assertLineThenNoItem("SUMMON goals restored " + where + " foreign=2", SummonTrace.goalsRestored(s, at, 2));
     }
 }

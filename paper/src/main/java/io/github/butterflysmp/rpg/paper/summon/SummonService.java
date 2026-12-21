@@ -107,14 +107,23 @@ public final class SummonService {
         // he wears NOW. Taking the set off removes nothing: the next cast simply obeys the lower cap (SummonCap).
         java.util.OptionalInt max = profiles.maxSummons(player.getUniqueId(),
                 io.github.butterflysmp.rpg.paper.health.ArmorSetItems.contributions(player, ctx.keys(), armor).summonGrants());
-        SummonCap.Verdict verdict = SummonCap.decide(weapon.id(), store().liveWeapons(player.getUniqueId()), max);
+        // SUMMON COPIES (Ben, 2026-12-20): the cap reads WHICH COPY is cast, by the hidden id of the item in his main hand
+        // ("" when it was never stamped: it owns no summon), and every live summon of his in the order it was placed.
+        String heldItem = SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse("");
+        SummonCap.Decision decision = SummonCap.decide(weapon.id(), heldItem, store().live(player.getUniqueId()), max);
+        SummonCap.Verdict verdict = decision.verdict();
         if (!verdict.charges()) {
             ctx.log().info("SUMMON refused owner=" + player.getUniqueId() + " weapon=" + weapon.id() + " verdict="
-                    + verdict + " max=" + (max.isPresent() ? max.getAsInt() : "unknown"));
+                    + verdict + " max=" + (max.isPresent() ? max.getAsInt() : "unknown") + " "
+                    + SummonTrace.itemToken(heldItem));
             return new CastResult.SummonRefused(notice(verdict, max));
         }
         CastResult charged = charge.get();
-        if (charged instanceof CastResult.Success) spawn(player, weapon.id(), def.get(), score, weapon.element(), enchants, true);
+        if (charged instanceof CastResult.Success) {
+            // C1: THE STAMP, only here: the cap allowed it, the charge succeeded, and it is about to spawn.
+            String itemId = SummonItemIds.stamp(player, ctx.keys());
+            spawn(player, weapon.id(), itemId, decision.replaces(), def.get(), score, weapon.element(), enchants, true);
+        }
         return charged;
     }
 
@@ -126,7 +135,11 @@ public final class SummonService {
      */
     public Optional<CastResult> direct(Player player, WeaponDefinition weapon, CastSpec.DirectSummon spec,
                                        Supplier<CastResult> charge) {
-        Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id());
+        // SUMMON COPIES (C4, Ben 2026-12-20: "Only that whistle's wolf"): the summon THE HELD COPY cast. A copy with none
+        // alive, or never stamped, orders nothing, exactly as a whistle with no wolf out did; the ridden bite and the
+        // ridden fireball below are asked of that same body.
+        Optional<UUID> body = store().bodyOf(player.getUniqueId(), weapon.id(),
+                SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse(""));
         if (body.isEmpty()) return Optional.empty();
         if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost
         if (rides.fireball(player, body.get())) return Optional.empty();   // B5: a ridden sentry's click IS its fireball: no ray, order or cost
@@ -169,8 +182,10 @@ public final class SummonService {
      */
     public boolean dismiss(Player clicker, Entity attacked) {
         UUID body = attacked.getUniqueId();
+        // SUMMON COPIES (C4): and the main hand's hidden id, so only the copy that cast it dismisses it.
         if (!io.github.butterflysmp.rpg.core.summon.SummonDismiss.dismisses(store().of(body), clicker.getUniqueId(),
-                io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(clicker, ctx.keys()))) {
+                io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(clicker, ctx.keys()),
+                SummonItemIds.read(clicker.getInventory().getItemInMainHand(), ctx.keys()))) {
             return false;
         }
         if (!SummonRemovals.remove(ctx, body, SummonRemoval.DISMISS)) return false;
@@ -215,9 +230,22 @@ public final class SummonService {
      * package can. A cast passes its weapon id, its enchants and {@code canBeHurt} true; a set passes its key
      * ({@code armorset:<tier>}), {@code AtCast.NONE} and its entry's {@code can_be_hurt}. {@code weaponId} is the STORE
      * KEY either way.
+     *
+     * <p>SUMMON COPIES (2026-12-20): this form is a set's, which no item casts ({@code itemId} {@code ""}, nothing to
+     * evict); a weapon's cast passes its item's id and the body its cap ruled replaced.
      */
     void spawn(Player owner, String weaponId, SummonDefinition def, int score, String element,
                io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants, boolean canBeHurt) {
+        spawn(owner, weaponId, "", Optional.empty(), def, score, element, enchants, canBeHurt);
+    }
+
+    /**
+     * THE SPAWN, with the casting item's id ({@code ""} for a set) and {@code evict}, the body {@code SummonCap} ruled this
+     * cast replaces when it is not this item's own (the oldest summon of another copy of the weapon, at a full cap). The
+     * store removes that body as it places the new one, and it is discarded with cause REPLACE, as a same-item replace is.
+     */
+    void spawn(Player owner, String weaponId, String itemId, Optional<UUID> evict, SummonDefinition def, int score,
+               String element, io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast enchants, boolean canBeHurt) {
         EntityType type = Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(def.entity()));
         if (type == null || type.getEntityClass() == null || !Mob.class.isAssignableFrom(type.getEntityClass())) {
             ctx.warnOnce("Summon '" + def.id() + "' names '" + def.entity() + "', which is not a mob; nothing spawned");
@@ -245,8 +273,10 @@ public final class SummonService {
             at = at.clone().add(leftOf(owner).multiply(VANGUARD_BIRTH));
         }
         // R13: a recast from the saddle of the body it replaces: the new body is born at the OLD body's feet, facing his way.
+        // SUMMON COPIES: "the body it replaces" is this item's own (or a set's key's), else the body the cap ruled evicted.
         Entity riding = owner.getVehicle();
-        if (riding != null && store().bodyOf(owner.getUniqueId(), weaponId).filter(riding.getUniqueId()::equals).isPresent()) {
+        Optional<UUID> replacing = store().slotBody(owner.getUniqueId(), weaponId, itemId).or(() -> evict);
+        if (riding != null && replacing.filter(riding.getUniqueId()::equals).isPresent()) {
             Location feet = riding.getLocation();
             at = new Location(feet.getWorld(), feet.getX(), feet.getY(), feet.getZ(), owner.getLocation().getYaw(), 0);
         }
@@ -283,8 +313,8 @@ public final class SummonService {
             mob.customName(Component.text(def.name().replace("{owner}", owner.getName())));
             mob.setCustomNameVisible(true);
             placed[0] = SummonStore.Summon.cast(owner.getUniqueId(), weaponId, mob.getUniqueId(), def, score, element, enchants,
-                    canBeHurt);
-            replaced[0] = store().place(placed[0]);   // THE STORE OWNS IT before it is added to the world
+                    canBeHurt).withItem(itemId);
+            replaced[0] = store().place(placed[0], evict);   // THE STORE OWNS IT before it is added to the world
             ctx.stats().bootstrapIfAbsent(mob.getUniqueId(), placed[0].health(), 0.0, false);
         });
         // AFTER the add: the tag (D7), so no sweep at the add can meet a tagged body the store does not own.

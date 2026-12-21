@@ -594,7 +594,8 @@ class GateThirdUpdateNumbersTest {
         assertEquals("30.000", f(s.authoredDamage()));
         assertEquals("30.000", f(blaze().damage()));
         assertEquals("SUMMON hit owner=" + him + " weapon=blaze_lantern body=" + body + " at=unknown victim=" + z1
-                        + " authored=30.000 score=120 sent=36.000 crit=none class=0 level=0 element=fire tick=5",
+                        + " authored=30.000 score=120 sent=36.000 crit=none class=0 level=0 element=fire tick=5"
+                        + " item=-",   // SUMMON COPIES (2026-12-20, C5): the item token, last; this blaze no item cast
                 SummonTrace.hit(s, null, z1, s.authoredDamage(), s.damage(), "fire", 5));
         assertTrue(steps("BZ1").contains("CMD rpg gearscore set 120"));
     }
