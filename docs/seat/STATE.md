@@ -7640,3 +7640,23 @@ line #631, #632, #633 to #649. The seat runs the merge procedure itself and writ
 **The seat's rulings:** priced by the staff's own damage path with the amount replaced, every term named, Sharp Crystals never added to a fragment; held staffs converted by update 6's Soul Siphon route.
 
 **Queue for a free builder slot, in this order:** (1) Shatter Step on every Mage element (`u7\mid-shatter-step-all-mages.md`), (2) Fragmentation (`u7\mid-fragmentation.md`). Both fight builders are still working at this entry's time.
+
+### 2026-12-21, 12:24 (clock read). BEN: SMELTING TOUCH AND FORTUNE TO COMMON; PR #652 IN (BREATH AND HOMING); SHATTER STEP BUILDER AND #652'S REVIEWER LAUNCHED
+
+**Ben, as typed:** "A new unique enchant for Pickaxes - Smelting Touch, blocks mined come out in their smelted form (This should only work on pickaxe related blocks
+Also move fortune to common enchant pool"
+
+**His four answers (dialog, as chosen):** which blocks: "Everything a furnace smelts"; our ore patches: "Yes, smelt it (Recommended)"; Fortune on held tools: "Move it, keep its level (Recommended)"; held pickaxes gain it: "Yes, add it (Recommended)". The last two are his word for those two changes to saved items, and nothing wider.
+
+**READ at `origin/master`:** Fortune and Silk Touch are bound to 28 digging tools in the first column and carry vanilla's own enchantment; one active enchant per column (`EnchantSlot#activeIndex`), so Silk Touch and Smelting Touch can never both be active, and Fortune in a Common column can be active beside either.
+
+**The seat's placeholders (dated 2026-12-21, OPEN FOR BEN):** one level; it smelts the DROP, so Fortune's extra raw ore is smelted too; no extra XP, wear, particle or sound; a moved Fortune arrives active only if it was active and its new column has no active enchant; the icon (`blast_furnace`).
+**The seat's rulings:** pickaxe blocks are vanilla's own tag, never a list; recipes read once on the main thread into an immutable map, the swap pure in core; our items and a broken container's contents are never smelted; one conversion step; the builder STOPs if restricting a Common enchant to 28 tools needs a new schema key. Mid file `u7\mid-smelting-touch.md`. **It is built AFTER Fragmentation, stacked on it: both add a login conversion.**
+
+**PR #652 (`u7/c-fight-immune` `43223452`, parent `cbd0be74`, tree `2fdc7743`), the seat's READ from origin:** title and base as briefed, first body line `Tier: FULL (reason 1)`, 13 files. Main code as read: `CombatWorld.hitRefusedNow`; one skip line in `ProjectileFlight.nearestMob`; `BreathTargets.dropped`; `DamageGate.refusesNow` sharing a private `closed` with `refuses`; `PaperCombatWorld` asking `ctx.gate().refusesNow`; `FightInstance.onCloudApply` removing the non-players and logging `removed=`; the listener from MONITOR to HIGH. CI now: pull_request completed success | push in_progress  (the push run first failed on the known Maven `wget` download; re-run by the seat).
+- **The builder's word, not the seat's:** the cause confirmed by javap (`HealOrHarmMobEffect` heals an inverted body with reason MAGIC; 2 vanilla points x 6000 / 20 = 600; the one 1200 inferred to be a dragon fireball's cloud); suite core 4179 (1 skipped) / storage 155 / paper 4591, 0 failures; seven mutations red then green; sweep `control: PASS`, 0 MIXED.
+- **Its calls:** the listener's priority; `refuses` refactored onto `closed` (the reviewer is asked to compare old and new on all eight inputs); a new source test.
+- **Reported, not built, for Ben:** a player's own Harming potion still heals the undead Mage, and Instant Health or Regeneration still heals the dragon; a long list of other automatic pickers (melee sweep, cones, summons' goals, the Blaze Lantern's burst, Wither Rot's bolt, Ignite chains) can still spend themselves on a body the gate refuses.
+- Two frozen gates (`GATE-fight-end.md`, `GATE-fight-rules.md`) read the `DRAGONBREATH apply` line, whose `affected=` now means what is left. Not edited.
+
+**Launched:** the Shatter Step builder (Opus, `u7/d-shatter-step-all-mages`, from `u7/c-fight-immune` `43223452`); a first-pass reviewer for #652 (Sonnet, read-only, brief `u7\review-fight-immune.md`). **Still building:** `u7/b-fight-waves` (from `cbd0be74`; the seat restacks it onto the line's tip when it is in). **Queue:** Fragmentation, then Smelting Touch with Fortune, then the number piece.
