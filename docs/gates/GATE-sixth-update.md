@@ -1060,3 +1060,123 @@ Healing Tome "Rare Artifact", the Mana Necklace "Common Accessory" (`ar_theFoote
 ## THE BOOT'S READINGS
 
 *(None yet: NOT RUN.)*
+
+### THE BOOT OF `866309b3`, 2026-12-21: RUN. 31 OF 34 ROWS RAN AND NONE OF THEM FAILED; 3 ROWS (SH1, SH2, SH3) ARE VOID BY THE GATE'S OWN STAGING; 26 SAME TO THE LETTER, 5 SAME IN WHAT THEY TEST WITH A WRONG WORD IN THE PREDICTION; 0 DAMAGE TO BEN
+
+**Appended by the seat after the boot. Nothing above this heading was changed.** The lines above that say the gate is
+not run were true until this boot. The seat booted and read it itself; every figure here is from the boot's own log
+(`run/logs/latest.log`, 480806 bytes, 3535 lines, copied and size-checked before anything else was read) unless it says
+otherwise. His name and his id are written `<him>` here.
+
+**Ben's "ready":** asked "Are you ready for me to boot the dev server for this gate?", he typed *"Ready"*.
+
+#### THE CHECKLIST (C1 to C15), ticked
+
+| step | what it printed |
+|---|---|
+| C1 | the seat's approval of `866309b3` from origin (amendment 1 read line by line); Ben's "Ready" |
+| C2 | `git ls-remote --heads origin gate/sixth-update` = `866309b3b3355249eba512efee0005960c27c240` = `git rev-parse HEAD`; `u6/p-summon-copies` `c578ff731e9e98977d0fe3c55ac1b11acdb7af85`; `git status --porcelain` 0 lines; CI `pull_request success` and `push success` on both heads |
+| C3 | `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 3014 files in the WORKING TREE (tracked + untracked, ignores honoured): 68 LF, 2946 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.` |
+| C4 | `java.exe` count 1, pid 24184, IntelliJ's Maven helper, not a server and left alone; `tail` 0 |
+| C5 | the baseline log copied, 523579 = 523579 bytes, `[Rpg] Build: 0bb7ec8f` |
+| C6 | `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-21-pre-sixth-update`: world 196 = 196 files, 207453714 = 207453714 bytes without `session.lock`; `plugins\Rpg` 343 = 343; his profile 405 bytes, SHA-256 `61096f5d93868e357ebb44c7f86a23ec9eeff26daf36b00138a43695a4f55bce`, `schemaVersion` 5, `lifetimeXp` 712607; his builds file 765 bytes, SHA-256 `094567d636065941b7d09fe57e72110d288b8f96736421727447a7f52b60462c`, `schemaVersion` 1 |
+| C7 | before: difficulty "normal"; the OVERWORLD's rules, read from C6's backup after the boot (see THE SEAT WAS WRONG, 1): `fall_damage = 1b`, `spawn_mobs = 0b`, `spawn_phantoms = 1b`, `keep_inventory = 0b`, `immediate_respawn = 0b`, `advance_time = 0b`; `raining = 0b`, `thundering = 0b`; `Data.Time = 21870522L`; his player data: `XpLevel = 61`, `XpTotal = 6236`, `foodLevel = 16`, `foodSaturationLevel = 0f`, `foodExhaustionLevel = 2.41181826591492f`, `Health = 25.6480007171631f`, `playerGameType = 0`, a `respawn` key present |
+| C8 | the boot command was `./scripts/dev-server.sh --refresh-content`; before it the data folder held stale content (4 Kinetic builds, 5 old abilities, `material: red_mushroom`, no `share:`); after it `share: 0.30`, `share: 0.40`, 0 Kinetic builds, 0 old abilities, `material: popped_chorus_fruit` |
+| C9 | "BOOTING NOW" in its own message; the boot command went out in a later turn, started by a 40-second timer and by no word of Ben's |
+| C10 | start mark 01:23:02.376; the deployed jar 01:25:28.718; `latest.log`'s first line 01:25:29; `Done (6.685s)!` at 01:25:35 in that log |
+| C11 | R0 read at 01:25:46 with 0 `joined the game` lines; "R0 PASSED" sent; his first `joined the game` 09:57:46 |
+| C12 | `SELFTEST RUN CAPTURED armour=0 offhand=0 class=mage accessories=[-,-,-,-] discoveries=18 vanilla_total=6236 builds=[ranger/fire:…;melee/fire:…] souls=0 time=1000 weather=clear`; `RUN FINISHED`; `RUN RESTORED xp=712607 cell=mage/fire gamemode=SURVIVAL held=5 mana=100.0 trace=false spawn_mobs=false time=1000 weather=clear blocks=1 blocksBack=0/0 mobsRemoved=0 orbsRemoved=0 keep_inventory=false immediate_respawn=false difficulty=NORMAL health=466.000 vanilla_xp=61+0.721 spawn_phantoms=true max_summons_base=null saturation=0.0 souls=0 vanilla_total=6236 discoveries=18 accessories=[-,-,-,-] builds=[…] armour=0 offhand=0 summons=0 fused=0 blink=none party=none waypoints=none drag_tick=false`; the `builds=[…]` text of the two lines is EQUAL (compared as strings); `RUN HEALTH saved=466.000 customHP=466.000/500.000 wrote=466.000` |
+| C13 | 09:57:50 his `issued server command: /rpg selftest sixth-update`; `SELFTEST RUN START sixth-update rows=34 selftest=866309b3`; the run ended 10:02:52 |
+| C14 | his `/stop` 10:11:05, `Stopping server`, `Disabling Rpg`, the I/O pools awaited, `dev-server exited 0`; `java.exe` 1 (the same pid 24184); the feeder (pid 172, the seat's own) stopped, then the `tail` count 0. After: difficulty "normal"; the overworld's rules file 0 lines different from C6's backup; `raining = 0b`, `thundering = 0b` (the timers moved); his profile `schemaVersion` 6 (was 5), 405 bytes, `lifetimeXp` 712668; his builds file `schemaVersion` 4 (was 1), 1105 bytes. **Between the run's end and his `/stop` Ben played for eight minutes** (26 commands of his own: items given, `gearscore set`, `xp add … 2000 levels`, `rpg spawn knell`), so his player data after (`XpLevel = 2018`, `XpTotal = 6297`, `foodLevel = 11`, `Health = 28f`) and the 61 Lifetime XP above the run's restored 712607 are his own play, not the run's |
+| C15 | over the run's lines: **0** `LOOP stopped name=.* dead=false` (0 `LOOP ` lines of any kind); **0** `REGEN untracked player=`; **0** `REGEN unpaid player=`. Positive control: exactly **35** `SELFTEST sixth-update … START` lines (the setup and 34 rows) |
+
+#### PART A: EVERY LINE SAME
+
+Read at 01:25:46 with nobody online (the log then 18156 bytes, 148 lines). R0a 1; R0b 1; **R0c** `[Rpg] Build: 866309b3`
+once, HEAD `866309b3`, tree `b7b0f9e67becc36413925d7b759a59c754102044`, 0 status lines; **R0d** 10 of 10 pairs EQUAL (the
+scenario, 54196 bytes, and nine classes); **R0e** each of the 14 lines count 1, 0 `Skipping malformed`; **R0f** count 1,
+the exact head (972 scenarios across 102 gates) and the exact tail (`…, fifth-update, sixth-update]`); **R0g** `PACK
+server=none required=false hash=absent` once, 0 PACK warnings; **R0i** 0 warnings, 0 traces, 0 exceptions, 0 row lines
+(controls: 145 `INFO]` lines, 42 `[Rpg]` messages, the Refusing control found 1); **R0k** 171 lines fed, 2 `[Server]
+PARSECHECK` lines, exactly 1 `<--[HERE]` (the control's, `Expected double`), 0 `Unknown or incomplete command`, 0
+`Incorrect argument`; the table's 168 commands equal the scenario's 168 distinct commands.
+
+#### PART B: THE ROWS
+
+Whole run: 35 `START`, 32 `DONE`, 3 `SKIPPED`; **0 `HURT` lines**; 5 `IGNITE victim` lines (BP4 1, BP5 1, BP6 1, BP8 2;
+BP1, BP2, BP3 0); **1 WARN in the run, the one BP3 predicts**; 0 `ERROR]`.
+
+| row | verdict | what the log printed |
+|---|---|---|
+| BP1 | SAME | `BURN add victim=zombie status=scorch dealt=20.000 share=0.300 added=6.000 pool=6.000 ticks=6 applier=<him> tick=614785`; six `DOTTICK`, ticks 614805 to 614905, 20 apart: `sent=1.000 pool=5.000 left=5` … `sent=1.000 pool=0.000 left=0`; no `BURN add` among them; v1 `4974.000/5000.000` |
+| BP2 | SAME | bolt 1 at 615001, `DOTTICK sent=1.000 pool=5.000 left=5` at 615021; bolt 2 at 615032 `added=6.000 pool=11.000 ticks=6`; six `DOTTICK` at 615041 to 615141 on the first clock: `sent=1.833 pool=9.167 left=5` … `sent=1.833 pool=0.000 left=0` |
+| BP3 | SAME | the one WARN, word for word; `BURN add victim=zombie status=withering dealt=2.000 share=0.400 added=0.800 pool=0.800 ticks=5 applier=-`; five `DOTTICK` 40 apart `sent=0.160`, to `pool=0.000 left=0`; 0 `IGNITE`; i3: `Refused: wither_skeleton is immune to withering (statuses/withering.yml); nothing was applied`, 0 `BURN add` after it |
+| BP4 | SAME but for `depth=` | `IGNITE victim=zombie pool=11.000 floor=3.500 damage=11.000 depth=2` (predicted `depth=1`); 20 later n4's `BURN add … dealt=11.000 share=0.300 added=3.300 pool=3.300 ticks=6`; n4's six `DOTTICK` `sent=0.550`, `pool=2.750 left=5` to `pool=0.000 left=0`; n4 `985.700/1000.000`; f4 `1000.000/1000.000`; exactly 1 `IGNITE` |
+| BP5 | SAME but for `depth=` | four `DOTTICK`, the fourth `sent=1.000 pool=2.000 left=2` at 615971; `IGNITE victim=zombie pool=2.000 floor=2.375 damage=2.375 depth=2` at 615972 (predicted `depth=1`); no `DOTTICK` for d5 after; exactly 1 `IGNITE` |
+| BP6 | SAME | `IGNITE victim=zombie pool=6.000 floor=1.000 damage=6.000 depth=1`; 20 later nb6's `BURN add … dealt=6.000 share=0.300 added=1.800 pool=1.800 ticks=6`; six `DOTTICK` `sent=0.300`, to `pool=0.000 left=0`; nb6 `992.200/1000.000`; exactly 1 `IGNITE` |
+| BP8 | SAME but for `depth=` | `Slot 1 active: Mana Burn II (+20% Scorch and Ignite damage).`; v8 `BURN add … dealt=20.000 share=0.360 added=7.200 pool=7.200 ticks=6`; `IGNITE victim=zombie pool=7.200 floor=12.000 damage=12.000 depth=2` (predicted `depth=1`); k8 `IGNITE victim=zombie pool=7.200 floor=1.200 damage=7.200 depth=1` (not 8.640) |
+| FG1 | SAME | `HELD blast_fungus POPPED_CHORUS_FRUIT x1 name="Blast Fungus"`; `COOLDOWN start player=<him> key=blast_fungus/right_click base=140 reduction=0 ticks=140 kind=weapon`; no block line |
+| FG2 | SAME | `ASK 1 … answer="yes" ticks=197`: Ben typed *"yes"* |
+| SC1 | SAME | A `SUMMON spawn … summon=bone_whistle_wolf score=100 health=160.000 damage=23.000 item=ef1b5616`; B `SUMMON spawn … item=a90ea959` first, then `SUMMON removed … body=<A's> cause=replace item=ef1b5616`; one `SUMMONPROBE` after |
+| SC2 | SAME | `max_summons: 2`; A `item=17c9e2d2`, B `item=8b1a8569`, 0 `SUMMON removed` between; two `SUMMONPROBE`; A's recast `SUMMON spawn … item=17c9e2d2` then `SUMMON removed … body=<A's first> cause=replace item=17c9e2d2`; B's wolf still probed |
+| SC3 | SAME | one `SUMMON target … why=directed reason=acquired:directed … item=a97656e0` (A's) naming t3; 0 directed lines with B's `item=412c23ec` |
+| SC4 | SAME | B's driven hit on A's wolf: 0 `SUMMON removed`; A's driven hit: `SUMMON removed … body=<A's wolf> cause=dismiss item=dca03407`; B's wolf probed after. (Both hits print the driver's `NO_DAMAGE_EVENT attack_damage=0.000`; the dismiss fired for A's all the same, so the two hits presented the same click.) |
+| SC5 | SAME | `SUMMON spawn … item=4702374b`; after the re-mint `SUMMON target … why=directed … item=4702374b` |
+| SC6 | SAME | the golem `SUMMON spawn weapon=mini_golem_seeds … health=320.000 damage=50.000`; `SUMMON refused owner=<him> weapon=bone_whistle verdict=REFUSED_FULL max=1 item=-`; 0 `SUMMON spawn` with `weapon=bone_whistle`; one `SUMMONPROBE` (the golem) |
+| SH1 | **VOID** | `SH1 SKIPPED no slot of BuildPickerMenu matches name^="Empty this slot"`, after `DRIVE click … slot=28 "Fragment 1: (empty)"`. No dash was cast |
+| SH2 | **VOID** | the same `SKIPPED` line |
+| SH3 | **VOID** | the same `SKIPPED` line |
+| PU1 | SAME | `COOLDOWN start player=<him> key=purify base=600 reduction=0 ticks=600 kind=active`; `PURIFY cast player=<him> allies=1 kinds=self`; `PURIFY cleanse … removed=[slowness]`; ten `PURIFY heal … target=player n=1/10 … n=10/10 amount=10.000`, ticks 619369 to 619549, 20 apart; mana 100.000 then 60.150 two ticks after the cast; exactly 1 `PURIFY cast` in the row |
+| PU2 | SAME | the wolf `health=128.000/160.000` before the cast; `PURIFY cast … allies=2 kinds=self,summon`; ten `target=wolf` heals and ten `target=player`; 0 `PURIFY` lines naming a zombie; no `heal-ended`; the wolf `160.000/160.000` after |
+| IB1 | SAME | `RAY player=<him> source=boltor/right_click fired=619938 tick=619938 waited=0 length=33.700 planes=2 columns=3`; `PLAYERHIT … source=boltor/right_click … element=kinetic sent=19.000 crit=false` |
+| IB2 | SAME | `RAY … source=lapis_staff/right_click fired=620010 tick=620010 waited=0 length=33.700 planes=2 columns=3`; `PLAYERHIT … sent=34.000 crit=false` |
+| UB1 | SAME | `ENCHANTS … item=iron_sword … damage=0` before and after 20 driven hits (20 `PLAYERHIT`); `iron_sword has no durability -- it can never break.` |
+| UB2 | SAME | `ENCHANTS … damage=100` before; `ENCHANT-CONVERT player=<him> item=iron_sword step=0->2 removed=[unbreaking=2@col2] refunded=1262`; `Enchants changed on your Iron Sword. Refunded 1262 XP.`; `damage=0` after; the no-durability reply; `28 experience levels`, `76 experience points`; Lifetime XP `0 lifetime` before and after |
+| UB3 | SAME | `DRIVE break_block Player#breakBlock block=106,201,-4 was=STONE item=iron_pickaxe damage=0->1 broke=true now=AIR` |
+| MD1 | SAME, one reading fewer | `MENDING … level=2 picked=7 reached=7 used=7 restored=21 left=0 damage=30->9 max=596`; `MENDING … picked=5 reached=5 used=3 restored=9 left=2 damage=9->0`; no third `MENDING`; points 0, 2, 6; Lifetime XP 19980, 19987, 19996: the scenario reads it after the first orb and after the third, so the 5 and the 4 are read together as 9 (predicted as three readings) |
+| EN1 | SAME | `SLOT 7 BOOKSHELF name="Bookshelf Power 0/30" [white, green]` with the three rows, the third `Current discount: 0%`; `SLOT 8 ENCHANTING_TABLE name="Enchanting"` with Ben's four rows, each `[gray]`; no `SLOT 10`, `12`, `14` or `16` line |
+| EN2 | SAME | the sword: `SLOT 10 YELLOW_STAINED_GLASS_PANE name="Unique Enchants" [white, yellow]`, `SLOT 12 BLUE_STAINED_GLASS_PANE name="Elemental Enchants" [white, blue]`, `SLOT 14` and `SLOT 16 WHITE_STAINED_GLASS_PANE name="Common Enchants" [white]`; the chestplate: all four `WHITE_STAINED_GLASS_PANE name="Common Enchants"` |
+| EN3 | SAME | both pieces: `Pool: growth, mana_bank, mana_battery, protection, recovery, soul_bank`, `Unique pool: ` and `Weapon pool: ` empty; four `ROLLSTATS slot <n>:` lines each (8 in the row), none with a column label; 0 `chronos`, 0 `expanded_quiver` |
+| EN4 | SAME | `Pool: looting, power`; `Unique pool: soul_siphon` (READ, `RpgCommand`: that label prints slot 1's pool, the Elemental column) |
+| EN5 | SAME | the off-hand clear ran; `  Crit Chance  15%`; `Slot 0 active: Critical II (+10% Crit Chance).`; `  Crit Chance  25%` |
+| EN6 | SAME but for brackets | `ENCHANTS … vanilla=looting:3 damage=0 hide_enchants=true` (predicted `vanilla=[looting:3]`: the probe prints no brackets); `LOOTING kill player=<him> mob=zombie level=3` |
+| AR1 | SAME | `STAGE accessory equip slot=0 id=brawlers_gauntlet tick=620688 stored=brawlers_gauntlet`, no `REFUSED`; `  Brawler's Gauntlet: +25% Crit Damage, +3 Melee Damage, -10 Max Mana`, no `inactive`; the gauntlet's lore ends `"Rare Artifact" [blue]; "Dev item"`; the Healing Tome's `"Rare Artifact" [blue]`; the Mana Necklace's `"Common Accessory" [white]` |
+| AR2 | SAME | `STAGE accessory equip slot=0 id=brawlers_gauntlet tick=620722 stored=brawlers_gauntlet`, no `REFUSED`; the same sheet line |
+
+#### THE THREE VOID ROWS: THE GATE'S DEFECT, NOT THE GAME'S
+
+SH1, SH2 and SH3 each open the Build screen, click a fragment or aspect slot and then click "Empty this slot". **The
+picker offers that bucket only when the slot holds something** (READ, `BuildPickerMenu`, the two `if
+(equipped.get(slotIndex) != null) choices.add(EMPTY_THE_SLOT);` lines), and his Fire Mage slots were already empty, so
+the driver found no such slot and skipped the row. The game did what it does; the rows never presented their condition.
+**Shatter Step's hit and cooldown, Second Step and the Ember Step trail are therefore read by no boot.** The gate's
+builder wrote the click, the first-pass reviewer did not flag it, and the seat approved it without reading the picker.
+By `gate-rows.md` a void row may be re-run; whether it is, is Ben's (stop 5).
+
+#### THE `depth=` IN THREE IGNITE LINES: THE PREDICTION WAS WRONG, AND THE GAME IS AS MASTER WAS
+
+BP4, BP5 and BP8's v8 predicted `depth=1` and printed `depth=2`; every other field of each line is as predicted. The
+gate's test built the predicted line by handing a literal 1 to `Ignite.traceLine`, so the depth was DERIVED, not
+executed. READ, at this commit and at master `a2189441`: a weapon hit applies Scorch with `accrual.depth() + 1`
+(`BukkitCombatant`), which stores 1, and `RpgListeners.onEntityDeath` blasts at the stored depth `+ 1`, which is 2. A
+body killed outright by a fire hit blasts at 1 (BP6, k8: as predicted). The burn pool (#647) did not change either line.
+**No re-run: the game was not wrong by this stack, and a re-run would print the same.** What it means for the 4-link
+chain limit is written to Ben as a finding, his to rule.
+
+#### THE SEAT WAS WRONG
+
+1. **C7's first reading of the game rules read the wrong file.** Before the boot the seat read a `game_rules.dat` that
+   was the Nether's or the End's (it is byte-for-byte the two files those dimensions hold now: `spawn_mobs = 1b`,
+   `DataVersion 4790`) and recorded `spawn_mobs = 1b` as Ben's change. It was not: the overworld's file in C6's backup
+   says `spawn_mobs = 0b`, and the setup's own reply was `Game rule spawn_mobs is already set to false`. C7 above carries
+   the backup's reading.
+2. **The seat approved three rows that could not run** (above), and three `depth=1` predictions it had not traced
+   through the scorch store.
+
+#### THE SEAT'S RULINGS ON THIS BOOT
+
+- **31 rows stand as read.** None failed.
+- **SH1 to SH3 are VOID**, by the gate's staging. Their re-run needs a corrected scenario (a new gate file: this one is
+  frozen) and another boot, and is asked of Ben.
+- **The five wrong words** (three `depth=`, EN6's brackets, MD1's third Lifetime XP reading) change no verdict.
+- **Planned damage to Ben 0.000; damage read 0** (0 `HURT` lines).
