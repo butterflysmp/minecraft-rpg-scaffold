@@ -552,6 +552,13 @@ public final class FakeWorld implements CombatWorld {
         return allegiance;
     }
 
+    /** The damage gate (update 7): guards nothing unless a test guards a body, as production's has no fight. */
+    public final io.github.butterflysmp.rpg.core.fight.DamageGate gate = new io.github.butterflysmp.rpg.core.fight.DamageGate();
+
+    @Override public boolean hitRefusedNow(UUID combatantId) {
+        return gate.refusesNow(combatantId);
+    }
+
     /** Purify's heal chains (Update 6): one store for this fake, as production holds one per server. */
     public final io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens regimens =
             new io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens();

@@ -4142,8 +4142,14 @@ public final class RpgListeners implements Listener {
                 io.github.butterflysmp.rpg.core.combat.DefenseRule.APPLIES);
     }
 
-    /** F9b fix D: a breath cloud's application, handed to the fights (each logs only its own dragon's). Reads only. */
-    @EventHandler(priority = EventPriority.MONITOR)
+    /**
+     * F9b fix D: a breath cloud's application, handed to the fights (each logs only its own dragon's). Update 7
+     * (2026-12-21; Ben: "Players only"): a fight dragon's cloud now has every non-player taken out of the list here, so
+     * the priority moved from MONITOR, which must not change an event, to HIGH. READ, javap, the 26.3 server jar:
+     * {@code AreaEffectCloud.serverTick} applies the effect to {@code event.getAffectedEntities()} AFTER the call, and
+     * {@code AreaEffectCloudApplyEvent} hands back the very ArrayList the cloud built, so a removal here stops the effect.
+     */
+    @EventHandler(priority = EventPriority.HIGH)
     public void onFightBreathApply(org.bukkit.event.entity.AreaEffectCloudApplyEvent event) {
         fights.onCloudApply(event.getEntity(), event.getAffectedEntities());
     }

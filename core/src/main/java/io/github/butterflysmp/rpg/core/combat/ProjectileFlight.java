@@ -551,6 +551,11 @@ public final class ProjectileFlight {
             if (candidate.id().equals(caster.id())) continue;
             if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, candidate.state().side(), false, candidate.state().passive(), world.allegiance().allied(caster.id(), candidate.id()),
                     io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.HOMING_PICK)) continue;   // R2: the one table
+            // A BODY THAT CANNOT BE HURT NOW IS PASSED OVER (update 7, 2026-12-21; Ben: "Homing weapons should not target
+            // the mage while it is immortal", and "skip both": the dragon too). The fight's own damage gate answers, so
+            // homing and the gate cannot disagree. Beside the hostility skip and BEFORE the distance bound, so a refused
+            // body never shadows a valid one behind it. Re-asked every tick: a body that becomes refused is let go.
+            if (world.hitRefusedNow(candidate.id())) continue;
             double distanceSquared = candidate.state().position().distanceSquared(from);
             if (distanceSquared >= bestDistanceSquared) continue;
             // FROM THE BOLT. Never from the caster -- see above. And BEFORE the assignment, so the

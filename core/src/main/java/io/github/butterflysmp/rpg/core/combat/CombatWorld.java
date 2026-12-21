@@ -190,6 +190,19 @@ public interface CombatWorld {
     io.github.butterflysmp.rpg.core.party.Allegiance allegiance();
 
     /**
+     * WHETHER A HIT ON THIS BODY WOULD BE REFUSED RIGHT NOW (update 7, 2026-12-21; Ben: "Homing weapons should not target
+     * the mage while it is immortal", and "skip both": the dragon too while it cannot be hurt). The answer is the
+     * server's one damage gate's ({@code core.fight.DamageGate#refusesNow}), the SAME decision the gate makes at a hit,
+     * so a homing pick and the gate cannot disagree. Asking reports nothing and spends nothing. False for a body no
+     * fight guards.
+     *
+     * <p>Abstract, as {@link #allegiance} is: an implementor that does not answer cannot compile. It is a method here
+     * rather than the gate itself because {@code core.combat} imports nothing from {@code core.fight} (which imports
+     * {@code core.combat}), and a port method keeps it so.
+     */
+    boolean hitRefusedNow(UUID combatantId);
+
+    /**
      * WHICH PURIFY HEAL CHAIN IS CURRENT ON EACH BODY (Update 6, 2026-12-20): one store per server, so a second Purify,
      * from anyone, restarts a body's heals rather than stacking them. Abstract, as {@link #allegiance} is.
      */
