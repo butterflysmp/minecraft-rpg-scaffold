@@ -51,9 +51,11 @@ public final class ArmorStrikes {
      * @param targetsHim its target is him, now
      * @param hitAt      the tick he last damaged it, if he has within the record's keep ({@link PlayerHits})
      * @param allied     the allegiance port's answer for (him, it); read by the table's PLAYER cell only
+     * @param friend     the friendship port's answer for (him, it) (Friends piece 2, 2026-12-21); read by the table's
+     *                   PLAYER cell only
      */
     public record Body(UUID id, MobHostility.Side side, Vec3 position, boolean alive, boolean passive, boolean allied,
-                       boolean targetsHim, OptionalLong hitAt) {}
+                       boolean friend, boolean targetsHim, OptionalLong hitAt) {}
 
     /** Why the first target qualified: it is targeting him (checked first), or he hit it. */
     public enum Why { TARGETING, HIT }
@@ -79,7 +81,7 @@ public final class ArmorStrikes {
     /** May this strike land on this body at all? The one table, on the strike's own path. */
     static boolean admitted(Body b) {
         return b.alive() && MobHostility.harms(MobHostility.ENGINE_ATTACKER, b.side(), false, b.passive(), b.allied(),
-                MobHostility.PvpPath.ARMOR_STRIKE);
+                b.friend(), MobHostility.PvpPath.ARMOR_STRIKE);
     }
 
     /** The first target's reason, or empty when it is neither targeting him nor hit by him within the memory. */

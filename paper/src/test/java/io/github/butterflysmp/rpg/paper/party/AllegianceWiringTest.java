@@ -27,14 +27,18 @@ class AllegianceWiringTest {
 
     // ---- A3
 
+    /** 2026-12-21, Friends piece 2: the guard also takes the friend port; NOBODY here, so these rows read the party alone. */
+    private static final io.github.butterflysmp.rpg.core.friend.Friendship NO_FRIENDS =
+            io.github.butterflysmp.rpg.core.friend.Friendship.NOBODY;
+
     @Test
     void theAllyGuardRefusesTwoDifferentAlliedPlayersOnly() {
-        assertTrue(AllyGuard.refuses(BEN, true, ANN, true, BEN_AND_ANN), "an ally's vanilla hit");
-        assertFalse(AllyGuard.refuses(BEN, true, CY, true, BEN_AND_ANN), "a stranger's: as today (2. A)");
-        assertFalse(AllyGuard.refuses(BEN, true, BEN, true, BEN_AND_ANN), "his own firework or potion: as today (CC'S CALL)");
-        assertFalse(AllyGuard.refuses(BEN, false, ANN, true, BEN_AND_ANN), "a non-player cause is not this guard's");
-        assertFalse(AllyGuard.refuses(null, false, ANN, true, BEN_AND_ANN), "no causing entity (lava, TNT): unseen");
-        assertFalse(AllyGuard.refuses(BEN, true, ANN, false, (a, b) -> true), "a non-player victim");
+        assertTrue(AllyGuard.refuses(BEN, true, ANN, true, BEN_AND_ANN, NO_FRIENDS), "an ally's vanilla hit");
+        assertFalse(AllyGuard.refuses(BEN, true, CY, true, BEN_AND_ANN, NO_FRIENDS), "a stranger's: as today (2. A)");
+        assertFalse(AllyGuard.refuses(BEN, true, BEN, true, BEN_AND_ANN, NO_FRIENDS), "his own firework or potion: as today (CC'S CALL)");
+        assertFalse(AllyGuard.refuses(BEN, false, ANN, true, BEN_AND_ANN, NO_FRIENDS), "a non-player cause is not this guard's");
+        assertFalse(AllyGuard.refuses(null, false, ANN, true, BEN_AND_ANN, NO_FRIENDS), "no causing entity (lava, TNT): unseen");
+        assertFalse(AllyGuard.refuses(BEN, true, ANN, false, (a, b) -> true, NO_FRIENDS), "a non-player victim");
     }
 
     @Test
@@ -60,7 +64,8 @@ class AllegianceWiringTest {
         assertTrue(at > 0, "the handler exists (the scan is not blind)");
         assertEquals("@EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)", l.get(at - 1).trim());
         assertTrue(has(l, "Entity causing = event.getDamageSource().getCausingEntity();"));
-        assertTrue(has(l, "causing instanceof Player, victim.getUniqueId(), true, adapters.allegiance())) {"));
+        // 2026-12-21, Friends piece 2: the guard's call also passes the friend port (FriendSpareWiringTest pins it too).
+        assertTrue(has(l, "causing instanceof Player, victim.getUniqueId(), true, adapters.allegiance(), adapters.friendship())) {"));
     }
 
     // ---- A6

@@ -32,15 +32,15 @@ class ArmorStrikesTest {
 
     /** A hostile mob at x, not targeting him and never hit. */
     static Body mob(int n, double x) {
-        return new Body(id(n), Side.MOB, new Vec3(x, 64, 0), true, false, false, false, OptionalLong.empty());
+        return new Body(id(n), Side.MOB, new Vec3(x, 64, 0), true, false, false, false, false, OptionalLong.empty());
     }
 
     static Body targeting(int n, double x) {
-        return new Body(id(n), Side.MOB, new Vec3(x, 64, 0), true, false, false, true, OptionalLong.empty());
+        return new Body(id(n), Side.MOB, new Vec3(x, 64, 0), true, false, false, false, true, OptionalLong.empty());
     }
 
     static Body hitAt(int n, double x, long tick) {
-        return new Body(id(n), Side.MOB, new Vec3(x, 64, 0), true, false, false, false, OptionalLong.of(tick));
+        return new Body(id(n), Side.MOB, new Vec3(x, 64, 0), true, false, false, false, false, OptionalLong.of(tick));
     }
 
     static List<UUID> ids(Optional<ArmorStrikes.Struck> s) {
@@ -112,11 +112,11 @@ class ArmorStrikesTest {
 
     @Test
     void neverAPlayerASummonAPassiveBodyHimOrTheDead() {
-        Body player = new Body(id(1), Side.PLAYER, new Vec3(1, 64, 0), true, false, false, true, OptionalLong.empty());
-        Body summon = new Body(id(2), Side.SUMMON, new Vec3(2, 64, 0), true, false, false, true, OptionalLong.empty());
-        Body passive = new Body(id(3), Side.MOB, new Vec3(3, 64, 0), true, true, false, false, OptionalLong.of(NOW));
-        Body dead = new Body(id(4), Side.MOB, new Vec3(4, 64, 0), false, false, false, true, OptionalLong.empty());
-        Body him = new Body(HIM, Side.MOB, new Vec3(0.5, 64, 0), true, false, false, true, OptionalLong.empty());
+        Body player = new Body(id(1), Side.PLAYER, new Vec3(1, 64, 0), true, false, false, false, true, OptionalLong.empty());
+        Body summon = new Body(id(2), Side.SUMMON, new Vec3(2, 64, 0), true, false, false, false, true, OptionalLong.empty());
+        Body passive = new Body(id(3), Side.MOB, new Vec3(3, 64, 0), true, true, false, false, false, OptionalLong.of(NOW));
+        Body dead = new Body(id(4), Side.MOB, new Vec3(4, 64, 0), false, false, false, false, true, OptionalLong.empty());
+        Body him = new Body(HIM, Side.MOB, new Vec3(0.5, 64, 0), true, false, false, false, true, OptionalLong.empty());
         assertTrue(ArmorStrikes.strike(AT, HIM, TWO, List.of(player, summon, passive, dead, him), NOW).isEmpty());
         // And the first eligible one beyond them is taken.
         assertEquals(id(5), ArmorStrikes.strike(AT, HIM, TWO, List.of(player, summon, passive, dead, him,
@@ -144,7 +144,7 @@ class ArmorStrikesTest {
 
     @Test
     void theChainNeverStrikesOneBodyTwiceAndSparesPassiveBodies() {
-        Body cow = new Body(id(9), Side.MOB, new Vec3(4, 64, 0), true, true, false, false, OptionalLong.empty());
+        Body cow = new Body(id(9), Side.MOB, new Vec3(4, 64, 0), true, true, false, false, false, OptionalLong.empty());
         var s = ArmorStrikes.strike(AT, HIM, FOUR, List.of(targeting(1, 2), cow, mob(2, 9)), NOW);
         // 2 -> the cow at 4 is skipped -> 9 is 7 from 2 -> then nothing within 8 of 9 but 2, already struck.
         assertEquals(List.of(id(1), id(2)), ids(s));

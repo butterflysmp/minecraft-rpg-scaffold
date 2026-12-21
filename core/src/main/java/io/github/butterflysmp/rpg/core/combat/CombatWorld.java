@@ -190,6 +190,13 @@ public interface CombatWorld {
     io.github.butterflysmp.rpg.core.party.Allegiance allegiance();
 
     /**
+     * THE FRIENDSHIP PORT (Friends piece 2, 2026-12-21; the owner: "Friends can't hurt each other"): every harms caller in the
+     * engine asks it for (attacker, victim) beside {@link #allegiance}, and passes the answer to {@code MobHostility.harms}.
+     * Nothing that helps asks it. Abstract, as {@link #allegiance} is: an implementor that does not answer cannot compile.
+     */
+    io.github.butterflysmp.rpg.core.friend.Friendship friendship();
+
+    /**
      * WHETHER A HIT ON THIS BODY WOULD BE REFUSED RIGHT NOW (update 7, 2026-12-21; Ben: "Homing weapons should not target
      * the mage while it is immortal", and "skip both": the dragon too while it cannot be hurt). The answer is the
      * server's one damage gate's ({@code core.fight.DamageGate#refusesNow}), the SAME decision the gate makes at a hit,

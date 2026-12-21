@@ -155,20 +155,29 @@ public final class MobHostility {
      * cell reads it: the three SUMMON cells stay as they are (Ben: "3. A"), and no mob is ever anyone's ally. Every caller
      * passes it from the port; none decides it.
      *
+     * <p><b>FRIENDSHIP, PLAYER -> PLAYER (Friends piece 2, 2026-12-21; the owner: "Friends can't hurt each other", the option
+     * reading "Your attacks, blasts and summons never damage a friend, the way they never damage a party member today").</b>
+     * A FRIEND victim ({@code core.friend.Friendship}) is refused exactly as an allied one is: whatever the path. It is read
+     * HERE, beside the party answer, and in no other cell: a summon is never a player's victim nor a player a summon's, so
+     * a friend's summon and one's own summons' attacks on a friend are already refused by the cells above. Allegiance keeps
+     * its meaning (the party), so nothing that HELPS (a heal, a cleanse, a summon's defence) is widened to a friend.
+     *
      * @param victimExempt the victim is a player in creative or spectator (read only by the MOB row)
      * @param victimPassive the victim is a passive mob-side body ({@code CombatantSnapshot.passive}); read only by the area
      *                      arm of PLAYER -> MOB
      * @param victimAllied the port's answer for (attacker, victim) ({@code Allegiance.allied}); read only by PLAYER -> PLAYER
+     * @param victimFriend the friendship port's answer for (attacker, victim) ({@code Friendship.friends}); read only by
+     *                     PLAYER -> PLAYER
      * @param path         which path is asking; read for PLAYER -> PLAYER, where it is required, and by the area arm
      * @throws IllegalArgumentException a PLAYER -> PLAYER question that names no path: there is no answer without one
      */
     public static boolean harms(Side attacker, Side victim, boolean victimExempt, boolean victimPassive,
-                                boolean victimAllied, PvpPath path) {
+                                boolean victimAllied, boolean victimFriend, PvpPath path) {
         return switch (attacker) {
             case PLAYER -> switch (victim) {
                 case PLAYER -> {
                     if (path == null) throw new IllegalArgumentException("PLAYER -> PLAYER is per path; name one");
-                    yield !victimAllied && path.landsOnAPlayer();
+                    yield !victimAllied && !victimFriend && path.landsOnAPlayer();
                 }
                 case MOB -> !(victimPassive && path != null && path.selectsByRadius());
                 case SUMMON -> false;
@@ -183,13 +192,23 @@ public final class MobHostility {
     }
 
     /**
+     * THE TABLE WITH NO FRIEND ({@code victimFriend} false). Kept so the tests that pin the table as it stood before
+     * Friends stay unedited. <b>No main code calls it</b>: every harm caller names a friend answer, which
+     * {@code FriendsSparedTest.everyHarmsCallInMainCodePassesAFriendAnswer} reads off the sources.
+     */
+    public static boolean harms(Side attacker, Side victim, boolean victimExempt, boolean victimPassive,
+                                boolean victimAllied, PvpPath path) {
+        return harms(attacker, victim, victimExempt, victimPassive, victimAllied, false, path);
+    }
+
+    /**
      * The three cells the damage guard refuses whatever the path (H3, P4): PLAYER -> SUMMON, SUMMON -> PLAYER and
      * SUMMON -> SUMMON. Read off {@link #harms}, never restated. False for every cell without a summon in it, so the
      * guard can never switch off player-to-player damage.
      */
     public static boolean refusedSummonCell(Side attacker, Side victim) {
         boolean summonInIt = attacker == Side.SUMMON || victim == Side.SUMMON;
-        return summonInIt && !harms(attacker, victim, false, false, false, null);
+        return summonInIt && !harms(attacker, victim, false, false, false, false, null);
     }
 
     /**
@@ -200,7 +219,7 @@ public final class MobHostility {
      * compiler names every caller.
      */
     public static boolean summonHarms(Side victim, boolean victimPassive) {
-        return harms(Side.SUMMON, victim, false, victimPassive, false, null);
+        return harms(Side.SUMMON, victim, false, victimPassive, false, false, null);
     }
 
     /**
@@ -210,7 +229,7 @@ public final class MobHostility {
      * @param exemptMode the combatant is a player in creative or spectator
      */
     public static boolean hostileTo(Side side, boolean exemptMode) {
-        return harms(Side.MOB, side, exemptMode, false, false, null);   // a mob is no one's ally (A2)
+        return harms(Side.MOB, side, exemptMode, false, false, false, null);   // a mob is no one's ally (A2) or friend
     }
 
     /**

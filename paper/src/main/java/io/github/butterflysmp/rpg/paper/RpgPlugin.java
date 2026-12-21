@@ -1180,6 +1180,10 @@ public final class RpgPlugin extends JavaPlugin {
         // harms caller, the vanilla ally guard, Radiant Pulse and the summons' defence all read it through this Late.
         adapters.allegiance().bind(io.github.butterflysmp.rpg.core.party.Allegiance.of(parties.book(),
                 id -> adapters.summons().of(id).map(io.github.butterflysmp.rpg.core.summon.SummonStore.Summon::owner)));
+        // FRIENDS CANNOT HURT EACH OTHER (Friends piece 2, 2026-12-21): ONE port, over the friend service's live book (one
+        // volatile reference to an immutable book, read with no lock). Every engine harms caller, the vanilla ally guard and
+        // the armour strike read it; nothing that heals or defends does.
+        adapters.friendship().bind(io.github.butterflysmp.rpg.core.friend.Friendship.over(friends::book));
         // THE BITE SWEEP'S GROUP AT MINT (the seat's S2, 2026-12-08): a weapon whose summon bites. The fields are read at each
         // ask (a lambda over this), so a content reload's weapons and summons are the ones asked.
         adapters.biteSweep().bind(weaponId -> weapons.find(weaponId)

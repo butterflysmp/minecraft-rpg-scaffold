@@ -2439,7 +2439,7 @@ public final class RpgListeners implements Listener {
         if (!(event.getEntity() instanceof Player victim)) return;
         Entity causing = event.getDamageSource().getCausingEntity();
         if (!io.github.butterflysmp.rpg.paper.party.AllyGuard.refuses(causing == null ? null : causing.getUniqueId(),
-                causing instanceof Player, victim.getUniqueId(), true, adapters.allegiance())) {
+                causing instanceof Player, victim.getUniqueId(), true, adapters.allegiance(), adapters.friendship())) {
             return;
         }
         event.setCancelled(true);

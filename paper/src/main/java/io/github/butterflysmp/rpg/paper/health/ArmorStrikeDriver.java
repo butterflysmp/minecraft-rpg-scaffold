@@ -147,6 +147,7 @@ public final class ArmorStrikeDriver {
             boolean targetsHim = l instanceof Mob m && m.getTarget() != null && m.getTarget().getUniqueId().equals(him);
             out.add(new ArmorStrikes.Body(l.getUniqueId(), CombatSides.of(l, ctx.keys()), vec(l.getLocation()),
                     LiveTargets.isLive(l), CombatSides.passive(l, ctx.keys()), ctx.allegiance().allied(him, l.getUniqueId()),
+                    ctx.friendship().friends(him, l.getUniqueId()),
                     targetsHim, hits.hitAt(him, l.getUniqueId())));
         }
         return out;

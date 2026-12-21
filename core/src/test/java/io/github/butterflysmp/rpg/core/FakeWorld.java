@@ -552,6 +552,14 @@ public final class FakeWorld implements CombatWorld {
         return allegiance;
     }
 
+    /** The friendship port (Friends piece 2): NOBODY, as before any friend exists, unless a test sets it. */
+    public io.github.butterflysmp.rpg.core.friend.Friendship friendship =
+            io.github.butterflysmp.rpg.core.friend.Friendship.NOBODY;
+
+    @Override public io.github.butterflysmp.rpg.core.friend.Friendship friendship() {
+        return friendship;
+    }
+
     /** The damage gate (update 7): guards nothing unless a test guards a body, as production's has no fight. */
     public final io.github.butterflysmp.rpg.core.fight.DamageGate gate = new io.github.butterflysmp.rpg.core.fight.DamageGate();
 
