@@ -13,6 +13,12 @@ public interface DotTrace {
 
     void tick(DotTick tick);
 
+    /**
+     * One addition to a pool, the {@code BURN add} line (the seat's R13, 2026-12-20). A default that reports nothing, so
+     * a test's one-method lambda still compiles; production's ({@code AdapterContext.dotTrace}) logs it.
+     */
+    default void add(BurnAdd add) { }
+
     /** Reports nothing: the store's default, for a test that is not about the trace. */
     DotTrace NONE = tick -> { };
 }

@@ -3,12 +3,12 @@ package io.github.butterflysmp.rpg.paper.listener;
 import io.github.butterflysmp.rpg.core.ability.AbilityService.CastResult;
 import io.github.butterflysmp.rpg.core.ability.effect.DamagePayload;
 import io.github.butterflysmp.rpg.core.combat.HitAccrual;
+import io.github.butterflysmp.rpg.core.combat.Ignite;
 import io.github.butterflysmp.rpg.core.combat.CritState;
 import io.github.butterflysmp.rpg.core.combat.DefenseRule;
 import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.combat.FireCadence;
-import io.github.butterflysmp.rpg.core.combat.Ignite;
 import io.github.butterflysmp.rpg.core.combat.DamageScale;
 import io.github.butterflysmp.rpg.core.combat.RerouteDamagePrice;
 import io.github.butterflysmp.rpg.core.combat.RerouteTick;
@@ -1968,7 +1968,10 @@ public final class RpgListeners implements Listener {
         // MANA BURN (F2, 2026-11-24): the FOURTH capture, for the same reason. The stamp of the scorch it died with
         // multiplies its Ignite; read after forget() it would always be 0.
         double stamp = adapters.scorch().stamp(id);
-        Location at = mob.getLocation();
+        // THE BURN POOL (R7, 2026-12-20): the FIFTH and SIXTH captures, for the same reason. The blast is the unspent
+        // pool, with a floor of a share of this mob's MAX health: both are gone after forget() and the removal.
+        double pool = adapters.scorch().pool(id);
+        double maxHealth = adapters.stats().tracks(id) ? adapters.stats().max(id) : 0.0;
         adapters.scorch().forget(id);        // the guard -- see the javadoc above
 
         // A WET BODY DOES NOT IGNITE (the seat's E1, 2026-11-27): clause 1 asks the same wet reading as the
@@ -1983,10 +1986,17 @@ public final class RpgListeners implements Listener {
             return;
         }
 
+        // R6 (2026-12-20): a FIRE hit is inside its store call on this mob, so this death is that hit's -- it adds its
+        // share to the pool before the blast is priced. HOLD the capture for it (BukkitCombatant.applyNow takes it as
+        // the call returns) instead of blasting here: one death, one blast, the killing share counted once.
+        if (adapters.scorch().inFireBlow(id)) {
+            adapters.scorch().hold(id, new io.github.butterflysmp.rpg.paper.adapter.ScorchStatus.Held(applier, depth, stamp, pool));
+            return;
+        }
+
         // depth + 1: this mob was scorched BY a blast at `depth`, so its own ignition is the next
         // link down. A dev application and a player's weapon both store 0, so both detonate at 1.
-        Ignite.detonate(new PaperCombatWorld(mob.getWorld(), adapters),
-                new Vec3(at.getX(), at.getY(), at.getZ()), applier, id, depth + 1, stamp);
+        io.github.butterflysmp.rpg.paper.adapter.IgniteBlasts.blast(adapters, mob, applier, depth + 1, pool, stamp, maxHealth);
     }
 
     /**

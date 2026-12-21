@@ -606,7 +606,7 @@ public final class ContentValidator {
             // The check is `== null` rather than "renders as nothing" for exactly that reason. Both
             // draw a bare number downstream -- DamagePopupManager collapses them -- but the two are
             // different FACTS here, and this is the layer that can still tell them apart. Same rule
-            // Scorch.UNDECLARED_CAP states for a different field: ABSENCE IS NOT A NEUTRAL VALUE.
+            // Scorch.UNDECLARED_DAMAGE (UNDECLARED_CAP until 2026-12-20) states for a different field: ABSENCE IS NOT A NEUTRAL VALUE.
             if (element.damageSymbol() == null) {
                 problems.add(label + " declares no damage_symbol at all, so its damage numbers will "
                         + "be drawn unmarked. Write an EMPTY damage_symbol if that is deliberate, add a "

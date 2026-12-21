@@ -141,8 +141,8 @@ public final class ElementLoader {
         // overwrites -- and ContentValidator goes on naming it, so a legacy file is still reported
         // rather than mistaken for a decision.
         //
-        // This is the rule Scorch.UNDECLARED_CAP already states for a different field: ABSENCE IS
-        // NOT A NEUTRAL VALUE. There, an absent cap is not "no cap" but the absence of one; here, an
+        // This is the rule Scorch.UNDECLARED_DAMAGE (UNDECLARED_CAP until 2026-12-20) already states for a different
+        // field: ABSENCE IS NOT A NEUTRAL VALUE. There, an undeclared damage is not "no damage" but the absence of one; here, an
         // absent glyph is not "no glyph" but an unanswered question. Same rule, second field.
         if (raw.isBlank()) return Component.empty();
 

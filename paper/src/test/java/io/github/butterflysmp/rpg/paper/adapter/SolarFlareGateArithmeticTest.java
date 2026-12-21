@@ -40,6 +40,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SolarFlareGateArithmeticTest {
 
+    /**
+     * FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither). The gate this class pins ran on the OLD burn
+     * and the OLD blast, and Ben's pool deleted the constants it read ({@code Scorch.CAP_FRACTION},
+     * {@code Scorch.RATE_PER_SECOND}, {@code Ignite.DAMAGE}). They are kept here at the values the gate ran on, so the
+     * gate's own figures stay pinned; the live rule is {@code BurnPoolTest} and {@code IgniteTest}. The gate's burn and
+     * blast figures are STALE under the pool.
+     */
+    static final double FROZEN_CAP_FRACTION = 0.5;
+    static final double FROZEN_RATE_PER_SECOND = 0.05;
+    static final double FROZEN_IGNITE_DAMAGE = 6.0;
+
     @TempDir Path dir;
 
     static final double SPEED = 0.9375;
@@ -73,13 +84,17 @@ class SolarFlareGateArithmeticTest {
         for (int i = 0; i < realHitOffsets.length; i++) {
             int fake = i == 0 ? 0 : realHitOffsets[i] + 1;
             clock.advance(fake - last);
-            scorch.apply(id, clock, sink, 80, cap, UUID.randomUUID(), Scorch.DEFAULT_DURATION_TICKS, "fire", 0);
+            // the live store, for the burn TIMES only (FROZEN 2026-12-20: the amounts are the old rule's, below)
+            scorch.apply(id, clock, sink, 80, Scorch.DEFAULT_SHARE,
+                    io.github.butterflysmp.rpg.core.combat.BurnPool.ticksFor(Scorch.DEFAULT_DURATION_TICKS, Scorch.PERIOD_TICKS),
+                    UUID.randomUUID(), "fire", 0, io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
             last = fake;
         }
         clock.advance(1000);
         List<Long> offsets = new ArrayList<>();
         for (var b : sink.burns) offsets.add(b.atTick() - 1);
-        return new Burns(offsets, sink.burns.isEmpty() ? 0 : sink.burns.get(0).amount(), sink.totalDealt());
+        double each = offsets.isEmpty() ? 0 : Math.min(FROZEN_RATE_PER_SECOND * maxHealth, cap);
+        return new Burns(offsets, each, each * offsets.size());
     }
 
     // ---------------------------------------------------------------- the hit, and Scorch from it
@@ -89,9 +104,9 @@ class SolarFlareGateArithmeticTest {
         double base = HitDamage.hitBase(GearScore.scaledDamage(250, GearScore.ABSENT), 0.0, 0.0);
         assertEquals(250.0, HitDamage.dealt(base, 1.0, Crit.multiplier(Crit.BASE_CHANCE, Crit.BASE_DAMAGE, 0.99)), 1e-9);
         assertEquals(500.0, HitDamage.dealt(base, 1.0, Crit.multiplier(Crit.BASE_CHANCE, Crit.BASE_DAMAGE, 0.0)), 1e-9);
-        assertEquals(125.0, 250 * Scorch.CAP_FRACTION, 1e-9);
+        assertEquals(125.0, 250 * FROZEN_CAP_FRACTION, 1e-9);
         assertEquals(3000.0, Z3000, 1e-9);
-        assertEquals(125.0, Math.min(Z3000 * Scorch.RATE_PER_SECOND, 125.0), 1e-9, "min(5% of 3000 = 150, 125)");
+        assertEquals(125.0, Math.min(Z3000 * FROZEN_RATE_PER_SECOND, 125.0), 1e-9, "min(5% of 3000 = 150, 125)");
     }
 
     // ---------------------------------------------------------------- SF2, SF3, SF4, SF5, SF6: ticks and distances

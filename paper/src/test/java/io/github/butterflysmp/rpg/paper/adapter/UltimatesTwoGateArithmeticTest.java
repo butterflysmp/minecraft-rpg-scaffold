@@ -37,6 +37,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class UltimatesTwoGateArithmeticTest {
 
+    /**
+     * FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither). The gate this class pins ran on the OLD burn
+     * and the OLD blast, and Ben's pool deleted the constants it read ({@code Scorch.CAP_FRACTION},
+     * {@code Scorch.RATE_PER_SECOND}, {@code Ignite.DAMAGE}). They are kept here at the values the gate ran on, so the
+     * gate's own figures stay pinned; the live rule is {@code BurnPoolTest} and {@code IgniteTest}. The gate's burn and
+     * blast figures are STALE under the pool.
+     */
+    static final double FROZEN_CAP_FRACTION = 0.5;
+    static final double FROZEN_RATE_PER_SECOND = 0.05;
+    static final double FROZEN_IGNITE_DAMAGE = 6.0;
+
     static final double ZOMBIE_3000 = MobScaling.maxHealth(600.0, false, true, 100);
     static final double ZOMBIE_1000 = MobScaling.maxHealth(200.0, false, true, 100);
 
@@ -77,8 +88,8 @@ class UltimatesTwoGateArithmeticTest {
         assertEquals(320.0, HitDamage.dealt(smolder, 1.0, crit), 1e-9);
         assertEquals(250.0, HitDamage.dealt(flare, 1.0, normal), 1e-9);
         assertEquals(500.0, HitDamage.dealt(flare, 1.0, crit), 1e-9);
-        assertEquals(80.0, 160 * Scorch.CAP_FRACTION, 1e-9);
-        assertEquals(125.0, 250 * Scorch.CAP_FRACTION, 1e-9);
+        assertEquals(80.0, 160 * FROZEN_CAP_FRACTION, 1e-9);
+        assertEquals(125.0, 250 * FROZEN_CAP_FRACTION, 1e-9);
         assertEquals(3000.0, ZOMBIE_3000, 1e-9);
         assertEquals(1000.0, ZOMBIE_1000, 1e-9);
         assertEquals(150.0, ZOMBIE_3000 * 0.05, 1e-9, "5% of 3000: above both caps, so each burn is the cap");
@@ -242,9 +253,9 @@ class UltimatesTwoGateArithmeticTest {
 
     @Test
     void wa6r_igniteBlastIsSixOnAThousand() {
-        assertEquals(6.0, Ignite.DAMAGE, 1e-12);
+        assertEquals(6.0, FROZEN_IGNITE_DAMAGE, 1e-12);
         assertEquals(4.0, Ignite.RADIUS, 1e-12);
-        assertEquals(994.0, ZOMBIE_1000 - Ignite.DAMAGE * (1 + 0 / 100.0), 1e-9);
+        assertEquals(994.0, ZOMBIE_1000 - FROZEN_IGNITE_DAMAGE * (1 + 0 / 100.0), 1e-9);
         assertEquals(1.5, PulseFront.horizontal(new Vec3(6, 0, -8), new Vec3(7.5, 0, -8)), 1e-12, "k1w 1.5 from k1");
     }
 }

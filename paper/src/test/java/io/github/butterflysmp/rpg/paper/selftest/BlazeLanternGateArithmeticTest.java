@@ -37,6 +37,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class BlazeLanternGateArithmeticTest {
 
+    /**
+     * FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither). The gate this class pins ran on the OLD burn
+     * and the OLD blast, and Ben's pool deleted the constants it read ({@code Scorch.CAP_FRACTION},
+     * {@code Scorch.RATE_PER_SECOND}, {@code Ignite.DAMAGE}). They are kept here at the values the gate ran on, so the
+     * gate's own figures stay pinned; the live rule is {@code BurnPoolTest} and {@code IgniteTest}. The gate's burn and
+     * blast figures are STALE under the pool.
+     */
+    static final double FROZEN_CAP_FRACTION = 0.5;
+    static final double FROZEN_RATE_PER_SECOND = 0.05;
+    static final double FROZEN_IGNITE_DAMAGE = 6.0;
+
     static final int SCORE = 120;
     /** The whistle's cooldown when this gate was booted (6c024c70): a preserved reading; today's content is 400 (BL2). */
     static final int WHISTLE_COOLDOWN_AT_BOOT = 200;
@@ -156,7 +167,7 @@ class BlazeLanternGateArithmeticTest {
         double max = MobScaling.maxHealth(40, false, true, 100);
         assertEquals("200.000", f(max), "b3: vanilla 40 x 5 x gs 100 / 100 (MOBSEED gs=100 READ on this pad, GATE-tomes TB2)");
         double hit = GearScore.scaledDamage(30, SCORE);   // defence 0 (READ, GATE-summoner: a zombie's resolves to 0)
-        double burn = Scorch.damagePerTick(max, hit * Scorch.CAP_FRACTION);
+        double burn = Math.min(FROZEN_RATE_PER_SECOND * max, hit * FROZEN_CAP_FRACTION);   // FROZEN 2026-12-20
         assertEquals("10.000", f(burn), "min(5% of 200, 36 x 0.5)");
         List<Integer> hitAt = new ArrayList<>();
         for (int burst = 0; burst < 3; burst++) for (int k = 0; k < s.shots(); k++) hitAt.add(burst * s.burstEveryTicks() + k * s.shotGapTicks());

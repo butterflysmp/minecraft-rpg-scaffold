@@ -14,8 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@code DOTTICK} (the seat's S3 ruling): one trace per DoT tick, from the SHARED store, for scorch AND
- * wither, carrying the victim's uuid and type, the status id, the applier, the amount sent, the cap in
- * force and the tick time. The gate's tick rows read this line, so its text is pinned here.
+ * wither, carrying the victim's uuid and type, the status id, the applier, the amount sent, and (since the burn pool,
+ * the seat's R13, 2026-12-20, in place of the cap) the pool left and the ticks left after the tick, and the tick time.
+ * The gate's tick rows read this line, so its text is pinned here; and the {@code BURN add} line beside it.
  */
 class DotTickTest {
 
@@ -28,18 +29,55 @@ class DotTickTest {
     @Test
     void theLineCarriesEveryFieldTheRulingNames() {
         assertEquals("DOTTICK 00000000-0000-0000-0000-00000000000a zombie status=withering"
-                        + " applier=00000000-0000-0000-0000-00000000000b sent=2.000 cap=2.000 tick=1234",
-                new DotTick(VICTIM, "zombie", "withering", APPLIER, 2.0, 2.0).line(1234));
+                        + " applier=00000000-0000-0000-0000-00000000000b sent=6.400 pool=25.600 left=4 tick=1234",
+                new DotTick(VICTIM, "zombie", "withering", APPLIER, 6.4, 25.6, 4).line(1234));
         assertEquals("DOTTICK 00000000-0000-0000-0000-00000000000a zombie status=scorch applier=-"
-                        + " sent=1.000 cap=8.000 tick=7",
-                new DotTick(VICTIM, "zombie", "scorch", null, 1.0, 8.0).line(7),
+                        + " sent=3.000 pool=0.000 left=0 tick=7",
+                new DotTick(VICTIM, "zombie", "scorch", null, 3.0, 0.0, 0).line(7),
                 "no applier on record prints '-', not 'null'");
+    }
+
+    /** THE {@code BURN add} LINE (R13): every field, the applier as a name or {@code -}. */
+    @Test
+    void theBurnAddLine() {
+        assertEquals("BURN add victim=zombie status=scorch dealt=60.000 share=0.330 added=19.800 pool=31.800 ticks=6"
+                        + " applier=Ben tick=99",
+                new BurnAdd("zombie", "scorch", 60, 0.33, 19.8, 31.8, 6, APPLIER).line("Ben", 99));
+        assertEquals("BURN add victim=husk status=withering dealt=80.000 share=0.400 added=32.000 pool=32.000 ticks=5"
+                        + " applier=- tick=3",
+                new BurnAdd("husk", "withering", 80, 0.40, 32, 32, 5, null).line(null, 3));
+    }
+
+    /** Every addition is traced, with what the store then holds. Mutation: drop trace.add in a store arm -> red. */
+    @Test
+    void everyAdditionIsTracedWithThePoolAfterIt() {
+        var clock = new FakeTickTarget();
+        var sink = new FakeScorchSink(clock, 100.0);
+        List<BurnAdd> adds = new ArrayList<>();
+        DotTrace trace = new DotTrace() {
+            @Override public void tick(DotTick t) { }
+            @Override public void add(BurnAdd a) { adds.add(a); }
+        };
+        var scorch = new ScorchStatus("scorch", trace);
+        UUID id = UUID.randomUUID();
+        scorch.apply(id, clock, sink, 60, 0.30, 6, APPLIER, "fire", 0,
+                io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
+        clock.advance(20);
+        scorch.apply(id, clock, sink, 10, 0.30, 6, APPLIER, "fire", 0,
+                io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
+        assertEquals(2, adds.size(), "the first application and the refresh");
+        assertEquals(18.0, adds.get(0).poolAfter(), 1e-9);
+        assertEquals(6, adds.get(0).ticksLeft());
+        assertEquals(3.0, adds.get(1).added(), 1e-9);
+        assertEquals(18.0, adds.get(1).poolAfter(), 1e-9, "15 left after one tick of 3, plus 3");
+        assertEquals(6, adds.get(1).ticksLeft(), "the window reset");
     }
 
     /**
      * BOTH INSTANCES OF THE ONE STORE EMIT, ONE LINE PER TICK, BEFORE THE DAMAGE -- so the tick that
      * kills has its line ahead of the death. Staged at WS2b's numbers (cap 2.0 on a 100-max zombie
-     * binds; on a 20-max one the percent arm gives 1.0).
+     * binds; on a 20-max one the percent arm gave 1.0). RE-STAGED 2026-12-20 for the pool: a wither hit
+     * that dealt 80 (32 over five ticks) and a scorch hit that dealt 20 (6 over six).
      *
      * <p>Mutations: move the {@code trace.tick} call below {@code sink.deal} in {@code burnOnce} -> the
      * ordering assertion reddens. Delete it -> the counts redden, for scorch and wither alike.
@@ -60,10 +98,11 @@ class DotTickTest {
             if (t.statusId().equals("withering")) witherBurnsAtTrace.add(witherSink.count());
         };
 
-        var wither = new DotStatus(Wither.RATES, "wither", "withering", trace);
+        var wither = new DotStatus(Wither.PERIOD_TICKS, "wither", "withering", trace);
         var scorch = new ScorchStatus("scorch", trace);
-        wither.apply(VICTIM, clock, witherSink, 1, 2.0, APPLIER, 200, "wither");
-        scorch.apply(UUID.randomUUID(), clock, scorchSink, 1, 8.0, APPLIER, 120, "fire", 0);
+        wither.apply(VICTIM, clock, witherSink, 80, 0.40, 5, APPLIER, "wither");
+        scorch.apply(UUID.randomUUID(), clock, scorchSink, 20, 0.30, 6, APPLIER, "fire", 0,
+                io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
         clock.advance(400);
 
         List<DotTick> witherTicks = traced.stream().filter(t -> t.statusId().equals("withering")).toList();
@@ -76,9 +115,12 @@ class DotTickTest {
         assertEquals(VICTIM, first.victim());
         assertEquals("zombie", first.victimType());
         assertEquals(APPLIER, first.applier());
-        assertEquals(2.0, first.sent(), 1e-9, "the amount SENT: min(5% of 100, cap 2.0)");
-        assertEquals(2.0, first.cap(), 1e-9, "the cap in force");
-        assertEquals(1.0, scorchTicks.get(0).sent(), 1e-9, "scorch on a 20-max: the percent arm");
+        assertEquals(6.4, first.sent(), 1e-9, "the amount SENT: 32 / 5");
+        assertEquals(25.6, first.poolLeft(), 1e-9, "what is left after it");
+        assertEquals(4, first.ticksLeft());
+        assertEquals(0, witherTicks.get(4).ticksLeft(), "the last line says nothing is left");
+        assertEquals(0.0, witherTicks.get(4).poolLeft(), 0.0);
+        assertEquals(1.0, scorchTicks.get(0).sent(), 1e-9, "scorch: 6 / 6");
         assertEquals("skeleton", scorchTicks.get(0).victimType(), "the type comes from the victim's sink");
 
         assertEquals(List.of(0, 1, 2, 3, 4), witherBurnsAtTrace,

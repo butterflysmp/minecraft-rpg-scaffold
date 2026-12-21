@@ -31,13 +31,14 @@ class DouseWiringTest {
     @Test
     void clauseTwoAsksTheWetReadingBeforeItDetonates() throws IOException {
         String b = read("adapter/BukkitCombatant.java");
-        int clause = b.indexOf("ElementAccrual.accruesScorch(ctx.elements(), ctx.statuses(), element, accrual.rule())) {");
+        // RESTATED 2026-12-20 (the burn pool, R6): the predicate is read once into `fireBlow` before the damage.
+        int clause = b.indexOf("&& outcome.dealt() > 0 && outcome.newCurrent() <= 0 && fireBlow) {");
         assertTrue(clause > 0, "clause 2's guard");
         String block = b.substring(clause, b.indexOf("Aggro-on-hit", clause));
         int wet = block.indexOf("EntityScorchSink.wetness(entity);");
         int decide = block.indexOf("Douse.atDeath(false, true, wet)");
         int refused = block.indexOf("ctx.scorch().igniteRefused(entity.getUniqueId(), entity.getType().key().value(), wet.get());");
-        int detonate = block.indexOf("Ignite.detonate(");
+        int detonate = block.indexOf("IgniteBlasts.blast(");   // RESTATED 2026-12-20: was Ignite.detonate(
         assertTrue(wet > 0 && decide > wet && refused > decide && detonate > refused,
                 "read wet, decide, refuse, else detonate: " + wet + " " + decide + " " + refused + " " + detonate);
     }
@@ -51,9 +52,10 @@ class DouseWiringTest {
         int wet = body.indexOf("EntityScorchSink.wetness(mob);");
         int decide = body.indexOf("Douse.atDeath(true, false, wet)");
         int refused = body.indexOf("adapters.scorch().igniteRefused(id, mob.getType().key().value(), wet.get());");
-        int detonate = body.indexOf("Ignite.detonate(");
-        assertTrue(forget > 0 && wet > forget && decide > wet && refused > decide && detonate > refused,
-                "forget, read wet, decide, refuse, else detonate");
+        int hold = body.indexOf("if (adapters.scorch().inFireBlow(id)) {");   // R6, 2026-12-20: the hold is a detonation deferred
+        int detonate = body.indexOf("IgniteBlasts.blast(");                    // RESTATED 2026-12-20: was Ignite.detonate(
+        assertTrue(forget > 0 && wet > forget && decide > wet && refused > decide && hold > refused && detonate > hold,
+                "forget, read wet, decide, refuse, else hold for the fire hit, else detonate");
     }
 
     @Test
@@ -77,7 +79,7 @@ class DouseWiringTest {
         int applied = b.indexOf("boolean applied = ctx.scorch().apply(entity.getUniqueId(),");
         int appliedFlame = b.indexOf("if (applied) entity.setFireTicks(Math.max(entity.getFireTicks(), durationTicks));");
         assertTrue(applied > 0 && appliedFlame > applied, "the status arm's flame follows its apply");
-        String scorchArm = b.substring(b.indexOf("case StatusDefinition.Scorch ignored -> {"), appliedFlame);
+        String scorchArm = b.substring(b.indexOf("case StatusDefinition.Scorch scorchDef -> {"), appliedFlame);
         assertEquals(0, count(scorchArm, "setFireTicks"), "no flame before the Scorch arm's apply");
     }
 

@@ -5,23 +5,31 @@
 # does. Damage over time based off of the damage of the weapon used to inflict. Difference mobs Don't
 # explode when killed by wither". His answers, verbatim: "8, yes everything else is fine".
 #
-#   damage   min(5% of the victim's MAX health, THE CAP) every 40 ticks         Q-W1, Q-W2
-#   cap      HALF the damage of whatever applied it, as scorch's                 Q-W2
-#   window   200 ticks, so five ticks; a re-hit RESETS it, no stacking           Q-W3, Q-W4
+#   pool     each wither hit adds `share` of its damage (after Defense, crits     Ben, 2026-12-20
+#            included) to a pool; Mana Burn never touches it
+#   ticks    every 40 ticks the pool pays pool / ticks remaining; the last       Q-W1, Ben
+#            tick pays all that is left
+#   window   `duration_ticks`, 200, so five ticks; a re-hit ADDS and resets it   Q-W3, Q-W4, Ben
 #   credit   the MOST RECENT applier
-#   armour   does NOT reduce it
+#   armour   the ticks do not go through Defense again
+#   HISTORY  until 2026-12-20: min(5% of max, a cap of half the hit) a tick      Q-W2 (deleted)
 #   players  it hurts them too (Q-W5), live only once PvP is
 #   explode  NO: a never-scorched mob killed by wither does not explode. A mob that is scorched AND
 #            withered still does, because Ignite is "died while scorched" (Q-W8, Ben: "yes")
 #   look     the vanilla Wither potion, its own damage switched off (Q-W7 a, the seat's fill)
 #
-# Every rate is core.combat.Wither's, beside its account. This file says what KIND the status is, and
-# who it never lands on.
+# The clock is core.combat.Wither's. This file says what KIND the status is, its share and its window
+# (read by StatusLoader; an absent key takes core.combat.Wither's default), and who it never lands on.
 #
 # The id of this status is its filename: withering. The ELEMENT is "wither" (a weapon writes
 # `element: wither`); the two namespaces are separate, as fire -> scorch is.
 
 kind: wither
+
+# The share of each wither hit's damage that goes into the wither pool.
+share: 0.40
+# How long the wither lasts, in ticks (20 a second); a new wither hit resets it.
+duration_ticks: 200
 
 # IMMUNE (Q-W6, the seat's fill, vanilla-like): entity TYPE keys this status never lands on. Wither
 # skeletons and the Wither; the Knell is a wither_skeleton, so the first key covers it too. Vanilla

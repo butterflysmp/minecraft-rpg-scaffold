@@ -25,4 +25,19 @@ public final class StatusRegistry {
     }
 
     public int size() { return byId.size(); }
+
+    /**
+     * IGNITE'S RULES (the seat's R11, 2026-12-20): the {@code ignite:} section of the loaded scorch status, read at each
+     * death so a blast never reads a static. The first {@code kind: scorch} status by id; {@code Ignite.Rules.DEFAULTS}
+     * when none loaded (a unit test, or a data folder without scorch.yml, where nothing can scorch anyway).
+     */
+    public io.github.butterflysmp.rpg.core.combat.Ignite.Rules igniteRules() {
+        return byId.values().stream()
+                .filter(d -> d instanceof StatusDefinition.Scorch)
+                .map(d -> (StatusDefinition.Scorch) d)
+                .sorted(java.util.Comparator.comparing(StatusDefinition.Scorch::id))
+                .map(StatusDefinition.Scorch::ignite)
+                .findFirst()
+                .orElse(io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS);
+    }
 }

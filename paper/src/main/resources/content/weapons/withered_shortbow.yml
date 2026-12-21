@@ -4,8 +4,8 @@
 # ranged weapon of Wither element. It should apply Wither to the target on hit."
 #
 # ITS WITHER COMES FROM THE ELEMENT, so there is no `type: status` in its on_hit. elements/wither.yml declares
-# applies_status: withering (WITHER-STATUS; the seat's WS3), so every hit that lands applies our Wither, capped at
-# half the hit (8 from 16) for 200 ticks. A mob it kills does NOT explode -- by its arrow or by its Wither -- unless
+# applies_status: withering (WITHER-STATUS; the seat's WS3), so every hit that lands adds 40% of what it dealt to our
+# Wither's pool, over 200 ticks (the burn pool, 2026-12-20; until then capped at half the hit, 8 from 16). A mob it kills does NOT explode -- by its arrow or by its Wither -- unless
 # that mob was also scorched (Ignite is "died while scorched"; Q-W8).
 #
 # NO "INFLICTS WITHER" TOOLTIP LINE. Ben, overruling the seat's Q-W10 fill: "no i don't want a tool tip that says it

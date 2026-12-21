@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.adapter;
 
 import io.github.butterflysmp.rpg.core.combat.AccrualRule;
+import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.combat.Scorch;
 import io.github.butterflysmp.rpg.core.combat.stat.DamageOutcome;
 import io.github.butterflysmp.rpg.paper.content.ElementDefinition;
@@ -47,33 +48,69 @@ class ElementAccrualTest {
         return registry;
     }
 
-    private static Optional<ElementAccrual.Accrual> accrue(String element, DamageOutcome outcome,
-                                                           double amount) {
+    private static Optional<ElementAccrual.Accrual> accrue(String element, DamageOutcome outcome) {
         return ElementAccrual.forHit(elements("fire", "scorch"), statuses(), element,
-                AccrualRule.ACCRUES, outcome, amount);
+                HitAccrual.weapon(), outcome);
     }
 
     // --- THE PAIR. Neither row discriminates alone. ----------------------------------------------
 
     @Test
-    void aNONLETHALFireHitAccruesStacksFromWhatLANDEDAndCapsAtWhatWasASKED() {
+    void aNONLETHALFireHitAddsTheShareOfWhatItDEALT() {
         // THE POSITIVE TWIN of the lethal row below, and it exists because "apply was never called"
         // passes just as well when the call is DELETED OUTRIGHT. Same fixture shape, differing only
         // in the victim's remaining health.
-        var accrued = accrue("fire", new DamageOutcome(25.0, 75.0), 30.0).orElseThrow();
+        //
+        // REWRITTEN 2026-12-20 (the burn pool; was aNONLETHALFireHitAccruesStacksFromWhatLANDEDAndCapsAtWhatWasASKED):
+        // Ben, "30% of its damage (after Defense, including crits, not clamped)". The asked amount is no longer read.
+        var accrued = accrue("fire", new DamageOutcome(25.0, 75.0)).orElseThrow();
 
-        assertEquals(12, accrued.stacks(), "stacksFor(25) -- from what LANDED, so armour delays it");
-        assertEquals(15.0, accrued.cap(), EPS,
-                "HALF of what was ASKED, pre-mitigation. Three distinct numbers -- 25 landed, 30 asked, "
-                        + "15 capped -- so no transposition among them can pass as a coincidence. "
-                        + "Armour must never lower the ceiling, "
-                        + "or it re-enters the DoT through the back door after being ruled out of it");
-        assertEquals(Scorch.DEFAULT_DURATION_TICKS, accrued.durationTicks(),
-                "the constant whose javadoc has said 'weapon-damage entry point only' since it was "
-                        + "written; this is that entry point");
-        // Mutation: stacksFor(amount) instead of dealt -> 15 != 12 -> reddens.
-        // Mutation: cap from dealt instead of amount -> 25 != 30 -> reddens.
-        // Mutation: hardcode 1 stack, as the explicit path does -> reddens.
+        assertEquals(25.0, accrued.dealt(), EPS, "what LANDED, after Defense");
+        assertEquals(0.30, accrued.effectiveShare(), EPS, "the loaded status's share");
+        assertEquals(7.5, accrued.added(), EPS, "30% of the 25 dealt");
+        assertEquals(6, accrued.ticks(), "120 / 20");
+        assertEquals(Scorch.DEFAULT_DURATION_TICKS, accrued.durationTicks(), "the look's window");
+        // Mutation: read the share at 0.5 -> 12.5 -> reddens.
+    }
+
+    /** THE SHARE AND THE WINDOW ARE THE LOADED FILE'S, NOT THE CONSTANTS (R11). Mutation: read the default -> red. */
+    @Test
+    void theShareAndTheWindowAreTheLoadedStatuss() {
+        var statuses = new StatusRegistry();
+        statuses.register(new StatusDefinition.Scorch("scorch", 0.5, 200, io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS));
+        var accrued = ElementAccrual.forHit(elements("fire", "scorch"), statuses, "fire", HitAccrual.weapon(),
+                new DamageOutcome(25.0, 75.0)).orElseThrow();
+        assertEquals(12.5, accrued.added(), EPS);
+        assertEquals(10, accrued.ticks());
+        assertEquals(200, accrued.durationTicks());
+    }
+
+    /** MANA BURN RAISES THE SHARE A SCORCH HIT ADDS (R1), and never Wither's. Mutation: drop the stamp -> red. */
+    @Test
+    void manaBurnRaisesTheScorchShareOnly() {
+        var stamped = HitAccrual.weapon().withScorchStamp(30.0);
+        var fire = ElementAccrual.forHit(fireAndWither(), withWithering(), "fire", stamped,
+                new DamageOutcome(25.0, 75.0)).orElseThrow();
+        assertEquals(0.30 * 1.3, fire.effectiveShare(), EPS);
+        var wither = ElementAccrual.forHit(fireAndWither(), withWithering(), "wither", stamped,
+                new DamageOutcome(25.0, 75.0)).orElseThrow();
+        assertEquals(0.40, wither.effectiveShare(), EPS, "Wither's share is never boosted");
+    }
+
+    /**
+     * R6's PRICE: a killing fire hit's share is what it would have added, Mana Burn included, scorched or not; a non-fire
+     * killing hit adds nothing. Only the BukkitCombatant site can say WHEN it is added (UNGUARDABLE in a unit test,
+     * NOT UNGUARDED: the site needs a live entity; the mutations of the piece's report ran on the source).
+     */
+    @Test
+    void aKillingFireHitsShareIsPricedAsANonLethalOnesWouldBe() {
+        var hit = HitAccrual.weapon().withScorchStamp(20.0);
+        assertEquals(25.0 * 0.30 * 1.2, ElementAccrual.scorchAddedOnKill(fireAndWither(), withWithering(), "fire", hit,
+                new DamageOutcome(25.0, 0.0)), EPS);
+        assertEquals(0.0, ElementAccrual.scorchAddedOnKill(fireAndWither(), withWithering(), "wither", hit,
+                new DamageOutcome(25.0, 0.0)), 0.0, "a wither kill adds to no burn pool of Ignite's");
+        assertEquals(0.0, ElementAccrual.scorchAddedOnKill(fireAndWither(), withWithering(), "fire",
+                HitAccrual.terminal(), new DamageOutcome(25.0, 0.0)), 0.0, "an INERT blast hit adds nothing");
     }
 
     @Test
@@ -91,7 +128,7 @@ class ElementAccrualTest {
         // while scorched ignites" means that if the killing blow accrued, every fire-weapon kill
         // would grant a first stack to a mob that had none and then detonate it. This skip is the
         // only thing between the ruling and "every emberblade kill explodes".
-        assertTrue(accrue("fire", new DamageOutcome(25.0, 0.0), 30.0).isEmpty(),
+        assertTrue(accrue("fire", new DamageOutcome(25.0, 0.0)).isEmpty(),
                 "a hit that took the target to zero accrues nothing");
         // Mutation: loosen the gate to newCurrent >= 0 -> ONLY THIS ROW reddens.
         // Mutation: delete the accrual call entirely -> ONLY THE ROW ABOVE reddens.
@@ -105,7 +142,7 @@ class ElementAccrualTest {
         // at zero custom health stays tracked and alive at the floor. A further hit on them reports
         // reachedZero == false while current is still 0. Keyed on the transition, that hit would
         // look like it landed on a live target.
-        assertTrue(accrue("fire", new DamageOutcome(4.0, 0.0), 8.0).isEmpty(),
+        assertTrue(accrue("fire", new DamageOutcome(4.0, 0.0)).isEmpty(),
                 "zero health is zero health, whichever hit put them there");
     }
 
@@ -127,13 +164,13 @@ class ElementAccrualTest {
         var elements = elements("fire", "scorch");
 
         assertTrue(ElementAccrual.forHit(elements, statuses(), "fire",
-                        AccrualRule.INERT, new DamageOutcome(25.0, 75.0), 30.0).isEmpty(),
+                        new HitAccrual(AccrualRule.INERT, 0), new DamageOutcome(25.0, 75.0)).isEmpty(),
                 "an INERT hit accrues nothing, even though its element resolves and would accrue");
 
         // THE CONTROL, in the same fixture and differing only in the rule. Without it, "returns
         // empty" would pass against an implementation that never accrues at all.
         assertTrue(ElementAccrual.forHit(elements, statuses(), "fire",
-                        AccrualRule.ACCRUES, new DamageOutcome(25.0, 75.0), 30.0).isPresent(),
+                        new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(25.0, 75.0)).isPresent(),
                 "and the SAME hit accruing is what proves the rule is doing the work");
         // Mutation: ignore the rule (drop the !accrual.accrues() early return) -> the first assertion
         // reddens and the second stays green, which is the pair discriminating.
@@ -152,17 +189,17 @@ class ElementAccrualTest {
         var elements = elements("fire", "scorch");
 
         assertTrue(ElementAccrual.forHit(elements, statuses(), null,
-                        AccrualRule.ACCRUES, new DamageOutcome(25.0, 75.0), 30.0).isEmpty(),
+                        new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(25.0, 75.0)).isEmpty(),
                 "no element at all -- nothing to accrue, whatever the rule says");
         assertTrue(ElementAccrual.forHit(elements, statuses(), "fire",
-                        AccrualRule.INERT, new DamageOutcome(25.0, 75.0), 30.0).isEmpty(),
+                        new HitAccrual(AccrualRule.INERT, 0), new DamageOutcome(25.0, 75.0)).isEmpty(),
                 "an element, but forbidden from accruing -- a different fact, same outcome");
     }
 
     @Test
     void anUnknownElementAccruesNothingRatherThanThrowing() {
         // Boot validation names a dangling element; a hit must not be where it is discovered.
-        assertTrue(accrue("plazma", new DamageOutcome(25.0, 75.0), 30.0).isEmpty());
+        assertTrue(accrue("plazma", new DamageOutcome(25.0, 75.0)).isEmpty());
     }
 
     // --- Scope: one status, and only one that can accrue -----------------------------------------
@@ -171,7 +208,7 @@ class ElementAccrualTest {
     void anElementDeclaringNOStatusAccruesNothing() {
         // Six of the seven shipped elements. Absent means off.
         assertTrue(ElementAccrual.forHit(elements("kinetic", null), statuses(), "kinetic",
-                AccrualRule.ACCRUES, new DamageOutcome(25.0, 75.0), 30.0).isEmpty());
+                new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(25.0, 75.0)).isEmpty());
     }
 
     @Test
@@ -182,7 +219,7 @@ class ElementAccrualTest {
         // silently rather than warning per hit.
         for (String id : new String[] {"rooted", "soaked", "potion_fixture"}) {
             assertTrue(ElementAccrual.forHit(elements("nature", id), statuses(), "nature",
-                            AccrualRule.ACCRUES, new DamageOutcome(25.0, 75.0), 30.0).isEmpty(),
+                            new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(25.0, 75.0)).isEmpty(),
                     id + " cannot accrue");
         }
         // Mutation: give the non-Scorch switch arms a scorch application -> all three redden.
@@ -193,65 +230,28 @@ class ElementAccrualTest {
     @Test
     void aHitThatLANDSNothingAccruesNothing() {
         // dealt <= 0 is a fully absorbed hit. stacksFor returns 0, and returning empty rather than
-        // a ScorchAccrual with stacks 0 matters: ScorchStatus.apply early-returns on a non-positive
+        // an Accrual worth 0 matters (since 2026-12-20: a pool addition of 0): the store early-returns on a non-positive
         // count, so a caller could not tell a refused application from an accepted no-op.
-        assertTrue(accrue("fire", new DamageOutcome(0.0, 75.0), 30.0).isEmpty());
+        assertTrue(accrue("fire", new DamageOutcome(0.0, 75.0)).isEmpty());
     }
 
     @Test
-    void aCHIPHitStillBuysASTACKBecauseAnyLandedFireDamageBurns() {
-        // The floor. solar_grenade's field tick declares amount: 2, and against armour the landed
-        // figure is 1.67 -- which floored to zero before Scorch.stacksFor gained max(1, ...), so the
-        // shipped lingering field would have stopped scorching armoured targets entirely.
-        var accrued = accrue("fire", new DamageOutcome(1.67, 18.0), 2.0).orElseThrow();
-
-        assertEquals(1, accrued.stacks(), "1.67 landed still buys one stack");
-        assertEquals(1.0, accrued.cap(), EPS,
-                "capped at HALF the authored 2, not at the 1.67 that landed");
+    void aCHIPHitStillAddsBecauseAnyLandedFireDamageBurns() {
+        // Since the pool (2026-12-20) there is no stack floor to fall through: 1.67 landed adds 30% of 1.67.
+        var accrued = accrue("fire", new DamageOutcome(1.67, 18.0)).orElseThrow();
+        assertEquals(1.67 * 0.30, accrued.added(), EPS);
     }
 
-    // --- Crit: out of the cap, into the stacks -----------------------------------------------------
+    // --- Crit: into the pool, because the share is of what was DEALT ---------------------------------
 
     @Test
-    void aCRITAndANORMALHitOfTheSameBaseCapTheSAMEAndStackDIFFERENTLY() {
-        // ONE RULE DECIDES BOTH HALVES, AND THERE IS NO CRIT SPECIAL CASE ANYWHERE:
-        //
-        //     STACKS MEASURE WHAT LANDED. THE CAP MEASURES WHAT WAS DECLARED.
-        //
-        // A crit changes what lands, so stacks move with it -- the same reason scorch.yml gives for
-        // armour slowing accrual, "stacks come from damage actually landed". A crit does not change
-        // what was declared, so the ceiling does not move. Crit-free stacks would mean armour affects
-        // the count and crit does not, two treatments of one quantity with no principle separating
-        // them, and it would make "1 per 2 damage dealt" false on its face.
-        //
-        // THE FIXTURE ONLY DISCRIMINATES ON THE CRIT ROW, WHICH IS THE POINT. BukkitCombatant hands
-        // this the DECLARED magnitude -- amount / critMultiplier -- so a defect that used the
-        // resolved amount instead is invisible at multiplier 1.0, where the two are equal. A fixture
-        // without a crit in it would pass against exactly the bug this guards.
-        double declared = 20.0;                 // a Flint Staff bolt, as authored
-        double critMultiplier = 2.0;
-
-        // NORMAL: nothing was multiplied, so declared == resolved.
-        var normal = accrue("fire", new DamageOutcome(20.0, 340.0), declared).orElseThrow();
-        // CRIT: 40 landed, but the DECLARED magnitude is still 20 -- what the caller recovers.
-        var crit = accrue("fire", new DamageOutcome(40.0, 320.0), declared).orElseThrow();
-
-        assertEquals(normal.cap(), crit.cap(), EPS,
-                "SAME ceiling -- the crit did not raise it, which is the ruling");
-        assertEquals(declared * Scorch.CAP_FRACTION, crit.cap(), EPS,
-                "and it is half the DECLARED 20, not half the 40 that landed");
-
-        assertEquals(10, normal.stacks(), "stacksFor(20)");
-        assertEquals(20, crit.stacks(),
-                "MORE stacks from the crit, because stacks measure what landed. NO consequence "
-                        + "today: the burn rate is flat, and since the 2026-09-09 ruling Ignite "
-                        + "reads no count either. Pinned as the arithmetic's own property, not "
-                        + "because a consumer is coming");
-        assertEquals(critMultiplier * normal.stacks(), (double) crit.stacks(), EPS,
-                "exactly the multiplier's worth, since stacksFor is linear above its floor");
-        // Mutation: cap from the resolved amount instead of the declared one -> the CRIT row's cap
-        // becomes 20 against an expected 10 -> reddens. The normal row does NOT redden, because at
-        // multiplier 1.0 declared and resolved are the same number.
+    void aCRITAddsTheShareOfTheCritDamage() {
+        // REWRITTEN 2026-12-20 (was aCRITAndANORMALHitOfTheSameBaseCapTheSAMEAndStackDIFFERENTLY, the cap-from-declared
+        // ruling). Ben: "after Defense, including crits". A crit doubling the hit doubles what it adds.
+        var normal = accrue("fire", new DamageOutcome(20.0, 340.0)).orElseThrow();
+        var crit = accrue("fire", new DamageOutcome(40.0, 320.0)).orElseThrow();
+        assertEquals(6.0, normal.added(), EPS);
+        assertEquals(12.0, crit.added(), EPS);
     }
 
     // --- accruesScorch: the predicate Ignite's fire-kill clause shares with forHit ---------------
@@ -312,10 +312,10 @@ class ElementAccrualTest {
 
         assertTrue(ElementAccrual.accruesScorch(elements, statuses, "fire", AccrualRule.ACCRUES),
                 "the shared predicate says yes -- it does not know about lethality at all");
-        assertTrue(ElementAccrual.forHit(elements, statuses, "fire", AccrualRule.ACCRUES,
-                survived, 30.0).isPresent(), "and forHit agrees while the target is standing");
-        assertTrue(ElementAccrual.forHit(elements, statuses, "fire", AccrualRule.ACCRUES,
-                killed, 30.0).isEmpty(), "but refuses the lethal one -- the gate, and only the gate");
+        assertTrue(ElementAccrual.forHit(elements, statuses, "fire", new HitAccrual(AccrualRule.ACCRUES, 0),
+                survived).isPresent(), "and forHit agrees while the target is standing");
+        assertTrue(ElementAccrual.forHit(elements, statuses, "fire", new HitAccrual(AccrualRule.ACCRUES, 0),
+                killed).isEmpty(), "but refuses the lethal one -- the gate, and only the gate");
         // Ignite's clause is that third line INVERTED, over the same predicate. Mutation: give the
         // predicate its own lethality check -> the first assertion reddens; give forHit its own
         // element check -> nothing reddens here, which is why the extraction is the guard rather
@@ -362,31 +362,30 @@ class ElementAccrualTest {
     }
 
     /**
-     * A SURVIVING WITHER HIT ACCRUES INTO THE WITHER STORE, AT WITHER'S RULED NUMBERS -- not scorch's.
+     * A SURVIVING WITHER HIT ACCRUES INTO THE WITHER STORE, AT WITHER'S NUMBERS -- not scorch's.
      *
-     * <p>Three numbers that could be swapped for scorch's and would still look plausible: the kind,
-     * the window (200, not 120) and the immune set (empty for scorch). The cap fraction is 0.5 for
-     * both, so it is asserted as the value Q-W2 ruled (8 from a 16 hit, the bow's cap), not as a
-     * discriminator.
+     * <p>Four numbers that could be swapped for scorch's and would still look plausible: the kind, the share (0.40, not
+     * 0.30; Ben, 2026-12-20), the window (200 and five ticks, not 120 and six) and the immune set (empty for scorch).
      *
-     * <p>Mutations: return {@code Scorch.RATES} for WITHER in {@code accrue} -> the window reddens.
-     * Drop the immune set -> the immunity assertion reddens.
+     * <p>Mutations: read Scorch's share for WITHER in {@code accrue} -> the share reddens. Drop the immune set -> the
+     * immunity assertion reddens.
      */
     @Test
     void aSurvivingWitherHitAccruesWitherAtWithersNumbers() {
         var accrued = ElementAccrual.forHit(fireAndWither(), withWithering(), "wither",
-                AccrualRule.ACCRUES, new DamageOutcome(16.0, 84.0), 16.0).orElseThrow();
+                new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(16.0, 84.0)).orElseThrow();
 
         assertEquals(ElementAccrual.DotKind.WITHER, accrued.kind(), "the wither store, not scorch's");
-        assertEquals(8.0, accrued.cap(), EPS, "Q-W2: half the 16 hit -- the bow's WB4b cap");
+        assertEquals(6.4, accrued.added(), EPS, "40% of the 16 dealt");
         assertEquals(200, accrued.durationTicks(), "Q-W3: 200 ticks, not scorch's 120");
+        assertEquals(5, accrued.ticks(), "every 40, five times");
         assertTrue(accrued.immune().contains("wither_skeleton"), "Q-W6 travels with the accrual");
-        assertTrue(accrued.stacks() > 0, "the shared gate: a hit that landed buys one");
 
         var fire = ElementAccrual.forHit(fireAndWither(), withWithering(), "fire",
-                AccrualRule.ACCRUES, new DamageOutcome(16.0, 84.0), 16.0).orElseThrow();
+                new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(16.0, 84.0)).orElseThrow();
         assertEquals(ElementAccrual.DotKind.SCORCH, fire.kind(), "the control: fire still feeds scorch");
         assertEquals(Scorch.DEFAULT_DURATION_TICKS, fire.durationTicks());
+        assertEquals(4.8, fire.added(), EPS, "30% of 16");
         assertTrue(fire.immune().isEmpty(), "scorch has no immune list");
     }
 
@@ -394,6 +393,6 @@ class ElementAccrualTest {
     @Test
     void aLethalWitherHitAccruesNothing() {
         assertTrue(ElementAccrual.forHit(fireAndWither(), withWithering(), "wither",
-                AccrualRule.ACCRUES, new DamageOutcome(16.0, 0.0), 16.0).isEmpty());
+                new HitAccrual(AccrualRule.ACCRUES, 0), new DamageOutcome(16.0, 0.0)).isEmpty());
     }
 }

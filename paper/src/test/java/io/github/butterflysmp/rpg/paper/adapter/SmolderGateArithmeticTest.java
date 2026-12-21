@@ -52,6 +52,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SmolderGateArithmeticTest {
 
+    /**
+     * FROZEN 2026-12-20 (the burn pool, Update 6: Scorch, Ignite and Wither). The gate this class pins ran on the OLD burn
+     * and the OLD blast, and Ben's pool deleted the constants it read ({@code Scorch.CAP_FRACTION},
+     * {@code Scorch.RATE_PER_SECOND}, {@code Ignite.DAMAGE}). They are kept here at the values the gate ran on, so the
+     * gate's own figures stay pinned; the live rule is {@code BurnPoolTest} and {@code IgniteTest}. The gate's burn and
+     * blast figures are STALE under the pool.
+     */
+    static final double FROZEN_CAP_FRACTION = 0.5;
+    static final double FROZEN_RATE_PER_SECOND = 0.05;
+    static final double FROZEN_IGNITE_DAMAGE = 6.0;
+
     @TempDir Path dir;
 
     static final double ZOMBIE_3000 = MobScaling.maxHealth(600.0, false, true, 100);
@@ -70,13 +81,17 @@ class SmolderGateArithmeticTest {
         for (int i = 0; i < realHitOffsets.length; i++) {
             int fake = i == 0 ? 0 : realHitOffsets[i] + 1;
             clock.advance(fake - last);
-            scorch.apply(id, clock, sink, 80, cap, UUID.randomUUID(), Scorch.DEFAULT_DURATION_TICKS, "fire", 0);
+            // the live store, for the burn TIMES only (FROZEN 2026-12-20: the amounts are the old rule's, below)
+            scorch.apply(id, clock, sink, 80, Scorch.DEFAULT_SHARE,
+                    io.github.butterflysmp.rpg.core.combat.BurnPool.ticksFor(Scorch.DEFAULT_DURATION_TICKS, Scorch.PERIOD_TICKS),
+                    UUID.randomUUID(), "fire", 0, io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon());
             last = fake;
         }
         clock.advance(1000);
         List<Long> offsets = new ArrayList<>();
         for (var b : sink.burns) offsets.add(b.atTick() - 1);
-        return new Burns(offsets, sink.burns.isEmpty() ? 0 : sink.burns.get(0).amount(), sink.totalDealt());
+        double each = offsets.isEmpty() ? 0 : Math.min(FROZEN_RATE_PER_SECOND * maxHealth, cap);
+        return new Burns(offsets, each, each * offsets.size());
     }
 
     private static List<Long> every20(long from, long to) {
@@ -99,7 +114,7 @@ class SmolderGateArithmeticTest {
         assertEquals(2.0, crit);
         assertEquals(160.0, HitDamage.dealt(base, 1.0, normal), 1e-9);
         assertEquals(320.0, HitDamage.dealt(base, 1.0, crit), 1e-9);
-        assertEquals(80.0, (HitDamage.dealt(base, 1.0, crit) / crit) * Scorch.CAP_FRACTION, 1e-9, "a crit does not raise the cap");
+        assertEquals(80.0, (HitDamage.dealt(base, 1.0, crit) / crit) * FROZEN_CAP_FRACTION, 1e-9, "a crit does not raise the cap");
         assertEquals(160.0, Defense.applyDefense(160.0, 0.0), "a mob's defence is 0");
         assertEquals(0.15, Crit.BASE_CHANCE, "a crit CAN occur: 15% per cast, frozen across its four pulses");
     }
@@ -111,7 +126,7 @@ class SmolderGateArithmeticTest {
         double base = HitDamage.hitBase(GearScore.scaledDamage(20, 100), 0.0, 0.0 + level);
         assertEquals(20.0, HitDamage.dealt(base, 1.0, 1.0), 1e-9);
         assertEquals(40.0, HitDamage.dealt(base, 1.0, 2.0), 1e-9);
-        assertEquals(10.0, 20.0 * Scorch.CAP_FRACTION, 1e-9);
+        assertEquals(10.0, 20.0 * FROZEN_CAP_FRACTION, 1e-9);
     }
 
     @Test
@@ -203,8 +218,8 @@ class SmolderGateArithmeticTest {
 
     @Test
     void wa6_aWitnessInABlastTakesSixAndTheKillsAreOneHit() {
-        assertEquals(6.0, Ignite.DAMAGE * (1 + 0.0 / 100.0), 1e-9, "no Mana Burn stamp");
-        assertEquals(994.0, ZOMBIE_1000 - Defense.applyDefense(Ignite.DAMAGE, 0.0), 1e-9);
+        assertEquals(6.0, FROZEN_IGNITE_DAMAGE * (1 + 0.0 / 100.0), 1e-9, "no Mana Burn stamp");
+        assertEquals(994.0, ZOMBIE_1000 - Defense.applyDefense(FROZEN_IGNITE_DAMAGE, 0.0), 1e-9);
         assertEquals(20, Ignite.DELAY_TICKS);
         assertEquals(4.0, Ignite.RADIUS);
         assertEquals(1.5, PulseFront.horizontal(new Vec3(6, 0, -8), new Vec3(7.5, 0, -8)), 1e-9);

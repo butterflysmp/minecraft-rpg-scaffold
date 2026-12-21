@@ -199,9 +199,9 @@ class ShatterStepContentTest {
 
     /**
      * A3: THE SCORCH A TRAIL TICK PUTS ON A MOB, EXECUTED through the real {@link ElementAccrual} with fire's
-     * {@code applies_status: scorch} (Ben will rework Scorch and will ask). A tick of 10 (own score 100), 25 (250) and 40
-     * (400) landing in full (no defence): the stacks, the cap (half the hit), the duration. The burn it then deals each
-     * second is {@code min(rate x max health, cap)}: printed below for a 20 and a 100 health mob.
+     * {@code applies_status: scorch}. A tick of 10 (own score 100), 25 (250) and 40 (400) landing in full (no defence).
+     * RESTATED 2026-12-20 (the burn pool, Update 6): stacks 5 / 12 / 20 and caps 5 / 12.5 / 20 became what each tick
+     * ADDS to the pool, 30% of what it dealt: 3 / 7.5 / 12, over six ticks.
      */
     @Test
     void theScorchATrailTickAccrues() {
@@ -209,25 +209,21 @@ class ShatterStepContentTest {
         elements.register(new ElementDefinition("fire", "fire", Component.text("*"), "scorch"));
         StatusRegistry statuses = new StatusRegistry();
         statuses.register(new StatusDefinition.Scorch("scorch"));
-        int[] stacks = new int[3];
-        double[] caps = new double[3];
+        double[] added = new double[3];
         double[] ticks = {10, 25, 40};
         for (int i = 0; i < 3; i++) {
-            ElementAccrual.Accrual a = ElementAccrual.forHit(elements, statuses, "fire", AccrualRule.ACCRUES,
-                    new DamageOutcome(ticks[i], 1000 - ticks[i]), ticks[i]).orElseThrow();
+            ElementAccrual.Accrual a = ElementAccrual.forHit(elements, statuses, "fire",
+                    io.github.butterflysmp.rpg.core.combat.HitAccrual.weapon(),
+                    new DamageOutcome(ticks[i], 1000 - ticks[i])).orElseThrow();
             assertEquals(ElementAccrual.DotKind.SCORCH, a.kind());
             assertEquals(Scorch.DEFAULT_DURATION_TICKS, a.durationTicks());
-            stacks[i] = a.stacks();
-            caps[i] = a.cap();
-            System.out.println("TRAIL-SCORCH tick=" + ticks[i] + " stacks=" + a.stacks() + " cap=" + a.cap()
-                    + " duration=" + a.durationTicks() + " burn/s@20hp=" + Scorch.damagePerTick(20, a.cap())
-                    + " burn/s@100hp=" + Scorch.damagePerTick(100, a.cap()));
+            assertEquals(6, a.ticks());
+            added[i] = a.added();
+            System.out.println("TRAIL-SCORCH tick=" + ticks[i] + " added=" + a.added() + " ticks=" + a.ticks()
+                    + " duration=" + a.durationTicks());
         }
-        assertEquals(5, stacks[0]);
-        assertEquals(12, stacks[1]);
-        assertEquals(20, stacks[2]);
-        assertEquals(5.0, caps[0], EPS);
-        assertEquals(12.5, caps[1], EPS);
-        assertEquals(20.0, caps[2], EPS);
+        assertEquals(3.0, added[0], EPS);
+        assertEquals(7.5, added[1], EPS);
+        assertEquals(12.0, added[2], EPS);
     }
 }

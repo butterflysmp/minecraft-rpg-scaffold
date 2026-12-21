@@ -149,7 +149,7 @@ class SummonSidesCoreTest {
     void theIgniteSplash() {
         assertMobHitSummonSpared("IGNITE_SPLASH", mobThenSummon(new Vec3(1, 0, 0),
                 (w, him) -> {
-                    Ignite.detonate(w, Vec3.ZERO, him.id(), UUID.randomUUID(), 1);
+                    Ignite.detonate(w, Vec3.ZERO, him.id(), UUID.randomUUID(), 1, 6.0, 0.0, Ignite.Rules.DEFAULTS);
                     w.advanceTicks(Ignite.DELAY_TICKS);
                 }));
     }

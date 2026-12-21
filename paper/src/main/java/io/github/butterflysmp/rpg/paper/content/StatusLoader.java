@@ -82,10 +82,78 @@ public final class StatusLoader {
             case "rooted" -> new StatusDefinition.Immobilize(id, false);
             case "freeze" -> new StatusDefinition.Immobilize(id, true);
             case "soaked" -> new StatusDefinition.Soaked(id);
-            case "scorch" -> new StatusDefinition.Scorch(id);
-            case "wither" -> new StatusDefinition.Wither(id, immuneTypes(id, s));
+            case "scorch" -> new StatusDefinition.Scorch(id,
+                    share(s, "share", io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_SHARE),
+                    duration(s, io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_DURATION_TICKS,
+                            io.github.butterflysmp.rpg.core.combat.Scorch.PERIOD_TICKS),
+                    igniteRules(s));
+            case "wither" -> new StatusDefinition.Wither(id, immuneTypes(id, s),
+                    share(s, "share", io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_SHARE),
+                    duration(s, io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_DURATION_TICKS,
+                            io.github.butterflysmp.rpg.core.combat.Wither.PERIOD_TICKS));
             default -> throw new IllegalArgumentException("Unknown status kind: " + kind);
         };
+    }
+
+    // --- THE BURN POOL'S TUNABLES (the seat's R11, 2026-12-20) -------------------------------------------------------
+    //
+    // A key that is absent takes the default named in core (Scorch, Wither, Ignite). A key that is present and bad is
+    // refused in this loader's existing style: the whole file is skipped with a "Skipping malformed status '<file>'"
+    // WARN whose message names the key, so a bad number can never load as a silent default. Only StatusLoaderTest
+    // feeds these arms a bad value: no shipped file carries one.
+
+    /** A share ({@code share}, {@code ignite.min_health_share}): a finite number above 0. */
+    private static double share(ConfigurationSection s, String key, double fallback) {
+        if (!s.contains(key)) return fallback;
+        double v = number(s, key);
+        if (!(v > 0) || !Double.isFinite(v)) {
+            throw new IllegalArgumentException("'" + key + "' must be a finite number above 0, was " + s.get(key));
+        }
+        return v;
+    }
+
+    /** {@code duration_ticks}: a positive whole number of the status's period, so the window pays whole ticks. */
+    private static int duration(ConfigurationSection s, int fallback, int periodTicks) {
+        if (!s.contains("duration_ticks")) return fallback;
+        Object raw = s.get("duration_ticks");
+        // For Ben: `raw instanceof Integer v` asks "is it a whole number?" and, if so, names it v, in one step.
+        if (!(raw instanceof Integer v) || v <= 0 || v % periodTicks != 0) {
+            throw new IllegalArgumentException("'duration_ticks' must be a positive multiple of " + periodTicks
+                    + " (this status's period), was " + raw);
+        }
+        return v;
+    }
+
+    /** {@code ignite:} -- {@code min_health_share}, {@code radius}, {@code chain_limit}; each absent key its default. */
+    private static io.github.butterflysmp.rpg.core.combat.Ignite.Rules igniteRules(ConfigurationSection s) {
+        io.github.butterflysmp.rpg.core.combat.Ignite.Rules d = io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS;
+        double minShare = share(s, "ignite.min_health_share", d.minHealthShare());
+        double radius = d.radius();
+        if (s.contains("ignite.radius")) {
+            radius = number(s, "ignite.radius");
+            if (!(radius > 0) || !Double.isFinite(radius)) {
+                throw new IllegalArgumentException("'ignite.radius' must be a finite number above 0, was "
+                        + s.get("ignite.radius"));
+            }
+        }
+        int chainLimit = d.chainLimit();
+        if (s.contains("ignite.chain_limit")) {
+            Object raw = s.get("ignite.chain_limit");
+            if (!(raw instanceof Integer v) || v < 0) {
+                throw new IllegalArgumentException("'ignite.chain_limit' must be a whole number of 0 or more, was " + raw);
+            }
+            chainLimit = v;
+        }
+        return new io.github.butterflysmp.rpg.core.combat.Ignite.Rules(minShare, radius, chainLimit);
+    }
+
+    /** A YAML number at {@code key}, int or decimal; anything else (a word, a list) is refused, naming the key. */
+    private static double number(ConfigurationSection s, String key) {
+        Object raw = s.get(key);
+        if (!(raw instanceof Number n)) {
+            throw new IllegalArgumentException("'" + key + "' must be a number, was " + raw);
+        }
+        return n.doubleValue();
     }
 
     /**

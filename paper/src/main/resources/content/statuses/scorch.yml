@@ -1,43 +1,45 @@
-# What "scorch" means: a stacking burn on a clock we own.
+# What "scorch" means: a BURN POOL on a clock we own (Ben, 2026-12-20).
 #
-#   damage   min(5% of the victim's MAX health, THE CAP) every 20 ticks
-#            (Scorch.RATE_PER_SECOND 0.05, Scorch.PERIOD_TICKS 20). The first
-#            burn is one period after the first application.
+#   pool     each fire hit adds `share` of its damage to a pool on the victim:
+#            the hit's damage AFTER Defense, crits included, not clamped to
+#            the victim's health. Mana Burn raises the share by 10/20/30%
+#            (30% becomes 33/36/39%).
+#   ticks    every 20 ticks (Scorch.PERIOD_TICKS) the pool pays
+#            pool / seconds remaining, and the last tick pays all that is
+#            left. The first tick is one second after the hit.
+#   window   `duration_ticks`. A new fire hit adds to the pool and sets the
+#            window back to its full length; the 20-tick phase is kept (the
+#            burn task is not restarted).
+#   armour   the ticks do not go through Defense again: it was counted at
+#            the hit.
 #   applied  BY THE ELEMENT. Fire damage applies scorch because
 #            content/elements/fire.yml declares applies_status: scorch
 #            (ElementAccrual), so a fire ability authors its damage and nothing
 #            else. No shipped content authors `type: status, status_id: scorch`.
-#   cap      HALF the hit as declared: (the hit's amount, its crit divided
-#            out) x Scorch.CAP_FRACTION 0.5. A crit does not raise it. So a
-#            stronger fire weapon buys a stronger burn, and a 5000 HP boss is
-#            not melted by percent-max-health running away (5% of 5000 is
-#            250/sec, uncapped). Smolder's 160 caps its burn at 80.
-#   window   Scorch.DEFAULT_DURATION_TICKS 120 for scorch applied by the
-#            element: the hit does not choose it. Each new application resets
-#            the window to its full length, keeps the 20-tick phase (the burn
-#            task is not restarted) and keeps the LARGER of the two caps.
-#   stacks   1 per 2 damage dealt, and read ONLY as a yes/no gate: a hit that
-#            buys none applies nothing. Stacks do NOT scale the damage and are
-#            NOT accumulated -- the count has no consumer. Ignite triggers on
-#            "died while scorched", binary, so it never reads one either.
 #   credit   the MOST RECENT applier. Kills count as theirs.
-#   armour   does NOT reduce the burn (it is dealt with its defence bypassed).
-#            It DOES slow stack accrual, because stacks come from damage
-#            actually landed. Armour delays scorch rather than blunting it.
 #   water    puts it out (Ben, 2026-11-27). A body in water or out in the rain
 #            (the server's own isInWater and isInRain) gains no scorch and no
 #            flame; a live burn on one ends at its next burn tick, dealing
 #            nothing; a splash water bottle ends it at once. A wet body does not
 #            ignite. Douse and ScorchStatus are the account.
+#   ignite   a mob that dies while scorched explodes one second later. Every
+#            mob within `ignite.radius` takes the dead mob's UNSPENT pool, or
+#            `ignite.min_health_share` of its max health if that is more (Mana
+#            Burn raises that minimum, not the pool). The blast is fire damage:
+#            Defense reduces it, and each survivor's pool gains `share` of what
+#            it dealt. A chain stops spreading at `ignite.chain_limit` links.
 #
 # A SECOND ROUTE, NOT TO BE COMBINED WITH THE FIRST: an authored
-# `type: status, status_id: scorch` step (BukkitCombatant.applyStatus) takes
-# its duration from its own duration_ticks and its cap from the payload's
-# UNHALVED headline damage. On a fire hit both routes would apply, with caps a
-# factor of two apart. Author the damage only (the seat's A1, 2026-11-27).
+# `type: status, status_id: scorch` step (BukkitCombatant.applyStatus) adds
+# `share` of the payload's headline damage and takes its window from its own
+# duration_ticks. On a fire hit both routes would add to one pool. Author the
+# damage only (the seat's A1, 2026-11-27).
 #
-# Every number above is pinned to the code by ScorchYmlCommentTest. The id of
-# this status is its filename: scorch.
+# Every number below is pinned by ScorchYmlCommentTest and StatusLoaderTest. The
+# id of this status is its filename: scorch.
+#
+# HISTORY: until 2026-12-20 scorch was min(5% of max health, a cap of half the
+# hit) every second, and an Ignite blast was a flat 6. Ben replaced both.
 #
 # THE PARAGRAPH BELOW IS THE RECORD OF THE STATUS-STEP ERA (before the content
 # pass stripped every explicit scorch). It describes the second route above.
@@ -51,6 +53,19 @@
 # it is written down here.
 
 kind: scorch
+
+# The share of each fire hit's damage that goes into the burn pool.
+share: 0.30
+# How long the burn lasts, in ticks (20 a second); a new fire hit resets it.
+duration_ticks: 120
+
+ignite:
+  # The smallest blast, as a share of the dead mob's max health.
+  min_health_share: 0.10
+  # How far the blast reaches, in blocks.
+  radius: 4.0
+  # How many links a chain of blasts may run; the last one spreads no fire.
+  chain_limit: 4
 
 # The other kinds are a plain vanilla burn (visual only, vanilla-rated damage,
 # no credit) and a vanilla potion effect:

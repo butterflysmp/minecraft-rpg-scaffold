@@ -145,8 +145,8 @@ triggers:
       #    now. Scorch gets implemented properly in a later slice."
       #
       # THAT LATER SLICE HAPPENED (d3b8207) AND THE COMMENT DID NOT MOVE. scorch.yml is kind:
-      # scorch, not kind: fire. The burn is 5% of the victim's MAX per second on our own clock,
-      # capped by the applying hit; it is credited through applierId, and it drains custom HP
+      # scorch, not kind: fire. The burn WAS 5% of the victim's MAX per second on our own clock,
+      # capped by the applying hit (since 2026-12-20, the burn pool: 30% of each hit's damage); it is credited through applierId, and it drains custom HP
       # through the damage system. Every clause above is now false.
       #
       # Same shape as the seven element-file comments swept in caa462e -- true when written, false
@@ -156,8 +156,9 @@ triggers:
       # WHAT IS STILL DIFFERENT FROM applyFlintStaffIgnition, which ran BESIDE the old visual
       # envelope: that was a FLAT 5 damage per second for 4 seconds (20 total, on any target),
       # DamageSources.magic(shooter), with knockback suppressed per tick and the whole thing
-      # cancelled on target death. Scorch's rate is percent-of-max instead, so against a 20 HP mob
-      # this staff's burn is far weaker than the old one and against a 360 HP boss far stronger.
+      # cancelled on target death. Scorch's rate WAS percent-of-max instead, so against a 20 HP mob
+      # this staff's burn was far weaker than the old one and against a 360 HP boss far stronger.
+      # (HISTORY: since the burn pool, 2026-12-20, the burn is 30% of what each hit dealt.)
       # The knockback suppression has no equivalent and is the one genuinely unpaid piece.
       #
       # AND THE DURATION MOVED. This site authored duration_ticks: 80; accrued scorch uses

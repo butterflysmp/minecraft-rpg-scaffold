@@ -31,8 +31,17 @@ class IgniteTest {
 
     private static final double EPS = 1e-9;
 
-    /** A vanilla mob's full health, and the number {@link Ignite#DAMAGE} is deliberately under. */
-    private static final double VANILLA_MOB_HEALTH = 20.0;
+    /**
+     * What these rows' blast offers. Since the burn pool (2026-12-20) a blast's damage is PRICED on the death frame
+     * ({@link Ignite#price}) and handed to {@code detonate}; the flat {@code Ignite.DAMAGE} 6.0 is deleted. The timing,
+     * targeting, attribution and flag rows below are about the blast, not its size, so they keep the old 6 as a fixture.
+     */
+    private static final double BLAST = 6.0;
+
+    /** The old five-argument form, on the shipped rules and no Mana Burn: the rows below were written against it. */
+    private static void boom(FakeWorld world, Vec3 at, UUID applier, UUID victim, int depth) {
+        Ignite.detonate(world, at, applier, victim, depth, BLAST, 0.0, Ignite.Rules.DEFAULTS);
+    }
 
     @Test
     void theBlastLandsOnTheFuseAndNotOneTickBefore() {
@@ -41,7 +50,7 @@ class IgniteTest {
         var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
         world.entities.add(neighbour);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), victim.id(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), victim.id(), 1);
 
         assertEquals(100, neighbour.health, EPS, "nothing detonates on the death frame");
         assertEquals(0, neighbour.damageCalls, "and the blast has not been dealt early");
@@ -51,7 +60,7 @@ class IgniteTest {
                 "the fuse is " + Ignite.DELAY_TICKS + " ticks -- not " + (Ignite.DELAY_TICKS - 1));
 
         world.advanceTicks(1);
-        assertEquals(100 - Ignite.DAMAGE, neighbour.health, EPS, "it lands on the fuse tick exactly");
+        assertEquals(100 - BLAST, neighbour.health, EPS, "it lands on the fuse tick exactly");
         assertEquals(1, neighbour.damageCalls, "once, not twice");
         // Mutation: change DELAY_TICKS, or schedule with a different delay -> one of the two
         // assertions either side of the boundary reddens. Asserting BOTH sides is what makes this
@@ -65,7 +74,7 @@ class IgniteTest {
         var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
         world.entities.add(neighbour);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
 
         world.advanceTicks(Ignite.DELAY_TICKS * 10);
         assertEquals(1, neighbour.damageCalls, "a blast is a single event, not a repeating task");
@@ -84,10 +93,10 @@ class IgniteTest {
         world.entities.add(mob);
         world.entities.add(player);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
-        assertEquals(100 - Ignite.DAMAGE, mob.health, EPS, "the mob takes the blast");
+        assertEquals(100 - BLAST, mob.health, EPS, "the mob takes the blast");
         assertEquals(100, player.health, EPS, "the player standing in it takes nothing");
         assertEquals(0, player.damageCalls, "and was not hit for zero -- it was skipped entirely");
         // Mutation: delete the `c.state().player()` skip -> the player rows redden.
@@ -106,12 +115,12 @@ class IgniteTest {
         world.entities.add(corpse);      // still findable: a death animation outlasts this fuse
         world.entities.add(neighbour);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), corpse.id(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), corpse.id(), 1);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
         assertEquals(100, corpse.health, EPS, "a mob does not blast its own corpse");
         assertEquals(0, corpse.damageCalls, "and is skipped rather than hit for nothing");
-        assertEquals(100 - Ignite.DAMAGE, neighbour.health, EPS, "the neighbour still takes it");
+        assertEquals(100 - BLAST, neighbour.health, EPS, "the neighbour still takes it");
         // Mutation: drop the victimId skip -> the corpse rows redden. The neighbour assertion is
         // the control: it proves the blast fired at all, so a mutation that broke the whole fan-out
         // could not pass this row by making everything take nothing.
@@ -125,10 +134,10 @@ class IgniteTest {
         world.entities.add(inside);
         world.entities.add(outside);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
-        assertEquals(100 - Ignite.DAMAGE, inside.health, EPS, "inside the radius takes the blast");
+        assertEquals(100 - BLAST, inside.health, EPS, "inside the radius takes the blast");
         assertEquals(100, outside.health, EPS, "outside it takes nothing");
         // The pair straddles RADIUS by half a block either way, so shrinking OR growing the radius
         // reddens one of them. A single in-range target would pass against any radius >= its
@@ -144,7 +153,7 @@ class IgniteTest {
         var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
         world.entities.add(neighbour);
 
-        Ignite.detonate(world, Vec3.ZERO, lighter, victim.id(), 1);
+        boom(world, Vec3.ZERO, lighter, victim.id(), 1);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
         assertEquals(lighter, neighbour.lastDamageSource,
@@ -179,7 +188,7 @@ class IgniteTest {
         var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
         world.entities.add(neighbour);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
         assertEquals("fire", neighbour.lastDamageElement, "marked as fire: the glyph and the matrix");
@@ -202,10 +211,10 @@ class IgniteTest {
         var atCap = new FakeWorld.Dummy(new Vec3(1, 0, 0));
         world.entities.add(atCap);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), Ignite.MAX_CHAIN_DEPTH);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), Ignite.MAX_CHAIN_DEPTH);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
-        assertEquals(100 - Ignite.DAMAGE, atCap.health, EPS,
+        assertEquals(100 - BLAST, atCap.health, EPS,
                 "the last link DAMAGES normally -- it is not a no-op");
         assertEquals("fire", atCap.lastDamageElement, "and still wears its element, so it draws a glyph");
         assertEquals(AccrualRule.INERT, atCap.lastDamageAccrual,
@@ -233,7 +242,7 @@ class IgniteTest {
             var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
             world.entities.add(neighbour);
 
-            Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), depth);
+            boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), depth);
             world.advanceTicks(Ignite.DELAY_TICKS);
 
             assertEquals(AccrualRule.ACCRUES, neighbour.lastDamageAccrual,
@@ -251,7 +260,7 @@ class IgniteTest {
         var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
         world.entities.add(neighbour);
 
-        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
+        boom(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1);
         world.advanceTicks(Ignite.DELAY_TICKS);
 
         assertTrue(neighbour.damageCalls > 0, "control: the blast landed at all");
@@ -270,7 +279,7 @@ class IgniteTest {
     void theBlastPresentsItsVisualAtTheDetonationPointOnTheFuseTick() {
         var world = new FakeWorld();
 
-        Ignite.detonate(world, new Vec3(5, 6, 7), UUID.randomUUID(), UUID.randomUUID(), 1);
+        boom(world, new Vec3(5, 6, 7), UUID.randomUUID(), UUID.randomUUID(), 1);
         assertTrue(world.presented.isEmpty(), "the boom waits for the fuse");
 
         world.advanceTicks(Ignite.DELAY_TICKS);
@@ -281,38 +290,108 @@ class IgniteTest {
     }
 
     @Test
-    void theADOPTEDNumbersArePinnedAndDAMAGESitsBelowAVanillaMob() {
+    void theADOPTEDNumbersArePinnedAndTheFlatDamageIsGone() {
         assertEquals(20, Ignite.DELAY_TICKS,
                 "one second -- DELIBERATELY longer than DESIGN's half-second example, so a cascade "
                         + "reads as a wave rather than an event. This bounds the FUSE, not the wave: "
                         + "a recruited survivor burns six seconds before it detonates, so four links "
                         + "is up to 28 seconds. Changed 10 -> 20 on 2026-09-09; this row is what "
                         + "made that a decision instead of a drift");
-        assertEquals(4.0, Ignite.RADIUS, EPS, "in family with solar_grenade's burst");
-        assertEquals(6.0, Ignite.DAMAGE, EPS, "solar_grenade's burst damage");
+        assertEquals(4.0, Ignite.RADIUS, EPS, "in family with solar_grenade's burst; the default since 2026-12-20");
         assertEquals(4, Ignite.MAX_CHAIN_DEPTH,
                 "four links, and the fourth is terminal -- the bound that made recruitment safe "
-                        + "enough to rule in");
+                        + "enough to rule in; the default since 2026-12-20");
+        assertEquals(0.10, Ignite.DEFAULT_MIN_HEALTH_SHARE, 0.0, "Ben, 2026-12-20: a minimum of 10% of its max health");
+        assertEquals(new Ignite.Rules(0.10, 4.0, 4), Ignite.Rules.DEFAULTS);
 
-        // RENAMED FROM theProvisionalNumbersArePinned... ON 2026-09-10, WHEN THE GATE RAN AND THE
-        // VALUES WERE ADOPTED. The old name, and the comment below it, both said PROVISIONAL -- a
-        // label that keeps disclaiming after the thing it disclaimed was settled. A test name is a
-        // claim a reader can check, and that one had stopped being true.
-        //
-        // ALSO CORRECTED HERE: this row's own DELAY_TICKS message said "a four-link cascade takes
-        // four seconds", which is the sentence corrected on the constant a commit earlier. It
-        // survived in an assertion message, where nothing greps for it.
-        //
-        // THE INVARIANT, WHICH IS THE HALF THAT ACTUALLY MATTERS. The four values above are now
-        // adopted, so pinning them is a guard against drift rather than a placeholder. This is the
-        // relationship a tuning pass must not break without re-arguing it: a blast that does not
-        // kill a full-health vanilla mob is what makes a chain something you SET UP rather than
-        // something that happens to you.
-        assertTrue(Ignite.DAMAGE < VANILLA_MOB_HEALTH,
-                "Ignite.DAMAGE must stay below a vanilla mob's " + VANILLA_MOB_HEALTH
-                        + ": at or above it every blast is lethal to a healthy mob and one ignition "
-                        + "clears a pack unaided, which changes the mechanism's CHARACTER and not "
-                        + "merely its number. Raising it that far means re-making the propagation "
-                        + "argument in Ignite's javadoc, not editing this row.");
+        // RENAMED 2026-12-20 FROM theADOPTEDNumbersArePinnedAndDAMAGESitsBelowAVanillaMob, WHEN THE BURN POOL
+        // DELETED Ignite.DAMAGE. Its invariant read "a blast that does not kill a full-health vanilla mob is what makes
+        // a chain something you SET UP". Ben's rule replaced it: the blast is the dead mob's unspent pool, with a
+        // minimum of 10% of its max health, so a big pool CAN kill a full-health neighbour. The old invariant has no
+        // number left to guard; the record of it is Ignite.DEFAULT_MIN_HEALTH_SHARE's javadoc.
+    }
+
+    // --- THE BURN POOL'S BLAST (Ben, 2026-12-20; the seat's R7) -------------------------------------------
+
+    @Test
+    void theBlastIsThePoolWhenThePoolIsAboveTheFloor() {
+        // EXECUTED: floor = 0.10 * (1 + 0/100.0) * 20 = 2.0; max(18, 2) = 18.
+        Ignite.Price p = Ignite.price(18.0, 0.10, 0, 20);
+        assertEquals(18.0, p.pool(), 0.0);
+        assertEquals(2.0, p.floor(), EPS);
+        assertEquals(18.0, p.damage(), 0.0, "the unspent pool");
+    }
+
+    @Test
+    void theBlastIsTheFloorWhenThePoolIsBelowIt() {
+        // EXECUTED: floor = 0.10 * 1.0 * 500 = 50.0; max(3, 50) = 50.
+        Ignite.Price p = Ignite.price(3.0, 0.10, 0, 500);
+        assertEquals(50.0, p.floor(), EPS);
+        assertEquals(50.0, p.damage(), EPS, "10% of the dead mob's MAX health");
+        assertEquals(50.0, Ignite.price(0.0, 0.10, 0, 500).damage(), EPS, "an empty pool still blasts the floor");
+        // Mutation: drop the floor (damage = pool) -> 3.0 and 0.0, red.
+    }
+
+    @Test
+    void manaBurnBoostsTheFLOOROnlyNeverThePoolPart() {
+        // EXECUTED: 0.10 * (1 + 10/100.0) * 500 = 55.00000000000001, (1 + 20/100.0) -> 60.0, (1 + 30/100.0) -> 65.0
+        assertEquals(55.0, Ignite.price(0, 0.10, 10, 500).damage(), EPS);
+        assertEquals(60.0, Ignite.price(0, 0.10, 20, 500).damage(), EPS);
+        assertEquals(65.0, Ignite.price(0, 0.10, 30, 500).damage(), EPS);
+        // A pool above the boosted floor is NOT multiplied again (Ben: "Do not apply it a second time to the blast").
+        assertEquals(80.0, Ignite.price(80, 0.10, 30, 500).damage(), 0.0, "80, not 80 x 1.3");
+        // Mutation: apply Mana Burn to the pool part -> 104.0, red.
+    }
+
+    @Test
+    void theBlastLandsThePricedDamageAndHandsOnTheStampWithoutBoosting() {
+        var world = new FakeWorld();
+        var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
+        world.entities.add(neighbour);
+        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1, 37.5, 20, Ignite.Rules.DEFAULTS);
+        world.advanceTicks(Ignite.DELAY_TICKS);
+        assertEquals(100 - 37.5, neighbour.health, EPS, "the priced damage, as handed in");
+        assertEquals(0.0, neighbour.lastDamageStamp, 0.0, "the blast's own hit is NOT boosted (R7)");
+        assertEquals(20.0, neighbour.lastDamageHandedStamp, 0.0, "it HANDS ON the dead mob's percent (R8)");
+        // Mutation: drop withHandedStamp -> 0.0, red.
+    }
+
+    @Test
+    void theTerminalLinkHandsOnNothingBecauseItScorchesNobody() {
+        var world = new FakeWorld();
+        var neighbour = new FakeWorld.Dummy(new Vec3(1, 0, 0));
+        world.entities.add(neighbour);
+        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 4, 10, 20, Ignite.Rules.DEFAULTS);
+        world.advanceTicks(Ignite.DELAY_TICKS);
+        assertEquals(AccrualRule.INERT, neighbour.lastDamageAccrual);
+        assertEquals(0.0, neighbour.lastDamageHandedStamp, 0.0);
+    }
+
+    @Test
+    void theRadiusAndTheChainLimitAreTheRULESHandedInNotTheConstants() {
+        // A radius of 2: a mob at 3 is outside it, though inside the default 4.
+        var world = new FakeWorld();
+        var near = new FakeWorld.Dummy(new Vec3(1.5, 0, 0));
+        var far = new FakeWorld.Dummy(new Vec3(3, 0, 0));
+        world.entities.add(near);
+        world.entities.add(far);
+        Ignite.detonate(world, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 1, 5, 0, new Ignite.Rules(0.10, 2.0, 4));
+        world.advanceTicks(Ignite.DELAY_TICKS);
+        assertEquals(95.0, near.health, EPS);
+        assertEquals(100.0, far.health, EPS, "the content's radius, not Ignite.RADIUS");
+
+        // A chain limit of 2: depth 2 is already terminal, though below the default 4.
+        var w2 = new FakeWorld();
+        var n2 = new FakeWorld.Dummy(new Vec3(1, 0, 0));
+        w2.entities.add(n2);
+        Ignite.detonate(w2, Vec3.ZERO, UUID.randomUUID(), UUID.randomUUID(), 2, 5, 0, new Ignite.Rules(0.10, 4.0, 2));
+        w2.advanceTicks(Ignite.DELAY_TICKS);
+        assertEquals(AccrualRule.INERT, n2.lastDamageAccrual, "the content's chain limit, not MAX_CHAIN_DEPTH");
+    }
+
+    @Test
+    void theIgniteTraceLine() {
+        assertEquals("IGNITE victim=zombie pool=18.000 floor=2.000 damage=18.000 depth=1 tick=42",
+                Ignite.traceLine("zombie", Ignite.price(18, 0.10, 0, 20), 1, 42));
     }
 }

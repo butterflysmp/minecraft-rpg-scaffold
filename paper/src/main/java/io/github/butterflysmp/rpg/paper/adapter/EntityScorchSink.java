@@ -37,20 +37,6 @@ public final class EntityScorchSink implements ScorchSink {
         this.ctx = ctx;
     }
 
-    /**
-     * The victim's CUSTOM max, straight off the store.
-     *
-     * Returns 0 for an untracked combatant, which makes the burn 0 rather than throwing --
-     * {@code CombatantStats.max} throws on an untracked id, and a scorch whose victim stopped being
-     * tracked mid-burn must fizzle rather than raise inside a scheduled tick. The task stops on its
-     * own when the entity goes away; this covers the narrower window where the entity lives but the
-     * store no longer knows it.
-     */
-    @Override public double victimMaxHealth() {
-        UUID id = entity.getUniqueId();
-        return ctx.stats().tracks(id) ? ctx.stats().max(id) : 0.0;
-    }
-
     /** The same key {@code MOBSEED} prints. */
     @Override public String victimType() {
         return entity.getType().key().value();

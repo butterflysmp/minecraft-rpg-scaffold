@@ -1,7 +1,8 @@
 package io.github.butterflysmp.rpg.paper.adapter;
 
 import io.github.butterflysmp.rpg.core.combat.AccrualRule;
-import io.github.butterflysmp.rpg.core.combat.DotRates;
+import io.github.butterflysmp.rpg.core.combat.BurnPool;
+import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.combat.Scorch;
 import io.github.butterflysmp.rpg.core.combat.Wither;
 import io.github.butterflysmp.rpg.core.combat.stat.DamageOutcome;
@@ -21,17 +22,24 @@ import java.util.Set;
  * which is what lets the two rows that matter exist at all (see below). {@code BukkitCombatant}
  * performs the resulting application; it does not decide it.
  *
+ * <h2>WHAT IS TRUE NOW: THE BURN POOL (Ben, 2026-12-20)</h2>
+ *
+ * A hit that accrues adds {@code share x (1 + Mana Burn / 100) x dealt} to its victim's pool, where {@code dealt} is
+ * the hit's damage after Defense, crit included, not clamped ({@code DamageOutcome.dealt()}); Wither's share is never
+ * boosted. The share and the window are the LOADED status's ({@code scorch.yml}, {@code withering.yml}). The sections
+ * below that speak of stacks, a rate or a cap are the HISTORY of the rule this replaced (deleted 2026-12-20).
+ *
  * <h2>ONE STATUS, NAMED IN CONTENT, AND NOT A GENERAL EFFECT SYSTEM</h2>
  *
  * An element declares {@code applies_status} and nothing else -- no rate, no duration, no amplifier.
- * The rate is {@link Scorch#DAMAGE_PER_STACK} and the window is
- * {@link Scorch#DEFAULT_DURATION_TICKS}, whose javadoc has scoped it to "the weapon-damage entry
+ * The rate was {@code Scorch.DAMAGE_PER_STACK} (deleted 2026-12-20) and the window is
+ * {@link Scorch#DEFAULT_DURATION_TICKS} (since 2026-12-20, the loaded status's {@code duration_ticks}), whose javadoc has scoped it to "the weapon-damage entry
  * point only" since the day it was written; this is that entry point finally reaching it. An element
  * that could declare arbitrary effects is a far bigger feature than either thing this slice was for.
  *
  * <p><b>TWO STATUSES ACCRUE NOW, AND STILL ONLY BY KIND.</b> WITHER-STATUS added {@code kind: wither}
  * ({@code wither.yml}'s {@code applies_status: withering}). Its window and cap fraction are
- * {@code Wither.RATES}'s; the stack gate is scorch's, shared. Which store a hit feeds is {@link #kindOf}'s
+ * {@code withering.yml}'s since 2026-12-20 ({@code Wither.RATES}'s before). Which store a hit feeds is {@link #kindOf}'s
  * one switch, and {@link #accruesScorch} -- Ignite's predicate -- still answers for scorch alone.
  *
  * <h2>THERE IS NO {@code element == null} GUARD, AND THAT IS DELIBERATE</h2>
@@ -49,7 +57,7 @@ import java.util.Set;
  * burn reaches the port through {@code EntityScorchSink}, which calls the four-argument
  * {@code applyDamage} and so has no element to pass.
  *
- * <h2>THE CAP IS THIS HIT'S PRE-MITIGATION MAGNITUDE, AND IT IS NOT THE OTHER PATH'S NUMBER</h2>
+ * <h2>(HISTORY, until 2026-12-20) THE CAP IS THIS HIT'S PRE-MITIGATION MAGNITUDE, AND IT IS NOT THE OTHER PATH'S NUMBER</h2>
  *
  * See {@code ScorchStatus.apply}'s {@code @param cap}. The two application paths pass
  * <b>differently-shaped numbers on purpose</b>, and a reader who assumes parity will be wrong:
@@ -91,8 +99,8 @@ public final class ElementAccrual {
     public enum DotKind { SCORCH, WITHER }
 
     /**
-     * What a landed hit accrues onto a damage-over-time: WHICH one, how many stacks, capped at what,
-     * for how long, and which entity types it never lands on.
+     * What a landed hit accrues onto a damage-over-time: WHICH one, what it adds to the pool and over how many ticks,
+     * and which entity types it never lands on (the burn pool, 2026-12-20; until then: how many stacks, capped at what).
      *
      * <p><b>THIS WAS {@code ScorchAccrual}, AND ITS JAVADOC SAID WHAT WOULD HAPPEN THE DAY A SECOND
      * STATUS ACCRUED.</b> It refused a {@code statusId} field because nothing dispatched on it: <i>"a
@@ -102,12 +110,21 @@ public final class ElementAccrual {
      * switches on {@link #kind} exhaustively -- so the kind is a field that IS read, and the type is no
      * longer a promise that the value is scorch.
      *
-     * @param stacks     never zero -- {@link #forHit} returns empty rather than an application worth
-     *                   nothing, because the store early-returns on a non-positive count and a caller
-     *                   cannot tell that apart from a refused application
-     * @param immune     entity type keys this status never lands on (Q-W6); empty for scorch
+     * @param dealt          the hit's damage after Defense, crit included, not clamped; never 0 -- {@link #forHit}
+     *                       returns empty rather than an application worth nothing
+     * @param effectiveShare the loaded status's share, with Mana Burn's boost for Scorch ({@link #effectiveShare})
+     * @param ticks          the window in ticks of the status's clock: {@code duration_ticks / period} (6, 5)
+     * @param durationTicks  the window in server ticks, for the look (the flame, the potion)
+     * @param immune         entity type keys this status never lands on (Q-W6); empty for scorch
      */
-    public record Accrual(DotKind kind, int stacks, double cap, int durationTicks, Set<String> immune) {}
+    public record Accrual(DotKind kind, double dealt, double effectiveShare, int ticks, int durationTicks,
+                          Set<String> immune) {
+
+        /** What goes into the pool: {@code effectiveShare x dealt}. */
+        public double added() {
+            return BurnPool.added(effectiveShare, 0, dealt);
+        }
+    }
 
     /**
      * The accrual this hit earns, or empty for the many reasons a hit earns none.
@@ -142,16 +159,12 @@ public final class ElementAccrual {
      * until healed. That is downstream of the deferred respawn lifecycle rather than a defect of this
      * predicate, which is exactly why it belongs where the predicate lives.
      *
-     * @param declaredMagnitude the cap basis: this hit WITHOUT its crit, recovered by the caller. NOT
-     *                          {@code outcome.dealt()} -- armour must delay the
-     *                            burn through the STACK COUNT and never lower its ceiling, or it
-     *                            re-enters the DoT through the back door after being ruled out of it
+     * @param accrual the hit's accrual: its rule (INERT accrues nothing, R4) and its Mana Burn percent (Scorch's share)
      */
     public static Optional<Accrual> forHit(ElementRegistry elements, StatusRegistry statuses,
-                                           String element, AccrualRule accrual,
-                                           DamageOutcome outcome,
-                                           double declaredMagnitude) {
-        StatusDefinition status = accruingStatus(elements, statuses, element, accrual);
+                                           String element, HitAccrual accrual,
+                                           DamageOutcome outcome) {
+        StatusDefinition status = accruingStatus(elements, statuses, element, accrual.rule());
         Optional<DotKind> kind = status == null ? Optional.empty() : kindOf(status);
         if (kind.isEmpty()) return Optional.empty();
 
@@ -163,7 +176,7 @@ public final class ElementAccrual {
         // register a RepeatingTask after the removal that would have cancelled it.)
         if (outcome.newCurrent() <= 0) return Optional.empty();
 
-        return accrue(kind.get(), status, outcome, declaredMagnitude);
+        return accrue(kind.get(), status, outcome, accrual.scorchStampPercent());
     }
 
     /**
@@ -233,41 +246,44 @@ public final class ElementAccrual {
     }
 
     private static Optional<Accrual> accrue(DotKind kind, StatusDefinition status,
-                                            DamageOutcome outcome, double declaredMagnitude) {
-        // THE STACK GATE IS SHARED: a hit that landed > 0 buys >= 1 stack, read only as yes/no, for
-        // wither exactly as for scorch (Scorch.stacksFor's floor; PLAN-wither.md section 2's table).
-        int stacks = Scorch.stacksFor(outcome.dealt());
-        if (stacks <= 0) return Optional.empty();
+                                            DamageOutcome outcome, double manaBurnPercent) {
+        // THE BURN POOL (R1, 2026-12-20): what goes in is share x (1 + Mana Burn / 100) x what the hit DEALT -- after
+        // Defense, crit included, not clamped to the victim's health (DamageOutcome.dealt()). A hit that dealt nothing
+        // adds nothing (the store refuses it). The share and the window are the LOADED status's (R11), never a static.
+        // Mana Burn is Scorch's alone: a wither hit's share is never boosted (as before the pool).
+        //
+        // HISTORY: here stood the stack gate (Scorch.stacksFor, read only as yes/no) and the cap, half the hit WITHOUT
+        // its crit (declaredMagnitude x CAP_FRACTION). Both deleted on Ben's words: "Remove the 5%-of-max-health rule
+        // and the half-the-hit cap." The crit question the cap's account argued ("a crit raises the burn's ceiling")
+        // is settled by Ben's rule instead: the crit is in `dealt`, so it is in the pool.
+        if (!(outcome.dealt() > 0)) return Optional.empty();
+        return Optional.of(switch (status) {
+            // For Ben: `case StatusDefinition.Scorch s ->` matches the kind and names it s in one step.
+            case StatusDefinition.Scorch s -> new Accrual(kind, outcome.dealt(), effectiveShare(s, manaBurnPercent),
+                    BurnPool.ticksFor(s.durationTicks(), Scorch.PERIOD_TICKS), s.durationTicks(), Set.of());
+            case StatusDefinition.Wither w -> new Accrual(kind, outcome.dealt(), w.share(),
+                    BurnPool.ticksFor(w.durationTicks(), Wither.PERIOD_TICKS), w.durationTicks(), w.immune());
+            default -> throw new IllegalStateException("kindOf admitted a status that cannot accrue: " + status);
+        });
+    }
 
-        // THE CAP BASIS IS POSITIVE HERE, BY INVARIANT, SO THERE IS NO FALLBACK BRANCH.
-        //
-        // stacks > 0 means Scorch.stacksFor saw a positive figure, so dealt > 0. And dealt is either
-        // `amount` (DefenseRule.BYPASSED) or Defense.applyDefense(amount, d), which returns `damage`
-        // unchanged when defense <= 0 and otherwise scales it by SCALE/(SCALE+defense) -- a factor in
-        // (0, 1). Both preserve sign, so:  stacks > 0  =>  dealt > 0  =>  declaredMagnitude > 0.
-        //
-        // A `declaredMagnitude > 0 ? ... : Scorch.UNDECLARED_CAP` ternary stood here and WAS DEAD.
-        // It was mirrored from BukkitCombatant.applyStatus, whose fallback is correct and necessary
-        // because THAT path is reachable without a damage effect at all -- a payload declaring only
-        // `type: status` has payloadDamage == 0. Accrual is TRIGGERED BY a damage effect and cannot
-        // reach that state. The copy also took the value and dropped the emphasis: the original says
-        // "fall back to a conservative constant, LOUDLY" and calls warnOnce; the mirror was silent.
-        //
-        // Its test row had to invent the state to reach it -- 25 damage landed from a hit that asked
-        // for 0 -- which is a row whose conditions came from what the signature permits rather than
-        // from what the system can produce. And a mutation inside an unreachable branch can only
-        // redden the row that keeps the branch alive, so the two justified each other while neither
-        // touched production. Both are gone; the invariant is stated once, here.
-        // HALF the hit, per the status's own capFraction (Scorch.CAP_FRACTION, Wither.CAP_FRACTION) --
-        // which lives in core with every other rate rather than as a bare 0.5 here, so the next
-        // person tuning a status finds it where they look. The fraction applies to a WEAPON-DERIVED
-        // figure only: Scorch.UNDECLARED_CAP is deliberately not halved, and never meets this path.
-        DotRates rates = switch (kind) {
-            case SCORCH -> Scorch.RATES;
-            case WITHER -> Wither.RATES;
-        };
-        Set<String> immune = status instanceof StatusDefinition.Wither w ? w.immune() : Set.of();
-        return Optional.of(new Accrual(kind, stacks, declaredMagnitude * rates.capFraction(),
-                rates.defaultDurationTicks(), immune));
+    /**
+     * Scorch's share with Mana Burn's boost: {@code share x (1 + percent / 100)} (Ben: "30% becomes 33/36/39%"). The ONE
+     * place a Mana Burn percent meets a pool; the killing hit's share (R6) is priced through it too.
+     */
+    public static double effectiveShare(StatusDefinition.Scorch scorch, double manaBurnPercent) {
+        return scorch.share() * (1 + manaBurnPercent / 100.0);
+    }
+
+    /**
+     * R6: what a FIRE hit that killed adds to its victim's pool before the blast is priced, or 0 for any hit that is not
+     * one ({@link #accruesScorch} false). The lethal gate of {@link #forHit} is deliberately NOT asked: this is the hit
+     * that killed. Nothing is applied: the burn is over, and this figure goes only into the blast's price.
+     */
+    public static double scorchAddedOnKill(ElementRegistry elements, StatusRegistry statuses, String element,
+                                           HitAccrual accrual, DamageOutcome outcome) {
+        StatusDefinition status = accruingStatus(elements, statuses, element, accrual.rule());
+        if (!(status instanceof StatusDefinition.Scorch s)) return 0.0;
+        return BurnPool.added(effectiveShare(s, accrual.scorchStampPercent()), 0, outcome.dealt());
     }
 }

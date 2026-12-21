@@ -266,7 +266,7 @@ public final class CombatantStats {
      * before anything delivered it -- accrual was planned for {@code EffectApplier}, which sits
      * UPSTREAM of the curve below and could only ever have seen the pre-mitigation figure. The
      * post-mitigation number exists exactly here, was computed and discarded, and is now returned so
-     * {@code BukkitCombatant} can feed it to {@code Scorch.stacksFor} -- whose parameter has been
+     * {@code BukkitCombatant} can feed it to the burn pool ({@code BurnPool.added}; until 2026-12-20 {@code Scorch.stacksFor}, whose parameter had been
      * named {@code dealtPostMitigation} since the day it was written. <b>Recomputing
      * {@code Defense.applyDefense} in the caller instead would be a SECOND site applying the curve,</b>
      * which would have to stay in sync with this one forever with nothing to catch a divergence.

@@ -316,4 +316,121 @@ class StatusLoaderTest {
         assertTrue(warningText().contains("surge.yml"), warningText());
         assertFalse(warningText().contains("clean.yml"), warningText());
     }
+
+    // --- THE BURN POOL'S SEVEN TUNABLES (the seat's R11, 2026-12-20): present, absent, bad, for each key ----------
+
+    /** THE SHIPPED FILES CARRY BEN'S SEVEN NUMBERS, and the loader reads each one from its own key. */
+    @Test
+    void theShippedFilesCarryBensSevenNumbers() throws IOException {
+        for (String f : new String[] {"scorch.yml", "withering.yml"}) {
+            try (var in = getClass().getResourceAsStream("/content/statuses/" + f)) {
+                assertNotNull(in, f);
+                Files.write(dir.resolve(f), in.readAllBytes());
+            }
+        }
+        StatusRegistry registry = load();
+        assertTrue(warnings.isEmpty(), warningText());
+        var scorch = assertInstanceOf(StatusDefinition.Scorch.class, registry.find("scorch").orElseThrow());
+        assertEquals(0.30, scorch.share(), 0.0);
+        assertEquals(120, scorch.durationTicks());
+        assertEquals(0.10, scorch.ignite().minHealthShare(), 0.0);
+        assertEquals(4.0, scorch.ignite().radius(), 0.0);
+        assertEquals(4, scorch.ignite().chainLimit());
+        var wither = assertInstanceOf(StatusDefinition.Wither.class, registry.find("withering").orElseThrow());
+        assertEquals(0.40, wither.share(), 0.0);
+        assertEquals(200, wither.durationTicks());
+        assertEquals(scorch.ignite(), registry.igniteRules(), "the registry hands Ignite the loaded rules");
+    }
+
+    /**
+     * EVERY KEY PRESENT, EACH AT A VALUE THAT DIFFERS FROM ITS DEFAULT AND FROM EVERY OTHER KEY'S, so a key read from the
+     * wrong place reddens. Mutation: read any one key from another's path -> its assertion reddens.
+     */
+    @Test
+    void everyKeyIsReadFromItsOwnPlace() throws IOException {
+        write("scorch.yml", "kind: scorch\nshare: 0.25\nduration_ticks: 160\nignite:\n  min_health_share: 0.15\n"
+                + "  radius: 5.5\n  chain_limit: 7\n");
+        write("withering.yml", "kind: wither\nshare: 0.45\nduration_ticks: 240\n");
+        StatusRegistry registry = load();
+        assertTrue(warnings.isEmpty(), warningText());
+        var scorch = assertInstanceOf(StatusDefinition.Scorch.class, registry.find("scorch").orElseThrow());
+        assertEquals(0.25, scorch.share(), 0.0);
+        assertEquals(160, scorch.durationTicks());
+        assertEquals(0.15, scorch.ignite().minHealthShare(), 0.0);
+        assertEquals(5.5, scorch.ignite().radius(), 0.0);
+        assertEquals(7, scorch.ignite().chainLimit());
+        var wither = assertInstanceOf(StatusDefinition.Wither.class, registry.find("withering").orElseThrow());
+        assertEquals(0.45, wither.share(), 0.0);
+        assertEquals(240, wither.durationTicks());
+    }
+
+    /** EVERY KEY ABSENT: each takes its default from core, and nothing warns. */
+    @Test
+    void everyAbsentKeyTakesItsDefault() throws IOException {
+        write("scorch.yml", "kind: scorch\n");
+        write("withering.yml", "kind: wither\n");
+        StatusRegistry registry = load();
+        assertTrue(warnings.isEmpty(), warningText());
+        var scorch = assertInstanceOf(StatusDefinition.Scorch.class, registry.find("scorch").orElseThrow());
+        assertEquals(io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_SHARE, scorch.share(), 0.0);
+        assertEquals(io.github.butterflysmp.rpg.core.combat.Scorch.DEFAULT_DURATION_TICKS, scorch.durationTicks());
+        assertEquals(io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS, scorch.ignite());
+        var wither = assertInstanceOf(StatusDefinition.Wither.class, registry.find("withering").orElseThrow());
+        assertEquals(io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_SHARE, wither.share(), 0.0);
+        assertEquals(io.github.butterflysmp.rpg.core.combat.Wither.DEFAULT_DURATION_TICKS, wither.durationTicks());
+    }
+
+    /** No status files at all: the registry still hands Ignite its defaults. */
+    @Test
+    void noScorchLoadedMeansTheDefaultIgniteRules() {
+        assertEquals(io.github.butterflysmp.rpg.core.combat.Ignite.Rules.DEFAULTS, load().igniteRules());
+    }
+
+    private void assertRefused(String file, String yaml, String key) throws IOException {
+        warnings.clear();
+        try (var stream = Files.list(dir)) {
+            for (Path p : stream.toList()) Files.delete(p);
+        }
+        write(file, yaml);
+        StatusRegistry registry = load();
+        String id = file.substring(0, file.length() - 4);
+        assertTrue(registry.find(id).isEmpty(), yaml + " must not load");
+        assertEquals(1, warnings.stream().filter(w -> w.getMessage().startsWith("Skipping malformed status")).count(),
+                yaml + ": " + warningText());   // (the loader also writes one summary line)
+        assertTrue(warningText().contains("Skipping malformed status '" + file + "'"), warningText());
+        assertTrue(warningText().contains("'" + key + "'"), "the warning names " + key + ": " + warningText());
+    }
+
+    /**
+     * EVERY KEY PRESENT AND BAD IS REFUSED BY NAME (R11): share 0, below 0, a word, or NaN; a duration of 0, below 0,
+     * not a whole number, or not a multiple of the period; a radius of 0 or below; a chain limit below 0 or not whole.
+     * Only this test feeds the loader's refusal arms a bad value.
+     */
+    @Test
+    void everyBadValueIsRefusedNamingTheFileAndTheKey() throws IOException {
+        assertRefused("scorch.yml", "kind: scorch\nshare: 0\n", "share");
+        assertRefused("scorch.yml", "kind: scorch\nshare: -0.3\n", "share");
+        assertRefused("scorch.yml", "kind: scorch\nshare: lots\n", "share");
+        assertRefused("scorch.yml", "kind: scorch\nshare: .nan\n", "share");
+        assertRefused("scorch.yml", "kind: scorch\nduration_ticks: 0\n", "duration_ticks");
+        assertRefused("scorch.yml", "kind: scorch\nduration_ticks: -20\n", "duration_ticks");
+        assertRefused("scorch.yml", "kind: scorch\nduration_ticks: 110\n", "duration_ticks");
+        assertRefused("scorch.yml", "kind: scorch\nduration_ticks: 120.0\n", "duration_ticks");
+        assertRefused("scorch.yml", "kind: scorch\nignite:\n  min_health_share: 0\n", "ignite.min_health_share");
+        assertRefused("scorch.yml", "kind: scorch\nignite:\n  radius: 0\n", "ignite.radius");
+        assertRefused("scorch.yml", "kind: scorch\nignite:\n  radius: -4\n", "ignite.radius");
+        assertRefused("scorch.yml", "kind: scorch\nignite:\n  chain_limit: -1\n", "ignite.chain_limit");
+        assertRefused("scorch.yml", "kind: scorch\nignite:\n  chain_limit: 2.5\n", "ignite.chain_limit");
+        assertRefused("withering.yml", "kind: wither\nshare: 0\n", "share");
+        assertRefused("withering.yml", "kind: wither\nduration_ticks: 100\n", "duration_ticks");   // 100 is not a multiple of Wither's 40
+    }
+
+    /** A chain limit of 0 is LEGAL (the first blast spreads no fire); the boundary, beside the refusal of -1. */
+    @Test
+    void aChainLimitOfZeroLoads() throws IOException {
+        write("scorch.yml", "kind: scorch\nignite:\n  chain_limit: 0\n");
+        var scorch = assertInstanceOf(StatusDefinition.Scorch.class, load().find("scorch").orElseThrow());
+        assertTrue(warnings.isEmpty(), warningText());
+        assertEquals(0, scorch.ignite().chainLimit());
+    }
 }

@@ -1,6 +1,6 @@
 package io.github.butterflysmp.rpg.paper.adapter;
 
-import io.github.butterflysmp.rpg.core.combat.DotRates;
+import io.github.butterflysmp.rpg.core.combat.BurnPool;
 import io.github.butterflysmp.rpg.paper.scheduler.RepeatingTask;
 import io.github.butterflysmp.rpg.paper.scheduler.RepeatingTaskTarget;
 
@@ -10,7 +10,21 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 
 /**
- * A damage-over-time status that owns its own clock, caps its own damage, and credits its applier:
+ * A damage-over-time status that owns its own clock, holds a BURN POOL per victim, and credits its applier:
+ * the store SCORCH and WITHER share.
+ *
+ * <h2>WHAT IS TRUE NOW: THE BURN POOL (Ben, 2026-12-20; the seat's R1 to R4)</h2>
+ *
+ * <p>Each victim has at most one pool in this store ({@link BurnPool}: the damage owed and the ticks left). An
+ * application ADDS to it and sets the ticks left back to the window, and leaves the running clock alone (R3); each tick
+ * of the clock pays {@code pool / ticks left}, the last tick paying all that is left (R2); the ticks are dealt with
+ * Defense bypassed, inert, in the status's element, credited to the most recent applier, exactly as the old ticks were.
+ * <b>DELETED with the pool:</b> the per-tick {@code min(rate x max, cap)}, the cap and its larger-cap-stands rule, the
+ * stack gate, and Mana Burn's tick factor (Mana Burn now boosts what goes INTO the pool, at the accrual site). Every
+ * section below that names a cap, a stack or a percent of max health is the HISTORY of the rule this replaced; the
+ * clock, the refresh-does-not-restart rule, the map and the forget are unchanged and still true.
+ *
+ * HISTORY: A damage-over-time status that owns its own clock, caps its own damage, and credits its applier:
  * the store SCORCH and WITHER share.
  *
  * <h2>ONE STORE, CREATED TWICE -- AND THE SECOND INSTANCE IS THE NO-EXPLOSION GUARANTEE</h2>
@@ -18,7 +32,7 @@ import java.util.function.BooleanSupplier;
  * <p>WITHER-STATUS (the seat's WS1 ruling, 2026-09-30): <i>"one parameterised paper store, created
  * twice (scorch(), wither())"</i>. This was {@code ScorchStatus}, and everything below was written for
  * scorch; it is kept as the account because the clock, the refresh, the credit and the cap are exactly
- * what the two share. The parameters are a {@link DotRates} (the period, the per-tick rate, the cap
+ * what the two share. The parameters were a {@code DotRates} (deleted 2026-12-20: now the period alone) (the period, the per-tick rate, the cap
  * fraction, the window) and the task's name. {@code AdapterContext} holds the two instances.
  *
  * <p><b>Two instances is what keeps a withered mob from exploding (WS2).</b> Ignite asks
@@ -91,7 +105,7 @@ import java.util.function.BooleanSupplier;
  *
  * {@code ScorchStatusTest} asserts them separately, because a count alone cannot pin a lifetime. What
  * changed is only where the first burn lands: t=20 rather than t=0. The general rule is unchanged and
- * is the one {@link io.github.butterflysmp.rpg.core.combat.Scorch#damageTicksFor} already stated -- a
+ * is the one {@code Scorch.damageTicksFor} (deleted 2026-12-20; now {@link BurnPool#ticksFor}) already stated -- a
  * scorch burns {@code ceil(duration / period)} times and lives that many whole periods.
  *
  * <p><b>There is therefore NO degenerate sub-period case to guard, which is worth stating because it
@@ -115,7 +129,7 @@ import java.util.function.BooleanSupplier;
  * <h2>The map</h2>
  *
  * {@link ConcurrentHashMap} for {@code SoakedStatus}'s stated reason -- different entities apply from
- * different region threads -- and one of scorch's own: {@link #isScorched} is read by
+ * different region threads -- and one of scorch's own: {@code isScorched} is read by
  * {@code RpgListeners.onEnvironmentalDamage} to suppress the fire tick, as well as written by the
  * entity scheduler. A single victim's entry is still only touched on that victim's own thread, since
  * under Folia the region owning the entity runs both its damage events and its entity scheduler, so
@@ -123,20 +137,17 @@ import java.util.function.BooleanSupplier;
  */
 public class DotStatus {
 
-    /** A live DoT: its handle, ticks left, and the newest applier's cap and identity. */
+    /** A live burn: its handle, its pool, and the newest applier's identity and element. */
     private static final class Active {
         RepeatingTask task;
-        int remaining;
-        double cap;
+        BurnPool pool;
         UUID applierId;
-        /** The element whose damage most recently applied or refreshed this burn, or null for a dev
-         *  application. SAME rule as cap and applierId -- newest wins -- so the burn is marked with
-         *  whatever last fed it rather than with whatever first lit it. */
+        /** The element whose damage most recently fed this burn, or null for a dev application. SAME rule as
+         *  applierId -- newest wins -- so the burn is marked with whatever last fed it. */
         String element;
 
-        Active(int remaining, double cap, UUID applierId, String element) {
-            this.remaining = remaining;
-            this.cap = cap;
+        Active(BurnPool pool, UUID applierId, String element) {
+            this.pool = pool;
             this.applierId = applierId;
             this.element = element;
         }
@@ -144,16 +155,16 @@ public class DotStatus {
 
     private final Map<UUID, Active> active = new ConcurrentHashMap<>();
 
-    /** This instance's clock, rate, cap fraction and window: {@code Scorch.RATES} or {@code Wither.RATES}. */
-    private final DotRates rates;
+    /** This instance's clock: {@code Scorch.PERIOD_TICKS} (20) or {@code Wither.PERIOD_TICKS} (40). Fixed in code (R2). */
+    private final int periodTicks;
 
     /** The task's name in a failure's log line ({@code RepeatingTask.start}): {@code scorch}, {@code wither}. */
     private final String taskName;
 
-    /** The content status id this instance runs, for {@code DOTTICK}: {@code scorch}, {@code withering}. */
+    /** The content status id this instance runs, for {@code DOTTICK} and {@code BURN add}: {@code scorch}, {@code withering}. */
     private final String statusId;
 
-    /** Where every tick is reported ({@code DOTTICK}, the seat's S3 ruling). */
+    /** Where every tick and every addition is reported ({@code DOTTICK}, the seat's S3; {@code BURN add}, R13). */
     private final DotTrace trace;
 
     /**
@@ -161,129 +172,75 @@ public class DotStatus {
      *                 statuses by kind ({@code AdapterContext.statusIdOf}), so the trace names the id a
      *                 gate row quotes ({@code withering}), not the kind ({@code wither})
      */
-    public DotStatus(DotRates rates, String taskName, String statusId, DotTrace trace) {
-        this.rates = rates;
+    public DotStatus(int periodTicks, String taskName, String statusId, DotTrace trace) {
+        if (periodTicks <= 0) throw new IllegalArgumentException("a DoT's period must be positive, was " + periodTicks);
+        this.periodTicks = periodTicks;
         this.taskName = taskName;
         this.statusId = statusId;
         this.trace = trace;
     }
 
     /** No trace, and the task name as the status id: a store a test builds when the trace is not its subject. */
-    public DotStatus(DotRates rates, String taskName) {
-        this(rates, taskName, taskName, DotTrace.NONE);
+    public DotStatus(int periodTicks, String taskName) {
+        this(periodTicks, taskName, taskName, DotTrace.NONE);
+    }
+
+    /** This store's clock, in server ticks. */
+    public int periodTicks() {
+        return periodTicks;
     }
 
     /**
-     * Apply scorch to {@code id}, or refresh the whole timer if already scorched.
+     * ADD TO {@code id}'s POOL, starting the burn if it has none (R1, R3).
      *
-     * <p>NOTHING BURNS HERE. Both arms are silent and the repeating task is the only source of
-     * damage -- see the class javadoc for why deleting the old inline first burn removed a special
-     * case rather than adding one, and why the tick body had to flip to burn-then-decrement in the
-     * same change.
+     * <p>NOTHING BURNS HERE. Both arms are silent and the repeating task is the only source of damage -- see the class
+     * javadoc for why. A refresh adds to the pool and sets the ticks left back to {@code ticks}, and DOES NOT restart the
+     * task: the next tick comes at the existing cadence (today's rule, kept).
      *
-     * @param stacks         what this application is worth, from {@code Scorch.stacksFor}. Read ONLY
-     *                       as a gate: {@code <= 0} means the hit bought none and applies nothing.
-     *                       Nothing accumulates it -- the count has no consumer, see {@code Scorch}
-     * @param cap            the AUTHORED damage of whatever applied them -- never what it landed
+     * @param dealt          the damage the share is taken of: the hit's after Defense, crit included, not clamped
+     * @param effectiveShare the share, Mana Burn included (Scorch only): what goes in is {@code effectiveShare x dealt}
+     * @param ticks          the window, in ticks of this store's clock ({@code duration / period}): ticks left is SET to it
      * @param applierId      who gets the kill credit; overwrites any previous applier
-     * @param durationTicks  the whole window, refreshed on every application
-     * @return false when the hit bought no stacks and nothing was applied or refreshed; true otherwise
-     *         ({@link ScorchStatus} keeps its scorch-only {@code depth} only for an application that
-     *         landed)
+     * @return false when the addition is worth nothing ({@code dealt <= 0}, or no ticks): nothing is added, nothing is
+     *         refreshed, no credit moves. True otherwise ({@link ScorchStatus} keeps its depth and stamp only then)
      */
     public boolean apply(UUID id, RepeatingTaskTarget target, ScorchSink sink,
-                         int stacks, double cap, UUID applierId, int durationTicks,
-                         String element) {
-        // A hit too small to buy a stack scorches nothing -- AND DOES NOT REFRESH AN EXISTING BURN
-        // either, since this returns before the refresh arm below. Correct by the letter of the
-        // spec: stacks are what scorch is made of, and a hit that buys none has not applied it. But
-        // it is the reading a player will report as a bug ("my weak hit didn't extend the burn"), so
-        // it is written down here rather than left to be rediscovered from the symptom.
-        if (stacks <= 0) return false;
+                         double dealt, double effectiveShare, int ticks, UUID applierId, String element) {
+        double added = BurnPool.added(effectiveShare, 0, dealt);
+        // A hit that adds nothing applies nothing -- AND DOES NOT REFRESH AN EXISTING BURN, as the old stack gate did not.
+        if (!(added > 0) || ticks <= 0) return false;
 
         Active a = active.get(id);
         if (a != null && a.task.isRunning()) {
-            // (Ignite's DEEPEST-WINS `depth` sat here and moved to ScorchStatus.apply with the S2
-            // ruling. The note below still names it as this field's sibling, which it is.)
-            a.remaining = durationTicks;   // refresh the whole timer, and DO NOT restart the task
-            // THIS ASSIGNMENT CAN SHORTEN A LIVE BURN, AND NOTHING IN THE MECHANISM STOPS IT.
-            // It is safe TODAY only because every content-driven application passes the same
-            // Scorch.DEFAULT_DURATION_TICKS -- the nine authored durations were stripped in the
-            // content pass. THAT IS A CONTENT-SHAPED INVARIANT, NOT A MECHANISM ONE. Contrast
-            // WeaponFire.landVanillaMelee, whose one-slot sink genuinely enforces its first-wins rule
-            // in code; this one is enforced by there being nothing else to pass.
-            //
-            // WHAT BREAKS IT: any SECOND source of durations. An element declaring one (the refused
-            // shape (b) in PLAN-element-content-pass.md), or an ability regaining an authored
-            // duration_ticks. On that day a short application silently truncates a long burn, and
-            // this line becomes Math.max(a.remaining, durationTicks) -- "extend a burn, never shorten
-            // it", the rule BukkitCombatant.java:235, :374 and :388 already apply three times.
-            //
-            // AND THE FOURTH IS SCORCH'S `depth` (ScorchStatus.apply; it sat directly above this line
-            // until the S2 ruling moved it). `depth` is deepest-wins for the same reason under a
-            // different name -- a safety counter must not be lowered by a later write -- so the fix
-            // this comment predicts is already applied to a sibling field of the same burn. THAT IS
-            // THE ARGUMENT FOR MAKING IT, not against: `remaining` and `depth` are the only two
-            // fields where a later application could destroy information, and only one is guarded.
-            //
-            // (Updated 2026-09-10. The line numbers above were :272-273 and :288 and had gone stale --
-            // both now point at Ignite's attribution comment and an aggro note. A citation that
-            // drifts is worse than none: it sends the next reader to confidently wrong lines.)
-            //
-            // Reachable today only through the dev apply command, which takes an operator-chosen
-            // duration. Deferred on THAT reason -- not on "no second duration exists", which was the
-            // false one it was first deferred on.
-            // THE LARGER CAP STANDS (the seat's ruling, 2026-11-22, GATE-living-lantern.md THE BURN, READ): a weaker
-            // burn never lowers a stronger one. This line read `a.cap = cap; // most recent applier owns the cap...`,
-            // and an Ignite blast (cap 6 x 0.5 = 3) landing on a Living Lantern burn (cap 7) cut every remaining tick
-            // from 5 to 3 (LL9, cca65717). It applies to withering too, ON PURPOSE: one store, one rule. The CREDIT
-            // below stays most-recent-wins: who owns the burn for the kill is a different question from how hard it
-            // burns, and the comment block above already names `remaining` and `depth` as the fields a later write
-            // must not destroy -- the cap joins them.
-            a.cap = Math.max(a.cap, cap);
+            // R3: ADD, AND SET THE TICKS LEFT BACK TO THE WINDOW. The pool's damage owed only ever GROWS here, so the
+            // old worry about a later application lowering a burn (the cap, 2026-11-22) has no subject any more.
+            a.pool = a.pool.add(added, ticks);
             a.applierId = applierId;       // the most recent applier owns the credit...
             a.element = element;          // ...and the mark. One rule, not three.
-            // AND IT DOES NOT BURN -- which is now the same rule the first-application arm follows
-            // rather than an exception to it. A burn here would be damage outside the clock this
-            // class exists to own, and it would scale with HIT RATE rather than with time: a weapon
-            // hitting every 10 ticks would deal two unscheduled burns per period on top of the
-            // scheduled one, three times the stated rate. "5% of max per second" has to keep
-            // meaning that. A refresh refreshes.
-            // Guarded by ScorchStatusTest.aRefreshDoesNotDealAnUNSCHEDULEDBurn.
+            trace.add(new BurnAdd(sink.victimType(), statusId, dealt, effectiveShare, added, a.pool.pool(),
+                    a.pool.ticksLeft(), applierId));
+            // AND IT DOES NOT BURN, AND IT DOES NOT RESTART THE TASK. Restarting on refresh would re-phase the clock,
+            // so a weapon hitting faster than the period would reset it forever and the burn would NEVER TICK AT ALL.
+            // Guarded by ScorchStatusTest.reApplyingFasterThanThePeriodStillTicks.
             return true;
         }
 
-        Active na = new Active(durationTicks, cap, applierId, element);
+        Active na = new Active(BurnPool.EMPTY.add(added, ticks), applierId, element);
+        trace.add(new BurnAdd(sink.victimType(), statusId, dealt, effectiveShare, added, na.pool.pool(),
+                na.pool.ticksLeft(), applierId));
 
         BooleanSupplier tick = () -> {
-            // BURN, THEN DECREMENT -- and this ordering is COUPLED to the inline burn being gone.
-            // Decrement-first existed only because the inline burn had already consumed tick one;
-            // keeping it after deleting that burn silently drops the LAST period (a 120-tick scorch
-            // would burn five times and fall silent for its sixth second). The two move together.
-            //
             // WATER PUTS OUT SCORCH (Y2): asked BEFORE the damage, so a doused tick deals none, and false stops the
             // task through RepeatingTask's normal path (onStop removes the entry and runs onEnded). Scorch's alone:
             // the default answers false, so wither never asks.
             if (dousedBeforeBurn(id, sink)) return false;
             burnOnce(id, na, sink);
-            na.remaining -= rates.periodTicks();
-            return na.remaining > 0;
+            return !na.pool.spent();
         };
-        // THE MAP ENTRY IS THE ONLY THING THIS LOOP OWNS, so onStop is unchanged by the 2026-09-24
-        // release rule -- there is no attribute to restore. Said rather than left, because the rule's
-        // other two subjects (Immobilize, Soaked) both grew a release here and a reader checking the
-        // third would otherwise wonder whether it was missed.
-        //
-        // WHAT A CRASHED LOOP USED TO LEAK HERE IS STILL REAL AND IS NOW FIXED BY THE ISOLATION
-        // ALONE: apply() takes its refresh branch on `a.task.isRunning()`, and before the fix a
-        // thrown body left running == true forever -- so the victim could never be scorched again,
-        // and trackedVictims() counted them for the rest of the session. Now the loop stops, onStop
-        // clears the entry, and the next apply() starts a fresh one.
-        //
-        // onEnded is the subclass's hook (ScorchStatus drops its depth there), called only when THIS
-        // entry is the one removed: a stale task stopping after forget-and-reapply must not end the
-        // new burn's state.
-        na.task = RepeatingTask.start(target, rates.periodTicks(), taskName,
+        // THE MAP ENTRY IS THE ONLY THING THIS LOOP OWNS. A crashed loop stops (RepeatingTask's isolation), onStop clears
+        // the entry, and the next apply() starts a fresh one. onEnded is the subclass's hook, called only when THIS
+        // entry is the one removed: a stale task stopping after forget-and-reapply must not end the new burn's state.
+        na.task = RepeatingTask.start(target, periodTicks, taskName,
                 tick, () -> { if (active.remove(id, na)) onEnded(id); });
         active.put(id, na);
         return true;
@@ -291,7 +248,7 @@ public class DotStatus {
 
     /**
      * Called when {@code id}'s DoT ends -- its window ran out, its loop stopped, or {@link #forget}
-     * dropped it. A no-op here; {@link ScorchStatus} clears its scorch-only {@code depth}. May be called
+     * dropped it. A no-op here; {@link ScorchStatus} clears its scorch-only {@code depth} and stamp. May be called
      * twice for one ending (a forget that cancels a running task), so it must be idempotent.
      */
     protected void onEnded(UUID id) {}
@@ -305,30 +262,18 @@ public class DotStatus {
     }
 
     /**
-     * One tick of burn: {@code min(5% of the victim's max, the cap)}, credited to the applier.
+     * One tick: pay {@code pool / ticks left} (the whole pool on the last tick), credited to the applier (R2).
      *
-     * <b>The rate is FLAT, and since 2026-09-09 there is no stack count here to read.</b> See
-     * {@code Scorch}'s javadoc for both operator statements and which supersedes which, and for why
-     * the accumulator was deleted rather than left unread. Multiplying by a stack count is the
-     * one-line change that turns crowd control into a two-second execution; that mutation is now
-     * <i>unexpressible</i> rather than merely tested against, which is the stronger guarantee -- the
-     * count would have to be re-added first, and its re-add trigger requires naming a consumer.
+     * <p><b>THE POOL IS DEBITED BEFORE THE DAMAGE IS DEALT</b>, so a tick that kills leaves the pool the death handler
+     * reads as what is still UNSPENT after it (Ignite's blast, R7) -- not this tick's share counted twice.
      */
-    /**
-     * What a SETTLED tick ({@code min(rate x max, cap)}) is multiplied by for {@code id}: 1 here. {@link ScorchStatus}
-     * answers Mana Burn's {@code 1 + stamp / 100} (F2, the seat's ruling of 2026-11-24: the TICK, after it is settled;
-     * the cap itself is not changed). Withering has no stamp.
-     */
-    protected double tickFactor(UUID id) {
-        return 1.0;
-    }
-
     private void burnOnce(UUID id, Active a, ScorchSink sink) {
-        double amount = rates.damagePerTick(sink.victimMaxHealth(), a.cap) * tickFactor(id);
+        double amount = a.pool.nextTick();
+        a.pool = a.pool.afterTick();
         // DOTTICK BEFORE THE DAMAGE, so the tick that kills still has its line, ahead of the death it
         // causes (WS3-P reads "the killing tick names withering"). One line per tick, for every
         // instance of this store -- scorch and wither alike, which is the S3 ruling.
-        trace.tick(new DotTick(id, sink.victimType(), statusId, a.applierId, amount, a.cap));
+        trace.tick(new DotTick(id, sink.victimType(), statusId, a.applierId, amount, a.pool.pool(), a.pool.ticksLeft()));
         sink.deal(amount, a.applierId, a.element);
     }
 
@@ -355,7 +300,22 @@ public class DotStatus {
     }
 
     /**
-     * Drop {@code id}'s scorch outright.
+     * THE UNSPENT POOL on {@code id}: what its burn still owes, 0 when it has none. Ignite's blast reads it on the death
+     * frame, BEFORE the forget (R7). Read on the victim's own thread.
+     */
+    public double pool(UUID id) {
+        Active a = active.get(id);
+        return a != null && a.task.isRunning() ? a.pool.pool() : 0.0;
+    }
+
+    /** The ticks {@code id}'s burn has left, 0 when it has none. */
+    public int ticksLeft(UUID id) {
+        Active a = active.get(id);
+        return a != null && a.task.isRunning() ? a.pool.ticksLeft() : 0;
+    }
+
+    /**
+     * Drop {@code id}'s burn outright, pool and all.
      *
      * <p>Called on the same three occasions {@code DamageWindow.forget} is -- mob removal, player quit
      * and <b>player respawn</b> -- and the third is a correctness fix rather than a leak fix, for the
@@ -373,7 +333,7 @@ public class DotStatus {
         return wasActive;
     }
 
-    /** Number of victims holding scorch state. The bounds check for tests. */
+    /** Number of victims holding burn state. The bounds check for tests. */
     public int trackedVictims() {
         return active.size();
     }
