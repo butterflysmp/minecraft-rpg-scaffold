@@ -1,4 +1,5 @@
-# Shatter Step -- the Fire Mage's dash (Update 6, 2026-12-20). It was Ember Step until that day; Ben: Ember Step becomes
+# Shatter Step -- a Mage's dash, on every Mage element since Update 7 (2026-12-21); it began as the Fire Mage's (Update 6,
+# 2026-12-20). It was Ember Step until that day; Ben: Ember Step becomes
 # Shatter Step and does kinetic damage, 40, scaling with gear score. The id moved with the name, and a saved loadout that
 # named ember_step is carried to shatter_step by BuildMigrations' v2 -> v3 step. The dash itself (distance, speed, lift),
 # its cooldown and its cost are Ember Step's, unchanged.
@@ -14,7 +15,7 @@
 
 id: shatter_step
 display_name: "<white>Shatter Step</white>"   # SEAT PLACEHOLDER 2026-12-20: white, the Kinetic element's colour
-element: fire                # its cell's element: a Fire Mage ability. Its HIT is kinetic, below.
+element: fire                # the Fire Mage's cell, where it began; every Mage element has it since Update 7 (2026-12-21). Its HIT is kinetic, below.
 cooldown_ticks: 160          # Ember Step's, unchanged
 
 cost:

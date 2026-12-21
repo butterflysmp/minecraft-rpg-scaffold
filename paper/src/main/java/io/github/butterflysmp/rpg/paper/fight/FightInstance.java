@@ -581,13 +581,21 @@ public final class FightInstance {
      * {@code play <min>}. Update 7 (2026-12-21, Ben: the Mage "spawned inside of where the dragon perches"; "At least 16
      * blocks"): he lands at least the content's {@code mage_min_landing_distance_blocks} from C, or the given minimum if
      * that is larger, DRAWN over the ring out to the maximum so every try is spent on finding ground. A minimum past the
-     * maximum (only a dev {@code play} past 36 can ask it) draws nothing and is refused as before: every try used up.
+     * maximum, or a NaN (only a dev {@code play} can ask either), leaves no band to land in: no try is made, and the
+     * console line says so (update 7's tidy, T12). The reply to the dev's command is unchanged.
      */
     private String landRandom(double minDistanceBlocks) {
         if (!running()) return "No fight fixture is running.";
         double min = Math.max(minDistanceBlocks, fight.settings().minLandingDistanceBlocks());
         double max = fight.settings().maxLandingDistanceBlocks();
-        for (int i = 0; i < RANDOM_TRIES && min <= max; i++) {
+        // Written "!(min <= max)" rather than "min > max" so a NaN (every comparison with it is false) lands here too.
+        if (!(min <= max)) {
+            adapters.log().info(String.format(Locale.ROOT, "FIGHT land t=%d"
+                    + " random result=REFUSED_NO_GROUND no band to land in: min=%.3f max=%.3f, no try made",
+                    fixture.fightTick(), min, max));
+            return "Mage lands at a random spot: REFUSED_NO_GROUND after " + RANDOM_TRIES + " tries.";
+        }
+        for (int i = 0; i < RANDOM_TRIES; i++) {
             double[] p = RandomLanding.pick(min, max, random);
             if (site.mageFloorAt(centre.getX() + p[0], centre.getZ() + p[1]).isPresent()) return land(p[0], p[1]);
         }

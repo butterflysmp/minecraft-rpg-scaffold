@@ -73,6 +73,75 @@ class FriendWiringTest {
         assertTrue(has(plugin, "friends.load(SHUTDOWN_TIMEOUT_SECONDS);"), "loaded once at enable");
     }
 
+    /** The first line, from {@code from} (inclusive) to {@code to} (exclusive), that trims to {@code exact}; -1 if none. */
+    private static int lineOf(List<String> lines, String exact, int from, int to) {
+        for (int i = Math.max(0, from); i < Math.min(to, lines.size()); i++) {
+            String l = lines.get(i).trim();
+            if (l.equals(exact) || l.startsWith(exact + "   //")) return i;
+        }
+        return -1;
+    }
+
+    /** The first line from {@code from} whose trimmed text starts with {@code prefix}; -1 if none. */
+    private static int startsAt(List<String> lines, String prefix, int from) {
+        for (int i = Math.max(0, from); i < lines.size(); i++) if (lines.get(i).trim().startsWith(prefix)) return i;
+        return -1;
+    }
+
+    /**
+     * Update 7's tidy (T7): the join line sits INSIDE the one join handler, {@code onJoin}: bounded from its signature to
+     * the next {@code @EventHandler} (the next member), never by a line count. A control: the bound is not vacuous, since
+     * the file's other join handler ({@code onMiningJoin}) lies outside it.
+     */
+    @Test
+    void theJoinLineIsInsideTheJoinHandler() throws IOException {
+        List<String> l = lines(ROOT.resolve(Path.of("listener", "RpgListeners.java")));
+        int from = startsAt(l, "public void onJoin(PlayerJoinEvent event) {", 0);
+        int to = startsAt(l, "@EventHandler", from + 1);
+        assertTrue(from >= 0 && to > from, "onJoin, then the next handler");
+        assertTrue(lineOf(l, "if (friends != null) friends.joined(event.getPlayer());", from, to) > from,
+                "the friends line is in onJoin's body");
+        assertEquals(-1, lineOf(l, "public void onMiningJoin(PlayerJoinEvent event) {", from, to),
+                "control: the bound stops before the next handler");
+        assertTrue(startsAt(l, "public void onMiningJoin(PlayerJoinEvent event) {", 0) >= 0, "control: it exists");
+    }
+
+    /**
+     * Update 7's tidy (T7): the book is loaded inside {@code onEnable}, BEFORE the listeners are registered (so no join
+     * reaches an unloaded book) and before the command registration (so no /friend runs on one). Bounded by
+     * {@code onEnable}'s signature and {@code onDisable}'s.
+     */
+    @Test
+    void theBookIsLoadedBeforeTheListenersAndTheCommandsAreRegistered() throws IOException {
+        List<String> p = lines(ROOT.resolve("RpgPlugin.java"));
+        int enable = startsAt(p, "public void onEnable() {", 0);
+        int disable = startsAt(p, "public void onDisable() {", enable + 1);
+        assertTrue(enable >= 0 && disable > enable, "onEnable, then onDisable");
+        int load = lineOf(p, "friends.load(SHUTDOWN_TIMEOUT_SECONDS);", enable, disable);
+        int events = lineOf(p, "getServer().getPluginManager().registerEvents(listeners, this);", enable, disable);
+        int commands = startsAt(p, "getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {",
+                enable);
+        assertTrue(load > enable && events > load && commands > load && commands < disable,
+                "load " + load + ", registerEvents " + events + ", commands " + commands);
+    }
+
+    /**
+     * Update 7's tidy (T5): at disable the friend book's last write is made sure of BEFORE the storage queue is shut down
+     * (a write issued after the shutdown would be refused). Inside {@code onDisable}, bounded from its signature to the
+     * end of the file's members (the shutdown line is unique to it).
+     */
+    @Test
+    void theFriendBookIsMadeSureOfBeforeTheStorageQueueDrains() throws IOException {
+        List<String> p = lines(ROOT.resolve("RpgPlugin.java"));
+        int disable = startsAt(p, "public void onDisable() {", 0);
+        int flush = lineOf(p, "if (friends != null) friends.saveAtDisable(SHUTDOWN_TIMEOUT_SECONDS);", disable,
+                p.size());
+        int drain = lineOf(p, "storageIo.shutdown();", disable, p.size());
+        assertTrue(disable >= 0 && flush > disable && drain > flush, "disable " + disable + ", flush " + flush
+                + ", drain " + drain);
+        assertEquals(1, p.stream().filter(x -> x.contains("friends.saveAtDisable(")).count(), "once");
+    }
+
     /**
      * K4: never a call that can block on a web lookup. {@code Bukkit.getOfflinePlayer(String)} can (its javadoc in the
      * pinned paper-api 26.3.build.273 sources: "may involve a blocking web request"); every lookup by name in the friend

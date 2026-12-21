@@ -56,6 +56,20 @@ class WaveHuntTest {
                 EVERYONE));
     }
 
+    /**
+     * Update 7's tidy (T2): a distance that is not a finite number is skipped, never compared. A participant 1e200
+     * blocks away squares to infinity; first in the list, it met {@code sq == bestSq} while nobody was chosen yet, and
+     * {@code compareTo(null)} threw, which would end the fight's waves. No real position reaches it: this test makes one.
+     * A NaN coordinate is skipped the same way.
+     */
+    @Test
+    void aParticipantAtANonFiniteDistanceIsSkippedNotCompared() {
+        List<RingFixture.Participant> ps = List.of(at(1, 1e200, 64.0, 0.0), at(2, Double.NaN, 64.0, 0.0),
+                at(3, 30.0, 64.0, 0.0));
+        assertEquals(Optional.of(id(3)), WaveHunt.choose(0.0, 64.0, 0.0, ps, EVERYONE));
+        assertEquals(Optional.empty(), WaveHunt.choose(0.0, 64.0, 0.0, List.of(at(1, 1e200, 64.0, 0.0)), EVERYONE));
+    }
+
     @Test
     void aDownOrAbsentParticipantIsNeverChosen() {
         // p1 is the nearest but not living (down, dead, a spectator, or out of the world): p2 is chosen.
