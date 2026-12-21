@@ -66,7 +66,7 @@ class TrueTooltipsCoreTest {
 
     @Test
     void focusedBeamActsOnlyOnARayOfItsOwnWeapon() {
-        var beam = active("focused_beam", 2, new EnchantBehaviour.FocusedBeam("cursed_emerald", 48, List.of(108.0, 162.0, 216.0), "kinetic"));
+        var beam = active("focused_beam", 2, new EnchantBehaviour.FocusedBeam("cursed_emerald", 96, List.of(108.0, 162.0, 216.0), "kinetic"));
         assertTrue(BehaviourCasts.focusedBeam("cursed_emerald/right_click", new CastSpec.Ray(32), List.of(beam)).isPresent());
         assertTrue(BehaviourCasts.focusedBeam("knell_beam/right_click", new CastSpec.Ray(32), List.of(beam)).isEmpty());
         assertTrue(BehaviourCasts.focusedBeam("cursed_emerald/right_click",
@@ -156,7 +156,7 @@ class TrueTooltipsCoreTest {
     @Test
     void focusedBeamRewritesTheVolleyToOneBeamWithItsProse() {
         AbilityDefinition a = emerald(List.of("three"));
-        var beam = active("focused_beam", 2, new EnchantBehaviour.FocusedBeam("cursed_emerald", 48, List.of(108.0, 162.0, 216.0), "kinetic"));
+        var beam = active("focused_beam", 2, new EnchantBehaviour.FocusedBeam("cursed_emerald", 96, List.of(108.0, 162.0, 216.0), "kinetic"));
         var terms = new ItemEnchantTerms(List.of(beam), 0, 0, Map.of("focused_beam", List.of("one beam")));
         var block = BehaviourBlocks.rewrite(weapon("cursed_emerald", a), a, terms, List.of(a)).orElseThrow();
         assertEquals(List.of("one beam"), block.description());

@@ -5,6 +5,8 @@
 # 38). Damage, mana and cooldown are lapis_staff.yml's.
 # 2026-12-19: the staff's authored range is 35 (BEN: "Increase the range of the ... lapis staff ... to 35 blocks"), so
 # the three levels now reach 39 / 43 / 47. This enchant's numbers are unchanged.
+# 2026-12-20, Ben: "Lapis Staff Polished Scepter increase the range per level to +10/20/30". The levels add 10 / 20 / 30 blocks, so
+# the staff now reaches 45 / 55 / 65.
 #
 # IT SHARES SLOT 0 WITH LAPIS CRYSTAL, so only one of the two acts at a time: activating this one in the table makes the
 # crystal's left click go away (that swap, through the table, is the fix Ben asked for). An orb thrown BEFORE the swap still
@@ -20,4 +22,4 @@ weapon: lapis_staff                        # W1
 guaranteed: true                           # G1
 cast_tune:
   quantity: range                          # added to the ray's range, in blocks
-  value_by_level: [4, 8, 12]               # BEN: "4/8/12 blocks"
+  value_by_level: [10, 20, 30]             # BEN 2026-12-20: "increase the range per level to +10/20/30" (was 4/8/12, "4/8/12 blocks")
