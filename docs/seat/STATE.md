@@ -7162,3 +7162,35 @@ is being built: update 6's contents are Ben's to name.
 - **Note for the read of its PR:** `CombatantStats.java` is edited (the brief did not name it; R6's mechanism may be
   why). Read that change first.
 - **Writers now: one.**
+
+### 2026-12-20, 22:05 (clock read). THE BURN POOL IS UP: #647, READ IN PART BY THE SEAT; ITS FIRST-PASS REVIEW IS RUNNING
+
+- **PR #647, `u6/o-burn-pool` = `d39351a4` on n `02aaedf8`, `Tier: FULL (reason 1)`, OPEN.** 71 files, 0 frozen, 0
+  `flavor:` lines (READ). CI when read: pull_request completed success | push in_progress .
+- **READ BY THE SEAT:** every non-comment YAML line that changed is one of the nine new keys (`scorch.yml`: `share
+  0.30`, `duration_ticks 120`, `ignite.min_health_share 0.10`, `ignite.radius 4.0`, `ignite.chain_limit 4`;
+  `withering.yml`: `share 0.40`, `duration_ticks 200`); twelve other content files changed in comments only.
+  `BurnPool` (a record: `added = share x (1 + MB/100) x dealt`, nothing for `dealt <= 0` or NaN; `nextTick = pool /
+  ticksLeft`, the last tick pays the pool; `add` resets `ticksLeft`), `Ignite.price = max(pool, minShare x (1 +
+  stamp/100) x maxHealth)`, `HitAccrual.storedStampAfter` (a blast keeps a survivor's percent when it is above 0,
+  else hands on the dead mob's; a non-blast hit sets its own). `CombatantStats`: a comment only. **No defect seen in
+  those.** The killing-hit mechanism (a mark set on the victim around `ctx.stats().damage`, the death handler
+  HOLDING its captures while the mark is set, `applyNow` blasting once with held pool + the hit's share) was read
+  for shape only: its path-by-path trace is the reviewer's first check.
+- **Seen and accepted:** the LAST link of a chain is still `HitAccrual.terminal()` (inert), so its blast adds
+  nothing to survivors' pools. That is how today's chain limit works and Ben said the chain limit is unchanged.
+  "Has none" in R8 means a stored percent of 0, so a survivor scorched by a plain hit also inherits.
+- **The builder's word:** R1 to R14 built, no STOP; R6 in about 34 lines of main code; 20 mutations red then green;
+  suite core 4143 / storage 155 / paper 4530, 0 failures; sweep CLEAN with its control line (3005 files, 0 MIXED).
+  Five test files and `DotRates` deleted with the rule they tested, each named with what covers its ground now.
+  Gate-arithmetic tests that pinned old figures now hold dated frozen constants. No main-code parser reads
+  `DOTTICK`'s fields. Statuses load once at enable (no reload path reaches them): a tunable moves at a RESTART.
+  `/rpg apply` declares no damage, so it pools the share of the 2.0 fallback. **The level damage bonus was removed
+  on 2026-12-12** (so the seat's "not traced" in its answer to Ben's second check has its answer: there is none).
+- **FOR BEN (the builder's finding, his words to rule):** Mana Burn's tooltip still reads "+10/20/30% Scorch and
+  Ignite damage"; under his rule it raises the pool share and the blast's MINIMUM, not the blast itself.
+- **Stale frozen rows named by the builder (not edited):** GATE-wither-rot WR2, WR3; GATE-tools BL3RAR;
+  GATE-living-lantern LL9; GATE-smolder WA6 and burn rows; GATE-solar-flare; GATE-mage-guaranteed MB rows;
+  GATE-wither-status WS1, WS2b; GATE-withered-shortbow WB3, WB4b; and every gate file quoting `cap=`.
+- **First-pass review launched (Sonnet, read-only, by SHA; `u6\review-burn-pool.md`):** the killing hit and the hold
+  first, path by path. **Writers now: none.** One reviewer.
