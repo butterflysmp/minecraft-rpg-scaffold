@@ -7887,3 +7887,13 @@ Also move fortune to common enchant pool"
 - **The seat noticed:** the new `SMELTING-TOUCH` INFO line prints the player's NAME; asked of the reviewer whether the house prints a name or the id.
 - **For Ben (to tell him):** "Everything a furnace smelts" also means stone bricks come out cracked, terracotta glazed, quartz blocks smooth, cobblestone as stone, while the enchant is switched on.
 **Launched:** a first-pass reviewer for #657 (Sonnet, read-only, brief `u7\review-smelting-touch.md`). **Building:** Friends piece 2; the number piece.
+
+### 2026-12-21, 13:57 (clock read). PR #658 (Friends piece 2: friends spared from harm) IS UP AND READ; ITS REVIEWER LAUNCHED
+
+**PR #658, the seat's READ from origin:** `u7/h-friends-spare` `306f0eb3` (parent `bfc795c2`, tree `e6aa7735`), OPEN, base `u7/g-friends`, body's first line `Tier: FULL (reason 1)`, 26 files, +877 / -57, 0 frozen paths, 0 `flavor:` lines. CI: both runs in progress.
+- Read in the tree: core `friend/Friendship` (a port; `NOBODY`; `over(Supplier<FriendBook>)` with a null guard; a `Late` holder behind one `volatile`); `MobHostility.harms` gains `victimFriend`, read in ONE cell (`!victimAllied && !victimFriend && path.landsOnAPlayer()`), the six-argument form kept and passing `false`; `AllyGuard.refuses` returns `allied || friends`; `RpgPlugin` binds `Friendship.over(friends::book)`.
+- **The builder's word:** the table of every `allied` caller (23 HARM rows now passing the friend answer, 4 HELP families unchanged: Purify, Radiant Pulse, the summons' defence, waypoints); suite core 4293 (1 skipped) / storage 175 / paper 4637, 0 failures; sweep `control: PASS`, 0 MIXED; 11 mutations red.
+- **Where it says the seat's brief was wrong:** "summons' target goals" are not `allied` callers on the harm side (they use `summonHarms`, mobs only). Accepted pending the review.
+- **Its design call, asked of the reviewer:** the friend port does not resolve a summon to its owner (that would take `SummonStore`'s lock). The seat's question: with A and B friends and no party, is B's summon spared A's engine hit and A's vanilla hit, as Ben was told ("your attacks, blasts and summons never damage a friend")?
+- **Its calls, for Ben later:** the holes parties already have apply to friends (TNT, lava and fire with no causing player; a splash potion's effects); an `affects: players` drag still drags a friend as it drags a party member.
+**Launched:** a first-pass reviewer for #658 (Sonnet, read-only, brief `u7\review-friends-spare.md`). **Reviewing:** #657. **Building:** the number piece.
