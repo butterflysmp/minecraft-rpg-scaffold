@@ -7800,3 +7800,20 @@ Also move fortune to common enchant pool"
 **RESTACK NOT DONE BY THE SEAT:** `git rebase --onto 184b22fc 43223452` of `6b51da04` conflicts in `docs/PLAYTEST.md` AND in `GateSixthUpdateNumbersTest.java` (the waves piece reads the fight's line through `atGateHead`; this piece reads the last line with `55 enchants` put back to `54`; the loop needs both). That is test code: the seat writes none. Rebase aborted, scratch worktree clean at `6b51da04`. The builder is resumed to rebase its own branch onto `184b22fc`, after its review is in, so that any correction rides the same run.
 
 **Launched:** a first-pass reviewer for #655 (Sonnet, read-only, at `6b51da04` against `43223452`; brief `u7\review-fragmentation.md`). **Building:** Friends piece 1.
+
+### 2026-12-21, 13:05 (clock read). #655'S FIRST-PASS REVIEW: NO DEFECT AGAINST BEN'S RULINGS; TWO LOW CORRECTIONS RULED; THE BUILDER RESUMED
+
+**The reviewer's word (Sonnet, read-only at `6b51da04` against `43223452`; it ran nothing):**
+- **Low 1.** `landed` is set by the direct-damage callback, which fires for a positive amount on a live body without asking the fight's gate. So a crystal striking the Mage while it cannot be hurt would count as landed and split onto the mobs around it (the gate's refusal INFERRED). The void-pull wrapper has the same shape; no burst asks `hitRefusedNow`, only the homing pick does.
+- **Low 2.** `CrystalSplit.distanceToBody` returns NaN for a NaN height and `d > radius` keeps the body. Reachable only from a hand-built fixture.
+- **Held:** the filter order; summons, passive animals and players are never struck (`harms` on the BURST path alone WOULD admit a non-allied player; the Blast Fungus' fused path spares players, so mobs-only matches the fungus); the enchant is read from the behaviours frozen at the cast; a weapon without it takes the old path unchanged; Sharp Crystals is never added; a fragment is secondary; step 3 runs once, appends locked, touches no XP and no other column, and reruns nothing of step 2; no code assumes one guaranteed enchant per column; the gate-numbers tests rewrite the live line back to each gate's own figure and a replace that matches nothing fails rather than passes (one lenient spot in `GateSixth`, covered by the strict assert one statement before it). Nothing under gates, selftest, `.claude`, `CLAUDE.md`; no `flavor`.
+- **Observation:** a PIERCING bolt calls the impact once per pierced body, so a piercing crystal would split at each. Whether pierce can reach the staff: not checked.
+- **Not checked:** the builder of `caster.behaviours()` (unlocked and active), the tooltip and screen with two candidates, kill credit and XP routing, the gate's own code.
+
+**The seat's rulings, sent to the builder (resumed in its own worktree):**
+- **A1.** A crystal that strikes a body whose hit is refused does not split, and a fragment is never spent on a refused body: ask `world.hitRefusedNow` (#652's port) in the wrapper and in `CrystalSplit.struck`, before the body is kept. It first READs whether the reviewer's inference holds. Tests first, both registration orders.
+- **A2.** A non-finite distance is skipped.
+- **B.** READ whether pierce can reach the crystal; change nothing; Ben's to rule.
+- **C.** Rebase its own commit onto `184b22fc`; in `GateSixthUpdateNumbersTest` the r0 loop reads every line through `atGateHead` AND the last with the enchant count put back; re-read every pinned count from a run; full verify, the sweep, `--force-with-lease` on its own branch only; PR base to `u7/d-shatter-step-all-mages`.
+**Queued for the tidy piece:** the void-pull wrapper's same `landed` shape (whether a void pull fires off a refused body), for a read.
+**Builders at work:** Friends piece 1; Fragmentation (corrections and restack).
