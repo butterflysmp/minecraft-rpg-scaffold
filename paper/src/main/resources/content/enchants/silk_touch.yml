@@ -1,5 +1,9 @@
 # SILK TOUCH (the seat's brief of 2026-12-17, R1, R2, R4, R6, and its amendment 1). Ben, verbatim: "Silk touch, and
 # Fortune will be "weapon specific enchants" aka first column. Efficiency can be a roll for 3rd/4th column".
+# FORTUNE LEFT THIS COLUMN ON 2026-12-21 (Ben: "Also move fortune to common enchant pool"): it rolls in the Common columns,
+# so it can now be active beside Silk Touch. SMELTING TOUCH joined this column on the pickaxes the same day (Ben: "A new
+# unique enchant for Pickaxes - Smelting Touch"): one active per column, so Silk Touch and Smelting Touch are never active
+# together (SmeltingTouchContentTest pins that the two share the column).
 #
 # THE RULE: a tool this file names whose Silk Touch is ACTIVE at our level N carries VANILLA'S OWN minecraft:silk_touch at
 # the level value_by_level authors for N, written by our render of the tool (ToolItems.applyLore: the mint, every remint,

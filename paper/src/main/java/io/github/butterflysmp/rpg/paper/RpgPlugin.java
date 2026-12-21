@@ -1251,6 +1251,16 @@ public final class RpgPlugin extends JavaPlugin {
         selfTest.bindLeaveParty(id -> parties.book().leave(id).outcome()
                 == io.github.butterflysmp.rpg.core.party.PartyBook.Outcome.NOT_IN_PARTY ? "none" : "left");
         selfTest.bindClearWaypoints(waypoints::clearFor);   // GATE-pylons: the restore's waypoints= field
+        // SMELTING TOUCH (the seat's brief of 2026-12-21, T2 and T3): the server's furnace smelting recipes, read ONCE here on
+        // the main thread into an immutable book, before any player can join; the block drops and the ore patch payout share it.
+        io.github.butterflysmp.rpg.paper.weapon.SmeltingTouchItems.Book smeltingBook =
+                io.github.butterflysmp.rpg.paper.weapon.SmeltingTouchItems.readRecipes(Bukkit.recipeIterator());
+        getLogger().info("Smelting Touch: " + smeltingBook.recipes().byInput().size() + " smelting inputs read, "
+                + smeltingBook.conflicts() + " named twice (the first kept)");
+        listeners.bindSmeltingRecipes(smeltingBook.recipes());
+        mining.bindPayoutSmelt((player, item) -> io.github.butterflysmp.rpg.paper.weapon.SmeltingTouchItems.payout(
+                player.getInventory().getItemInMainHand(), item, smeltingBook.recipes(), tools, adapters.enchants().all(),
+                adapters.keys()));
         getServer().getPluginManager().registerEvents(listeners, this);
         selfTest.bindRelease(listeners::releaseBow);   // N6: the selftest's RELEASE enters where a real release does
         // A REAL LEFT-CLICK: the held weapon's left_click trigger, from PlayerArmSwingEvent(HAND) on the player's own

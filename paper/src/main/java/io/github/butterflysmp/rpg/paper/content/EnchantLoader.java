@@ -945,8 +945,9 @@ public final class EnchantLoader {
             case "wielder_hit" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.WIELDER_HIT;
             case "ride" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.RIDE;   // S2, Soul Bond, 2026-12-08
             case "durability" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.DURABILITY;   // U1, Unbreaking, 2026-12-11
+            case "mining_loot" -> io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.MINING_LOOT;   // F1, Fortune, 2026-12-21
             default -> throw new IllegalArgumentException("enchant '" + id + "' declares requires: '" + raw
-                    + "'; it must be reload, quiver, wielder_hit, ride or durability, or absent");
+                    + "'; it must be reload, quiver, wielder_hit, ride, durability or mining_loot, or absent");
         };
     }
 

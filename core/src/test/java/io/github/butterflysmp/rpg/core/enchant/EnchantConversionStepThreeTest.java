@@ -54,7 +54,8 @@ class EnchantConversionStepThreeTest {
             throw new AssertionError("step 3 never rolls a whole item");
         });
         assertEquals(2, r.fromStep());
-        assertEquals(3, r.toStep());
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): 3 -> 4, CURRENT_STEP being 4 (step 4 leaves this piece alone).
+        assertEquals(4, r.toStep());
         assertEquals(new EnchantSlot(List.of(c("sharp_crystals", 2), c(EnchantConversion.FRAGMENTATION, 0)), 0),
                 r.state().slots().get(0), "Sharp Crystals II kept and still active; Fragmentation locked after it");
         for (int column = 1; column < 4; column++) {
@@ -81,7 +82,8 @@ class EnchantConversionStepThreeTest {
                 new EnchantSlot(List.of(c(EnchantConversion.FRAGMENTATION, 1), c("sharp_crystals", 0)), 0),
                 EnchantSlot.empty(), EnchantSlot.empty(), EnchantSlot.empty()));
         Result r = EnchantConversion.convert(2, fresh, gear(STAFF_POOLS), () -> null);
-        assertEquals(3, r.toStep());
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): 3 -> 4, CURRENT_STEP being 4 (step 4 leaves this piece alone).
+        assertEquals(4, r.toStep());
         assertEquals(fresh, r.state());
         assertFalse(r.changed());
     }
@@ -92,7 +94,8 @@ class EnchantConversionStepThreeTest {
                 new EnchantSlot(List.of(c("large_sparks", 3)), 0), EnchantSlot.empty(),
                 new EnchantSlot(List.of(c("attunement", 2)), 0), EnchantSlot.empty()));
         Result r = EnchantConversion.convert(2, flint, gear(FLINT_POOLS), () -> null);
-        assertEquals(3, r.toStep());
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): 3 -> 4, CURRENT_STEP being 4 (step 4 leaves this piece alone).
+        assertEquals(4, r.toStep());
         assertEquals(flint, r.state());
         assertFalse(r.changed());
     }
@@ -112,7 +115,8 @@ class EnchantConversionStepThreeTest {
             throw new AssertionError("a staff is not armour: step 1 never rolls it");
         });
         assertEquals(0, r.fromStep());
-        assertEquals(3, r.toStep());
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): 3 -> 4, CURRENT_STEP being 4 (step 4 leaves this piece alone).
+        assertEquals(4, r.toStep());
         assertEquals(List.of(c("sharp_crystals", 2), c(EnchantConversion.FRAGMENTATION, 0)),
                 r.state().slots().get(0).candidates());
     }
@@ -134,7 +138,8 @@ class EnchantConversionStepThreeTest {
 
     @Test
     void theCurrentStepIsThree() {
-        assertEquals(3, EnchantConversion.CURRENT_STEP);
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): 3 -> 4, CURRENT_STEP being 4 (step 4 leaves this piece alone).
+        assertEquals(4, EnchantConversion.CURRENT_STEP);
         assertEquals("fragmentation", EnchantConversion.FRAGMENTATION);
     }
 }

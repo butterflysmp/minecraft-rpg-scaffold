@@ -99,14 +99,20 @@ class ToolEnchantLoaderTest {
                 + "value_by_level: [1]\nclass: tool\n");
         Files.writeString(dir.resolve("eff_ok.yml"), "display_name: \"X\"\nmax_level: 1\neffect: efficiency\n"
                 + "value_by_level: [1]\nclass: tool\n");
+        // RESTATED 2026-12-21 (Smelting Touch, update 7; Ben: "Also move fortune to common enchant pool"): a Fortune that
+        // names no tool was REFUSED by the first-column rule; it is now the shipped shape (a Common enchant, requires:
+        // mining_loot), so it LOADS. The first-column rule is read on Smelting Touch instead, which joined it.
+        Files.writeString(dir.resolve("smelt_names_none.yml"), "display_name: \"X\"\nmax_level: 1\neffect: smelting_touch\n"
+                + "class: tool\n");
         List<String> warnings = new ArrayList<>();
         EnchantRegistry r = load(dir, warnings);
         assertTrue(r.find("eff_ok").isPresent(), "the control: " + warnings);
-        for (String refused : List.of("silk_universal", "eff_universal", "eff_melee", "fortune_names_none")) {
+        assertTrue(r.find("fortune_names_none").isPresent(), "a Common Fortune loads since 2026-12-21: " + warnings);
+        for (String refused : List.of("silk_universal", "eff_universal", "eff_melee", "smelt_names_none")) {
             assertTrue(r.find(refused).isEmpty(), refused + " loaded: " + warnings);
         }
-        assertTrue(said(warnings, "'fortune_names_none' has effect: fortune and names no weapon:; it is a first-column tool"
-                + " enchant, so it must name the tools that carry it"), warnings.toString());
+        assertTrue(said(warnings, "'smelt_names_none' has effect: smelting_touch and names no weapon:; it is a first-column"
+                + " tool enchant, so it must name the tools that carry it"), warnings.toString());
         assertTrue(said(warnings, "'silk_universal' has effect: silk_touch and names no weapon:; it is a first-column tool"
                 + " enchant, so it must name the tools that carry it"), warnings.toString());
         assertTrue(said(warnings, "'eff_universal' has effect: efficiency and must be class: tool -- it is carried as"

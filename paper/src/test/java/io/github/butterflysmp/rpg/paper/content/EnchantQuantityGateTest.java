@@ -113,7 +113,8 @@ class EnchantQuantityGateTest {
         assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "extended_mag", EnchantRoll.Requires.QUIVER,
                 "soul_bond", EnchantRoll.Requires.RIDE,   // + M1; 2026-12-08 (S2): + soul_bond, requires: ride
                 "unbreaking", EnchantRoll.Requires.DURABILITY,   // 2026-12-11 (U1): + unbreaking, requires: durability
-                "mending", EnchantRoll.Requires.DURABILITY), declared);   // 2026-12-20 (Mending, update 6): + mending, requires: durability
+                "mending", EnchantRoll.Requires.DURABILITY,   // 2026-12-20 (Mending, update 6): + mending, requires: durability
+                "fortune", EnchantRoll.Requires.MINING_LOOT), declared);   // RESTATED 2026-12-21 (Smelting Touch, update 7): + fortune, requires: mining_loot
     }
 
     /**
@@ -178,7 +179,10 @@ class EnchantQuantityGateTest {
     @Test
     void anUnknownRequirementIsRefusedByName() {
         var thrown = assertThrows(IllegalArgumentException.class, () -> EnchantLoader.requires("reloads", "x"));
-        assertTrue(thrown.getMessage().contains("reload, quiver, wielder_hit, ride or durability"), thrown.getMessage());
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): the list of values gained mining_loot.
+        assertTrue(thrown.getMessage().contains("reload, quiver, wielder_hit, ride, durability or mining_loot"), thrown.getMessage());
+        assertEquals(EnchantRoll.Requires.MINING_LOOT, EnchantLoader.requires("mining_loot", "x"));   // F1, 2026-12-21
+        assertEquals(EnchantRoll.Requires.MINING_LOOT, EnchantLoader.requires("Mining_Loot", "x"));
         assertEquals(EnchantRoll.Requires.NONE, EnchantLoader.requires(null, "x"));
         assertEquals(EnchantRoll.Requires.RELOAD, EnchantLoader.requires("Reload", "x"));
         assertEquals(EnchantRoll.Requires.QUIVER, EnchantLoader.requires("quiver", "x"));
@@ -193,7 +197,8 @@ class EnchantQuantityGateTest {
         for (String misspelt : new String[] {"durable", "durabilty", "max_durability", "durability_above_zero"}) {
             var thrown = assertThrows(IllegalArgumentException.class, () -> EnchantLoader.requires(misspelt, "unbreaking"));
             assertEquals("enchant 'unbreaking' declares requires: '" + misspelt
-                    + "'; it must be reload, quiver, wielder_hit, ride or durability, or absent", thrown.getMessage());
+                    + "'; it must be reload, quiver, wielder_hit, ride, durability or mining_loot, or absent",   // RESTATED 2026-12-21 (Smelting Touch, update 7): + mining_loot
+                    thrown.getMessage());
         }
     }
 

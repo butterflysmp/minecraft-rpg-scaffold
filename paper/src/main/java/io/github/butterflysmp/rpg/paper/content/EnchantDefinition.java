@@ -308,9 +308,11 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             throw new IllegalArgumentException("enchant '" + id + "' has effect: lunge and names no weapon:; the weapons it"
                     + " names carry vanilla's lunge, so it must name them");
         }
-        // SILK TOUCH AND FORTUNE (the seat's R2, 2026-12-17; Ben: "weapon specific enchants aka first column"): carried only
-        // by the tools they name (CarriedVanillaToolEnchants), so one naming none would sit in no column and do nothing.
-        if ((effect == EnchantEffect.SILK_TOUCH || effect == EnchantEffect.FORTUNE) && weapons.isEmpty()) {
+        // SILK TOUCH (the seat's R2, 2026-12-17; Ben: "weapon specific enchants aka first column"): carried only by the tools
+        // it names (CarriedVanillaToolEnchants), so one naming none would sit in no column and do nothing. FORTUNE LEFT THIS
+        // RULE ON 2026-12-21 (Ben: "Also move fortune to common enchant pool"; the seat's ruling on F1): it names no tool, rolls
+        // in the Common columns, and requires: mining_loot. SMELTING TOUCH (2026-12-21) joined it: the pickaxes it names.
+        if ((effect == EnchantEffect.SILK_TOUCH || effect == EnchantEffect.SMELTING_TOUCH) && weapons.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' has effect: " + token(effect) + " and names no"
                     + " weapon:; it is a first-column tool enchant, so it must name the tools that carry it");
         }
@@ -458,6 +460,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // THE TOOL ENCHANTS (the seat's brief of 2026-12-17): carried as vanilla's own enchantment by a tool of ours,
             // written by the tool's render (ToolItems.applyLore) and by nothing else, so only class: tool can carry them.
             case SILK_TOUCH, FORTUNE, EFFICIENCY -> Gate.TOOL_ONLY;
+            // SMELTING TOUCH (2026-12-21): read off the held TOOL at a block's drop, so only class: tool can carry it.
+            case SMELTING_TOUCH -> Gate.TOOL_ONLY;
             // LOOTING (the seat's brief of 2026-12-20): carried as vanilla's own enchantment by a WEAPON of ours, written by
             // the weapon's render (WeaponItems.applyLore), which every weapon class reaches, the summoner's included.
             case LOOTING -> Gate.WEAPON_ONLY;
@@ -474,6 +478,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
             case FRAGMENTATION -> false;   // 2026-12-21: its fragmentation: block owns its numbers
+            case SMELTING_TOUCH -> false;  // 2026-12-21: one level, no number to curve (NAME THE QUANTITY: smelting_touch.yml)
         };
 
         // The two rules are shared rather than copied per arm: three effects now hold the same curve
@@ -797,6 +802,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SOUL_SIPHON -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.SoulSiphon
                     ? maxLevel : -1;
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
+            case SMELTING_TOUCH -> null;   // 2026-12-21: no behaviour block
             case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {

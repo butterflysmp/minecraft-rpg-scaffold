@@ -79,7 +79,11 @@ class ToolEnchantsContentTest {
         assertEquals(EnchantEffect.FORTUNE, fortune.effect());
         assertEquals(GearClass.TOOL, fortune.gearClass());
         assertEquals(3, fortune.maxLevel());
-        assertTrue(fortune.isWeaponSpecific(), "first column");
+        // RESTATED 2026-12-21 (Smelting Touch, update 7; Ben: "Also move fortune to common enchant pool"): Fortune was a
+        // first-column enchant; it is now a Common one, restricted to the digging tools by requires: mining_loot.
+        assertFalse(fortune.isWeaponSpecific(), "a Common-column enchant since 2026-12-21");
+        assertFalse(fortune.isUnique());
+        assertEquals(EnchantRoll.Requires.MINING_LOOT, fortune.requires());
 
         EnchantDefinition efficiency = r.find("efficiency").orElseThrow();
         assertEquals("Efficiency", efficiency.displayName());
@@ -104,11 +108,26 @@ class ToolEnchantsContentTest {
         assertEquals(Set.of("shears"), notDigging);
 
         EnchantRegistry r = shipped(new ArrayList<>());
-        for (String id : List.of("silk_touch", "fortune")) {
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): this looped over silk_touch AND fortune. Fortune now names no tool
+        // (a Common enchant); its tools are DERIVED from requires: mining_loot below, and equal the same 28 by id.
+        for (String id : List.of("silk_touch")) {
             EnchantDefinition d = r.find(id).orElseThrow();
             assertEquals(digging, new TreeSet<>(d.weapons()), id + " names exactly the digging tools");
             assertEquals(d.weapons().size(), new TreeSet<>(d.weapons()).size(), id + " names none twice");
         }
+        EnchantDefinition fortune = r.find("fortune").orElseThrow();
+        assertTrue(fortune.weapons().isEmpty(), "fortune names none since 2026-12-21");
+        Set<String> fortuneTools = new TreeSet<>();
+        for (ToolDefinition t : tools.all()) {
+            if (fortune.requires().metBy(EnchantRoll.Has.ofTool(t.kind(), true))) fortuneTools.add(t.id());
+        }
+        assertEquals(digging, fortuneTools, "fortune's tools, derived from mining_loot, are the digging tools");
+        assertEquals(Set.of(
+                "wooden_pickaxe", "stone_pickaxe", "copper_pickaxe", "iron_pickaxe", "golden_pickaxe", "diamond_pickaxe", "netherite_pickaxe",
+                "wooden_axe", "stone_axe", "copper_axe", "iron_axe", "golden_axe", "diamond_axe", "netherite_axe",
+                "wooden_shovel", "stone_shovel", "copper_shovel", "iron_shovel", "golden_shovel", "diamond_shovel", "netherite_shovel",
+                "wooden_hoe", "stone_hoe", "copper_hoe", "iron_hoe", "golden_hoe", "diamond_hoe", "netherite_hoe"), fortuneTools,
+                "PINNED ONCE: the 28 tools fortune.yml's weapon: list named until 2026-12-21, by id");
         assertTrue(r.find("efficiency").orElseThrow().weapons().isEmpty(), "efficiency names none: every tool");
     }
 
@@ -116,14 +135,22 @@ class ToolEnchantsContentTest {
     void thePoolsATreeOfToolsRolls() {
         EnchantRegistry r = shipped(new ArrayList<>());
         List<EnchantRoll.Rollable> roster = EnchantRollItems.roster(r.all());
-        EnchantRoll.Has durable = new EnchantRoll.Has(false, false, false, false, true);
         for (ToolDefinition t : tools().all()) {
+            // RESTATED 2026-12-21 (Smelting Touch, update 7): the Has is the one the server builds for a durable tool
+            // (EnchantRollItems.has -> EnchantRoll.Has.ofTool), since mining_loot decides Fortune's Common pool.
+            EnchantRoll.Has durable = EnchantRollItems.has(t, id -> false, true);
             List<String> first = EnchantRoll.weaponPoolFor(t.id(), durable, GearClass.TOOL, roster).stream()
                     .map(EnchantRoll.Rollable::enchantId).sorted().toList();
             List<String> normal = EnchantRoll.normalPoolFor(durable, GearClass.TOOL, roster).stream()
                     .map(EnchantRoll.Rollable::enchantId).sorted().toList();
-            assertEquals(t.kind() == ToolKind.SHEARS ? List.of() : List.of("fortune", "silk_touch"), first, t.id());
-            assertEquals(List.of("efficiency", "mending", "unbreaking"), normal, t.id());   // 2026-12-20 (Mending, update 6): + mending, every tool
+            // RESTATED 2026-12-21 (Smelting Touch, update 7): the first column was [fortune, silk_touch] on every digging tool.
+            // Fortune left it; Smelting Touch joined it on the seven pickaxes.
+            List<String> expectedFirst = t.kind() == ToolKind.SHEARS ? List.of()
+                    : t.kind() == ToolKind.PICKAXE ? List.of("silk_touch", "smelting_touch") : List.of("silk_touch");
+            assertEquals(expectedFirst, first, t.id());
+            // RESTATED 2026-12-21 (Smelting Touch, update 7): + fortune on every digging tool, never on shears.
+            assertEquals(t.kind() == ToolKind.SHEARS ? List.of("efficiency", "mending", "unbreaking")
+                    : List.of("efficiency", "fortune", "mending", "unbreaking"), normal, t.id());   // 2026-12-20 (Mending, update 6): + mending, every tool
         }
         // And on no weapon: a sword's pools hold none of the three.
         for (String pool : List.of("iron_sword")) {
@@ -147,9 +174,13 @@ class ToolEnchantsContentTest {
             for (int level = 1; level <= d.maxLevel(); level++) {
                 int authored = d.valueByLevel().get(level - 1);
                 assertTrue(authored >= 1 && authored <= kind.vanillaMaxLevel(), id + " at " + level + ": " + authored);
+                // RESTATED 2026-12-21 (Smelting Touch, update 7): the carry now asks requires: as the roll does (F1b), on the
+                // tool's own quantities; it asked the weapon: list alone.
                 assertEquals(authored, CarriedVanillaToolEnchants.level(kind, List.of(new CarriedVanillaToolEnchants.Source(
-                        level, CarriedVanillaToolEnchants.appliesTo(d.weapons(), "iron_pickaxe"), d.valueByLevel()))), id + " " + level);
-                boolean onShears = CarriedVanillaToolEnchants.appliesTo(d.weapons(), "shears");
+                        level, CarriedVanillaToolEnchants.appliesTo(d.weapons(), d.requires(),
+                                EnchantRoll.Has.ofTool(ToolKind.PICKAXE, true), "iron_pickaxe"), d.valueByLevel()))), id + " " + level);
+                boolean onShears = CarriedVanillaToolEnchants.appliesTo(d.weapons(), d.requires(),
+                        EnchantRoll.Has.ofTool(ToolKind.SHEARS, true), "shears");
                 assertEquals(onShears ? authored : 0, CarriedVanillaToolEnchants.level(kind, List.of(
                         new CarriedVanillaToolEnchants.Source(level, onShears, d.valueByLevel()))), id + " on shears " + level);
                 assertEquals(d.effect() == EnchantEffect.EFFICIENCY, onShears, id + ": only efficiency reaches shears");

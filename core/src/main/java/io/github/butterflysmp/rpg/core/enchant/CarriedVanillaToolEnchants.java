@@ -75,6 +75,18 @@ public final class CarriedVanillaToolEnchants {
         return named.isEmpty() || named.contains(toolId);
     }
 
+    /**
+     * THE CARRY ASKS WHAT THE ROLL ASKS (the seat's ruling on F1, 2026-12-21, F1b): an enchant applies to this tool when it
+     * names it (or names none) AND the tool meets the enchant's {@code requires:}, by the same
+     * {@link EnchantRoll.Requires#metBy} the roll's pools use, on the tool's {@link EnchantRoll.Has#ofTool}. So Fortune,
+     * which names no tool and requires {@code mining_loot}, is never carried by shears, even when a state names it there.
+     */
+    public static boolean appliesTo(List<String> named, EnchantRoll.Requires requires, EnchantRoll.Has tool,
+                                    String toolId) {
+        if (requires == null || tool == null) throw new IllegalArgumentException("the requirement and the tool are required");
+        return appliesTo(named, toolId) && requires.metBy(tool);
+    }
+
     /** The vanilla level of {@code which} to carry: 0 means carry none. */
     public static int level(Carried which, List<Source> sources) {
         int best = 0;

@@ -52,6 +52,15 @@ import java.util.function.Supplier;
  * as they are now, and does not, gains it there, locked at no level, after what it offers ({@code stepThree}). Nothing is
  * removed or refunded; every other piece passes step 3 unchanged. {@link #CURRENT_STEP} moved to 3.
  *
+ * <h2>STEP 4 (Ben, 2026-12-21, update 7)</h2>
+ *
+ * <i>"Also move fortune to common enchant pool"</i>; of Fortune on tools already held, <i>"Move it, keep its level
+ * (Recommended)"</i> ("Fortune moves to the tool's first Common column that has room and keeps its level. If both Common
+ * columns are full, it is removed and the XP spent on it is given back."); of pickaxes already held, <i>"Yes, add it
+ * (Recommended)"</i> ("At the player's next login every pickaxe they hold gets Smelting Touch, locked, to unlock with
+ * XP."). Fortune leaves the Unique column FIRST, then Smelting Touch is appended there ({@code stepFour}). Every other piece
+ * passes step 4 unchanged. {@link #CURRENT_STEP} moved to 4.
+ *
  * <h2>THE REFUND: LIST PRICE, IN FULL</h2>
  *
  * Nothing records what a player actually paid ({@link GrindstoneRefund}'s class note: the table charges and writes no
@@ -67,7 +76,7 @@ public final class EnchantConversion {
     private EnchantConversion() {}
 
     /** The step a newly rolled item is stamped with, and the one every held item is brought up to. */
-    public static final int CURRENT_STEP = 3;   // 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation)
+    public static final int CURRENT_STEP = 4;   // 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation); 3 until 2026-12-21 (step 4, Fortune and Smelting Touch)
 
     /** Step 1 rerolls this many leading columns of an armour piece: columns 0 and 1 (Ben's "First and Second column"). */
     public static final int STEP_ONE_COLUMNS = 2;
@@ -77,6 +86,12 @@ public final class EnchantConversion {
 
     /** The enchant step 3 adds to a Crystal Shard Staff's Unique column: its content file's name. */
     public static final String FRAGMENTATION = "fragmentation";
+
+    /** The enchant step 4 moves out of a tool's Unique column into a Common one: its content file's name. */
+    public static final String FORTUNE = "fortune";
+
+    /** The enchant step 4 adds to a pickaxe's Unique column: its content file's name ({@link SmeltingTouch#ID}). */
+    public static final String SMELTING_TOUCH = SmeltingTouch.ID;
 
     /**
      * WHAT THE STEPS NEED TO KNOW ABOUT THE PIECE (a record is a small immutable value class with these fields).
@@ -140,6 +155,11 @@ public final class EnchantConversion {
      * @param armour    whether the gear's class is ARMOR (the elytra included)
      * @param freshRoll the ordinary roll of this piece, under the rules as they are NOW; called at most once per step
      *                  that rerolls
+     *
+     * <p>TESTS ONLY, SINCE STEP 4 (C4, the seat's review of #657, 2026-12-21). Its Gear has EMPTY pools, so step 4 would take
+     * every Fortune out of the Unique column (its pool "no longer offers" it) and add no Smelting Touch. Step 4 needs the
+     * {@link #convert(int, EnchantState, Gear, Supplier) Gear form}, which is what paper calls;
+     * {@code EnchantConversionLegacyOverloadTest} pins that no main code calls this one.
      */
     public static Result convert(int stamped, EnchantState state, boolean armour, Supplier<EnchantState> freshRoll) {
         return convert(stamped, state, Gear.untouchedByStepTwo(armour), freshRoll);
@@ -167,8 +187,59 @@ public final class EnchantConversion {
             case 1 -> stepOne(state, gear.armour(), freshRoll, removed);
             case 2 -> stepTwo(state, gear, removed);
             case 3 -> stepThree(state, gear);
+            case 4 -> stepFour(state, gear, removed);
             default -> throw new IllegalStateException("no conversion step " + step + " is written");
         };
+    }
+
+    /**
+     * Step 4, IN THIS ORDER: (1) Fortune out of the Unique column ({@link EnchantRoll#WEAPON_SLOT}) when that column may no
+     * longer offer it under the rules as they are now (its pool, never a tool id), into the first Common column (2, then 3)
+     * with room, keeping its level, arriving ACTIVE only if it was active and that column has none active (SEAT PLACEHOLDER
+     * 2026-12-21); with no room it is removed and refunded. (2) Then Smelting Touch appended to the Unique column, locked,
+     * when its pool offers it and the column has room, exactly as step 3 adds Fragmentation. Fortune leaving FIRST is what
+     * gives a pickaxe holding Silk Touch and Fortune there room; {@code EnchantConversionStepFourTest} pins the order.
+     *
+     * <p>A Common column that already offers Fortune is passed over (CC'S CALL 2026-12-21: unreachable with shipped content,
+     * since no Common pool offered Fortune before this step; a column may not offer one enchant twice).
+     */
+    private static EnchantState stepFour(EnchantState state, Gear gear, List<Removed> removed) {
+        List<EnchantSlot> slots = new ArrayList<>(state.slots());
+        if (slots.size() <= EnchantRoll.WEAPON_SLOT) return state;
+        EnchantSlot unique = slots.get(EnchantRoll.WEAPON_SLOT);
+        int at = indexOf(unique, FORTUNE);
+        if (at >= 0 && !gear.poolOf().apply(EnchantRoll.WEAPON_SLOT).contains(FORTUNE)) {
+            EnchantCandidate fortune = unique.candidates().get(at);
+            boolean wasActive = unique.activeIndex() == at;
+            List<EnchantCandidate> kept = new ArrayList<>(unique.candidates());
+            kept.remove(at);
+            int active = unique.activeIndex();
+            if (active == at) active = EnchantSlot.NONE;
+            else if (active > at) active--;
+            slots.set(EnchantRoll.WEAPON_SLOT, new EnchantSlot(kept, active));
+            boolean placed = false;
+            for (int column = 2; column < EnchantRoll.SLOTS && !placed; column++) {   // the left Common column first
+                while (slots.size() <= column) slots.add(EnchantSlot.empty());
+                EnchantSlot common = slots.get(column);
+                if (common.candidates().size() >= EnchantRoll.MAX_CANDIDATES || indexOf(common, FORTUNE) >= 0) continue;
+                List<EnchantCandidate> offered = new ArrayList<>(common.candidates());
+                offered.add(fortune);
+                int commonActive = common.activeIndex();
+                if (wasActive && commonActive == EnchantSlot.NONE) commonActive = offered.size() - 1;
+                slots.set(column, new EnchantSlot(offered, commonActive));
+                placed = true;
+            }
+            if (!placed) removed.add(new Removed(EnchantRoll.WEAPON_SLOT, fortune.enchantId(), fortune.level()));
+        }
+        EnchantSlot column = slots.get(EnchantRoll.WEAPON_SLOT);
+        if (gear.poolOf().apply(EnchantRoll.WEAPON_SLOT).contains(SMELTING_TOUCH) && indexOf(column, SMELTING_TOUCH) < 0
+                && column.candidates().size() < EnchantRoll.MAX_CANDIDATES) {
+            List<EnchantCandidate> offered = new ArrayList<>(column.candidates());
+            offered.add(new EnchantCandidate(SMELTING_TOUCH, 0));
+            slots.set(EnchantRoll.WEAPON_SLOT, new EnchantSlot(offered, column.activeIndex()));
+        }
+        EnchantState out = new EnchantState(slots);
+        return out.equals(state) ? state : out;
     }
 
     /**

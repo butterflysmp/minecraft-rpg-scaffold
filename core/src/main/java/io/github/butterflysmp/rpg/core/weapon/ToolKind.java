@@ -78,6 +78,22 @@ public enum ToolKind {
     }
 
     /**
+     * DOES THIS KIND DIG BLOCKS WHOSE LOOT VANILLA'S FORTUNE MULTIPLIES (the seat's ruling on F1, 2026-12-21, option B)?
+     * Vanilla gives Fortune to {@code #minecraft:enchantable/mining_loot}: axes, pickaxes, shovels and hoes, NOT shears
+     * (READ, the 26.3 server jar, as {@code fortune.yml}'s header records). {@code EnchantRoll.Requires.MINING_LOOT} reads
+     * this, through {@code EnchantRoll.Has.ofTool}, for both the roll and the carry.
+     *
+     * <p>Exhaustive, with NO default arm, for {@link #materialToken}'s reason: a new kind does not compile until someone
+     * says whether it has mining loot.
+     */
+    public boolean hasMiningLoot() {
+        return switch (this) {
+            case PICKAXE, AXE, SHOVEL, HOE -> true;
+            case SHEARS -> false;
+        };
+    }
+
+    /**
      * Case-insensitive lookup for the content loader. Returns null on a miss so the CALLER decides
      * what a bad name means -- the tool loader throws, turning a bad kind into a named, skipped
      * entry, the same contract {@link Rarity#fromName} and {@link ArmorSlot#fromName} have.
