@@ -3321,6 +3321,17 @@ public final class RpgListeners implements Listener {
         // ONE FOR ONE. No multiplier, no curve applied here -- PlayerLevel turns the total into a
         // level, and keeping the stored number raw is what makes a retune cost nothing.
         profiles.addLifetimeXp(event.getPlayer().getUniqueId(), event.getAmount());
+        int pickedUp = event.getAmount();
+        // MENDING (the seat's brief of 2026-12-20, update 6, E4; Ben: "xp Picked up DOES NOT go to your XP resource but DOES
+        // count toward your player level"). AFTER the lifetime XP above, which counts the WHOLE pickup, points Mending uses
+        // included. The points it uses are taken off the amount the server then hands to the XP bar (READ, 26.3 server jar:
+        // ExperienceOrb.playerTouch calls giveExperiencePoints(event.getAmount()) after this event), and what no item needs
+        // goes to the bar as normal. This event is raised by an orb pickup and nothing else (above), so a command, the
+        // grindstone's refund and the conversion's refund never reach it: they mend nothing and are never reduced.
+        int left = io.github.butterflysmp.rpg.paper.weapon.MendingItems.mendOnPickup(event.getPlayer(), pickedUp,
+                adapters.keys(), adapters.enchants(), armor, plugin.getLogger(), adapters.mobTrace(),
+                Bukkit::getCurrentTick);
+        if (left != pickedUp) event.setAmount(left);
     }
 
     /**

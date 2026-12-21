@@ -171,7 +171,7 @@ class SoulBankTest {
     void armorsNormalPool_isSeven_soulBankAmongThem_andNoWeaponOffersIt() {
         EnchantRegistry r = shipped();
         var roster = EnchantRollItems.roster(r.all());
-        assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
+        assertEquals(List.of("growth", "mana_bank", "mana_battery", "mending", "protection", "recovery", "soul_bank", "unbreaking"),   // 2026-12-20 (Mending, update 6): + mending, under a durable Has (requires: durability, as Unbreaking; only the elytra of the armour is durable)
                 EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                         .map(EnchantRoll.Rollable::enchantId).toList());
         for (GearClass weapon : List.of(GearClass.MELEE, GearClass.MAGE, GearClass.RANGER, GearClass.SUMMONER, GearClass.SHIELD)) {

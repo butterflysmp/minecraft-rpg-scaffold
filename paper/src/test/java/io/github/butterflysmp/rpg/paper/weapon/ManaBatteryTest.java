@@ -187,7 +187,7 @@ class ManaBatteryTest {
         var armor = new ArmorLoader(quiet(new ArrayList<>())).loadAll(new File("src/main/resources/content/armor"));
         int checked = 0;
         for (ArmorDefinition a : armor.all()) {
-            assertEquals(List.of("growth", "mana_bank", "mana_battery", "protection", "recovery", "soul_bank", "unbreaking"),
+            assertEquals(List.of("growth", "mana_bank", "mana_battery", "mending", "protection", "recovery", "soul_bank", "unbreaking"),   // 2026-12-20 (Mending, update 6): + mending, under a durable Has (requires: durability, as Unbreaking; only the elytra of the armour is durable)
                     EnchantRoll.normalPoolFor(new EnchantRoll.Has(false, false, false, false, true), GearClass.ARMOR, roster).stream()
                             .map(EnchantRoll.Rollable::enchantId).toList(), a.id() + ", in roster (file-name) order");
             // RESTATED 2026-12-20 (update 6; Ben: "Armor's First and Second column become common enchants as well"):

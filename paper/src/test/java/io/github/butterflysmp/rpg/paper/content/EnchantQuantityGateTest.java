@@ -84,6 +84,8 @@ class EnchantQuantityGateTest {
         // compared with unbreaking taken out of both sides, and every weapon is asserted to have lost it.
         for (WeaponDefinition w : roll.weapons().all()) {
             assertTrue(changed.getOrDefault(w.id(), "").contains("unbreaking"), w.id() + " loses unbreaking");
+            // 2026-12-20 (Mending, update 6): Mending requires durability as Unbreaking does, so every weapon loses it too.
+            assertTrue(changed.getOrDefault(w.id(), "").contains("mending"), w.id() + " loses mending");
         }
         assertEquals(withoutUnbreaking(CHANGED), withoutUnbreaking(changed));
     }
@@ -93,7 +95,7 @@ class EnchantQuantityGateTest {
         Map<String, String> out = new TreeMap<>();
         rows.forEach((id, lost) -> {
             String rest = String.join(",", java.util.Arrays.stream(lost.split(","))
-                    .filter(s -> !s.equals("unbreaking") && !s.isEmpty()).toList());
+                    .filter(s -> !s.equals("unbreaking") && !s.equals("mending") && !s.isEmpty()).toList());   // + mending, 2026-12-20
             if (!rest.isEmpty()) out.put(id, rest);
         });
         return out;
@@ -110,7 +112,8 @@ class EnchantQuantityGateTest {
         // 2026-12-07 (E1): expanded_quiver declares none on leggings; requires: quiver has no shipped user until Extended Mag.
         assertEquals(Map.of("deft_hands", EnchantRoll.Requires.RELOAD, "extended_mag", EnchantRoll.Requires.QUIVER,
                 "soul_bond", EnchantRoll.Requires.RIDE,   // + M1; 2026-12-08 (S2): + soul_bond, requires: ride
-                "unbreaking", EnchantRoll.Requires.DURABILITY), declared);   // 2026-12-11 (U1): + unbreaking, requires: durability
+                "unbreaking", EnchantRoll.Requires.DURABILITY,   // 2026-12-11 (U1): + unbreaking, requires: durability
+                "mending", EnchantRoll.Requires.DURABILITY), declared);   // 2026-12-20 (Mending, update 6): + mending, requires: durability
     }
 
     /**
@@ -136,8 +139,11 @@ class EnchantQuantityGateTest {
         // U1: the roster carries unbreaking's new requirement, and nothing else gained one.
         assertTrue(roll.roster().contains(new EnchantRoll.Rollable("unbreaking", null, EnchantRoll.Requires.DURABILITY)),
                 roll.roster().toString());
-        assertEquals(1, roll.roster().stream().filter(r -> r.requires() == EnchantRoll.Requires.DURABILITY).count(),
-                "unbreaking alone requires durability");
+        // RESTATED 2026-12-20 (Mending, update 6): + mending, requires: durability, as Unbreaking. 1 -> 2.
+        assertTrue(roll.roster().contains(new EnchantRoll.Rollable("mending", null, EnchantRoll.Requires.DURABILITY)),
+                roll.roster().toString());
+        assertEquals(2, roll.roster().stream().filter(r -> r.requires() == EnchantRoll.Requires.DURABILITY).count(),
+                "unbreaking and mending alone require durability");
     }
 
     /**

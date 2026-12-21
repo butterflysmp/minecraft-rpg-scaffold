@@ -123,7 +123,7 @@ class ToolEnchantsContentTest {
             List<String> normal = EnchantRoll.normalPoolFor(durable, GearClass.TOOL, roster).stream()
                     .map(EnchantRoll.Rollable::enchantId).sorted().toList();
             assertEquals(t.kind() == ToolKind.SHEARS ? List.of() : List.of("fortune", "silk_touch"), first, t.id());
-            assertEquals(List.of("efficiency", "unbreaking"), normal, t.id());
+            assertEquals(List.of("efficiency", "mending", "unbreaking"), normal, t.id());   // 2026-12-20 (Mending, update 6): + mending, every tool
         }
         // And on no weapon: a sword's pools hold none of the three.
         for (String pool : List.of("iron_sword")) {

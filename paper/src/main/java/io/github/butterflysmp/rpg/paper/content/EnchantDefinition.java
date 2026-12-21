@@ -460,11 +460,16 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // LOOTING (the seat's brief of 2026-12-20): carried as vanilla's own enchantment by a WEAPON of ours, written by
             // the weapon's render (WeaponItems.applyLore), which every weapon class reaches, the summoner's included.
             case LOOTING -> Gate.WEAPON_ONLY;
+            // MENDING (the seat's brief of 2026-12-20, update 6): as Unbreaking, nothing gates it by class; it is read off the
+            // held items and the worn elytra at an XP pickup, and requires: durability narrows its pool to the gear that has any.
+            case MENDING -> Gate.UNIVERSAL_ONLY;
         };
         boolean curved = switch (effect) {
             // The tool enchants' curve is THE VANILLA LEVEL our level N writes (the seat's amendment 1, ruling 2), so they
             // share the curve rules below, and one more: requireVanillaLevels.
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> true;
+            // MENDING (2026-12-20): its value_by_level is the durability restored per XP point, [2, 3, 4].
+            case MENDING -> true;
             case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
         };
@@ -787,7 +792,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // SOUL SIPHON (2026-12-20): its soul_siphon: block carries the chance, one for every level, so any max_level fits it.
             case SOUL_SIPHON -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.SoulSiphon
                     ? maxLevel : -1;
-            case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> null;
+            case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
             case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
         };
         if (levels == null) {
