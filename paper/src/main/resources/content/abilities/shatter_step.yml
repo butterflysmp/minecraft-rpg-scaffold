@@ -15,7 +15,10 @@
 
 id: shatter_step
 display_name: "<white>Shatter Step</white>"   # SEAT PLACEHOLDER 2026-12-20: white, the Kinetic element's colour
-element: fire                # the Fire Mage's cell, where it began; every Mage element has it since Update 7 (2026-12-21). Its HIT is kinetic, below.
+# Filed as KINETIC since 2026-12-21. Ben, asked whether Shatter Step should become Kinetic like Sunder and Recall:
+# "Yes, make it Kinetic". It was fire, left from the Fire Mage's cell where it began; every Mage element has it since
+# Update 7 (2026-12-21). Only what the Build screen reads moved (its footer, "Kinetic Mage Active"); its HIT was kinetic already.
+element: kinetic
 cooldown_ticks: 160          # Ember Step's, unchanged
 
 cost:
