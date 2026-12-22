@@ -820,6 +820,19 @@ public record WeaponDefinition(
     }
 
     /**
+     * MARK'S QUANTITY (the seat's M5, 2026-12-21): does this weapon CAST a summon AND ORDER it, a {@code summon} cast on
+     * one trigger and a {@code direct_summon} on one? The order is Mark's mark, so without one there is nothing to mark.
+     * Read off the content, so the next summoner weapon needs no edit. {@code EnchantRoll.Requires.DIRECT_SUMMON} reads it.
+     */
+    public boolean hasDirectedSummon() {
+        boolean casts = triggers.stream().anyMatch(t ->
+                t.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon);
+        boolean orders = triggers.stream().anyMatch(t ->
+                t.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.DirectSummon);
+        return casts && orders;
+    }
+
+    /**
      * Does this weapon reload at all? The QUANTITY deft_hands reads exists (the seat's ruling H, 2026-11-22). A presence
      * question, not the duration: the duration is read only where {@code QuiversSignatureTest} lists.
      */

@@ -295,8 +295,9 @@ public final class EnchantRollItems {
         // its next re-mint, and the conversion's fresh rolls and the dev pool commands read the held item.
         boolean durability = durable && !GearItems.unbreakable(definition);
         if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
+            // M5 (Mark, 2026-12-21): + a summon it casts and can order; no weapon digs, so no mining loot.
             return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
-                    rides.test(weapon.id()), durability);
+                    rides.test(weapon.id()), durability, false, weapon.hasDirectedSummon());
         }
         // MINING LOOT (the seat's ruling on F1, 2026-12-21): a tool's quantities come from core's one decision, so the
         // Common columns of a digging tool offer Fortune and shears' do not. Every other gear has none (the five-value form).

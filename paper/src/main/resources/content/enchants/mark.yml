@@ -1,0 +1,31 @@
+# MARK: a PERCENT on the hits the summon this weapon casts lands on the mob it is ORDERED at (the seat's brief of
+# 2026-12-21, M1 to M7).
+#
+# BEN, 2026-12-21: "Mark - Summons deal +10/20/30% damage to targets marked (with the left click ability)". His answers:
+# a mob stays marked "Same as the order" (until it dies, gets too far away, or he left clicks another), and the bonus is
+# dealt by "Only the ordered summon" (the one this weapon cast).
+#
+# `effect: summon_mark` names core/summon/SummonEnchants.marked: read ONCE, off the weapon in his hand when he casts, and
+# fixed on that summon for its life, as Empower is (C3, SEAT PLACEHOLDER 2026-12-21). The mark IS the order: no timer and
+# no state of its own. Every hit of that summon is priced by it at the moment it lands (paper summon/SummonMarks): the
+# wolf's hit and bite, ridden or not, the blaze's bolts and the ridden fireball (only the ordered body of its burst), the
+# golem's strike and bolt. It ADDS to Empower (two percent damage enchants on one hit sum, DamageEnchants):
+# scaled x (1 + (empower + mark) / 100).
+#
+# NAME THE QUANTITY. A summon's hit on the ordered mob, priced in custom health, continuous, never quantised. Every hit
+# kind of the three summoner weapons authors one (EXECUTED at score 100, no Empower, SummonMarkTest):
+#
+#   Bone Whistle wolf     23    25.300 / 27.600 / 29.900   (its hit and its bite, ridden or not)
+#   Blaze Lantern blaze   30    33.000 / 36.000 / 39.000   (each bolt); ridden fireball 60: 66.000 / 72.000 / 78.000
+#   Mini Golem            50    55.000 / 60.000 / 65.000   (its strike); its bolt 25: 27.500 / 30.000 / 32.500
+#
+# ELIGIBILITY. `class: summoner` (summon_mark is Gate.SUMMONER_ONLY) and `requires: direct_summon` (M5): only a weapon that
+# casts a summon AND has a direct_summon trigger, which all three summoner weapons have. The loader refuses this effect
+# without that requires: by name. It rolls in the Common columns (slots 2 and 3) beside Empower, Looting and Thick Skin.
+display_name: "Mark"               # BEN
+icon: target                       # SEAT PLACEHOLDER 2026-12-21. Cosmetic, and it defaults to enchanted_book when absent.
+max_level: 3
+effect: summon_mark
+class: summoner
+requires: direct_summon            # M5: the mark is the left click's order
+value_by_level: [10, 20, 30]       # BEN: "+10/20/30%"

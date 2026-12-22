@@ -142,10 +142,13 @@ public final class SummonGoal implements Goal<Mob> {
                 case HIT -> {
                     lastAttackTick = now;
                     body.swingMainHand();   // the visual; the damage is ours, below
-                    BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),
+                    // MARK (2026-12-21, M3): priced at the hit; unmarked it is summon.damage() unchanged
+                    double sent = SummonMarks.sent(ctx, summon, body.getUniqueId(), victim.getUniqueId(), summon.damage(),
+                            vec(body), now);
+                    BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, sent,
                             summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
                     ctx.log().info(SummonTrace.hit(summon, vec(body), victim.getUniqueId(), summon.authoredDamage(),
-                            summon.element(), now));   // X2: the tick the hit landed on
+                            sent, summon.element(), now));   // X2: the tick the hit landed on
                 }
                 case NONE -> { }
             }

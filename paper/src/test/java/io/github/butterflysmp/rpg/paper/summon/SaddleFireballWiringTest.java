@@ -126,7 +126,11 @@ class SaddleFireballWiringTest {
         int burst = at(b, "ctx.log().info(SummonTrace.fireballBurst(summon, point, victims.size(), amount, Bukkit.getCurrentTick()));");
         int each = at(b, "for (Combatant victim : victims) hit(ctx, summon, bodyId, victim, amount, fireball.damage());");
         assertTrue(amount < fly && fly < burst && burst < each);
-        int damage = at(b, "struck.handle().applyDamageAs(MobHostility.Side.SUMMON, amount,");
+        // RESTATED 2026-12-21 (Mark, update 7): the call sends Mark's price of the amount (SummonMarks.sent), the amount
+        // itself on every hit Mark does not touch.
+        int mark = at(b, "double sent = SummonMarks.sent(ctx, summon, bodyId, struck.id(), amount, from, tick);");
+        int damage = at(b, "struck.handle().applyDamageAs(MobHostility.Side.SUMMON, sent,");
+        assertTrue(mark < damage, "priced, then sent");
         assertEquals("summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());",
                 b.get(damage + 1), "the bolt's call: SUMMON, the owner credited, the weapon's element and accrual");
         assertEquals(1, code(b, "applyDamageAs("), "ONE damage call, shared by the bolt and the fireball");

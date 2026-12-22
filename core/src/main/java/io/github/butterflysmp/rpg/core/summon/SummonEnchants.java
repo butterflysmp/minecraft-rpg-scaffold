@@ -24,19 +24,25 @@ public final class SummonEnchants {
 
     /**
      * The percents a summon was cast with. {@code empower} is Empower's (effect {@code summon_damage}), {@code thickSkin}
-     * Thick Skin's ({@code summon_health}), {@code bond} Soul Bond's ({@code soul_bond}, 2026-12-08, S1). Zero is "not
-     * enchanted", the neutral value of every one.
+     * Thick Skin's ({@code summon_health}), {@code bond} Soul Bond's ({@code soul_bond}, 2026-12-08, S1), {@code mark}
+     * Mark's ({@code summon_mark}, 2026-12-21, M1). Zero is "not enchanted", the neutral value of every one.
      */
-    public record AtCast(double empower, double thickSkin, double bond) {
+    public record AtCast(double empower, double thickSkin, double bond, double mark) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
             requirePercent("thick skin", thickSkin);
             requirePercent("soul bond", bond);
+            requirePercent("mark", mark);
             if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
+        }
+
+        /** Empower, Thick Skin and Soul Bond, no Mark (every summon before 2026-12-21). */
+        public AtCast(double empower, double thickSkin, double bond) {
+            this(empower, thickSkin, bond, 0.0);
         }
 
         /** Empower and Thick Skin, no Soul Bond. */
@@ -61,6 +67,37 @@ public final class SummonEnchants {
     /** T2: the summon's max health from its score-scaled health: {@code 1 + percent / 100} (BEN: "Increases Summon HP"). */
     public static double health(double scaledHealth, double thickSkinPercent) {
         return scaledHealth * (1.0 + thickSkinPercent / 100.0);
+    }
+
+    /**
+     * ONE HIT OF A SUMMON, AS MARK PRICES IT: what is sent, and whether Mark added to it ({@link #marked}).
+     */
+    public record Hit(double sent, boolean marked) { }
+
+    /**
+     * MARK (the seat's brief of 2026-12-21, M2 to M4; Ben: <i>"Mark - Summons deal +10/20/30% damage to targets marked (with
+     * the left click ability)"</i>). {@code amount} is what this hit would send today (the stored damage, a bolt's fraction
+     * of it, or the ridden fireball's figure), Empower already inside it.
+     *
+     * <p><b>WHO IS MARKED (M2).</b> The mob this summon is ORDERED at when the hit lands ({@code directed}, read off
+     * {@link SummonStore#directed} at that moment): no timer and no state of its own. Any other victim, a summon with no
+     * order, and a summon cast with no Mark ({@code mark} 0, {@link AtCast#NONE} among them) send {@code amount}
+     * UNCHANGED, the very same double.
+     *
+     * <p><b>HOW IT COMBINES WITH EMPOWER (M4): IT ADDS TO IT,</b> the precedent of two percent damage enchants on one hit
+     * ({@link DamageEnchants}: "Percentages are genuinely additive, so summing is the correct composition"; the wielder's
+     * hit is {@code base x multiplier(sum of percents)}, {@code HitDamage}). So a marked hit is
+     * {@code scaled x (1 + (empower + mark) / 100)}. Empower is already folded into {@code amount}, so it is taken out
+     * and put back with Mark beside it: {@code amount / multiplier(empower) x multiplier(empower + mark)}. With no
+     * Empower the divisor is exactly 1.0.
+     */
+    public static Hit marked(double amount, AtCast enchants, java.util.Optional<java.util.UUID> directed,
+                             java.util.UUID victim) {
+        if (enchants.mark() <= 0.0 || directed.isEmpty() || !directed.get().equals(victim)) {
+            return new Hit(amount, false);
+        }
+        return new Hit(amount / DamageEnchants.multiplier(enchants.empower())
+                * DamageEnchants.multiplier(enchants.empower() + enchants.mark()), true);
     }
 
     static void requirePercent(String what, double percent) {

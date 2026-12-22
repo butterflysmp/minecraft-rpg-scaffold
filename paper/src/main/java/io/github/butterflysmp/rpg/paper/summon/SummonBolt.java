@@ -108,11 +108,15 @@ final class SummonBolt {
     /** THE ONE HIT (M6): a bolt's on the body it struck, and the fireball's on each body in its burst. */
     private static void hit(AdapterContext ctx, SummonStore.Summon summon, UUID bodyId, Combatant struck, double amount,
                             double authored) {
-        struck.handle().applyDamageAs(MobHostility.Side.SUMMON, amount,
-                summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
         Entity self = Bukkit.getEntity(bodyId);   // FOLIA DEBT: read off the body's region; correct on Paper
         Location at = self == null ? null : self.getLocation();
-        ctx.log().info(SummonTrace.hit(summon, at == null ? null : new Vec3(at.getX(), at.getY(), at.getZ()),
-                struck.id(), authored, amount, summon.element(), Bukkit.getCurrentTick()));
+        Vec3 from = at == null ? null : new Vec3(at.getX(), at.getY(), at.getZ());
+        long tick = Bukkit.getCurrentTick();
+        // MARK (2026-12-21, M2, M3): the order as this bolt LANDS (SEAT PLACEHOLDER for a bolt in flight when the order
+        // changes); in the fireball's burst only the ordered body is marked. Unmarked it is amount unchanged.
+        double sent = SummonMarks.sent(ctx, summon, bodyId, struck.id(), amount, from, tick);
+        struck.handle().applyDamageAs(MobHostility.Side.SUMMON, sent,
+                summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
+        ctx.log().info(SummonTrace.hit(summon, from, struck.id(), authored, sent, summon.element(), tick));
     }
 }

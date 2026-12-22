@@ -70,9 +70,14 @@ class SummonBiteWiringTest {
         int visual = at(b, "world.present(SummonBite.front(aim, bite), bite.visual());");
         int line = at(b, "ctx.log().info(SummonTrace.bite(summon, at, ridden, yaw, bitten.size(), now));");
         int loop = at(b, "for (Combatant victim : bitten) {");
-        int hit = at(b, "victim.handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(), summon.owner(), CritState.NORMAL,");
+        // RESTATED 2026-12-21 (Mark, update 7): the bite sends Mark's price of summon.damage() (SummonMarks.sent), the
+        // stored damage itself on every bite Mark does not touch, and its line reads what was sent.
+        int mark = at(b, "double sent = SummonMarks.sent(ctx, summon, body.getUniqueId(), victim.id(), summon.damage(), at, now);");
+        assertTrue(loop < mark, "priced inside the loop");
+        int hit = at(b, "victim.handle().applyDamageAs(MobHostility.Side.SUMMON, sent, summon.owner(), CritState.NORMAL,");
+        assertTrue(mark < hit, "priced, then sent");
         at(b, "DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());");
-        int hitLine = at(b, "ctx.log().info(SummonTrace.hit(summon, at, victim.id(), summon.authoredDamage(), summon.element(), now));");
+        int hitLine = at(b, "ctx.log().info(SummonTrace.hit(summon, at, victim.id(), summon.authoredDamage(), sent, summon.element(), now));");
         assertTrue(clock < who && who < visual && visual < line && line < loop && loop < hit && hit < hitLine,
                 "clock, who, visual, ONE bite line, then each hit and its line");
         for (String s : b) {
@@ -81,7 +86,7 @@ class SummonBiteWiringTest {
                     "full damage to each, never a wielder's hit: " + s);
         }
         List<String> g = lines("summon", "SummonGoal.java");
-        assertTrue(g.contains("BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),"),
+        assertTrue(g.contains("BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, sent,"),   // RESTATED 2026-12-21 (Mark): sent, Mark's price
                 "control: the goal's single hit is the call the bite copies");
         assertTrue(g.contains("summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());"));
     }

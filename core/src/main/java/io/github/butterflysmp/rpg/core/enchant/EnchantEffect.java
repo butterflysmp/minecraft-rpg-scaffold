@@ -471,7 +471,16 @@ public enum EnchantEffect {
      * The rule is {@link Mending}; the seam is the orb pickup's {@code PlayerExpChangeEvent}. Universal, gated by
      * {@code requires: durability}, as Unbreaking is.
      */
-    MENDING;
+    MENDING,
+
+    /**
+     * MARK (the seat's brief of 2026-12-21, M1 to M7; Ben: <i>"Mark - Summons deal +10/20/30% damage to targets marked (with
+     * the left click ability)"</i>). Content token {@code summon_mark}. A PERCENT on a hit of the summon the weapon it sits
+     * on casts, when the victim is the mob that summon is ORDERED at as the hit lands. Read once at the cast, as Empower is;
+     * the rule is {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#marked}. Gated {@code requires:
+     * direct_summon} ({@link EnchantRoll.Requires#DIRECT_SUMMON}): a weapon that cannot order its summon has no mark.
+     */
+    SUMMON_MARK;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list
