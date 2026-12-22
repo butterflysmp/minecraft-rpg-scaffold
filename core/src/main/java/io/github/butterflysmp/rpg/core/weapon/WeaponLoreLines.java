@@ -425,6 +425,7 @@ public final class WeaponLoreLines {
             // A ring (Inferno, I4): each damage tick delivers its on_hit once to each body inside, the pulses' count rule.
             // No weapon authors one today (Inferno is a stone ultimate), so no tooltip reads this.
             case CastSpec.Orbit orbit -> io.github.butterflysmp.rpg.core.combat.OrbitRing.damageTicks(orbit).size();
+            case CastSpec.Decoy ignored -> 1;          // never on a weapon (WeaponDefinition refuses it); one body per press
         };
     }
 

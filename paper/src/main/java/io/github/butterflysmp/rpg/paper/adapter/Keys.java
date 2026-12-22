@@ -312,6 +312,13 @@ public final class Keys {
     public final NamespacedKey ultimateFloatGravity;
     public final NamespacedKey ultimateFloatDrag;
 
+    /**
+     * THE DECOY'S SPEED (update 7's Levitate, O4): keys the TRANSIENT MOVEMENT_SPEED modifier a running decoy puts on him
+     * (never saved), taken off at every end. CORRECTED 2026-12-22 (AMENDMENT 1's A7): nothing sweeps it at join; none is
+     * needed, because a transient modifier is never written to his saved data, and a quit ends the decoy first.
+     */
+    public final NamespacedKey decoySpeed;
+
     /** Reserved opt-out: a mob carrying this (BYTE) PDC gets no health nameplate. For future NPCs/cosmetics. */
     public final NamespacedKey nameplateOptOut;
 
@@ -619,6 +626,7 @@ public final class Keys {
         this.ultimateLaunch = new NamespacedKey(plugin, "ultimate_launch");
         this.ultimateFloatGravity = new NamespacedKey(plugin, "ultimate_float_gravity");
         this.ultimateFloatDrag = new NamespacedKey(plugin, "ultimate_float_drag");
+        this.decoySpeed = new NamespacedKey(plugin, "decoy_speed");
         this.nameplateOptOut = new NamespacedKey(plugin, "nameplate_opt_out");
         this.summonOwner = new NamespacedKey(plugin, "summon_owner");
         this.summonItem = new NamespacedKey(plugin, "summon_item");

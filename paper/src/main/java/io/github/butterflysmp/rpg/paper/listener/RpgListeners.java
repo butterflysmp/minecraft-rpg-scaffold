@@ -535,6 +535,168 @@ public final class RpgListeners implements Listener {
         }
     }
 
+    /** LEVITATE (update 7, O9): a change of world ends his decoy, why=left_world; its body stands in the old world. */
+    @EventHandler
+    public void onDecoyWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        stoneCaster.decoys().onWorldChange(event.getPlayer());
+    }
+
+    /**
+     * LEVITATE'S BODY TAKES NO DAMAGE, AND RECORDS WHAT A MOB'S HIT ON IT WOULD HAVE SENT (update 7, O6 and O7). Every damage
+     * event whose victim is a decoy's body is cancelled, so nothing breaks it (the invulnerable flag would make it no valid
+     * target: {@code DecoyService}'s javadoc).
+     *
+     * <p>AMENDMENT 2's C3 (2026-12-22): THE BODY RECORDS ONLY A HIT NO OTHER HANDLER OF OURS CANCELS. The first build
+     * recorded at LOW, before {@code onFrozenMeleeAttack} (NORMAL) cancelled a frozen mob's swing, and this javadoc said the
+     * opposite. Now ({@code Decoys.waitsForCancellers}): a hit by anything but a MOB records nothing and is cancelled HERE,
+     * at LOW, so no later handler of ours prices it, as before; a MOB's hit is left to {@link #onDecoyBodyHitByMob}, at
+     * HIGHEST, after every handler that could cancel it, which records it only if none did, and cancels it in every case.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDecoyBodyDamaged(EntityDamageEvent event) {
+        Entity body = event.getEntity();
+        if (!io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(body)) return;
+        Entity causing = causingOf(event);
+        io.github.butterflysmp.rpg.core.ability.Decoys.Hitter hitter = decoyHitterOf(causing);
+        if (io.github.butterflysmp.rpg.core.ability.Decoys.waitsForCancellers(hitter)) return;   // C3: onDecoyBodyHitByMob's
+        event.setCancelled(true);
+        stoneCaster.decoys().recordHit(body, causing == null ? "none" : causing.getType().name().toLowerCase(java.util.Locale.ROOT),
+                hitter, false, 0.0, event.getDamage(), Optional.empty());   // not a mob's: records 0, claims nothing
+    }
+
+    /**
+     * C3: A MOB'S HIT ON THE BODY, at HIGHEST and NOT ignoreCancelled, so it runs after every handler of ours that can cancel
+     * a mob's damage event (the list, with priorities, is in the PR: LOWEST {@code onShotDamaged}, {@code onSummonDamaged},
+     * {@code onSummonDealtThorns}, {@code onAlliedVanillaHit}, {@code onDownPlayerDamaged}, {@code onFightDragonHitsItsMage},
+     * {@code onWonDragonDeals}, {@code onGatedDamage}, {@code onFightCrystalDamage}; NORMAL {@code onPlumeBodyDamage},
+     * {@code onFrozenMeleeAttack}; HIGH {@code onPlayerSweepAttack}, {@code onPlayerMeleeAttack}, {@code onMobMeleeAttack},
+     * {@code onFightDragonBreath}, {@code onEnvironmentalDamage}). Cancelled here in every case; recorded only when no one
+     * cancelled it first.
+     *
+     * <p>WHAT IS RECORDED (AMENDMENT 3's D1, 2026-12-22; {@code Decoys.admitted}): melee (ENTITY_ATTACK) at the mob's seeded
+     * attack, every time, as {@code onMobMeleeAttack} sends it to a player and consults no window; anything else (its
+     * projectile, its blast) admitted through the body's own {@code DamageWindow} on the raw amount, as
+     * {@code onEnvironmentalDamage} claims {@code damageWindow} for a player, and the claim priced by
+     * {@code MobDamagePricing.price}. The body's amount is NOT scaled by the victim's difficulty (READ:
+     * {@code DamageSource.scalesWithDifficulty} is read in {@code Player.hurtServer} only). CORRECTED 2026-12-22 (AMENDMENT
+     * 4's E1): this said no undifficulting was applied. The raw amount goes through the player path's own function
+     * ({@code Decoys.bodyRawAmount}, {@code VanillaDifficulty.undifficulted}) with the same guardian test, so a guardian's
+     * HARD bonus comes off as it does for a player.
+     *
+     * <p>E2 (2026-12-22): a MOB's arrow-kind projectile whose hit the body took (recorded, or absorbed by its window) is
+     * stopped and removed ({@code Decoys.removesProjectile}, {@code DecoyService.dropTakenProjectile}), AFTER the hit is
+     * recorded, so it does not fly back; a hit another handler refused returned above and keeps vanilla's bounce.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDecoyBodyHitByMob(EntityDamageEvent event) {
+        Entity body = event.getEntity();
+        if (!io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(body)) return;
+        Entity causing = causingOf(event);
+        io.github.butterflysmp.rpg.core.ability.Decoys.Hitter hitter = decoyHitterOf(causing);
+        if (!io.github.butterflysmp.rpg.core.ability.Decoys.waitsForCancellers(hitter)) return;   // LOW decided it
+        boolean refused = event.isCancelled();
+        event.setCancelled(true);                                            // the body takes no damage, in every case
+        if (refused) return;                                                 // C3: another handler of ours cancelled it
+        boolean melee = event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                && event instanceof EntityDamageByEntityEvent byEntity && byEntity.getDamager() == causing;
+        double attack = 0.0;
+        if (melee) {
+            nameplates.seedCombatStats((LivingEntity) causing);   // idempotent: onMobMeleeAttack's seed
+            attack = adapters.stats().attackValue(causing.getUniqueId());
+        }
+        double raw = io.github.butterflysmp.rpg.core.ability.Decoys.bodyRawAmount(event.getDamage(),
+                difficultyOf(body.getWorld()), isGuardianBeam(event));   // E1: the player path's own undifficulting
+        stoneCaster.decoys().recordHit(body, causing.getType().name().toLowerCase(java.util.Locale.ROOT), hitter, melee,
+                attack, raw, mobSourceOf(event));   // D1: priced and admitted as for a player
+        Entity direct = event instanceof EntityDamageByEntityEvent byDamager ? byDamager.getDamager() : null;
+        if (io.github.butterflysmp.rpg.core.ability.Decoys.removesProjectile(direct instanceof org.bukkit.entity.AbstractArrow,
+                hitter, melee, raw)) {
+            stoneCaster.decoys().dropTakenProjectile((org.bukkit.entity.AbstractArrow) direct);   // E2: after the record
+        }
+    }
+
+    private static Entity causingOf(EntityDamageEvent event) {
+        DamageSource source = event.getDamageSource();
+        return source == null ? null : source.getCausingEntity();
+    }
+
+    /** Who dealt a hit on the body, by the house's sides. */
+    private io.github.butterflysmp.rpg.core.ability.Decoys.Hitter decoyHitterOf(Entity causing) {
+        if (causing instanceof Player) return io.github.butterflysmp.rpg.core.ability.Decoys.Hitter.PLAYER;
+        if (causing instanceof org.bukkit.entity.Mob mob) {
+            return io.github.butterflysmp.rpg.paper.adapter.CombatSides.of(mob, adapters.keys())
+                    == io.github.butterflysmp.rpg.core.mob.MobHostility.Side.SUMMON
+                    ? io.github.butterflysmp.rpg.core.ability.Decoys.Hitter.SUMMON
+                    : io.github.butterflysmp.rpg.core.ability.Decoys.Hitter.MOB;
+        }
+        return io.github.butterflysmp.rpg.core.ability.Decoys.Hitter.NONE;
+    }
+
+    /** LEVITATE'S BODY CANNOT BE EDITED (O6): no player takes or puts an item on it. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyManipulated(PlayerArmorStandManipulateEvent event) {
+        if (io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getRightClicked())) event.setCancelled(true);
+    }
+
+    /**
+     * LEVITATE'S BODY CANNOT BE EDITED (O6): no right click on it does anything. AMENDMENT 1's A4 (2026-12-22): the plain
+     * {@code PlayerInteractEntityEvent}, which a name tag, a lead, shears and every item use raise, and which its
+     * {@code ...AtEntityEvent} subclass also reaches.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyInteracted(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        if (io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getRightClicked())) event.setCancelled(true);
+    }
+
+    /**
+     * AMENDMENT 1's A4 (2026-12-22): NOTHING MOVES THE BODY. Each push that raises an event is cancelled here (a knockback
+     * of any cause: an explosion, a wind charge, a hit; a fishing hook catching it; a vehicle colliding with it or taking it
+     * in; any mount, either way round); what raises none (a piston, flowing water) is undone by the anchor
+     * ({@code DecoyService.startAnchor}).
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyKnockback(org.bukkit.event.entity.EntityKnockbackEvent event) {
+        if (io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getEntity())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyFished(org.bukkit.event.player.PlayerFishEvent event) {
+        if (io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getCaught())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyCollided(org.bukkit.event.vehicle.VehicleEntityCollisionEvent event) {
+        if (!io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getEntity())) return;
+        event.setCancelled(true);
+        event.setCollisionCancelled(true);
+        event.setPickupCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyEntered(org.bukkit.event.vehicle.VehicleEnterEvent event) {
+        if (io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getEntered())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDecoyBodyMounted(org.bukkit.event.entity.EntityMountEvent event) {
+        if (io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getEntity())
+                || io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(event.getMount())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * AMENDMENT 1's A2a (2026-12-22): A PROJECTILE HE LAUNCHED ends his Levitate, at the launch; AMENDMENT 2's C5: always
+     * ({@code DecoyService.onLaunch} says why no launch of his is a Summoner weapon's). MONITOR and ignoreCancelled: only a
+     * launch that happened. READ: the
+     * vanilla-driven bow's shot ({@code onVanillaShot}, {@code VanillaShots.onShot}) raises no accepted cast, so this is
+     * its only end; a cast of ours that also launches already ended it at the accept, and the end is idempotent.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDecoyLaunch(ProjectileLaunchEvent event) {
+        if (event.getEntity().getShooter() instanceof Player p) stoneCaster.decoys().onLaunch(p);
+    }
+
     /** L7: at join, no modifier under the window's keys is left on him. */
     @EventHandler
     public void onLaunchJoin(PlayerJoinEvent event) {
@@ -3569,6 +3731,9 @@ public final class RpgListeners implements Listener {
         // His blink (the Blink Tome's K4): a blinked state ends on his quit, taking off only what it applied, while he is
         // still valid; and his check clock stops.
         healthSystem.blinkTomes().ifPresent(b -> b.onQuit(event.getPlayer()));
+        // His decoy (Levitate, O9): ended on his quit, why=quit, while he is valid and BEFORE his data is saved, so no
+        // effect or modifier of ours is written with him; its body removed.
+        stoneCaster.decoys().onQuit(event.getPlayer());
 
         // FIRST, ahead of the clears: a menu holding this player's weapon must give it back while
         // their inventory can still be written. Writes during PlayerQuitEvent persist -- the save
@@ -3639,6 +3804,7 @@ public final class RpgListeners implements Listener {
         // as a respawn would reset it, because no respawn follows.
         // His blink ends on his death (the Blink Tome's K4), a fight's cancelled death (DOWN) included.
         healthSystem.blinkTomes().ifPresent(b -> b.onDeath(event.getPlayer()));
+        stoneCaster.decoys().onDeath(event.getPlayer());   // Levitate, O9: why=died, a fight's DOWN included
         if (fights.onPlayerDeath(event)) onDowned(event.getPlayer());
         // FIRST: return anything a menu is holding while the inventory still exists. The drops list
         // is already populated by the time this event fires, so a returned weapon cannot leak into
@@ -3981,7 +4147,13 @@ public final class RpgListeners implements Listener {
     public void onPlayerMeleeAttack(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player attacker)) return;    // player-initiated
         if (!(event.getEntity() instanceof LivingEntity victim)) return;
-        if (victim instanceof Player) return;                            // player->mob only
+        // AMENDMENT 1's A2b (2026-12-22): a landed melee hit on ANOTHER PLAYER ends his Levitate as any landed hit does
+        // (Decoys.endsOnHit), told BEFORE this rider stops for a player victim. The Blink's line below is unchanged and, as
+        // before, never reached for a player victim.
+        if (victim instanceof Player) {                                  // player->mob only
+            if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) stoneCaster.decoys().onHitLanded(attacker);
+            return;
+        }
         if (refusedForPlayer(victim, event)) return;                     // 2b: never a summon (the one table)
         if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
 
@@ -3995,6 +4167,8 @@ public final class RpgListeners implements Listener {
         // THE BLINK'S K5 (2026-11-26): his melee hit LANDED on an entity (a vanilla ENTITY_ATTACK, not cancelled, not a
         // summon's or a broken weapon's), whatever he holds. A swing that hits nothing raises no event and ends nothing.
         adapters.attacks().attacked(attacker, io.github.butterflysmp.rpg.core.accessory.Blinks.EndReason.MELEE);
+        // LEVITATE'S O8: the same landed hit ends his decoy, unless he made it with a Summoner weapon. A bare punch ends it.
+        stoneCaster.decoys().onHitLanded(attacker);
         // P-2 (ruled 2026-11-25): the 4c stand-down for a summon weapon's left click is REMOVED. It was unreachable
         // (PLAN-summoner 11, R4: the whistle's attack value reads 0.000, so vanilla raises no damage event), and the
         // one combination that could reach it -- a direct_summon left click with an attack_damage -- is refused at
@@ -4084,8 +4258,10 @@ public final class RpgListeners implements Listener {
      * i-frames), own the mechanics. Token the vanilla damage so the player's vanilla hearts barely
      * move and the token can't kill (death is deferred), then drain the player's CUSTOM HP via
      * applyDamage -- the heart bar follows. i-frames are PRESERVED: we ride only what vanilla fires
-     * and touch noDamageTicks nowhere, so a player is hit at most once per ~0.5s window regardless of
-     * swarm size (the swarm-melt bypass is a deliberate later fork).
+     * and touch noDamageTicks nowhere. CORRECTED 2026-12-22 (AMENDMENT 4's E4, from Levitate's D1): this said "a player
+     * is hit at most once per ~0.5s window regardless of swarm size". He is not: the 0.01 token becomes vanilla's
+     * lastHurt, so every later swing inside the window is larger, gets through, and is priced here in full; a swarm's
+     * hits all land ({@code DamageWindow}'s javadoc: "onMobMeleeAttack consults no window at all").
      *
      * Runs at HIGH, not NORMAL: {@link #onFrozenMeleeAttack} cancels a frozen mob's hit at NORMAL, and
      * same-priority order is undefined -- HIGH runs strictly after, so ignoreCancelled then skips a

@@ -187,10 +187,12 @@ class GateSecondUpdateNumbersTest {
     // RESTATED 2026-12-20 (Mending, update 6: + mending.yml): 53 enchants became 54.
     // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation.yml): 54 enchants became 55.
     // RESTATED 2026-12-21 (Smelting Touch, update 7: + smelting_touch.yml): 55 enchants became 56.
+    // RESTATED 2026-12-21 (Levitate, update 7 piece o): + levitate, + levitate_cast and levitate_end: 32 abilities became 33, 76 visuals 78.
+    // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
     // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
     // RESTATED 2026-12-21 (Mark, update 7: + mark.yml): 56 enchants became 57.
     // RESTATED 2026-12-21 (Arcane Battery, update 7: + arcane_battery.yml): 57 enchants became 58.
-    static final String MAIN_DEV = "Loaded 33 abilities, 78 visuals, 5 statuses, 7 elements, 58 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+    static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 58 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
             + " 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /**

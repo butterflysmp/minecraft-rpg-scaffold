@@ -121,7 +121,9 @@ class AllPairsContentTest {
         assertEquals(List.of(), s.warnings(), "no loader warns, so no pool file was skipped");
         assertEquals(24, s.pools().size());   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 28
         // 2026-12-15 (Solar Divergence part 3, S1): +1, solar_divergence. Was 34.
-        assertEquals(33, s.abilities().size(), "13 before this PR, and 18 placeholders, and solar_divergence (2026-12-15), and inferno (2026-12-22)");   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 35
+        // RESTATED 2026-12-21 (Levitate, update 7 piece o): + levitate, 32 became 33.
+        // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
+        assertEquals(34, s.abilities().size(), "13 before this PR, and 18 placeholders, and solar_divergence (2026-12-15), and inferno (2026-12-22), and levitate (2026-12-21)");   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 35
     }
 
     @Test
@@ -196,9 +198,11 @@ class AllPairsContentTest {
                         assertEquals(SHARED_FIVE, pool.fragments(), where);
                         assertEquals(List.of("second_step"), pool.aspects(), where);
                     }
+                    // RESTATED 2026-12-21 (Levitate, update 7 piece o; Ben: "a Kinetic movement ability for Summoner. Levitate"): levitate is merged from
+                    // summoner.yml as sunder is from melee.yml, and is the default left; was [a, b] and Loadout(ult, a, b).
                     case "summoner" -> {
-                        assertEquals(List.of(a, b), pool.actives(), where);
-                        assertEquals(new Loadout(ult, a, b), pool.defaultLoadout(), where);
+                        assertEquals(List.of(a, b, "levitate"), pool.actives(), where + ": levitate merged from summoner.yml");
+                        assertEquals(new Loadout(ult, "levitate", a), pool.defaultLoadout(), where);
                         assertEquals(SHARED_FIVE, pool.fragments(), where);
                         assertEquals(List.of(), pool.aspects(), where);
                     }

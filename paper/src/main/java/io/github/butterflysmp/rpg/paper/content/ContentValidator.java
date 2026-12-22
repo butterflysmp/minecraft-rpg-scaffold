@@ -890,6 +890,17 @@ public final class ContentValidator {
                     }
                 });
             }
+            // A DECOY (update 7's Levitate, O10): its two optional visuals, presented at the cast and where the body stood.
+            case CastSpec.Decoy decoy -> {
+                java.util.Map<String, String> named = new java.util.LinkedHashMap<>();
+                named.put("cast_visual", decoy.castVisual());
+                named.put("end_visual", decoy.endVisual());
+                named.forEach((key, id) -> {
+                    if (id != null && visuals.find(id).isEmpty()) {
+                        problems.add(ownerLabel + " names decoy " + key + " '" + id + "', which no visual defines");
+                    }
+                });
+            }
             // A CONSUMED BURST (Harvester, U3): its visual is presented once at the cast (a sound belongs there), and its
             // element is a damage effect's element, checked through the damage effect's own arm rather than a copy.
             case CastSpec.ConsumedBurst burst -> {

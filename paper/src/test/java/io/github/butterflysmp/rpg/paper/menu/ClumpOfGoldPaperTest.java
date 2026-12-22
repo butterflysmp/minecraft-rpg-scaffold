@@ -216,7 +216,8 @@ class ClumpOfGoldPaperTest {
         assertFalse(TargetGuard.all(none, none).refuses(null, null));
         String plugin = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/RpgPlugin.java"));
         // RESTATED 2026-12-19 (the Voidren set, V5): a third named rule, unhurtableSummons; was "...TargetGuard.all(blinkTomes, oneOfUs));".
-        assertTrue(plugin.replaceAll("\\s+", " ").contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs, io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons())));"));
+        // RESTATED 2026-12-21 (Levitate, update 7 piece o): a fourth named rule, decoys; was "...unhurtableSummons(adapters.summons())));".
+        assertTrue(plugin.replaceAll("\\s+", " ").contains("adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs, io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons()), decoys));"));
         String listeners = Files.readString(Path.of("src/main/java/io/github/butterflysmp/rpg/paper/listener/RpgListeners.java"));
         assertEquals(1, listeners.split("targetGuard\\(\\)\\.refuses\\(", -1).length - 1,
                 "one listener asks the one guard: no second listener for the same event");

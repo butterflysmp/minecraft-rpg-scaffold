@@ -34,8 +34,11 @@ public final class LiveTargets {
     public static boolean isLive(Entity entity) {
         // F9e a: a down player's copy (a Mannequin, a LivingEntity) is never a live body: no area, ray, drag, beam, shot,
         // pounce or blast can pick it.
+        // Levitate's body (update 7, O6): an armour stand, a LivingEntity, that nothing of ours may pick either. A mob
+        // attacks it through vanilla's target, which this predicate does not decide.
         return entity instanceof LivingEntity living && !living.isDead() && living.isValid()
-                && !io.github.butterflysmp.rpg.paper.fight.FightCopies.isCopy(entity);
+                && !io.github.butterflysmp.rpg.paper.fight.FightCopies.isCopy(entity)
+                && !io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(entity);
     }
 
     /**

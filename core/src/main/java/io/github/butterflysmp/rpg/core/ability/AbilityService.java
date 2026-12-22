@@ -86,6 +86,25 @@ public final class AbilityService {
     }
 
     /**
+     * THE DECOY'S O8 (update 7's Levitate, 2026-12-21; BEN: "Everything except summoner weapons ends it early"): told of
+     * EVERY accepted cast at the same three points as {@link CastAccepted}, and also whether it was a WEAPON trigger
+     * ({@link #fireTrigger}) rather than a stone's cast, a recast's follow-up or a repeat, so the paper side can spare a
+     * Summoner weapon's trigger and nothing else. A second listener rather than a changed {@link CastAccepted}, so the
+     * Blink's one wiring is untouched.
+     */
+    @FunctionalInterface
+    public interface CastAcceptedBy {
+        void accepted(java.util.UUID caster, AbilityDefinition ability, boolean weaponTrigger);
+    }
+
+    private volatile CastAcceptedBy castAcceptedBy = (caster, ability, weaponTrigger) -> { };
+
+    /** Bind the O8 listener (once, at enable). */
+    public void onCastAcceptedBy(CastAcceptedBy listener) {
+        this.castAcceptedBy = listener == null ? (caster, ability, weaponTrigger) -> { } : listener;
+    }
+
+    /**
      * A sealed interface lists exactly which types may implement it, so a switch
      * over a CastResult is checked for exhaustiveness by the compiler.
      */
@@ -268,6 +287,7 @@ public final class AbilityService {
         cooldowns.trigger(caster.id(), def.id(), start.ticks());
         cooldownStarts.started(caster.id(), def.id(), start);
         castAccepted.accepted(caster.id(), def);
+        castAcceptedBy.accepted(caster.id(), def, false);   // O8: a repeat is a stone's cast
         return new CastResult.Success(def, caster, aim, false, 0.0);
     }
 
@@ -311,6 +331,7 @@ public final class AbilityService {
         AbilityDefinition def = registry.find(abilityId).orElse(null);
         if (def == null) return new CastResult.UnknownAbility(abilityId);
         castAccepted.accepted(caster.id(), def);   // B4: a stone's recast follow-up is an accepted cast too
+        castAcceptedBy.accepted(caster.id(), def, false);   // O8: a stone's follow-up, never a weapon trigger
         return new CastResult.Success(def, caster, aim, false);
     }
 
@@ -398,6 +419,7 @@ public final class AbilityService {
         cooldowns.trigger(caster.id(), id, start.ticks());
         cooldownStarts.started(caster.id(), id, start);
         castAccepted.accepted(caster.id(), def);   // B4: after every gate, before the Success leaves
+        castAcceptedBy.accepted(caster.id(), def, weaponTrigger);   // O8: the same accept, saying whether a weapon fired it
         return new CastResult.Success(def, caster, aim, weaponTrigger, consumed);
     }
 

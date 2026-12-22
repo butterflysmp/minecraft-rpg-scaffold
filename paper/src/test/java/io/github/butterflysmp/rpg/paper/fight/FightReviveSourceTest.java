@@ -48,7 +48,10 @@ class FightReviveSourceTest {
     @Test
     void theCopyIsNeverALiveBody() throws IOException {
         assertTrue(body(code("adapter/LiveTargets.java"), "public static boolean isLive(Entity entity)")
-                .contains("&& !io.github.butterflysmp.rpg.paper.fight.FightCopies.isCopy(entity);"));
+                // RESTATED 2026-12-21 (Levitate, update 7 piece o): a second exclusion, the decoy's body, follows on the next line; was "...isCopy(entity);".
+                .contains("&& !io.github.butterflysmp.rpg.paper.fight.FightCopies.isCopy(entity)"));
+        assertTrue(body(code("adapter/LiveTargets.java"), "public static boolean isLive(Entity entity)")
+                .contains("&& !io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(entity);"), "the decoy's body, too");
     }
 
     /** 2. The store, the gear score and the nameplate are reached only through the seed. */

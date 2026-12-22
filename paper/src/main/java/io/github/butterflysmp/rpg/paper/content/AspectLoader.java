@@ -157,6 +157,12 @@ public final class AspectLoader {
             return Optional.of("its recast's follow-up '" + followUp + "' is a 'type: window' cast, which only the Ability"
                     + " Stone's own cast opens");
         }
+        // A DECOY (Levitate, update 7, 2026-12-21) is started after the stone's own cast too; a follow-up, a repeat included,
+        // would reach the engine, which refuses one.
+        if (abilities.apply(followUp).get().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Decoy) {
+            return Optional.of("its recast's follow-up '" + followUp + "' is a 'type: decoy' cast, which only the Ability"
+                    + " Stone's own cast starts");
+        }
         // A REPEAT (Update 6, 2026-12-20; Second Step): a recast naming its OWN target casts it again. It is no second door
         // to another ability, so the no-pool rule below does not reach it (AspectDefinition.Recast#repeats).
         if (a.recast().repeats(a.target())) return Optional.empty();

@@ -290,13 +290,14 @@ class PoolLoaderTest {
         String[] names = shipped.list((d, n) -> n.endsWith(".yml"));
         assertNotNull(names, "the shipped builds directory must be readable");
         java.util.Arrays.sort(names);
-        List<String> grid = new ArrayList<>(List.of("melee.yml", "ranger.yml"));
+        // RESTATED 2026-12-21 (Levitate, update 7 piece o): + summoner.yml, the third class file.
+        List<String> grid = new ArrayList<>(List.of("melee.yml", "ranger.yml", "summoner.yml"));
         for (String c : List.of("mage", "melee", "ranger", "summoner")) {
             // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element): kinetic is not in the grid.
             for (String e : List.of("fire", "nature", "undead", "void", "water", "wither")) grid.add(c + "_" + e + ".yml");
         }
         java.util.Collections.sort(grid);
-        assertEquals(26, grid.size(), "CONTROL: 24 cells and two class files (28 until 2026-12-20, Update 6 piece one)");
+        assertEquals(27, grid.size(), "CONTROL: 24 cells and three class files (28 until 2026-12-20, Update 6 piece one; 26 until 2026-12-21, Levitate)");
         assertEquals(grid, List.of(names));
         for (String name : names) copyBundled(name);
         PoolRegistry registry = load(BUNDLED_ABILITY);

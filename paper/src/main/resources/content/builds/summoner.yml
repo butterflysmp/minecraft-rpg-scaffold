@@ -1,0 +1,7 @@
+# CLASS-WIDE: what EVERY Summoner cell offers (update 7, 2026-12-21), the shape of melee.yml and ranger.yml. At load
+# these ids are added to each summoner_<element>.yml's actives. Levitate is Ben's: "I also want to make a Kinetic
+# movement ability for Summoner. Levitate".
+
+class: summoner
+actives:
+  - levitate

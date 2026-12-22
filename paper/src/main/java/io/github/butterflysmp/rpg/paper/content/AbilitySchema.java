@@ -229,6 +229,13 @@ final class AbilitySchema {
             // are OPTIONAL visual ids, resolved by ContentValidator; `flash_every_ticks` is required with a flash. bar_color
             // is checked as a window's is. CastSpec.Orbit judges the values, by name.
             case "orbit" -> parseOrbit(s);
+            // THE BODY LEFT BEHIND (update 7's Levitate, O1, 2026-12-21): every number REQUIRED (a default would be a number
+            // nobody ruled); the two visuals optional, resolved by ContentValidator. CastSpec.Decoy judges the values, by
+            // name, and WeaponDefinition refuses it on any weapon.
+            case "decoy" -> new CastSpec.Decoy(reqInt(s, "duration_ticks"), reqDouble(s, "speed_bonus"),
+                    reqInt(s, "jump_boost_level"), reqDouble(s, "lure_radius"), reqInt(s, "lure_period_ticks"),
+                    reqDouble(s, "ground_drop"),   // AMENDMENT 1's A5 (2026-12-22)
+                    s.getString("cast_visual"), s.getString("end_visual"));
             default -> throw new IllegalArgumentException("Unknown cast type: " + type);
         };
     }
@@ -452,6 +459,8 @@ final class AbilitySchema {
                     "it is launched by a held Shift, one charge per player; a volley of pounces is nothing anyone has ruled");
             case CastSpec.Orbit ignored -> throw notRepeatable("orbit",
                     "it is one ring per caster, living ten seconds of its own; a volley of rings replaces itself");
+            case CastSpec.Decoy ignored -> throw notRepeatable("decoy",
+                    "it is one body per player for its duration; a volley of bodies is nothing anyone has ruled");
         }
         return inner;
     }

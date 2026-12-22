@@ -1,0 +1,13 @@
+# LEVITATE'S END (update 7, O10, 2026-12-21): where the body stood, as it is removed. The old game's Spirit Step, as the
+# seat READ its behaviour: a poof and an allay sound at the end.
+# SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN: every particle, count and sound below.
+steps:
+  - type: particle
+    particle: POOF
+    count: 10
+    spread: 0.3
+    speed: 0.02
+  - type: sound
+    key: entity.allay.death   # READ in SoundEvents.class on the pinned 26.3 server jar (2026-12-21)
+    volume: 0.8
+    pitch: 1.2

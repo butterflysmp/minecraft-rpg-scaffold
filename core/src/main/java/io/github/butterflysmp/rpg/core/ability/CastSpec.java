@@ -366,6 +366,38 @@ public sealed interface CastSpec {
     }
 
     /**
+     * THE BODY LEFT BEHIND (YAML {@code type: decoy}; update 7's Levitate, the seat's O1 to O12, 2026-12-21). BEN: "Goes
+     * invisible and untargetable for 8s and gains speed and jump boost. The new part is mobs target 'your body' (The armor
+     * stand you leave behind) as a sort of taunt. you don't take damage from the armor stand. It acts solely as a lure to
+     * mobs." For {@code durationTicks} he is invisible, hidden from every ordinary mob, faster by {@code speedBonus} (a
+     * MULTIPLY_SCALAR_1 amount: 1.4 is +140%) and given Jump Boost {@code jumpBoostLevel} (2 is Jump Boost II, amplifier 1);
+     * an armour stand stands where he cast, and every {@code lurePeriodTicks} each ordinary mob within {@code lureRadius}
+     * blocks of it is turned on it. {@code groundDrop} (AMENDMENT 1's A5, 2026-12-22): the body stands on the first solid
+     * ground straight below him within that many blocks ({@code Decoys#standAt}), else where he is. {@code castVisual} is presented at the cast and {@code endVisual} where the body stood
+     * when it ends (both optional visual ids, resolved by ContentValidator).
+     *
+     * <p><b>The engine never executes one</b>: the Ability Stone hands it to the decoy service after the cast is charged
+     * ({@code StoneCaster}), as a window is; the engine's arm throws. Every number is the file's: none is in Java.
+     */
+    record Decoy(int durationTicks, double speedBonus, int jumpBoostLevel, double lureRadius, int lurePeriodTicks,
+                 double groundDrop, String castVisual, String endVisual) implements CastSpec {
+        public Decoy {
+            if (!(groundDrop >= 0) || Double.isInfinite(groundDrop)) {
+                throw new IllegalArgumentException("a decoy's ground_drop must be 0 or more, was " + groundDrop);
+            }
+            if (durationTicks <= 0) throw new IllegalArgumentException("a decoy needs duration_ticks above 0, was " + durationTicks);
+            if (!(speedBonus >= 0) || Double.isInfinite(speedBonus)) {
+                throw new IllegalArgumentException("a decoy's speed_bonus must be 0 or more, was " + speedBonus);
+            }
+            if (jumpBoostLevel < 0) throw new IllegalArgumentException("a decoy's jump_boost_level must be 0 or more, was " + jumpBoostLevel);
+            if (!(lureRadius > 0) || Double.isInfinite(lureRadius)) {
+                throw new IllegalArgumentException("a decoy's lure_radius must be above 0, was " + lureRadius);
+            }
+            if (lurePeriodTicks <= 0) throw new IllegalArgumentException("a decoy needs lure_period_ticks above 0, was " + lurePeriodTicks);
+        }
+    }
+
+    /**
      * THE SUMMON CAST (the Summoner slice, 3a; D2 and D6): {@code type: summon} with {@code summon: <id>}, naming a file in
      * {@code content/summons/}. <b>The engine never executes one.</b> A summon cast is decided by the summon service
      * BEFORE the cast is charged, because a refusal at the cap (D6) costs no mana and starts no cooldown; the engine's
@@ -1376,6 +1408,8 @@ public sealed interface CastSpec {
             // Two rings of one caster must not overlap: the floor is the ring's whole life. (A second ring that arrives
             // anyway, by a cooldown reset, REPLACES the first: OrbitRuns.start.)
             case Orbit orbit -> orbit.durationTicks();
+            // One per player: a second accepted cast ends the first (O8 ends it at the accept) before the new one starts.
+            case Decoy ignored -> 0;
         };
     }
 }

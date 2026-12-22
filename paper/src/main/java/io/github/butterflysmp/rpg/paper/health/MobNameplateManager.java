@@ -168,7 +168,10 @@ public final class MobNameplateManager implements HealthListener {
      * {@code MobAttributeUntouchedSignatureTest} is the mechanical guard.
      */
     private Seeded seed(LivingEntity mob) {
-        if (mob instanceof Player || mob instanceof ArmorStand) return null;
+        // LEVITATE'S BODY (AMENDMENT 2's C6, 2026-12-22): this ONE line refuses both its entities, the look (an armour
+        // stand) and the hit box (a Mannequin, which the isCopy line below would also refuse): never seeded, so no custom
+        // health, no gear score, no nameplate, and nothing of ours counts it alive ({@code LiveTargets} also refuses it).
+        if (mob instanceof Player || mob instanceof ArmorStand || io.github.butterflysmp.rpg.paper.decoy.DecoyService.isBody(mob)) return null;
         // THE PHALANX'S SHOT (dragon-mobs step R7a) is never seeded: no custom health, no gear score, no nameplate. So
         // it is never in the store, MobDeathSystem can never kill it, and nothing a death pays can ever be paid for it.
         // Every caller (the add event, the melee rider, /rpg mobdamage) comes through here.
