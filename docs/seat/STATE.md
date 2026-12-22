@@ -8312,3 +8312,21 @@ PR 671 e46b7f44:
 
 **Ben's word, typed by him in answer to the seat's question (send as listed, send with changes, or leave both as they are): "yes send the corrections".** The seat sent the amendment written at entry 328, unchanged but for one phrase ("the seat has told Ben" where it read "will tell"): A1 to A7 for o, B1 and B2 for p, each piece one commit, leased on `193c4c1e126d946a537da711533befed6ae701ab` and `a1c8d74abf69197502da4e2daf7f0612635f55fb`, scratch prefix `lv2-`. The builder is to STOP on A3 if the jar shows no road to record a mob's hit with MOB_GRIEFING false.
 **Building now:** o then p, amendment 1. **Reviewing:** s and u. **Finished on the seat's side, waiting for the gate:** j, k, l, m, q, r, v.
+
+### 2026-12-22, 01:09 (clock read). THE REVIEW OF MARK (s `b73056c7`) AND ARCANE BATTERY (u `b2b2d97a`) IS IN: NO DEFECT; NO AMENDMENT; s AND u ARE FINISHED ON THE SEAT'S SIDE
+
+**The review (Sonnet, read-only; READ unless marked; it ran nothing):** nothing that corrupts state. **Mark:** every summon hit in `paper/` goes through `SummonMarks.sent` (bites ridden or not, `SummonGoal`, the golem's strike, the watcher's beam, and `SummonBolt.hit`, which carries the golem's bolt, the blaze's bolts and the ridden fireball); `amount` at each site holds only Empower, the divisor is `1 + e/100` so never zero; with no Mark, no order or another victim `marked` returns the same double, bit-identical, and writes no line; `directed(body)` is read as the hit lands from a synchronized store; the loader refuses `summon_mark` without `requires: direct_summon`. **Arcane Battery:** `discarded` is the overflow now minus the overflow at the later of the window's start and the entry's stamp; a ceiling change goes through `ManaTransition.reconcile` and is never counted as gained mana; an owner away for an hour is not paid back (each step asks only for its last 20 ticks, and the summon is dismissed on quit); nothing existing that reads `ResourcePool` changes; the step runs through the `Scheduler` interface on the body, ends when the store no longer owns the body, and starts once per spawn; the heal uses the CAST score; the tooltip uses the same function as the engine at the item's score. **NAME THE QUANTITY: both halves pass for both.** No frozen path, flair line or banned pattern.
+**Its findings, each RULED by the seat:**
+- **The roll odds moved, and no commit says so.** Each column still offers 3 candidates, but the Common pool grew: Mini Golem Seeds from 3 to 5, the Bone Whistle and the Blaze Lantern from 4 to 6 (they also carry Soul Bond). The chance a given enchant appears in a column falls to about 3/5 of what it was on the Seeds and 4/6 on the other two; where the Seeds' column reached three candidates, Empower, Thick Skin and Looting were CERTAIN to appear and now are not. Other classes roll exactly as before. Weapons already rolled do not gain the new enchants. **LEFT AS BUILT: it follows from Ben's ask. The seat told Ben "five" for every weapon and must correct that to 5 and 6, and tell him about the lost certainty. OPEN FOR BEN.**
+- **A mana write inside a step loses at most that step's discarded mana** (about 1 mana at base regen: 2/4/6 HP at score 100, 7/14/21 at 350), only ever an under-heal, pinned. LEFT AS BUILT; tidy item o.
+- **Mark's tooltip with Empower:** the two ADD, as Empower and the game's other damage enchants do, so with Empower 30 and Mark 30 a marked hit is 1.6 against 1.3, which is +23% of that hit, not +30%. As ruled (M4); the tooltip's wording is a placeholder. **OPEN FOR BEN.**
+- Scan-only wiring tests with weak stripping; no `FOLIA DEBT` comment on the owner read in `SummonBatteries.step`; `BATTERY_STEP_TICKS` in Java. LEFT AS BUILT; tidy items l, m, n.
+**Not read by it:** `MarkContentTest`, `ArcaneBatteryContentTest`, the 2514 to 2550 true-tooltip arithmetic, every mana-regen source, the code that sets the order, status ticks a summon's hit starts.
+**CI, READ at this entry:**
+PR 669 b73056c7:
+    build pass 2m37s
+    build pass 3m28s
+PR 672 b2b2d97a:
+    build pass 2m18s
+    build pass 3m39s
+**Building now:** o then p, amendment 1. **Finished on the seat's side, waiting for the gate:** j, k, l, m, q, r, s, u, v.
