@@ -8582,3 +8582,35 @@ The seat raised this PR to FULL on 2026-12-22, and its gate row goes in update 7
 **Pieces, all FULL (reason 5), each one commit:** bd `u7/bd-beehive` on bc `e25cee3f` (weapon, hive, lure, drop); be `u7/be-bees` (bees, left click); bf `u7/bf-swarm`; bg `u7/bg-territorial`. STOPs: no entity both stationary and really attacked; a bee that cannot fly to and hit a target under our goals; many bodies under one cast needing a noticeable change to existing summons; a conversion step; a contradiction.
 **Launched:** one Opus builder in its own worktree from `u7/brief-beehive.md` (seat scratch, backed up).
 **Stop 4 is NOT given; no gate is written.**
+
+### 2026-12-22, 18:22 (clock read). The Beehive: four pieces on origin (bd, be, bf, bg), read by the seat, review launched
+
+The Beehive builder reported with no STOP. Four one-commit pieces, each on the one before, on bc e25cee3f:
+
+- bd `u7/bd-beehive` 7c8fa16ccdab5e609d563825d4130f2f04c44073, PR #680, base u7/bc-time-bomb-fire-line. The weapon, the hive (a new summon kind `hive`), the lure, the drop. 74 files, +797/-96.
+- be `u7/be-bees` f9f9718e556152d1aa2a15eed75e4583570dd37a, PR #681, base u7/bd-beehive. The bees and the left click. 52 files, +1349/-48.
+- bf `u7/bf-swarm` 654594897048f571d5c9669b92dd53d62fdf8606, PR #682, base u7/be-bees. Swarm. 30 files, +416/-45.
+- bg `u7/bg-territorial` 645505b21e565969187bc110d428b14e97093e51, PR #683, base u7/bf-swarm. Territorial. 31 files, +581/-43.
+
+The line is now 33 pieces; `git rev-list --count d29350c1..645505b2` = 34 (33 pieces plus the #650 notes commit).
+
+THE BUILDER'S WORD (not run by the seat): `./mvnw -B clean verify` EXIT 0 at each piece; core/storage/paper tests bd 4548 (1 skipped)/175/4891, be 4563/175/4897, bf 4565/175/4904, bg 4569/175/4913. check-crlf once after the last edit on bg: control PASS, 3195 files, 0 MIXED. Mutations red on named tests in every piece, each restored byte-identical. Enchant count pin 61 to 63 across bf and bg. Golden tooltip renderings 228 to 229 in bf.
+
+READ BY THE SEAT FROM ORIGIN (after `git fetch`, heads from `git ls-remote`):
+- The four heads are as above; bc still reads e25cee3f. Each piece has exactly one parent, the piece before it.
+- File counts and shortstats match the builder's table.
+- Frozen paths (docs/gates/**, paper/src/main/resources/selftest/**, CLAUDE.md, .claude/rules/**): 0 in each piece. Control: the same pattern over master..tip finds 1 (docs/gates/GATE-sixth-update.md, from the #650 notes commit). SEAT ERROR, corrected in the same reading: my first pattern was the loose `selftest/` and matched 10/7/6/6 Java files under paper/.../selftest/ (ScenarioLint.java and Gate*NumbersTest.java). Those are code and tests, not frozen files.
+- `flavor:` lines added or removed: 0 in each piece. Added-line carriage returns: 0 in each piece (control: working-tree docs/PLAYTEST.md reads 164).
+- Content at the tip, every number: weapons/beehive.yml (element nature, cooldown_ticks 600, cast summon beehive_hive, left click direct_summon reach 32); summons/beehive_hive.yml (kind hive, health 250, life_ticks 600, bees every_ticks 120, linger_ticks 600, bee health 60, damage 8, attack_cadence_ticks 40); enchants/swarm.yml (weapon beehive, guaranteed true, value_by_level [6, 12, 18]); enchants/territorial.yml (weapon beehive, value_by_level [4, 5, 6]); loot/world/drops.yml adds bee -> beehive, chance 0.05. Each of Ben's numbers is as he gave it; every other value is marked SEAT PLACEHOLDER 2026-12-22.
+- PRs #680 to #683: OPEN, bases as above, each first line `Tier: FULL (reason 5: first use of a mechanism ...)`. CI: build pass, build pass on all four, and on #679.
+- NOT read by the seat: any Java line of the four pieces.
+
+THE BUILDER'S OWN DECISIONS, for the seat to rule after the review:
+- T3: a bee released by Territorial does not copy the hive's left-click order (the order is cleared with the hive's body before the release). His next left click reaches it.
+- B9: a bee cannot be ridden (its summon id is not in the summon registry).
+- The hive's hit box is an invisible pig (`entity: pig`, marked CC'S CALL). INFERRED by the builder, untested: lightning would turn the pig into another mob and the backstop would then remove the hive.
+- With Levitate and a hive both out, whichever lure holds a mob first keeps it.
+
+REVIEW: one Sonnet reviewer launched, read-only, on all four pieces, given the brief's rules H1-H9, B1-B9, L1-L2, D1-D2, S1-S2, T1-T4 and thirteen questions (things left behind, the stored IntConsumer, the pig body, vanilla bee behaviour, timing arithmetic, removal causes, the cap, the lure, other summon enchants, existing summons unchanged, content refusal, tests that cannot fail, threading). No result yet.
+
+Nothing booted, gated or merged. Stop 4 not given.
