@@ -488,7 +488,16 @@ public enum EnchantEffect {
      * the score the summon was cast at; read once at the cast. The mana is what the owner's pool threw away at its ceiling
      * ({@code ResourcePool.discardedSince}); the rule is {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#battery}.
      */
-    SUMMON_BATTERY;
+    SUMMON_BATTERY,
+
+    /**
+     * MANA SIPHON (the seat's brief of 2026-12-22; Ben: <i>"New Common Mage Weapon enchant - Mana Siphon kills have a 20%
+     * chance to grant 1/3/5 mana"</i>). Content token {@code mana_siphon}. Its {@code value_by_level} is the whole mana a
+     * paying kill grants; its file's {@code mana_siphon:} block carries the chance ({@link EnchantBehaviour.ManaSiphon}), as
+     * Soul Siphon's does. The rule is {@link io.github.butterflysmp.rpg.core.combat.ManaSiphon}, read off the MAIN HAND at
+     * the kill, on the kill {@code SoulKillRule} counts.
+     */
+    MANA_SIPHON;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

@@ -1,0 +1,35 @@
+# MANA SIPHON -- a Common (slots 2 and 3) enchant of the Mage weapons (the seat's brief of 2026-12-22, M1 to M10).
+#
+# BEN, 2026-12-22, verbatim: "New Common Mage Weapon enchant - Mana Siphon kills have a 20% chance to grant 1/3/5 mana".
+# The shape of Soul Siphon (soul_siphon.yml): a flat chance on a kill, the amount by level.
+#
+# WHAT IT DOES (core combat/ManaSiphon, paper mana/ManaKills): on a kill the engine CREDITS to an online player that the
+# souls' rule COUNTS (SoulKillRule: not a player, not a summon, not a summon's blow; the same read, SoulKills.verdictOf),
+# when the weapon in his MAIN HAND at the kill (a minted weapon, not broken) carries this enchant ACTIVE at level L, ONE
+# roll: below 20% he gains value_by_level[L] mana through the pool's one gain (ResourcePool.gain), never past his maximum.
+# One roll a kill, whatever the level. A failed roll does nothing and says nothing; a paid one writes one
+# "MANA siphon ..." server log line. SEAT PLACEHOLDER 2026-12-22: the hand is the one at the kill, so a kill by a lingering
+# burn counts while he holds the weapon, and a kill after he has switched away does not.
+#
+# NAME THE QUANTITY. Mana gained on a kill: whole numbers (1, 3, 5), capped at his maximum. His pool as authored
+# (RpgPlugin): a maximum of 100 (MAX_MANA), raised by Mana Bank (+10 / 20 / 30 a worn piece), the Sage's Scroll (+20), the
+# Focus fragment (+10) and lowered by the Brawler's Gauntlet (-10); regeneration 1 mana a second (0.05 a tick, a full bar
+# in 100 s), raised by Mana Battery (+1 / 2 / 3 per 5 s a worn piece) and the golden armour set (+2 a second). So 1 / 3 / 5 is 1 / 3 / 5 seconds of base
+# regeneration, against Mage casts of 4 (Crystal Shard Staff) to 20 (Blast Fungus) mana. Continuous enough: the pool is a
+# double and the gain is not floored; at his maximum it fills nothing (the overflow is logged, see Arcane Battery below).
+#
+# ELIGIBILITY. `class: mage` (mana_siphon is Gate.MAIN_HAND_ONLY; the class narrows it to the Mage weapons). The mana pool
+# belongs to the PLAYER, not the class: ResourcePool is keyed by his id, and its ceiling is 100 + his max-mana bonus for
+# every player (RpgPlugin's resolver has no class term). So every holder of a Mage weapon has a pool this can fill.
+#
+# ARCANE BATTERY (M6, NOT BUILT): Ben's "Mana you gain while at max mana heals your summons" would count the part of a gain
+# that does not fit. The battery counts only REGENERATION thrown away (ResourcePool.discardedSince, derived from the
+# pool's entry); a gain at max writes nothing for it to read. Handing it on needs new state, so it is reported, not built.
+display_name: "Mana Siphon"                # BEN
+icon: lapis_block                          # SEAT PLACEHOLDER 2026-12-22: a material no other enchant file uses
+max_level: 3
+effect: mana_siphon
+class: mage                                # BEN: "Mage Weapon"; no weapon: and no element:, so it rolls in the Common columns
+value_by_level: [1, 3, 5]                  # BEN: "1/3/5 mana"
+mana_siphon:
+  chance_percent: 20                       # BEN: "20%", the same at every level

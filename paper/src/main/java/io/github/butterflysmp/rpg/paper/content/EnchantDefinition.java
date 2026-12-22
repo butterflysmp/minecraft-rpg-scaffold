@@ -465,6 +465,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // SOUL SIPHON (the seat's brief of 2026-12-20): read off the MAIN HAND, the weapon whose harvesting the kill reads,
             // so a fighting class or universal (it ships universal, narrowed to the undead weapons by its element).
             case SOUL_SIPHON -> Gate.MAIN_HAND_ONLY;
+            // MANA SIPHON (the seat's brief of 2026-12-22): read off the MAIN HAND at the kill, so a fighting class (it ships mage).
+            case MANA_SIPHON -> Gate.MAIN_HAND_ONLY;
             // THE TOOL ENCHANTS (the seat's brief of 2026-12-17): carried as vanilla's own enchantment by a tool of ours,
             // written by the tool's render (ToolItems.applyLore) and by nothing else, so only class: tool can carry them.
             case SILK_TOUCH, FORTUNE, EFFICIENCY -> Gate.TOOL_ONLY;
@@ -483,7 +485,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> true;
             // MENDING (2026-12-20): its value_by_level is the durability restored per XP point, [2, 3, 4].
             case MENDING -> true;
-            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK, SUMMON_BATTERY -> true;
+            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK, SUMMON_BATTERY, MANA_SIPHON -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
             case FRAGMENTATION -> false;   // 2026-12-21: its fragmentation: block owns its numbers
             case SMELTING_TOUCH -> false;  // 2026-12-21: one level, no number to curve (NAME THE QUANTITY: smelting_touch.yml)
@@ -808,6 +810,9 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     ? maxLevel : -1;
             // SOUL SIPHON (2026-12-20): its soul_siphon: block carries the chance, one for every level, so any max_level fits it.
             case SOUL_SIPHON -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.SoulSiphon
+                    ? maxLevel : -1;
+            // MANA SIPHON (2026-12-22): its mana_siphon: block carries the chance, one for every level, as Soul Siphon's does.
+            case MANA_SIPHON -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ManaSiphon
                     ? maxLevel : -1;
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
             case SMELTING_TOUCH -> null;   // 2026-12-21: no behaviour block

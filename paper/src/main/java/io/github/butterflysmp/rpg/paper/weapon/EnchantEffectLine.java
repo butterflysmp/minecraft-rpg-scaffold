@@ -539,6 +539,15 @@ public final class EnchantEffectLine {
                 long souls = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole souls
                 yield number(s.chancePercent()) + "% chance on a kill: +" + souls + (souls == 1 ? " soul" : " souls");
             }
+            // MANA SIPHON (the seat's brief of 2026-12-22, M7): Soul Siphon's sentence with "mana" for "souls", built from
+            // the file's two numbers: "20% chance on a kill: +3 mana". WORDING: SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN.
+            case MANA_SIPHON -> {
+                if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ManaSiphon m)) {
+                    yield "unknown enchant -- grants nothing";
+                }
+                long mana = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole mana
+                yield number(m.chancePercent()) + "% chance on a kill: +" + mana + " mana";
+            }
             // FRAGMENTATION (the seat's brief of 2026-12-21, G6): the block's radius and the level's damage, as authored (the
             // gear score scales the damage in play, as it does the crystal's). CONDITIONAL: no stat line moves. WORDING, Ben's
             // words rearranged: SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN.

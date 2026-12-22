@@ -14,7 +14,27 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
         EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink, EnchantBehaviour.VoidPull,
-        EnchantBehaviour.SoulSiphon, EnchantBehaviour.Fragmentation {
+        EnchantBehaviour.SoulSiphon, EnchantBehaviour.Fragmentation, EnchantBehaviour.ManaSiphon {
+
+    /**
+     * {@code effect: mana_siphon}'s block (the seat's brief of 2026-12-22, M1): the CHANCE beside its value_by_level (the
+     * mana), Soul Siphon's block for the mana pool. {@code chancePercent} is the percent of a counted kill that pays (Ben:
+     * "20%"), above 0 and at most 100, one for every level. The rule is {@code core.combat.ManaSiphon}; it acts on a KILL,
+     * never on a hit, a cast or a flight.
+     */
+    record ManaSiphon(double chancePercent) implements EnchantBehaviour {
+        public ManaSiphon {
+            if (!(chancePercent > 0 && chancePercent <= 100)) {
+                throw new IllegalArgumentException("mana_siphon chance_percent must be above 0 and at most 100, was "
+                        + chancePercent);
+            }
+        }
+
+        /** The chance a draw in [0, 1) is compared against: {@code chancePercent / 100}. */
+        public double chance() {
+            return io.github.butterflysmp.rpg.core.combat.ManaSiphon.chanceFromPercent(chancePercent);
+        }
+    }
 
     /**
      * {@code effect: fragmentation}'s block (Fragmentation, the Crystal Shard Staff's; the seat's brief of 2026-12-21, G1 and

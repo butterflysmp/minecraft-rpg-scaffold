@@ -126,6 +126,8 @@ public final class BehaviourBlocks {
             case EnchantBehaviour.VoidPull ignored -> Optional.empty();
             // Soul Siphon (2026-12-20): CONDITIONAL, on a kill, and it moves souls, never damage: no ability line moves.
             case EnchantBehaviour.SoulSiphon ignored -> Optional.empty();
+            // Mana Siphon (2026-12-22): CONDITIONAL, on a kill, and it moves mana, never damage: no ability line moves.
+            case EnchantBehaviour.ManaSiphon ignored -> Optional.empty();
             // Fragmentation (2026-12-21): CONDITIONAL, as T8's are: it needs a second mob near the one the crystal hits, so
             // the crystal's own line does not move; the enchant's hover line carries its numbers (EnchantEffectLine).
             case EnchantBehaviour.Fragmentation ignored -> Optional.empty();

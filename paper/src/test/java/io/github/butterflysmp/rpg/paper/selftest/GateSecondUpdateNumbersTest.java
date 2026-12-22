@@ -194,7 +194,9 @@ class GateSecondUpdateNumbersTest {
     // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
     // RESTATED 2026-12-21 (Mark, update 7: + mark.yml): 56 enchants became 57.
     // RESTATED 2026-12-21 (Arcane Battery, update 7: + arcane_battery.yml): 57 enchants became 58.
-    static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 58 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+    // RESTATED 2026-12-22 (Mana Siphon, update 7: + mana_siphon.yml): 58 enchants became 59.
+    // Joined 2026-12-22: 58 -> 59 enchants (Mana Siphon on Time Bomb: + mana_siphon) at this position in the line
+    static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 59 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
             + " 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
     /**
