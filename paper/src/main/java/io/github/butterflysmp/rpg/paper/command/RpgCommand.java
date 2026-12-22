@@ -154,6 +154,7 @@ public final class RpgCommand {
                                                                ShieldRegistry shields,
                                                                ArmorRegistry armor,
                                                                ToolRegistry tools,
+                                                               io.github.butterflysmp.rpg.core.keyitem.KeyItemRegistry keyItems,
                                                                MobRegistry mobs,
                                                                MobNameplateManager nameplates,
                                                                ResourcePool resources,
@@ -262,6 +263,7 @@ public final class RpgCommand {
                                     tools.all().forEach(t -> builder.suggest(t.id()));
                                     adapters.accessories().registry().all()
                                             .forEach(a -> builder.suggest(a.id()));
+                                    keyItems.all().forEach(k -> builder.suggest(k.id()));   // E3: the Eye of Enderman
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> {
@@ -271,7 +273,7 @@ public final class RpgCommand {
                                                 Component.text("Players only.", NamedTextColor.RED));
                                         return 0;
                                     }
-                                    return give(player, id, weapons, shields, armor, tools, adapters);
+                                    return give(player, id, weapons, shields, armor, tools, keyItems, adapters);
                                 })))
                 // Force a lore/display refresh of everything you are carrying, without relogging.
                 // Join already does this; this is the same call for the case where reconnecting is
@@ -1770,6 +1772,7 @@ public final class RpgCommand {
 
     private static int give(Player player, String id, WeaponRegistry weapons,
                             ShieldRegistry shields, ArmorRegistry armor, ToolRegistry tools,
+                            io.github.butterflysmp.rpg.core.keyitem.KeyItemRegistry keyItems,
                             AdapterContext adapters) {
         AccessoryRegistry accessories = adapters.accessories().registry();
         // RESOLVED TO ONE GearDefinition, then minted through the sealed dispatch -- which is what
@@ -1793,13 +1796,19 @@ public final class RpgCommand {
         if (definition == null) definition = accessories.find(id).orElse(null);
 
         if (definition == null) {
+            // E3 (the seat's Eye brief, 2026-12-21): NOT GEAR, BUT A KEY ITEM (the Eye of Enderman). Asked after every gear kind,
+            // and minted by its own door: no enchant roll and no gear score, by its definition's type.
+            io.github.butterflysmp.rpg.core.keyitem.KeyItemDefinition key = keyItems.find(id).orElse(null);
+            if (key != null) return giveKey(player, key, adapters);
             player.sendMessage(Component.text("Unknown weapon, shield, armor, tool or accessory: " + id,
                     NamedTextColor.RED));
-            String available = Stream.of(weapons.all(), shields.all(), armor.all(), tools.all(),
+            java.util.List<String> availableIds = Stream.of(weapons.all(), shields.all(), armor.all(), tools.all(),
                             accessories.all())
                     .flatMap(Collection::stream)
                     .map(GearDefinition::id)
-                    .collect(Collectors.joining(", "));
+                    .collect(Collectors.toCollection(java.util.ArrayList::new));
+            keyItems.all().forEach(k -> availableIds.add(k.id()));
+            String available = String.join(", ", availableIds);
             player.sendMessage(Component.text("Available: " + available, NamedTextColor.GRAY));
             return 0;
         }
@@ -1837,6 +1846,23 @@ public final class RpgCommand {
         // Same rarity-coloured name the item itself carries -- the chat echo must not disagree
         // with the thing that just landed in the inventory.
         player.sendMessage(Component.text("Given ", NamedTextColor.AQUA).append(name));
+        return 1;
+    }
+
+    /**
+     * E3 (the seat's Eye brief, 2026-12-21): {@code /rpg give} a KEY ITEM. The mint is {@code KeyItems.mint}, the same door
+     * the world drop takes ({@code WorldDropMint.mintKeyFor}); the inventory rule and the echo are {@link #give}'s.
+     */
+    private static int giveKey(Player player, io.github.butterflysmp.rpg.core.keyitem.KeyItemDefinition key,
+                               AdapterContext adapters) {
+        if (player.getInventory().firstEmpty() == -1) {
+            player.sendMessage(Component.text("Your inventory is full -- make room and try again.",
+                    NamedTextColor.YELLOW));
+            return 0;
+        }
+        player.getInventory().addItem(io.github.butterflysmp.rpg.paper.keyitem.KeyItems.mint(key, adapters.keys()));
+        player.sendMessage(Component.text("Given ", NamedTextColor.AQUA)
+                .append(WeaponItems.displayName(key.displayName(), key.rarity())));
         return 1;
     }
 

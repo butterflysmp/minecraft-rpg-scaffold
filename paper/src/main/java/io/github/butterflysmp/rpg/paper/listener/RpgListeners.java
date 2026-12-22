@@ -2152,6 +2152,14 @@ public final class RpgListeners implements Listener {
             return;
         }
 
+        // A KEY ITEM IN THE MAIN HAND (the seat's Eye brief, E5, 2026-12-21): cancelled (onKeyItemUse already did, LOWEST),
+        // and nothing below runs, so a crafting table or a chest clicked with the Eye opens nothing and no weapon fires.
+        if (io.github.butterflysmp.rpg.paper.keyitem.KeyItems.isKeyItem(event.getPlayer().getInventory().getItemInMainHand(),
+                adapters.keys())) {
+            event.setCancelled(true);
+            return;
+        }
+
         // THE ABILITY STONE CASTS ACTIVE 2 -- SECOND, AFTER THE STAR AND BEFORE THE HIJACKED BLOCKS
         // (PLAN-build-system.md section 2.5, ruling 14). The held locked item wins, as the star does:
         // a crafting table right-clicked with the stone CASTS rather than opens. Cancelled
@@ -2957,6 +2965,21 @@ public final class RpgListeners implements Listener {
      * {@code craftItemResult} fires this event by contract -- and it passes, because the matrix was
      * already screened and holds nothing of ours.
      */
+    /** E4, E5 (the seat's Eye brief, 2026-12-21): a key item of ours is never used by the normal game. See the body. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onKeyItemUse(PlayerInteractEvent event) {
+        // E4 and E5 (the seat's Eye brief, 2026-12-21): a right click with a KEY ITEM of ours (the Eye of Enderman) in the
+        // hand that clicked is cancelled whole, either hand, so the normal game never throws it or sets it in an End portal
+        // frame, and the block clicked does nothing either (the Nexus star's rule). The item stays in hand. A plain Eye of
+        // Ender is untouched. The READs are on KeyItemVanillaUses; the main hand's own branch is in onRightClick.
+        Action action = event.getAction();
+        if (io.github.butterflysmp.rpg.paper.keyitem.KeyItemVanillaUses.refusesRightClick(
+                action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK,
+                io.github.butterflysmp.rpg.paper.keyitem.KeyItems.isKeyItem(event.getItem(), adapters.keys()))) {
+            event.setCancelled(true);
+        }
+    }
+
     /**
      * K7 (2026-11-25): a right click with a MINTED glass bottle (the Broken Bottle) never fills it. The item's own use is
      * denied (a water source, a dragon's breath cloud), and so is the block's, on the three blocks that take a bottle (a

@@ -33,4 +33,18 @@ public final class WorldDropMint {
         GearScoreItems.stampOnAcquire(item, definition, player, adapters);
         return item;
     }
+
+    /**
+     * E3 (the seat's Eye brief, 2026-12-21): A KEY ITEM IS MINTED AS {@code /rpg give} MINTS ONE, through
+     * {@code KeyItems.mint} alone. Everything gear-only about a drop (the enchant roll, the gear score and its floor) is
+     * skipped, by the definition's TYPE: a {@link io.github.butterflysmp.rpg.core.keyitem.KeyItemDefinition} is not a
+     * {@code GearDefinition}, so no gear call can take it. The player rules are {@link #mintFor}'s.
+     */
+    public static ItemStack mintKeyFor(io.github.butterflysmp.rpg.core.keyitem.KeyItemDefinition definition, Player player,
+                                       AdapterContext adapters) {
+        Objects.requireNonNull(definition, "definition");
+        Objects.requireNonNull(player, "a world drop is minted for a player, never for none");
+        if (!player.isOnline()) throw new IllegalStateException("an offline player is never the player: " + player.getName());
+        return io.github.butterflysmp.rpg.paper.keyitem.KeyItems.mint(definition, adapters.keys());
+    }
 }

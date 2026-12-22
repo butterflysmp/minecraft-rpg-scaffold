@@ -10,6 +10,8 @@
 # 2026-12-19 (u5/h-drop-rates): THREE MOB RATES LOWERED, Ben's words in each rule's ruled: string. mob_death:skeleton
 # bone_club 0.025 -> 0.01, mob_death:blaze blaze_lantern 0.025 -> 0.01, mob_death:piglin_brute clump_of_gold 0.15 ->
 # 0.025. No chest or barter rule moved. The "1 in 40" and "0.025" above are kept as the record.
+# 2026-12-21 (u7/j-eye-item): SEVENTEEN RULES. The seventeenth, last below, is Ben's: "Rare drop from enderman, 1 in 250"
+# (mob_death:enderman, eye_of_enderman, 0.004). The Eye is a KEY ITEM, not gear (content/keys/).
 #
 # A rule:
 #   source:      mob_death | chest | barter
@@ -121,3 +123,14 @@ rules:
     item: blaze_lantern
     chance: 0.01
     ruled: 'BEN 2026-12-19: "decrease the chance of the blaze lantern to 1 in 100" (was 0.025, BEN 2026-12-18: "1 in 40 from blazes for the Blaze lantern")'
+
+  # THE EYE OF ENDERMAN (the seat's Eye brief, E3, 2026-12-21), a KEY ITEM (content/keys/eye_of_enderman.yml): minted by its
+  # own door, so no gear score, no gear score floor and no enchant roll is taken for it (WorldDropMint.mintKeyFor).
+  # THE QUANTITY: a probability per credited Enderman kill, 0.004 (1 in 250), continuous. EVERY Enderman has it: a
+  # plain one carries no mob_id. A DRAGON FIGHT'S OWN ENDERMEN roll nothing: every body a fight's waves spawn carries
+  # fight_body, and WorldDropService.onDeath returns on it before any draw (F10 part 3).
+  - source: mob_death
+    applies_to: [enderman]
+    item: eye_of_enderman
+    chance: 0.004
+    ruled: 'BEN 2026-12-21: "Rare drop from enderman, 1 in 250"'
