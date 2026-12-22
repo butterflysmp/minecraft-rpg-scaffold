@@ -35,27 +35,41 @@ public final class SummonFireball {
         /** Thrown: the click is consumed (no Mark ray, no order, no charge) and the clock starts. */
         THROW,
         /** On its clock: the click is consumed, one {@code SUMMON fireball-refused} line, and nothing else. */
-        REFUSED
+        REFUSED,
+        /**
+         * W5 (the seat's brief of 2026-12-22; Ben: "Locked, like other guaranteed enchants", whose option read "Until then,
+         * left click while riding the blaze does nothing"): he rides THIS body, its ride authors a fireball, and the cast
+         * carried no Fireball enchant. The click is consumed (no fireball, and not the order either), one
+         * {@code SUMMON ride-click-none} line, and nothing shown to him.
+         */
+        NOT_CARRIED
     }
 
     /**
-     * B5, THE CLICK: {@link Click#PASS} unless he rides THIS body and its summon's ride authors a fireball; then
-     * {@link Click#THROW} when its own clock has run out ({@code remaining} 0), else {@link Click#REFUSED}. The clock is the
-     * store's fireball clock ({@link SummonStore#fireballRemaining}), never the burst clock. It costs nothing.
+     * B5 AND W5, THE CLICK: {@link Click#PASS} unless he rides THIS body and its summon's ride authors a fireball; then
+     * {@link Click#NOT_CARRIED} when the cast carried no Fireball enchant ({@code carried} false:
+     * {@link SummonEnchants.AtCast#carriesFireball}); else {@link Click#THROW} when its own clock has run out
+     * ({@code remaining} 0), else {@link Click#REFUSED}. The clock is the store's fireball clock
+     * ({@link SummonStore#fireballRemaining}), never the burst clock. It costs nothing.
      */
-    public static Click click(boolean ridesThisBody, Optional<SummonDefinition.Fireball> fireball, long remaining) {
+    public static Click click(boolean ridesThisBody, Optional<SummonDefinition.Fireball> fireball, boolean carried,
+                              long remaining) {
         if (!ridesThisBody || fireball.isEmpty()) return Click.PASS;
+        if (!carried) return Click.NOT_CARRIED;
         return remaining > 0 ? Click.REFUSED : Click.THROW;
     }
 
     /**
-     * B5, HOW MUCH: the authored figure scaled EXACTLY as the summon's own authored damage is at its cast
-     * ({@link SummonStore.Summon#cast}): x the score the summon was cast at / 100 ({@link GearScore#scaledDamage}; the
-     * stored score is already the clamped one), then x the Empower percent the weapon carried at that cast
-     * ({@link SummonEnchants#damage}). So 60 at score 100 is 60, and at 120 it is 72 where the bolt's 30 is 36.
+     * B5 AND W4, HOW MUCH: since 2026-12-22 the figure is the FIREBALL ENCHANT's value at its level (40 / 60 / 80), read at
+     * the cast ({@link SummonEnchants.AtCast#fireball}); the summon file authors none (W2). It is scaled EXACTLY as the
+     * summon's own authored damage is at its cast ({@link SummonStore.Summon#cast}): x the score the summon was cast at /
+     * 100 ({@link GearScore#scaledDamage}; the stored score is already the clamped one), then x the Empower percent the
+     * weapon carried at that cast ({@link SummonEnchants#damage}). So level II (60) at score 100 is 60, today's figure
+     * before the enchant, and at 120 it is 72 where the bolt's 30 is 36. A cast that carried none prices 0.
      */
-    public static double damage(SummonStore.Summon summon, SummonDefinition.Fireball fireball) {
-        return SummonEnchants.damage(GearScore.scaledDamage(fireball.damage(), summon.score()), summon.enchants().empower());
+    public static double damage(SummonStore.Summon summon) {
+        return SummonEnchants.damage(GearScore.scaledDamage(summon.enchants().fireball(), summon.score()),
+                summon.enchants().empower());
     }
 
     /**

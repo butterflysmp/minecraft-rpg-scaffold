@@ -29,9 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SummonFireballTest {
 
-    static final SummonDefinition.Fireball FIREBALL = new SummonDefinition.Fireball(60, 3, 100, 1.8, 24, "fire_charge",
+    static final SummonDefinition.Fireball FIREBALL = new SummonDefinition.Fireball(3, 100, 1.8, 24, "fire_charge",
             2.0, "blaze_lantern_fireball_trail", "blaze_lantern_fireball_cast", "blaze_lantern_fireball_burst");
     private static final UUID HIM = new UUID(13, 1), BODY = new UUID(13, 2);
+    /** The Fireball enchant at level II (60), the figure the summon file authored until 2026-12-22. */
+    private static final SummonEnchants.AtCast LEVEL_TWO = SummonEnchants.AtCast.NONE.withFireball(60);
 
     private static SummonStore owned() {
         SummonStore store = new SummonStore();
@@ -50,13 +52,13 @@ class SummonFireballTest {
 
     @Test
     void theClick_passesUnlessHeRidesThisBodyAndItsRideHasAFireball_thenThrowsOrIsRefusedByItsClock() {
-        assertEquals(SummonFireball.Click.PASS, SummonFireball.click(false, Optional.of(FIREBALL), 0), "not his ride of it");
-        assertEquals(SummonFireball.Click.PASS, SummonFireball.click(true, Optional.empty(), 0),
+        assertEquals(SummonFireball.Click.PASS, SummonFireball.click(false, Optional.of(FIREBALL), true, 0), "not his ride of it");
+        assertEquals(SummonFireball.Click.PASS, SummonFireball.click(true, Optional.empty(), true, 0),
                 "a ridden summon with no fireball: the click is what it is unridden");
-        assertEquals(SummonFireball.Click.PASS, SummonFireball.click(true, Optional.empty(), 50), "whatever its clock");
-        assertEquals(SummonFireball.Click.THROW, SummonFireball.click(true, Optional.of(FIREBALL), 0));
-        assertEquals(SummonFireball.Click.REFUSED, SummonFireball.click(true, Optional.of(FIREBALL), 1));
-        assertEquals(SummonFireball.Click.REFUSED, SummonFireball.click(true, Optional.of(FIREBALL), 99));
+        assertEquals(SummonFireball.Click.PASS, SummonFireball.click(true, Optional.empty(), true, 50), "whatever its clock");
+        assertEquals(SummonFireball.Click.THROW, SummonFireball.click(true, Optional.of(FIREBALL), true, 0));
+        assertEquals(SummonFireball.Click.REFUSED, SummonFireball.click(true, Optional.of(FIREBALL), true, 1));
+        assertEquals(SummonFireball.Click.REFUSED, SummonFireball.click(true, Optional.of(FIREBALL), true, 99));
     }
 
     // ---- the clock: its own, never the burst's ----
@@ -93,19 +95,20 @@ class SummonFireballTest {
     void theDamage_is60AtScore100_72At120WhereTheBoltIs36_andCarriesEmpower() {
         SummonDefinition def = new SummonDefinition("blaze_lantern_blaze", "blaze", "n", 160, 30, OptionalDouble.of(1.0),
                 SummonSentryTest.sentry());
-        SummonStore.Summon at100 = SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 100, "fire");
-        SummonStore.Summon at120 = SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 120, "fire");
+        SummonStore.Summon at100 = SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 100, "fire",
+                LEVEL_TWO);   // RESTATED 2026-12-22 (the Fireball enchant, W2): the 60 is the enchant's level II, read at the cast
+        SummonStore.Summon at120 = SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 120, "fire", LEVEL_TWO);
         assertEquals(30.0, at100.damage(), 0.0, "control: the bolt at 100");
-        assertEquals(60.0, SummonFireball.damage(at100, FIREBALL), 0.0);
+        assertEquals(60.0, SummonFireball.damage(at100), 0.0);
         assertEquals(36.0, at120.damage(), 0.0, "control: the bolt at 120");
-        assertEquals(72.0, SummonFireball.damage(at120, FIREBALL), 0.0);
-        assertEquals(60.0, SummonFireball.damage(SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 40, "fire"),
-                FIREBALL), 0.0, "a score below the floor is clamped, as the bolt's is");
+        assertEquals(72.0, SummonFireball.damage(at120), 0.0);
+        assertEquals(60.0, SummonFireball.damage(SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 40, "fire", LEVEL_TWO)),
+                0.0, "a score below the floor is clamped, as the bolt's is");
         SummonStore.Summon empowered = SummonStore.Summon.cast(HIM, "blaze_lantern", BODY, def, 120, "fire",
-                new SummonEnchants.AtCast(15.0, 0.0, 0.0));
-        assertEquals(SummonFireball.damage(empowered, FIREBALL) / 72.0, empowered.damage() / 36.0, 1e-12,
+                new SummonEnchants.AtCast(15.0, 0.0, 0.0).withFireball(60));
+        assertEquals(SummonFireball.damage(empowered) / 72.0, empowered.damage() / 36.0, 1e-12,
                 "Empower multiplies the fireball as it multiplies the bolt");
-        assertTrue(SummonFireball.damage(empowered, FIREBALL) > 72.0, "and it does multiply it");
+        assertTrue(SummonFireball.damage(empowered) > 72.0, "and it does multiply it");
     }
 
     // ---- who ----
@@ -216,13 +219,13 @@ class SummonFireballTest {
     void theFireballRecord_refusesEachBadValue_byItsKey() {
         assertEquals(14, FIREBALL.lifetimeTicks(), "24 / 1.8 = " + (24 / 1.8) + ": a real remainder rounds up");
         assertEquals("ride.fireball.cooldown_ticks must be at least 1, was 0", assertThrows(IllegalArgumentException.class,
-                () -> new SummonDefinition.Fireball(60, 3, 0, 1.8, 24, "fire_charge", 2.0, "t", "c", "b")).getMessage());
+                () -> new SummonDefinition.Fireball(3, 0, 1.8, 24, "fire_charge", 2.0, "t", "c", "b")).getMessage());
         assertEquals("ride.fireball.radius must be more than 0, was -1.0", assertThrows(IllegalArgumentException.class,
-                () -> new SummonDefinition.Fireball(60, -1, 100, 1.8, 24, "fire_charge", 2.0, "t", "c", "b")).getMessage());
+                () -> new SummonDefinition.Fireball(-1, 100, 1.8, 24, "fire_charge", 2.0, "t", "c", "b")).getMessage());
         assertEquals("ride.fireball.burst_visual is required", assertThrows(IllegalArgumentException.class,
-                () -> new SummonDefinition.Fireball(60, 3, 100, 1.8, 24, "fire_charge", 2.0, "t", "c", " ")).getMessage());
+                () -> new SummonDefinition.Fireball(3, 100, 1.8, 24, "fire_charge", 2.0, "t", "c", " ")).getMessage());
         assertEquals("ride.fireball.body_scale must be more than 0, was 0.0", assertThrows(IllegalArgumentException.class,
-                () -> new SummonDefinition.Fireball(60, 3, 100, 1.8, 24, "fire_charge", 0, "t", "c", "b")).getMessage());
+                () -> new SummonDefinition.Fireball(3, 100, 1.8, 24, "fire_charge", 0, "t", "c", "b")).getMessage());
     }
 
     @Test

@@ -107,7 +107,8 @@ class SummonLoaderFireballTest {
             in = false;
             out.append(line).append('\n');
         }
-        if (dropped != 11) throw new IllegalStateException("dropped " + dropped + " lines, not the block's 11");
+        // RESTATED 2026-12-22 (W2): 13, the header, nine keys and the three comment lines where damage: was; it was 11.
+        if (dropped != 13) throw new IllegalStateException("dropped " + dropped + " lines, not the block's 13");
         return out.toString();
     }
 
@@ -171,7 +172,11 @@ class SummonLoaderFireballTest {
                 "'ride.fireball.cooldown_ticks' must be a whole number of ticks");
         refuses(with(BLAZE, "    cooldown_ticks:", "    cooldown_ticks: 0"),
                 "ride.fireball.cooldown_ticks must be at least 1, was 0");
-        refuses(with(BLAZE, "    damage:", "    damage: -60"), "ride.fireball.damage must be more than 0");
+        // RESTATED 2026-12-22 (W2): damage left the block, and the key is refused BY NAME, at any value. It read
+        // refuses(with(BLAZE, "    damage:", "    damage: -60"), "ride.fireball.damage must be more than 0").
+        refuses(with(BLAZE, "    radius:", "    radius: 3\n    damage: 60"), "'ride.fireball.damage' is no longer read");
+        refuses(with(BLAZE, "    radius:", "    radius: 3\n    damage: -60"), "'ride.fireball.damage' is no longer read");
+        assertTrue(!SummonLoader.FIREBALL_NUMBERS.contains("damage"), "W2: damage is no fireball number");
         refuses(with(BLAZE, "    radius:", "    radius: 0"), "ride.fireball.radius must be more than 0");
         refuses(with(BLAZE, "    speed:", "    speed: 0"), "ride.fireball.speed must be more than 0");
         refuses(with(BLAZE, "    range:", "    range: 0"), "ride.fireball.range must be more than 0");

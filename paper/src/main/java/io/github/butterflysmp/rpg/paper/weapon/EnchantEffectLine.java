@@ -392,6 +392,19 @@ public final class EnchantEffectLine {
                 yield "Mana gained at max Mana heals your summon "
                         + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(perMana) + " HP per Mana";
             }
+            // FIREBALL (the seat's brief of 2026-12-22, W8): TRUE AT THE ITEM'S SCORE, as Arcane Battery's arm: the level's
+            // damage at score 100 x the item's score / 100, GearScore.scaledDamage, the call the fireball itself makes at the
+            // cast score (SummonFireball.damage), which is this item's. Empower is its own line. With no item, pieceScore is
+            // 100 and the figure is the authored value. Wording from Ben's sentence: SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN.
+            case SUMMON_FIREBALL -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                double damage = GearScore.scaledDamage(EnchantCurve.valueAt(definition.valueByLevel(), level), pieceScore);
+                yield "Left Click while riding: fire a large fireball dealing "
+                        + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(damage) + " damage";
+            }
             // SOUL BOND (the seat's brief of 2026-12-08, S1 to S6): the percent off every hit the summon takes, and his hits taken
             // by it while he rides it (Ben's answer B). Wording SEAT PLACEHOLDER 2026-12-08.
             case SOUL_BOND -> {

@@ -67,7 +67,9 @@ ride:                           # THE RIDE (the seat's brief "J", J1 to J5, 2026
                                 # before it moves (READ), so it should sink about 0.114 a tick, a vanilla blaze's simulated
                                 # fall. INFERRED; unread until a boot.
   fireball:                     # B5 (2026-12-19): his left click while riding throws it (no cost); unridden, it is Mark.
-    damage: 60                  # BEN: "60 (Recommended)", to EACH mob in the burst; x gear score / 100 as the bolts' 30
+                                # 2026-12-22 (W2): NO damage KEY. The burst's damage is the Fireball enchant's value at its
+                                # level, read at the cast (content/enchants/fireball.yml: 40 / 60 / 80); the loader refuses
+                                # damage: here by name. It was "damage: 60" (BEN: "60 (Recommended)", to EACH mob in the burst).
     radius: 3                   # BEN: "bursts on impact dealing damage with a 3 block radius"
     cooldown_ticks: 100         # BEN: "5 seconds, no mana (Recommended)"; its own clock, not the burst's
     speed: 1.8                  # SEAT PLACEHOLDER 2026-12-19: the bolts', blocks a tick

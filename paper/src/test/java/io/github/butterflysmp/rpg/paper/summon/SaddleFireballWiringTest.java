@@ -98,8 +98,12 @@ class SaddleFireballWiringTest {
         int not = at(l, "if (!ridesThis || summon.isEmpty() || !(Bukkit.getEntity(id) instanceof Mob body)) return false;");
         int find = at(l, ".flatMap(SummonDefinition::ride).flatMap(SummonDefinition.Ride::fireball);");
         int clock = at(l, "long remaining = fireball.map(f -> ctx.summons().fireballRemaining(id, now, f.cooldownTicks())).orElse(0L);");
-        int ask = at(l, "return switch (SummonFireball.click(ridesThis, fireball, remaining)) {");
+        // RESTATED 2026-12-22 (the Fireball enchant, W5): the click carries whether the cast carried the enchant.
+        int ask = at(l, "return switch (SummonFireball.click(ridesThis, fireball, summon.get().enchants().carriesFireball(), remaining)) {");
         assertEquals("case PASS -> false;   // a ridden summon with no fireball: the click is what it is unridden", l.get(ask + 1));
+        int none = at(l, "ctx.log().info(SummonTrace.rideClickNone(summon.get(), vec(body.getLocation()), now));");   // W5
+        assertEquals("yield true;", l.get(none + 1), "W5: no enchant carried, consumed: no fireball, no order");
+        assertTrue(ask < none, "W5: asked by the same switch");
         int refused = at(l, "ctx.log().info(SummonTrace.fireballRefused(summon.get(), vec(body.getLocation()), remaining, now));");
         assertEquals("yield true;   // consumed: no Mark, and nothing shown to him", l.get(refused + 1));
         int thrown = at(l, "ctx.summons().fireballThrown(id, now);   // its own clock, started before it leaves");
@@ -121,10 +125,11 @@ class SaddleFireballWiringTest {
     @Test
     void b5_theBurstLandsTheBoltsOneDamageCallOnEachVictim() throws IOException {
         List<String> b = lines("summon", "SummonBolt.java");
-        int amount = at(b, "double amount = SummonFireball.damage(summon, fireball);");
+        // RESTATED 2026-12-22 (the Fireball enchant, W4): the amount is the cast's Fireball value, and so is the authored figure.
+        int amount = at(b, "double amount = SummonFireball.damage(summon);   // W4 (2026-12-22): the Fireball enchant's value, read at the cast");
         int fly = at(b, "return SummonFireball.fly(world, caster, from, aim, fireball, () -> ctx.summons().owns(bodyId),");
         int burst = at(b, "ctx.log().info(SummonTrace.fireballBurst(summon, point, victims.size(), amount, Bukkit.getCurrentTick()));");
-        int each = at(b, "for (Combatant victim : victims) hit(ctx, summon, bodyId, victim, amount, fireball.damage());");
+        int each = at(b, "for (Combatant victim : victims) hit(ctx, summon, bodyId, victim, amount, summon.enchants().fireball());");
         assertTrue(amount < fly && fly < burst && burst < each);
         // RESTATED 2026-12-21 (Mark, update 7): the call sends Mark's price of the amount (SummonMarks.sent), the amount
         // itself on every hit Mark does not touch.
@@ -161,19 +166,23 @@ class SaddleFireballWiringTest {
     void theShippedFireball_60_3_100_free_andItsDamageAtTheScoresAGateMeets() {
         SummonDefinition blaze = shippedBlaze();
         SummonDefinition.Fireball f = blaze.ride().orElseThrow().fireball().orElseThrow();
-        assertEquals(60.0, f.damage(), 0.0, "BEN");
+        // RESTATED 2026-12-22 (the Fireball enchant, W2): the file authors no damage; the 60 is the enchant's level II, at the cast.
+        SummonEnchants.AtCast two = SummonEnchants.AtCast.NONE.withFireball(60), three = SummonEnchants.AtCast.NONE.withFireball(80);
         assertEquals(3.0, f.radius(), 0.0, "BEN");
         assertEquals(100, f.cooldownTicks(), "BEN: 5 seconds");
         assertEquals(14, f.lifetimeTicks(), "24 at 1.8");
         UUID him = new UUID(12, 1), body = new UUID(12, 2);
-        assertEquals(60.0, SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, 100, "fire"), f), 0.0);
-        assertEquals(72.0, SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, 120, "fire"), f), 0.0);
+        assertEquals(60.0, SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, 100, "fire", two)), 0.0);
+        assertEquals(72.0, SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, 120, "fire", two)), 0.0);
         assertEquals(300.0, SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, GearScore.HARD_CAP,
-                "fire"), f), 0.0);
+                "fire", two)), 0.0);
         double worst = SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, GearScore.HARD_CAP,
-                "fire", new SummonEnchants.AtCast(15.0, 0.0, 0.0)), f);
-        System.out.println("B5 worst fireball sent (score 500, Empower III) = " + worst);
-        assertEquals(345.0, worst, 1e-9, "the worst: score 500 and Empower III; it prices a MOB, never a player");
+                "fire", new SummonEnchants.AtCast(15.0, 0.0, 0.0).withFireball(80)));
+        System.out.println("B5 worst fireball sent (score 500, Empower III, Fireball III) = " + worst);
+        // RESTATED 2026-12-22 (the Fireball enchant): the worst is Fireball III now, 80 x 5 x 1.15; it was 345.0 (60 x 5 x 1.15).
+        assertEquals(460.0, worst, 1e-9, "the worst: score 500, Empower III, Fireball III; it prices a MOB, never a player");
+        assertEquals(400.0, SummonFireball.damage(SummonStore.Summon.cast(him, "blaze_lantern", body, blaze, GearScore.HARD_CAP,
+                "fire", three)), 0.0);
     }
 
     /**

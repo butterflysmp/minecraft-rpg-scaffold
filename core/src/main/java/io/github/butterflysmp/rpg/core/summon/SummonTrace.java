@@ -211,6 +211,15 @@ public final class SummonTrace {
     }
 
     /**
+     * W5 (the seat's brief of 2026-12-22): A RIDDEN CLICK ON A BODY WHOSE CAST CARRIED NO RIDE ABILITY (no Fireball enchant
+     * active at the cast), in the shape of {@link #fireballRefused}: the identity fields and the tick. The click is consumed;
+     * no fireball, no order; the player is shown nothing.
+     */
+    public static String rideClickNone(SummonStore.Summon s, Vec3 at, long tick) {
+        return String.format(Locale.ROOT, "SUMMON ride-click-none %s tick=%d", where(s, at), tick) + item(s);
+    }
+
+    /**
      * A MOUNT (the seat's R15, 2026-12-08), one line per click on a rideable summon: the rider, the body, the summon's id,
      * {@code result=mounted} or {@code result=refused:<reason>} ({@link SummonRide.Mount#result}), and the tick.
      */

@@ -271,8 +271,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * ({@link #checkGuard} refuses it on a guard's). Present, his left click while he rides the body throws it
      * ({@link SummonFireball#click}); absent, a ridden click is what it is unridden. NAME THE QUANTITY, each:
      *
-     * @param damage        AUTHORED damage to EACH body in the burst, before the gear score (BEN: 60), scaled as the
-     *                      summon's own damage is ({@link SummonFireball#damage})
+     * <p>NO DAMAGE KEY SINCE 2026-12-22 (the seat's brief W2; Ben: "The left click while riding Fireball attack becomes this
+     * enchant: Fireball - Fire a large fireball dealing 40/60/80 damage"): the damage to EACH body in the burst is the
+     * Fireball ENCHANT's value at its level, read at the cast ({@link SummonEnchants.AtCast#fireball}), scaled as the
+     * summon's own damage is ({@link SummonFireball#damage}). Until then it was {@code damage: 60} here (BEN).
+     *
      * @param radius        BLOCKS: the half-extent of the burst's nearby query about the point it ends at (BEN: 3)
      * @param cooldownTicks TICKS between two throws, its own clock per body (BEN: 100, "5 seconds"); at least 1
      * @param speed         BLOCKS PER TICK the fireball flies (SEAT PLACEHOLDER 2026-12-19: the bolts' 1.8)
@@ -284,10 +287,9 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * @param castVisual    a visual id, played once at the origin as it leaves
      * @param burstVisual   a visual id, played once where it bursts
      */
-    public record Fireball(double damage, double radius, int cooldownTicks, double speed, double range, String item,
+    public record Fireball(double radius, int cooldownTicks, double speed, double range, String item,
                            double bodyScale, String trail, String castVisual, String burstVisual) {
         public Fireball {
-            positiveKey("ride.fireball.damage", damage);
             positiveKey("ride.fireball.radius", radius);
             if (cooldownTicks < 1) {
                 throw new IllegalArgumentException("ride.fireball.cooldown_ticks must be at least 1, was " + cooldownTicks);

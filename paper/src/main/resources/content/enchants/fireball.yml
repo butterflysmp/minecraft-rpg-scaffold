@@ -1,0 +1,28 @@
+# FIREBALL -- the Blaze Lantern's GUARANTEED weapon enchant, in its Unique column (the seat's brief of 2026-12-22, W1 to W11).
+# Ben, verbatim: "I want to build 2 new enchants for the Blaze Lantern both Unique 1. The left click while riding Fireball
+# attack becomes this enchant: Fireball - Fire a large fireball dealing 40/60/80 damage (Also increase the range of the
+# fireball to 24 blocks. This enchant is the guarenteed one"; of a Lantern's start, "Locked, like other guaranteed enchants"
+# ("Fireball is always offered but must be unlocked with XP first. Until then, left click while riding the blaze does
+# nothing. Already-owned Lanterns lose their fireball until their owner unlocks it.").
+#
+# WHAT IT DOES (core SummonFireball, SummonEnchants.AtCast.fireball): read ONCE at the cast of the blaze, off the weapon in
+# his hand, while it is the ACTIVE candidate of the Unique column at level 1 or more (SEAT PLACEHOLDER 2026-12-22: unlocking
+# or levelling it at the table takes effect at the next summon). His left click while riding a blaze cast with it throws the
+# ridden fireball exactly as before, each body in its burst taking the level's damage x the cast score / 100 x Empower,
+# Mark's percent added on the ordered mob. Its radius, cooldown, speed, range (24, already: Ben's "increase the range ... to
+# 24 blocks" needed no change) and looks stay in blaze_lantern_blaze.yml's ride.fireball, which no longer authors damage.
+# A blaze cast without it: his ridden left click does nothing (one SUMMON ride-click-none line), and not the order either.
+#
+# NAME THE QUANTITY: the ridden fireball's damage, continuous, non-zero at every level (40 / 60 / 80 at score 100; 140 /
+# 210 / 280 at 350). Level II is exactly the 60 the summon file authored before. It exists only on a weapon whose summon's
+# ride authors fireball:; weapon: blaze_lantern is the gate, and the loader refuses this effect on any weapon whose summon
+# has none (EnchantLoader.summonFireballWeapon). GUARANTEED: every freshly rolled Lantern offers it first, locked; Lanterns
+# already held gain it, locked, at conversion step 5.
+display_name: "Fireball"                   # BEN
+icon: blaze_powder                         # SEAT PLACEHOLDER 2026-12-22
+max_level: 3                               # BEN: three values
+effect: summon_fireball
+class: summoner                            # summon_fireball is read at a summon's cast, which only a summoner weapon makes
+weapon: blaze_lantern                      # BEN: the Blaze Lantern's
+guaranteed: true                           # BEN: "This enchant is the guarenteed one"
+value_by_level: [40, 60, 80]               # BEN: "dealing 40/60/80 damage", at score 100

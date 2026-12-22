@@ -123,13 +123,14 @@ class EmpowerThickSkinContentTest {
                     sorted(EnchantRoll.normalPoolFor(has, GearClass.SUMMONER, roster))));
         }
         System.out.print("C4 OUTPUT\n" + out);
+        // RESTATED 2026-12-22 (Fireball, update 7): + fireball in the Blaze Lantern's weapon pool (weapon: blaze_lantern, guaranteed); read off this run's output.
         // RESTATED 2026-12-21 (Arcane Battery, update 7): + arcane_battery in each summoner weapon's normal pool (class: summoner, no requires); read off this run's output.
         // RESTATED 2026-12-21 (Mark, update 7): + mark in each summoner weapon's normal pool (requires: direct_summon, which all three meet); read off this run's output.
         // RESTATED 2026-12-20 (Looting and Critical, update 6): + looting in each summoner weapon's normal pool; read off this run's output.
         assertEquals("""
                 ENCHANT empower name="Empower" effect=summon_damage class=summoner max_level=3 values=[5, 10, 15] icon=bone requires=none element=null weapon=null
                 ENCHANT thick_skin name="Thick Skin" effect=summon_health class=summoner max_level=3 values=[20, 40, 60] icon=leather requires=none element=null weapon=null
-                ROLL blaze_lantern class=summoner element=fire wielder_hit=false weapon=[] unique=[] normal=[arcane_battery, empower, looting, mark, thick_skin]
+                ROLL blaze_lantern class=summoner element=fire wielder_hit=false weapon=[fireball] unique=[] normal=[arcane_battery, empower, looting, mark, thick_skin]
                 ROLL bone_whistle class=summoner element=kinetic wielder_hit=false weapon=[] unique=[] normal=[arcane_battery, empower, looting, mark, thick_skin]
                 ROLL mini_golem_seeds class=summoner element=kinetic wielder_hit=false weapon=[] unique=[] normal=[arcane_battery, empower, looting, mark, thick_skin]
                 """.replace("\r", ""), out.toString().replace("\r", ""));

@@ -61,6 +61,15 @@ import java.util.function.Supplier;
  * XP."). Fortune leaves the Unique column FIRST, then Smelting Touch is appended there ({@code stepFour}). Every other piece
  * passes step 4 unchanged. {@link #CURRENT_STEP} moved to 4.
  *
+ * <h2>STEP 5 (Ben, 2026-12-22, update 7)</h2>
+ *
+ * <i>"The left click while riding Fireball attack becomes this enchant ... This enchant is the guarenteed one"</i>; and of a
+ * Lantern's start, <i>"Locked, like other guaranteed enchants"</i>, whose option read "Already-owned Lanterns lose their
+ * fireball until their owner unlocks it." A piece whose Unique column may offer {@link #FIREBALL} under the rules as they
+ * are now, and does not, gains it there FIRST, locked at no level ({@code stepFive}). Nothing is removed or refunded; every
+ * other piece passes step 5 unchanged. {@link #CURRENT_STEP} moved to 5. A later step is one more case in
+ * {@link #applyStep} and one more move of {@link #CURRENT_STEP}.
+ *
  * <h2>THE REFUND: LIST PRICE, IN FULL</h2>
  *
  * Nothing records what a player actually paid ({@link GrindstoneRefund}'s class note: the table charges and writes no
@@ -76,7 +85,7 @@ public final class EnchantConversion {
     private EnchantConversion() {}
 
     /** The step a newly rolled item is stamped with, and the one every held item is brought up to. */
-    public static final int CURRENT_STEP = 4;   // 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation); 3 until 2026-12-21 (step 4, Fortune and Smelting Touch)
+    public static final int CURRENT_STEP = 5;   // 4 until 2026-12-22 (step 5, the Blaze Lantern's Fireball); 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation); 3 until 2026-12-21 (step 4, Fortune and Smelting Touch)
 
     /** Step 1 rerolls this many leading columns of an armour piece: columns 0 and 1 (Ben's "First and Second column"). */
     public static final int STEP_ONE_COLUMNS = 2;
@@ -92,6 +101,9 @@ public final class EnchantConversion {
 
     /** The enchant step 4 adds to a pickaxe's Unique column: its content file's name ({@link SmeltingTouch#ID}). */
     public static final String SMELTING_TOUCH = SmeltingTouch.ID;
+
+    /** The enchant step 5 adds to a Blaze Lantern's Unique column, FIRST: its content file's name (fireball.yml). */
+    public static final String FIREBALL = "fireball";
 
     /**
      * WHAT THE STEPS NEED TO KNOW ABOUT THE PIECE (a record is a small immutable value class with these fields).
@@ -188,6 +200,7 @@ public final class EnchantConversion {
             case 2 -> stepTwo(state, gear, removed);
             case 3 -> stepThree(state, gear);
             case 4 -> stepFour(state, gear, removed);
+            case 5 -> stepFive(state, gear);
             default -> throw new IllegalStateException("no conversion step " + step + " is written");
         };
     }
@@ -240,6 +253,30 @@ public final class EnchantConversion {
         }
         EnchantState out = new EnchantState(slots);
         return out.equals(state) ? state : out;
+    }
+
+    /**
+     * Step 5: Fireball into a Blaze Lantern's Unique column ({@link EnchantRoll#WEAPON_SLOT}), locked, FIRST (the place a
+     * fresh roll gives a guaranteed enchant), modelled on {@link #stepThree}. Bound by the column's POOL, never by a weapon
+     * id: only gear whose Unique column may offer Fireball under the rules as they are now (its {@code weapon:} names the
+     * Lantern) is touched. A column that already offers it, and a FULL one ({@link EnchantRoll#MAX_CANDIDATES}: CC'S CALL
+     * 2026-12-22, as step 3's; unreachable with shipped content, since the Lantern's Unique pool offered nothing before this
+     * step, so every held Lantern's column is empty), is left as it is. Every other candidate keeps its level, and the
+     * active one stays active at its index moved up by one. Nothing is removed or refunded.
+     */
+    private static EnchantState stepFive(EnchantState state, Gear gear) {
+        if (!gear.poolOf().apply(EnchantRoll.WEAPON_SLOT).contains(FIREBALL)) return state;
+        List<EnchantSlot> slots = new ArrayList<>(state.slots());
+        while (slots.size() <= EnchantRoll.WEAPON_SLOT) slots.add(EnchantSlot.empty());
+        EnchantSlot column = slots.get(EnchantRoll.WEAPON_SLOT);
+        if (indexOf(column, FIREBALL) >= 0) return state;
+        if (column.candidates().size() >= EnchantRoll.MAX_CANDIDATES) return state;
+        List<EnchantCandidate> offered = new ArrayList<>();
+        offered.add(new EnchantCandidate(FIREBALL, 0));
+        offered.addAll(column.candidates());
+        int active = column.activeIndex() == EnchantSlot.NONE ? EnchantSlot.NONE : column.activeIndex() + 1;
+        slots.set(EnchantRoll.WEAPON_SLOT, new EnchantSlot(offered, active));
+        return new EnchantState(slots);
     }
 
     /**
