@@ -571,7 +571,7 @@ class GateStrengthNumbersTest {
         assertTrue(md.contains("`" + GATE_STRENGTH_OWN_HEAD_VISUALS + "`"), "the gate's document keeps its own head's figure");
         File[] files = Path.of("src", "main", "resources", "content", "visuals").toFile()
                 .listFiles((d, n) -> n.endsWith(".yml"));
-        assertEquals(76, files.length, "this head's visuals (RESTATED 2026-12-19, the Blaze Lantern polish: 73 -> 76, + the three blaze_lantern_fireball_* cues; RESTATED 2026-12-18, K1: 68 -> 73, + the five skreel_spear_* cues; RESTATED 2026-12-18, R2: 67 -> 68, + voidren_eye_beam)");
+        assertEquals(78, files.length, "this head's visuals (RESTATED 2026-12-22, Inferno: 76 -> 78, + inferno_trail, inferno_flash; RESTATED 2026-12-19, the Blaze Lantern polish: 73 -> 76, + the three blaze_lantern_fireball_* cues; RESTATED 2026-12-18, K1: 68 -> 73, + the five skreel_spear_* cues; RESTATED 2026-12-18, R2: 67 -> 68, + voidren_eye_beam)");
         assertTrue(new File(files[0].getParentFile(), "bone_club_fracture.yml").isFile(), "the one the gate's stack added");
     }
 }

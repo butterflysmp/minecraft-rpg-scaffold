@@ -1,0 +1,13 @@
+# INFERNO'S TRAIL (the seat's I7, 2026-12-22): the Phalanx shot's trail (MobShooter.draw: one DUST a tick, size 1.5, no
+# spread, drawn long-distance) in orange for its purple: [255, 140, 0], the orange lantern_front.yml already draws. Drawn
+# at every fireball every tick. NO SOUND STEP: ContentValidator refuses one here, where it would play eight times a tick.
+# SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN.
+steps:
+  - type: particle
+    particle: DUST
+    color: [255, 140, 0]
+    size: 1.5
+    count: 1
+    spread: 0.0
+    speed: 0.0          # inert for DUST
+    long_distance: true

@@ -182,6 +182,32 @@ public interface CombatWorld {
     /** The server's one {@link PulseRuns} (Smolder, Z5): every caster's pulses still to fire. */
     PulseRuns pulseRuns();
 
+    /** The server's one {@link OrbitRuns} (Inferno, I9): every caster's live ring. Abstract, as {@link #pulseRuns} is. */
+    OrbitRuns orbitRuns();
+
+    /**
+     * A RING BODY (Inferno, I7, 2026-12-22): a floating block display of {@code block} at {@code at}, {@code size} on an edge
+     * and centred on its point, at full brightness, NOT glowing, never saved, tagged as a marker (so {@link #placeOrbBody}
+     * moves it, eased over one tick, and {@link #removeMarker} removes it) and as a ring body (so a body no live ring owns
+     * is swept where it appears). It touches nothing. Returns its id; a block id that names no block spawns nothing and
+     * returns a fresh id every later call finds absent. Only legal on the thread owning {@code at}'s region.
+     */
+    UUID spawnOrbitBody(Vec3 at, String block, double size);
+
+    /**
+     * THE RING'S TIMER BAR (Inferno, I8): shown at the top of {@code who}'s screen by the same boss-bar sink Solar
+     * Divergence's window draws with (its overlay, the bar in {@code barColor}, the text in {@code element}'s colour), but
+     * through no window: no hold of a window's is opened. {@code title} is the ability's display name; the port renders it
+     * plain and writes {@link OrbitRing#barText}. Shown again for a player who has one replaces it.
+     */
+    void showTimer(UUID who, String title, int ticksLeft, int durationTicks, String element, String barColor);
+
+    /** The bar's text and fill, {@code ticksLeft} of {@code durationTicks} left. A player with no bar: a no-op. */
+    void updateTimer(UUID who, String title, int ticksLeft, int durationTicks);
+
+    /** The bar hidden. A player with no bar: a no-op. */
+    void hideTimer(UUID who);
+
     /**
      * THE ALLEGIANCE PORT (the seat's A1, 2026-12-02): every harms caller in the engine asks it for (attacker, victim) and
      * passes the answer to {@code MobHostility.harms}. ABSTRACT, not {@code default}: an implementor that does not answer

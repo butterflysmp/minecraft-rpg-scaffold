@@ -112,6 +112,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.core.weapon.DurabilityTable durability,
                              io.github.butterflysmp.rpg.core.anvil.RepairTable repairs,
                              io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens,
+                             io.github.butterflysmp.rpg.core.combat.OrbitRuns orbitRuns,
+                             io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService.BossBarSink orbitBars,
                              io.github.butterflysmp.rpg.core.friend.Friendship.Late friendship) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
@@ -191,6 +193,11 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // WHICH PURIFY HEAL CHAIN IS CURRENT ON EACH BODY (Update 6, 2026-12-20): a chain outlives its cast, and a second
                 // Purify must find the first to restart it, so one per server, on the orb's pattern.
                 new io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens(),
+                // EVERY CASTER'S LIVE RING (Inferno, the seat's I9, 2026-12-22): a ring outlives its cast, so one per server,
+                // on the pulse runs' pattern and apart from them.
+                new io.github.butterflysmp.rpg.core.combat.OrbitRuns(),
+                // THE RING'S TIMER BAR (I8): Solar Divergence's boss-bar sink, a second instance, drawn through no window.
+                new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService.BossBarSink(elements),
                 // WHO IS WHOSE FRIEND (Friends piece 2, 2026-12-21): bound over the friend service's live book at enable;
                 // nobody is anybody's friend until then. Asked by the harm side only.
                 new io.github.butterflysmp.rpg.core.friend.Friendship.Late());

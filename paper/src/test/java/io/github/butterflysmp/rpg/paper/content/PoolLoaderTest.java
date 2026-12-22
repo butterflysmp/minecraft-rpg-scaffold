@@ -137,6 +137,8 @@ class PoolLoaderTest {
         assertEquals("shatter_step", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_1));
         assertEquals("purify", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_2));
         assertEquals("smolder", pool.defaultLoadout().idFor(LoadoutSlot.ULTIMATE));
+        // INFERNO (the seat's I1, 2026-12-22): offered after Smolder; the default above stays Smolder.
+        assertEquals(List.of("smolder", "inferno"), pool.ultimates());
     }
 
     /**

@@ -1718,6 +1718,9 @@ OLD
         // An orb's shots are drawn with the beam of the ray that meets it: a ray naming no beam is named here.
         problems.addAll(ContentValidator.validateOrbBeams(enchants.all(), weapons::find));
         // A block-display orb body must name a block: the resolver the spawn uses, so the warning and the body agree.
+        // A ring's body must name a block (Inferno, I7): the resolver the spawn uses, as the orb's below.
+        problems.addAll(ContentValidator.validateOrbitBodies(abilities,
+                id -> io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld.orbBlockMaterial(id) != null));
         problems.addAll(ContentValidator.validateOrbBodies(enchants.all(),
                 id -> io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld.orbBlockMaterial(id) != null,
                 id -> visuals.find(id).isPresent()));
@@ -1791,6 +1794,7 @@ OLD
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.removeAll(adapters);
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAll(adapters);   // F2: every fused chunk at stop, cause=stop
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.PulseRemovals.endAll(adapters);   // Smolder, Z5: every pending pulse at stop
+        if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.OrbitRemovals.endAll(adapters);   // Inferno, I9: every ring at stop, before the save
         if (adapters != null) io.github.butterflysmp.rpg.paper.summon.SummonRemovals.removeAll(adapters);   // 3b, D7: stop
         // P3 (the seat, 2026-11-30): every pending clear of an ability hit's anger, applied before the worlds save (READ, the
         // note above: MinecraftServer#stopServer disables plugins first). A memory written by the API has no expiry.

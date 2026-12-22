@@ -1557,6 +1557,7 @@ final class SelfTestDrivers {
         int fused = io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAllOf(adapters, id, "selftest");   // F2: his fused chunks, never to go off
         // SMOLDER'S PENDING PULSES (the seat's Z5, 2026-11-27): ended, each with its <LABEL> cancelled ... cause=selftest line.
         io.github.butterflysmp.rpg.paper.weapon.PulseRemovals.end(adapters, id, "selftest");
+        io.github.butterflysmp.rpg.paper.weapon.OrbitRemovals.end(adapters, id, "selftest");   // Inferno, I9: his ring, bodies and bar
         int summoned = io.github.butterflysmp.rpg.paper.summon.SummonRemovals.removeAllOf(adapters, id,
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.CLEAR);   // 3b, D7: clear_state
         // THE BLINK (the Blink Tome's K9, 2026-11-26): its cooldown went with every other above; its state ends now, taking

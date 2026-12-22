@@ -1248,6 +1248,69 @@ public sealed interface CastSpec {
     }
 
     /**
+     * A RING OF BODIES CIRCLING THE CASTER (YAML {@code type: orbit}; Inferno, the Fire Mage's second ultimate, the seat's
+     * brief I4, 2026-12-22). Ben: <i>"Casts 8 Fire balls ... these fire balls rotate around the caster at about 1 rotation
+     * per 1.5s they last for 10 seconds and slowly come closer to the player. Any mob inside of the ring takes massive
+     * Scorch damage each second they are inside. ... 6 starting radius."</i>
+     *
+     * <p>{@code count} bodies sit on a level circle about the caster's CURRENT feet, {@code heightBlocks} up, whose radius
+     * runs steadily from {@code startRadius} to {@code endRadius} over {@code durationTicks}; body {@code i} at tick
+     * {@code t} is at angle {@code 2 pi (i / count + t / turnTicks)} ({@code core.combat.OrbitRing}). A positive
+     * {@code turnTicks} turns the angle from east (+x) toward south (+z): CLOCKWISE seen from above, as Smolder's arms
+     * wind; a negative one turns the other way. Every {@code intervalTicks} from the cast (the first at
+     * {@code intervalTicks}, the last at or before {@code durationTicks}) every body INSIDE the ring takes the ability's
+     * {@code on_hit}: a pulse's measure and a pulse's side rule ({@code CastExecutor}). The bodies touch nothing.
+     *
+     * <p>{@code block} and {@code bodySize}: each body is a floating block display of that block, {@code bodySize} on an
+     * edge, centred on its point. {@code trail} (a visual id, optional) is presented at every body every tick;
+     * {@code flash} (optional) at every body every {@code flashEveryTicks}. {@code barColor} is the timer bar's colour,
+     * an Adventure boss-bar colour name (the loader checks it). The bar is NOT a {@link Window}: no hold of a window's.
+     *
+     * <p>No bundled content reaches the refusals below; {@code OrbitSpecTest} causes each.
+     */
+    record Orbit(int count, double startRadius, double endRadius, int durationTicks, int turnTicks, int intervalTicks,
+                 double heightBlocks, String block, double bodySize, String trail, String flash, int flashEveryTicks,
+                 String barColor) implements CastSpec {
+        public Orbit {
+            if (count < 1) throw new IllegalArgumentException("an orbit's count must be 1 or more, was " + count);
+            if (!(startRadius > 0 && Double.isFinite(startRadius))) {
+                throw new IllegalArgumentException("an orbit's start_radius must be more than 0 blocks, was " + startRadius);
+            }
+            if (!(endRadius >= 0 && Double.isFinite(endRadius))) {
+                throw new IllegalArgumentException("an orbit's end_radius must be 0 blocks or more, was " + endRadius);
+            }
+            if (endRadius > startRadius) {
+                throw new IllegalArgumentException("an orbit's end_radius (" + endRadius + ") must not be above its"
+                        + " start_radius (" + startRadius + "): the ring closes in, it does not open out");
+            }
+            if (durationTicks < 1) {
+                throw new IllegalArgumentException("an orbit's duration_ticks must be 1 or more, was " + durationTicks);
+            }
+            if (turnTicks == 0) {
+                throw new IllegalArgumentException("an orbit's turn_ticks must not be 0: a turn takes some ticks (negative"
+                        + " turns the other way)");
+            }
+            // The scheduler cannot defer by less than a tick (the pulses' own reason).
+            if (intervalTicks < 1) {
+                throw new IllegalArgumentException("an orbit's interval_ticks must be 1 or more, was " + intervalTicks);
+            }
+            if (!Double.isFinite(heightBlocks)) {
+                throw new IllegalArgumentException("an orbit's height_blocks must be a number, was " + heightBlocks);
+            }
+            if (block == null || block.isBlank()) throw new IllegalArgumentException("an orbit needs its body's 'block:'");
+            if (!(bodySize > 0 && Double.isFinite(bodySize))) {
+                throw new IllegalArgumentException("an orbit's body size must be more than 0 blocks, was " + bodySize);
+            }
+            if (trail != null && trail.isBlank()) trail = null;
+            if (flash != null && flash.isBlank()) flash = null;
+            if (flash != null && flashEveryTicks < 1) {
+                throw new IllegalArgumentException("an orbit's flash_every_ticks must be 1 or more, was " + flashEveryTicks);
+            }
+            if (barColor == null || barColor.isBlank()) throw new IllegalArgumentException("an orbit must name its bar_color");
+        }
+    }
+
+    /**
      * The shortest cooldown this cast shape may be given, whatever its file authored.
      *
      * <p><b>THIS EXISTS BECAUSE A DERIVATION THAT LIVES IN A PLAN DOCUMENT IS NOT A MECHANISM.</b>
@@ -1310,6 +1373,9 @@ public sealed interface CastSpec {
             case Devour ignored -> 0;         // one selection at the cast, nothing in flight (U4)
             case Window ignored -> 0;         // the stone swallows its key while the window is open (W4): never two at once
             case Pounce ignored -> 0;         // one charge per player; its cooldown is authored, and stamped at the launch
+            // Two rings of one caster must not overlap: the floor is the ring's whole life. (A second ring that arrives
+            // anyway, by a cooldown reset, REPLACES the first: OrbitRuns.start.)
+            case Orbit orbit -> orbit.durationTicks();
         };
     }
 }

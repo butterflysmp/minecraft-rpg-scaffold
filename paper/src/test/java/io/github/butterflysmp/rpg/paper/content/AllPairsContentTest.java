@@ -73,7 +73,7 @@ class AllPairsContentTest {
         // RESTATED 2026-12-20 (Purify, update 6 piece three, on Ben's words): Solar Grenade and Solar Lance left the actives
         // and the default, Purify joined, and Lingering Sun left the aspects. Was
         // 5f43f5442f964b465fa04434aced41502e8a802db519495494289df96517904c.
-        UNTOUCHED.put("builds/mage_fire.yml", "c66f3c11d7ef1495381f939814e6957a85bbadf54912bb16fdc50b729ff2d0b9");
+        UNTOUCHED.put("builds/mage_fire.yml", "ba4322aa290d58a5caeffd4a99d7e52fe3cbe1d7cef50dbf3facd9166d04e18d");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno in the ultimates after smolder). Was c66f3c11d7ef1495381f939814e6957a85bbadf54912bb16fdc50b729ff2d0b9.
         // 2026-12-15 (the Melee ultimate's groundwork, A6): melee.yml gained ultimate_damage_reduction, the number's one home, on
         // the seat's brief; its cell lists are unchanged. Was 837fa33cb42da62390f20e50349ae1e2eeda07bf9f5d224bbf0c9e4aab4ab580.
         UNTOUCHED.put("builds/melee.yml", "532ab7b2a16b4532eb066f7f42bacc5f024684f53d9445ce4c08de43a6864ced");
@@ -121,7 +121,7 @@ class AllPairsContentTest {
         assertEquals(List.of(), s.warnings(), "no loader warns, so no pool file was skipped");
         assertEquals(24, s.pools().size());   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 28
         // 2026-12-15 (Solar Divergence part 3, S1): +1, solar_divergence. Was 34.
-        assertEquals(32, s.abilities().size(), "13 before this PR, and 18 placeholders, and solar_divergence (2026-12-15)");   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 35
+        assertEquals(33, s.abilities().size(), "13 before this PR, and 18 placeholders, and solar_divergence (2026-12-15), and inferno (2026-12-22)");   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 35
     }
 
     @Test

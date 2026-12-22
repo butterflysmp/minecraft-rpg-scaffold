@@ -125,22 +125,32 @@ public final class UltimateWindowService {
      * W5: the boss bar at the top of his screen. Ten notches ({@code NOTCHED_10}, READ in the pinned Adventure 5.2.0),
      * the window's own {@code bar_color}, and its text in the ability's element's colour ({@link ElementColour}).
      */
-    static final class BossBarSink implements WindowBars.BarSink {
+    public static final class BossBarSink implements WindowBars.BarSink {
 
         private final ElementRegistry elements;
         private final Map<UUID, Shown> bars = new ConcurrentHashMap<>();
 
         private record Shown(BossBar bar, TextColor colour) {}
 
-        BossBarSink(ElementRegistry elements) {
+        /**
+         * Public since Inferno (the seat's I8, 2026-12-22): its ring's bar is drawn by a SECOND instance of this sink,
+         * {@code AdapterContext.orbitBars}, through no window and so through none of a window's holds. A second
+         * instance, not this one, so a ring's bar and a window's never overwrite each other's entry.
+         */
+        public BossBarSink(ElementRegistry elements) {
             this.elements = elements;
         }
 
         @Override
         public void show(UUID who, String text, float progress, WindowContext ctx) {
-            TextColor colour = elements.find(ctx.element()).map(ElementColour::of).orElse(null);
+            show(who, text, progress, ctx.element(), ctx.spec().barColor());
+        }
+
+        /** The bar shown from its parts: what a window's context carries, and what a ring's cast carries (I8). */
+        public void show(UUID who, String text, float progress, String element, String barColor) {
+            TextColor colour = elements.find(element).map(ElementColour::of).orElse(null);
             BossBar bar = BossBar.bossBar(Component.text(text, colour), clamp(progress),
-                    java.util.Objects.requireNonNull(BossBar.Color.NAMES.value(ctx.spec().barColor())),
+                    java.util.Objects.requireNonNull(BossBar.Color.NAMES.value(barColor)),
                     BossBar.Overlay.NOTCHED_10);
             Shown previous = bars.put(who, new Shown(bar, colour));
             Player p = Bukkit.getPlayer(who);

@@ -422,6 +422,9 @@ public final class WeaponLoreLines {
             case CastSpec.Devour ignored -> 1;         // one selection per press (U4)
             case CastSpec.Window ignored -> 1;         // never on a weapon (WeaponDefinition refuses it); one window per press
             case CastSpec.Pounce ignored -> 1;         // one landing per launch (K2)
+            // A ring (Inferno, I4): each damage tick delivers its on_hit once to each body inside, the pulses' count rule.
+            // No weapon authors one today (Inferno is a stone ultimate), so no tooltip reads this.
+            case CastSpec.Orbit orbit -> io.github.butterflysmp.rpg.core.combat.OrbitRing.damageTicks(orbit).size();
         };
     }
 

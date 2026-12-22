@@ -322,6 +322,26 @@ public final class ContentValidator {
         return problems;
     }
 
+    /**
+     * A RING'S BODY MUST NAME A BLOCK (Inferno, I7, 2026-12-22): an ability whose cast is an orbit and whose body block is
+     * not a block would spawn no bodies at its cast ({@code PaperCombatWorld.spawnOrbitBody}). A predicate seam for the
+     * material registry, as {@link #validateOrbBodies} takes; the boot passes the resolver the spawn uses. No shipped
+     * content reaches the refusal; {@code InfernoContentTest} causes it.
+     *
+     * @param isBlock does this id resolve to a material that is a block
+     */
+    public static List<String> validateOrbitBodies(AbilityRegistry abilities, Predicate<String> isBlock) {
+        List<String> problems = new ArrayList<>();
+        for (var ability : abilities.all()) {
+            if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Orbit orbit
+                    && !isBlock.test(orbit.block())) {
+                problems.add("ability '" + ability.id() + "' names orbit body block '" + orbit.block()
+                        + "', which is not a block: its cast will spawn no bodies");
+            }
+        }
+        return problems;
+    }
+
 
     /**
      * A weapon's {@code ammo} must name an item a player can CARRY (the seat's ruling 1, 2026-11-22). A token that
@@ -834,6 +854,26 @@ public final class ContentValidator {
                 for (EffectSpec effect : fireball.onCast()) checkEffect(effect, ownerLabel + " attack fireball cast", problems);
                 checkCast(io.github.butterflysmp.rpg.core.ultimate.WindowAttacks.crashAbility("check", "check", attack.crash()).cast(),
                         ownerLabel + " attack crash", problems);
+            }
+            // A RING (Inferno, I7, 2026-12-22): its trail is drawn at every body on every tick and its flash at every body on
+            // its ticks, so each must name a visual and neither may hold a sound (the ring's and the spiral's reason: it
+            // would play that many times a tick; the cast's sound belongs in on_cast). Its block needs the server's
+            // material registry, so it is checked by validateOrbitBodies, through a predicate, as an orb's body is.
+            case CastSpec.Orbit orbit -> {
+                java.util.Map<String, String> drawn = new java.util.LinkedHashMap<>();
+                drawn.put("trail", orbit.trail());
+                drawn.put("flash", orbit.flash());
+                drawn.forEach((key, id) -> {
+                    if (id == null) return;
+                    VisualDefinition v = visuals.find(id).orElse(null);
+                    if (v == null) {
+                        problems.add(ownerLabel + " names orbit " + key + " visual '" + id + "', which no visual defines");
+                    } else if (v.steps().stream().anyMatch(s -> s instanceof VisualSpec.Sound)) {
+                        problems.add(ownerLabel + " names orbit " + key + " visual '" + id + "', which contains a sound"
+                                + " step. It is drawn at every body on every tick it is drawn, so the sound would play that"
+                                + " many times. Put the sound in on_cast instead");
+                    }
+                });
             }
             // THE HELD-SHIFT POUNCE (K2, 2026-12-18): five optional visuals, each presented at his feet (none along a line,
             // so a sound in any is played once where it is presented). Each must name a loaded visual.
