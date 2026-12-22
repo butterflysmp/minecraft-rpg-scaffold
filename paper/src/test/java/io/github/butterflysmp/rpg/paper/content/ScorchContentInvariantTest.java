@@ -164,8 +164,13 @@ class ScorchContentInvariantTest {
      * <p><b>22 -> 19 on 2026-12-20, Purify (update 6 piece three): -3.</b> {@code solar_grenade} was deleted (Ben: "Fire
      * Mage remove Solar Lance and Solar Grenade"), with its three fire sites: its direct {@code damage 8}, its burst's
      * {@code damage 6} and its field's {@code damage 2}. Purify deals nothing. Predicted 19 before the run.
+     *
+     * <p><b>19 -> 20 on 2026-12-21, Time Bomb (update 7 piece p): +1.</b> {@code time_bomb.yml}'s burst carries one
+     * {@code recorded_damage} with {@code element: fire}; it reaches the same {@code applyDamage}, so it accrues scorch as
+     * any fire hit does. The run before this edit reddened with "expected 19 fire damage sites in content, found 20".
      */
-    private static final int KNOWN_FIRE_DAMAGE_SITES = 20;   // RESTATED 2026-12-22 (Inferno, update 7): + inferno.yml's damage 80 fire, 19 -> 20
+    // Joined 2026-12-22: 20 -> 21 fire damage sites (Inferno\x27s + Time Bomb\x27s recorded_damage fire) (Time Bomb on Levitate) at this position in the line
+    private static final int KNOWN_FIRE_DAMAGE_SITES = 21;   // RESTATED 2026-12-22 (Inferno, update 7): + inferno.yml's damage 80 fire, 19 -> 20
 
     /**
      * An EFFECT-LEVEL `element: fire`, block or inline-map. INDENTED on purpose: a bare

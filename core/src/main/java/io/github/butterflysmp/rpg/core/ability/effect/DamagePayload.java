@@ -129,6 +129,8 @@ public final class DamagePayload {
             case EffectSpec.ThrowEmbers t  -> Optional.empty();
             case EffectSpec.AmmoImpact a   -> Optional.empty();   // S6: an ammunition's effect deals no damage itself
             case EffectSpec.ShotPull p     -> Optional.empty();   // R1: the Whisper's pull deals none (Ben: "Pull only")
+            // Time Bomb (update 7): its amount is unknown until the decoy ends, and it rides no trigger.
+            case EffectSpec.RecordedDamage r -> Optional.empty();
         };
     }
 }

@@ -122,6 +122,31 @@ public final class Decoys {
         return !(weaponTrigger && held == WeaponClass.SUMMONER);
     }
 
+    /**
+     * WHICH ENDS FIRE THE BODY'S END EFFECTS (update 7's Time Bomb, P4, 2026-12-21): the timer (Ben: "When Levitate's timer
+     * runs out") and an early end (BROKEN: SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN, his words name only the timer).
+     * Never his death, his quit, a world change, the plugin's stop or a start that threw
+     * (FAILED, AMENDMENT 2's C2: its undo bursts nothing). A body already gone fires nothing (the caller).
+     */
+    public static boolean firesOnEnd(EndReason why) {
+        return why == EndReason.EXPIRED || why == EndReason.BROKEN;
+    }
+
+    /**
+     * WHEN THE BURST RUNS, in ticks after the end (AMENDMENT 1's B1, the seat, 2026-12-22): a BROKEN end removes the body at
+     * once and bursts on the NEXT tick at the captured place (1); the timer's end bursts at once, before the body goes (0).
+     * Asked only of an end {@link #firesOnEnd} admits.
+     */
+    public static int burstDelayTicks(EndReason why) {
+        return why == EndReason.BROKEN ? 1 : 0;
+    }
+
+    /** P6's line, always on. */
+    public static String timeBombLine(String player, double recorded, double floor, double dealt, int victims) {
+        return String.format(Locale.ROOT, "TIMEBOMB player=%s recorded=%.3f floor=%.3f dealt=%.3f victims=%d", player,
+                recorded, floor, dealt, victims);
+    }
+
     /** His attack that LANDED ends it, unless made with a SUMMONER weapon. A bare hand (null) ends it. */
     public static boolean endsOnHit(WeaponClass held) {
         return held != WeaponClass.SUMMONER;

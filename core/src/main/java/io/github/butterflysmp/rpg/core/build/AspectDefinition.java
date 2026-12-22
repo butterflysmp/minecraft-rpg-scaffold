@@ -21,6 +21,8 @@ import java.util.Set;
  *       {@code cost} modify in one aspect.</li>
  *   <li>{@code addOnLand}: effects appended to the target's on_land (U5: "lands with a mini explosion dealing 200
  *       Damage", "On Top" of Sunder's own, which is unchanged). The target must be a dash.</li>
+ *   <li>{@code addOnEnd}: effects that fire AT THE BODY when the target's decoy ends (update 7's Time Bomb, 2026-12-21:
+ *       "When Levitate's timer runs out, your body explodes"). The target must be a decoy.</li>
  * </ul>
  *
  * <p>A record: an immutable value whose fields are fixed at construction.
@@ -29,7 +31,15 @@ public record AspectDefinition(String id, String displayName, List<String> descr
                                List<EffectSpec> addOnHit, List<EffectSpec.Visual> addOnCast,
                                List<NumberChange> modify, Recast recast,
                                io.github.butterflysmp.rpg.core.ability.ResourceCost replaceCost,
-                               List<EffectSpec> addOnLand) {
+                               List<EffectSpec> addOnLand, List<EffectSpec> addOnEnd) {
+
+    /** An aspect with nothing at a decoy's end: every aspect before update 7's Time Bomb (2026-12-21). */
+    public AspectDefinition(String id, String displayName, List<String> description, String target,
+                            List<EffectSpec> addOnHit, List<EffectSpec.Visual> addOnCast, List<NumberChange> modify,
+                            Recast recast, io.github.butterflysmp.rpg.core.ability.ResourceCost replaceCost,
+                            List<EffectSpec> addOnLand) {
+        this(id, displayName, description, target, addOnHit, addOnCast, modify, recast, replaceCost, addOnLand, List.of());
+    }
 
     /** An aspect with no cost replacement and no on_land append: every aspect before U5. */
     public AspectDefinition(String id, String displayName, List<String> description, String target,
@@ -86,6 +96,7 @@ public record AspectDefinition(String id, String displayName, List<String> descr
         addOnCast = addOnCast == null ? List.of() : List.copyOf(addOnCast);
         modify = modify == null ? List.of() : List.copyOf(modify);
         addOnLand = addOnLand == null ? List.of() : List.copyOf(addOnLand);
+        addOnEnd = addOnEnd == null ? List.of() : List.copyOf(addOnEnd);
         if (replaceCost != null && replaceCost.all()) {
             throw new IllegalArgumentException("aspect " + id + ": replace_cost cannot be 'all' (only a consumed_burst"
                     + " reads N)");
@@ -95,7 +106,7 @@ public record AspectDefinition(String id, String displayName, List<String> descr
                     + " the replaced amount instead");
         }
         if (addOnHit.isEmpty() && addOnCast.isEmpty() && modify.isEmpty() && recast == null && replaceCost == null
-                && addOnLand.isEmpty()) {
+                && addOnLand.isEmpty() && addOnEnd.isEmpty()) {
             throw new IllegalArgumentException("aspect " + id + " adds and changes nothing");
         }
         Set<AspectField> seen = new HashSet<>();

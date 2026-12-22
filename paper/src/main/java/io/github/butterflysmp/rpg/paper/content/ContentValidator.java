@@ -113,6 +113,10 @@ public final class ContentValidator {
             for (EffectSpec effect : aspect.addOnLand()) {
                 checkEffect(effect, "aspect '" + aspect.id() + "' add_on_land", problems);
             }
+            // Update 7's Time Bomb: an on_end append, likewise.
+            for (EffectSpec effect : aspect.addOnEnd()) {
+                checkEffect(effect, "aspect '" + aspect.id() + "' add_on_end", problems);
+            }
         }
         return problems;
     }
@@ -1030,6 +1034,7 @@ public final class ContentValidator {
                 if (implosion.damage() != null) checkEffect(implosion.damage(), ownerLabel, problems);
             }
             case EffectSpec.Damage damage -> checkElement(damage.element(), ownerLabel, problems);
+            case EffectSpec.RecordedDamage recorded -> checkElement(recorded.element(), ownerLabel, problems);   // Time Bomb
             case EffectSpec.WeaponDamage weaponDamage -> checkElement(weaponDamage.element(), ownerLabel, problems);
             case EffectSpec.Heal ignored -> { }
             case EffectSpec.Knockback ignored -> { }

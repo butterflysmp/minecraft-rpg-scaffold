@@ -109,7 +109,11 @@ public final class AspectLoader {
                 // on_land. Both DECLARED fields: no case on the aspect's or the target's id.
                 s.isConfigurationSection("replace_cost")
                         ? AbilitySchema.parseCost(s.getConfigurationSection("replace_cost")) : null,
-                AbilitySchema.parseEffects(s.getMapList("add_on_land")));
+                AbilitySchema.parseEffects(s.getMapList("add_on_land")),
+                // Update 7's Time Bomb (P2, 2026-12-21): `add_on_end:` an effect list in the on_hit grammar, fired at the body
+                // when the target's decoy ends (the add_on_land family). A DECLARED field, as add_on_land is.
+                // AMENDMENT 1's B2 (2026-12-22): the one list where recorded_damage may stand, inside a burst.
+                AbilitySchema.parseEndEffects(s.getMapList("add_on_end")));
     }
 
     /** Section 7.4: {@code recast: { ability, from_ticks, window_ticks }}, all three required. Null when absent. */

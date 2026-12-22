@@ -153,6 +153,11 @@ final class BuildLore {
         if (!aspect.addOnLand().isEmpty()) {
             lore.add(GearLore.plain("Adds " + aspect.addOnLand().size() + " effect(s) on landing", BETTER));
         }
+        // Joined 2026-12-22: Time Bomb's line (p), moved with m's move of BuildMenu.aspectLore into this method, in its
+        // siblings' form. Time Bomb (update 7): SEAT PLACEHOLDER 2026-12-21 wording, the line above's form.
+        if (!aspect.addOnEnd().isEmpty()) {
+            lore.add(GearLore.plain("Adds " + aspect.addOnEnd().size() + " effect(s) at the end", BETTER));
+        }
         if (aspect.recast() != null) {
             lore.add(GearLore.plain("Recast within " + formatSeconds(aspect.recast().windowTicks()) + ": "
                     + plainName(abilities, aspect.recast().ability()), BETTER));

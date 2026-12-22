@@ -1034,6 +1034,25 @@ public final class CastExecutor {
     }
 
     /**
+     * A DECOY'S END (update 7's Time Bomb, P2 and P3, 2026-12-21): {@code effects} applied at {@code at}, the body, as a
+     * slam's {@code on_land} is applied at the feet: untargeted (a burst finds its own, and leaves him and his friends out
+     * as every burst of his does). The Caster is frozen now, on his thread, with his OWN gear score (what a
+     * {@code recorded_damage} floor reads) and no weapon hit: the decoy was the stone's cast. Nothing is charged and no
+     * {@code on_cast} plays. Returns how many hits dealt damage, for the TIMEBOMB line.
+     */
+    public int detonateAt(String abilityId, CombatantSnapshot caster, List<EffectSpec> effects, Vec3 at) {
+        int[] victims = {0};
+        Caster source = Caster.of(caster)
+                .withTriggerScore(world.triggerScoreOf(caster.id()))
+                .withOwnScore(io.github.butterflysmp.rpg.core.ability.effect.OwnScoreUse.anyOwn(effects)
+                        ? world.ownScoreOf(caster.id()) : io.github.butterflysmp.rpg.core.weapon.GearScore.BASELINE)
+                .withSource(abilityId);
+        new EffectApplier(world, (amount, element) -> victims[0]++).applyToSet(effects, source, List.of(), at,
+                new Vec3(1, 0, 0));
+        return victims[0];
+    }
+
+    /**
      * The caster's own handle, or null if they are already gone -- a Self cast decided on
      * one frame and resolved on another. Targeted effects skip a null target, so a dead
      * man's heal simply does not land.

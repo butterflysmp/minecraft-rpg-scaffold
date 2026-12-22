@@ -204,7 +204,8 @@ class AllPairsContentTest {
                         assertEquals(List.of(a, b, "levitate"), pool.actives(), where + ": levitate merged from summoner.yml");
                         assertEquals(new Loadout(ult, "levitate", a), pool.defaultLoadout(), where);
                         assertEquals(SHARED_FIVE, pool.fragments(), where);
-                        assertEquals(List.of(), pool.aspects(), where);
+                        // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): the Fire Summoner offers Time Bomb; was List.of() for every element.
+                        assertEquals("fire".equals(e) ? List.of("time_bomb") : List.of(), pool.aspects(), where);
                     }
                     case "melee" -> {
                         assertEquals(List.of(a, "sunder"), pool.actives(), where + ": sunder merged from melee.yml");
