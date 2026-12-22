@@ -18,4 +18,17 @@ public record NumberChange(AspectField field, double flat, double percent) {
             throw new IllegalArgumentException(field.token() + ": a modify entry must change something (flat or percent)");
         }
     }
+
+    /**
+     * Whether this change makes the ability BETTER (true) or WORSE (false), by the field's direction
+     * ({@link AspectField#higherIsBetter}); EMPTY when the flat and percent parts point opposite ways, which cannot be
+     * called without the base. RULING 1b (the seat's amendment 1, 2026-12-21; SEAT PLACEHOLDER, OPEN FOR BEN).
+     */
+    public java.util.Optional<Boolean> better() {
+        double flatSign = Math.signum(flat);
+        double percentSign = Math.signum(percent);
+        if (flatSign != 0 && percentSign != 0 && flatSign != percentSign) return java.util.Optional.empty();
+        boolean raises = (flatSign != 0 ? flatSign : percentSign) > 0;
+        return java.util.Optional.of(raises == field.higherIsBetter());
+    }
 }

@@ -9,7 +9,9 @@
 # cooldown and 35 mana.
 
 id: recall
-display_name: "<gold>Recall</gold>"   # MiniMessage, not legacy color codes
+# 2026-12-21, Ben: "Make the same change with Ranger's Recall" (Sunder's: "Make it read as Kinetic") -- the name takes
+# Kinetic's own colour (elements/kinetic.yml: white); was gold.
+display_name: "<white>Recall</white>"   # MiniMessage, not legacy color codes
 element: kinetic
 cooldown_ticks: 360          # ruling 36 (was 200, ruling 25): 18 s, a multiple of 4 (the held right-click grid)
 

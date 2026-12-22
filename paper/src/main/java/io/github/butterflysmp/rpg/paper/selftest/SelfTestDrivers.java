@@ -1151,13 +1151,16 @@ final class SelfTestDrivers {
     private Optional<String> clickNamed(Player p, String a, ClickType type, InventoryAction action) {
         InventoryView view = p.getOpenInventory();
         Inventory top = view.getTopInventory();
-        if (top.getHolder() instanceof Menu) {
+        // A slot matches by its visible name OR its menu-given SELFTEST NAME (the seat's amendment 1, ruling 2, 2026-12-21:
+        // the Build screen's restyled cells answer to the names frozen scenarios click). A menu that gives none: as before.
+        Menu menu = top.getHolder() instanceof Menu m ? m : null;
+        if (menu != null) {
             List<SelfTestClick.Match> matches = new ArrayList<>();
             for (int raw = 0; raw < top.getSize(); raw++) {
                 ItemStack item = top.getItem(raw);
                 if (item == null || item.isEmpty()) continue;
                 String name = plain(item.effectiveName());
-                if (name.startsWith(a)) matches.add(new SelfTestClick.Match(raw, name));
+                if (SelfTestClick.matches(name, menu.selftestName(raw), a)) matches.add(new SelfTestClick.Match(raw, name));
             }
             Optional<String> refused = SelfTestClick.ambiguity(a, matches);
             if (refused.isPresent()) {
@@ -1165,7 +1168,8 @@ final class SelfTestDrivers {
                 return refused;
             }
         }
-        return click(p, a, item -> plain(item.effectiveName()).startsWith(a), "name^=\"" + a + "\"", type, action);
+        return click(p, a, (raw, item) -> SelfTestClick.matches(plain(item.effectiveName()),
+                menu == null ? Optional.empty() : menu.selftestName(raw), a), "name^=\"" + a + "\"", type, action);
     }
 
     /** A plain left click, routed exactly as the client's is: {@code RpgListeners.onMenuClick} → {@code Menu.handleClick}. */
@@ -1176,12 +1180,18 @@ final class SelfTestDrivers {
     /** {@link #click(Player, String, Predicate, String)} with the click and action given. */
     private Optional<String> click(Player p, String arg, Predicate<ItemStack> match, String label, ClickType type,
                                    InventoryAction action) {
+        return click(p, arg, (raw, item) -> match.test(item), label, type, action);
+    }
+
+    /** The same click, matched on the slot's raw index as well as its item (a menu's selftest name is per slot). */
+    private Optional<String> click(Player p, String arg, java.util.function.BiPredicate<Integer, ItemStack> match,
+                                   String label, ClickType type, InventoryAction action) {
         InventoryView view = p.getOpenInventory();
         Inventory top = view.getTopInventory();
         if (!(top.getHolder() instanceof Menu)) return Optional.of("no menu is open to click " + label);
         for (int raw = 0; raw < top.getSize(); raw++) {
             ItemStack item = top.getItem(raw);
-            if (item == null || item.isEmpty() || !match.test(item)) continue;
+            if (item == null || item.isEmpty() || !match.test(raw, item)) continue;
             run.log("DRIVE click InventoryClickEvent " + type + " " + action + " slot=" + raw + " "
                     + SelfTestLines.styled(item.effectiveName()));
             Bukkit.getPluginManager().callEvent(new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, raw,

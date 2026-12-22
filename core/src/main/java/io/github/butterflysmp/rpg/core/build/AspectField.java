@@ -44,6 +44,20 @@ public enum AspectField {
         return this != COOLDOWN_TICKS && this != COST;
     }
 
+    /**
+     * Whether a HIGHER number makes the ability better (RULING 1b, the seat's amendment 1, 2026-12-21; SEAT PLACEHOLDER,
+     * OPEN FOR BEN): the Build screen colours an aspect's change GREEN for better and RED for worse, as an item does. A
+     * lower cooldown or cost is better; every other field is better higher. A switch with no default: a new field does not
+     * compile until it is given a direction.
+     */
+    public boolean higherIsBetter() {
+        return switch (this) {
+            case COOLDOWN_TICKS, COST -> false;
+            case DAMAGE_AMOUNT, HEAL_AMOUNT, KNOCKBACK_STRENGTH, BURST_RADIUS, AREA_RADIUS, AREA_DURATION_TICKS,
+                 STATUS_DURATION_TICKS -> true;
+        };
+    }
+
     public static Optional<AspectField> fromToken(String token) {
         for (AspectField field : values()) {
             if (field.token.equals(token)) return Optional.of(field);

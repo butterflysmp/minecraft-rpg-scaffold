@@ -20,7 +20,8 @@
 # The burst is a cube half-extent live and a sphere in FakeWorld (finding F2); radius 3.0 is that half-extent.
 
 id: sunder
-display_name: "<gold>Sunder</gold>"   # MiniMessage, not legacy color codes
+# 2026-12-21, Ben: "Make it read as Kinetic" -- the name takes Kinetic's own colour (elements/kinetic.yml: white); was gold.
+display_name: "<white>Sunder</white>"   # MiniMessage, not legacy color codes
 element: kinetic
 cooldown_ticks: 240        # PROVISIONAL (8.5): a multiple of 4; an offensive tool shorter than Recall's 360
 cost:

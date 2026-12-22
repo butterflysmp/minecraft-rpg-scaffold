@@ -497,34 +497,41 @@ public final class BuildPickerMenu extends Menu {
             return MenuIcons.icon(Material.BUCKET, MenuIcons.name("Empty this slot"),
                     List.of(MenuIcons.line("Click to remove the " + what + " here.", NamedTextColor.DARK_GRAY)));
         }
-        List<Component> lore = new ArrayList<>();
+        // THE CLICK LINES, in today's order and colours: the swap line, then "Current" or "Click to choose.". For an
+        // ability, aspect or fragment they sit directly under the footer (T3); a class or element option is only these.
+        List<Component> clicks = optionClicks(kind, current, inOtherActive);
+        var abilities = adapters.stones().abilities();
+        var pools = adapters.stones().pools();
         Component name = switch (kind) {
             case CLASS -> Component.text(BuildMenu.capitalised(id), NamedTextColor.WHITE);
             case ELEMENT -> adapters.elements().find(id)
                     .map(def -> MiniMessage.miniMessage().deserialize(def.displayName()))
                     .orElse(Component.text(id, NamedTextColor.WHITE));
-            case ULTIMATE, ACTIVE_1, ACTIVE_2 -> abilityName(id);
-            case FRAGMENT -> fragmentName(id);
-            case ASPECT -> aspectName(id);
+            // T6: a slot's picker carries that slot's key after the name, as the cell does ("Smolder Q").
+            case ULTIMATE, ACTIVE_1, ACTIVE_2 -> abilities.find(id)
+                    .map(def -> BuildLore.name(def.displayName(),
+                            BuildMenuLayout.inputLabel(kind.loadoutSlot().orElseThrow())))
+                    .orElse(abilityName(id));
+            case FRAGMENT -> adapters.stones().fragments().find(id)
+                    .map(f -> BuildLore.name(f.displayName(), null)).orElse(fragmentName(id));
+            case ASPECT -> adapters.stones().aspects().find(id)
+                    .map(a -> BuildLore.name(a.displayName(), null)).orElse(aspectName(id));
         };
-        if (kind == Kind.ASPECT) {
-            adapters.stones().aspects().find(id)
-                    .map(a -> BuildMenu.aspectLore(a, adapters.stones().abilities())).ifPresent(lore::addAll);
-        }
-        if (kind == Kind.FRAGMENT) {
-            adapters.stones().fragments().find(id)
-                    .map(f -> BuildMenu.fragmentLore(f, adapters.stones().abilities())).ifPresent(lore::addAll);
-        }
-        if (kind.loadoutSlot().isPresent()) {
-            adapters.stones().abilities().find(id).map(BuildMenu::abilityLore).ifPresent(lore::addAll);
-        }
-        if (inOtherActive) {
-            lore.add(MenuIcons.line("In " + (kind == Kind.ACTIVE_1 ? "Right" : "Left")
-                    + " now -- choosing it swaps the two.", NamedTextColor.YELLOW));
-        }
-        lore.add(current
-                ? MenuIcons.line("Current", NamedTextColor.GREEN)
-                : MenuIcons.line("Click to choose.", NamedTextColor.DARK_GRAY));
+        // T6: THE OPTION READS AS ITS CELL DOES, built by the same functions (BuildLore): the number block, the
+        // description, the footer, then the click lines. An ability's numbers are the VIEWER'S derived numbers, through
+        // the same deriveFor the cell uses (for an ability not equipped no aspect is active, so they are its base).
+        List<Component> lore = switch (kind) {
+            case CLASS, ELEMENT -> clicks;
+            case ULTIMATE, ACTIVE_1, ACTIVE_2 -> abilities.find(id)
+                    .map(def -> abilityOptionLore(def, adapters.stones()
+                                    .deriveFor(viewer.getUniqueId(), profiles.profile(viewer.getUniqueId())).apply(def),
+                            kind.loadoutSlot().orElseThrow(), pools, adapters.elements(), clicks))
+                    .orElse(clicks);
+            case FRAGMENT -> adapters.stones().fragments().find(id)
+                    .map(f -> fragmentOptionLore(f, abilities, pools, adapters.elements(), clicks)).orElse(clicks);
+            case ASPECT -> adapters.stones().aspects().find(id)
+                    .map(a -> aspectOptionLore(a, abilities, pools, adapters.elements(), clicks)).orElse(clicks);
+        };
         Material optionMaterial = kind == Kind.FRAGMENT
                 ? adapters.stones().fragments().find(id).map(BuildMenu::fragmentMaterial).orElse(Material.BARRIER)
                 : material();
@@ -533,6 +540,45 @@ public final class BuildPickerMenu extends Menu {
                 lore);
         if (current) icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
         return icon;
+    }
+
+    /** An ability option's lore: {@link BuildMenu#abilityCellLore}'s blocks with the picker's click lines (T6). */
+    static List<Component> abilityOptionLore(AbilityDefinition def, AbilityDefinition derived, LoadoutSlot slot,
+                                             io.github.butterflysmp.rpg.core.build.PoolRegistry pools,
+                                             io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                             List<Component> clicks) {
+        return BuildLore.ability(def, derived, BuildMenu.footerOf(slot, def, pools), elements, false, clicks);
+    }
+
+    /** An aspect option's lore: the cell's blocks less its INACTIVE line, with the picker's click lines (T6). */
+    static List<Component> aspectOptionLore(io.github.butterflysmp.rpg.core.build.AspectDefinition aspect,
+                                            io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities,
+                                            io.github.butterflysmp.rpg.core.build.PoolRegistry pools,
+                                            io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                            List<Component> clicks) {
+        return BuildLore.aspect(aspect, abilities, null, BuildMenu.aspectFooter(aspect, abilities, pools), elements, clicks);
+    }
+
+    /** A fragment option's lore: as {@link #aspectOptionLore}. */
+    static List<Component> fragmentOptionLore(io.github.butterflysmp.rpg.core.build.FragmentDefinition fragment,
+                                              io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities,
+                                              io.github.butterflysmp.rpg.core.build.PoolRegistry pools,
+                                              io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                              List<Component> clicks) {
+        return BuildLore.fragment(fragment, abilities, null, BuildMenu.fragmentFooter(fragment.id(), pools), elements, clicks);
+    }
+
+    /** The option's click lines, today's words, colours and order: the yellow swap line, then "Current" or "Click to choose.". */
+    static List<Component> optionClicks(Kind kind, boolean current, boolean inOtherActive) {
+        List<Component> clicks = new ArrayList<>();
+        if (inOtherActive) {
+            clicks.add(MenuIcons.line("In " + (kind == Kind.ACTIVE_1 ? "Right" : "Left")
+                    + " now -- choosing it swaps the two.", NamedTextColor.YELLOW));
+        }
+        clicks.add(current
+                ? MenuIcons.line("Current", NamedTextColor.GREEN)
+                : MenuIcons.line("Click to choose.", NamedTextColor.DARK_GRAY));
+        return clicks;
     }
 
     private Component abilityName(String id) {
