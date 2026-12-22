@@ -9,6 +9,7 @@ import io.github.butterflysmp.rpg.core.combat.HitAccrual;
 import io.github.butterflysmp.rpg.core.combat.ProjectileFlight;
 import io.github.butterflysmp.rpg.core.mob.MobHostility;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
+import io.github.butterflysmp.rpg.core.summon.SummonEnchants;
 import io.github.butterflysmp.rpg.core.summon.SummonFireball;
 import io.github.butterflysmp.rpg.core.summon.SummonSentry;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
@@ -118,8 +119,11 @@ final class SummonBolt {
         // MARK (2026-12-21, M2, M3): the order as this bolt LANDS (SEAT PLACEHOLDER for a bolt in flight when the order
         // changes); in the fireball's burst only the ordered body is marked. Unmarked it is amount unchanged.
         double sent = SummonMarks.sent(ctx, summon, bodyId, struck.id(), amount, from, tick);
+        // MANA BURN (Y3, 2026-12-22): the cast's percent as this hit's scorch stamp, on a mob; 0 (the weapon's accrual
+        // as before) for a summon cast without it.
+        HitAccrual accrual = HitAccrual.weapon().withScorchStamp(SummonEnchants.scorchStamp(summon.enchants(), struck.state().side()));
         struck.handle().applyDamageAs(MobHostility.Side.SUMMON, sent,
-                summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
+                summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), accrual);
         ctx.log().info(SummonTrace.hit(summon, from, struck.id(), authored, sent, summon.element(), tick));
         return sent;
     }

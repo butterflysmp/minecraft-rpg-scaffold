@@ -57,7 +57,13 @@ class SummonSentryWiringTest {
     void theBoltsHit_isTheWolfsCall_verbatim() throws IOException {
         assertTrue(flat(PAPER.resolve("summon/SummonGoal.java")).contains(WOLF_HIT), "control: the wolf makes it");
         String bolt = flat(PAPER.resolve("summon/SummonBolt.java"));
-        assertTrue(bolt.contains(WOLF_HIT), "the bolt makes the same call, its amount priced by the caller and then by Mark");   // RESTATED 2026-12-21 (Mark): was WOLF_HIT with amount for summon.damage()
+        // RESTATED 2026-12-22 (Mana Burn on the Blaze Lantern, Y3): the bolt makes the wolf's call with ITS accrual: the weapon's,
+        // stamped with the cast's Mana Burn (0, the weapon's exactly, without it). It read assertTrue(bolt.contains(WOLF_HIT), ...).
+        assertTrue(bolt.contains(WOLF_HIT.replace("HitAccrual.weapon())", "accrual)")),
+                "the bolt makes the same call, its amount priced by the caller and then by Mark");   // RESTATED 2026-12-21 (Mark): was WOLF_HIT with amount for summon.damage()
+        assertTrue(bolt.contains("HitAccrual accrual = HitAccrual.weapon().withScorchStamp(SummonEnchants.scorchStamp(summon.enchants(), struck.state().side()));"),
+                "Y3: the weapon's accrual, stamped");
+        assertTrue(!bolt.contains(WOLF_HIT), "control: the replace above is not a no-op");
         assertTrue(bolt.contains("double sent = SummonMarks.sent(ctx, summon, bodyId, struck.id(), amount, from, tick);"), "M3: Mark prices the bolt as it lands");
         assertEquals(1, bolt.split("applyDamageAs\\(", -1).length - 1, "and no second damage call");
         assertTrue(bolt.contains("ProjectileFlight.launch(world, caster, MobHostility.Side.SUMMON,"),

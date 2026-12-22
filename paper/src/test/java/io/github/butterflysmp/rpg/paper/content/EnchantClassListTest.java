@@ -95,7 +95,8 @@ class EnchantClassListTest {
         refused(dir, looting("universal"), "must name weapon classes");
         // Only Looting may name several classes: every other effect gates its value on one class.
         refused(dir, "display_name: \"Bad\"\nmax_level: 3\neffect: damage\nclass: [melee, ranger]\nvalue_by_level: [5, 10, 15]\n",
-                "and a class list; only [LOOTING] may name several classes");
+                // RESTATED 2026-12-22 (Mana Burn on the Blaze Lantern, Y1): + SCORCH_BOOST, in the EnumSet's declaration order; it read "[LOOTING]".
+                "and a class list; only [SCORCH_BOOST, LOOTING] may name several classes");
     }
 
     /**

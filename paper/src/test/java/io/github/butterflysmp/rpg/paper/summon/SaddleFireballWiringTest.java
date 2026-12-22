@@ -140,7 +140,11 @@ class SaddleFireballWiringTest {
         int mark = at(b, "double sent = SummonMarks.sent(ctx, summon, bodyId, struck.id(), amount, from, tick);");
         int damage = at(b, "struck.handle().applyDamageAs(MobHostility.Side.SUMMON, sent,");
         assertTrue(mark < damage, "priced, then sent");
-        assertEquals("summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());",
+        // RESTATED 2026-12-22 (Mana Burn on the Blaze Lantern, Y3): the accrual is the weapon's with the cast's Mana Burn stamp, the
+        // line before the call; the call read "... summon.element(), HitAccrual.weapon());".
+        assertEquals("HitAccrual accrual = HitAccrual.weapon().withScorchStamp(SummonEnchants.scorchStamp(summon.enchants(), struck.state().side()));",
+                b.get(damage - 1), "Y3: the stamp, then the call");
+        assertEquals("summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), accrual);",
                 b.get(damage + 1), "the bolt's call: SUMMON, the owner credited, the weapon's element and accrual");
         assertEquals(1, code(b, "applyDamageAs("), "ONE damage call, shared by the bolt and the fireball");
         assertEquals(0, code(b, "static boolean saddle("), "the saddle's bolt is gone");

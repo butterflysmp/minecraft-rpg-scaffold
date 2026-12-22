@@ -88,8 +88,11 @@ class SummonerPoolsTest {
     void theBlazeLanternsPools_holdNoFireEnchant() {
         var roster = roster();
         assertEquals(List.of("arcane_battery", "empower", "looting", "thick_skin"), ids(EnchantRoll.normalPoolFor(EnchantRoll.Has.NOTHING, GearClass.SUMMONER, roster)));   // RESTATED 2026-12-21 (Arcane Battery, update 7): + arcane_battery, which requires nothing. 2026-12-20 (update 6): + looting. 2026-12-11 (U1): - unbreaking, a lantern has no durability (NOTHING, as the lantern)
-        assertEquals(List.of(), ids(EnchantRoll.uniquePoolFor(Optional.of("fire"), EnchantRoll.Has.NOTHING,
-                GearClass.SUMMONER, roster)), "slot 1: no fire enchant rolls on a summoner weapon");
+        // RESTATED 2026-12-22 (Mana Burn on the Blaze Lantern, Y7; Ben: "Also add Mana Burn into the pool of enchants for the Blaze
+        // Lantern"): slot 1 holds Mana Burn, class: [mage, summoner]; it read List.of(), "slot 1: no fire enchant rolls on a
+        // summoner weapon". The test's name is kept so its history reads; it now holds ONE fire enchant, Mana Burn.
+        assertEquals(List.of("mana_burn"), ids(EnchantRoll.uniquePoolFor(Optional.of("fire"), EnchantRoll.Has.NOTHING,
+                GearClass.SUMMONER, roster)), "slot 1: Mana Burn, and no other fire enchant, rolls on a fire summoner weapon");
         // RESTATED 2026-12-22 (the Fireball enchant, update 7): slot 0 holds Fireball, the Lantern's ridden fireball (weapon:
         // blaze_lantern); it read List.of(), "slot 0: no enchant names it". Fireball is no FIRE enchant: it keys on the
         // ridden fireball the Lantern's summon authors (EnchantLoader.summonFireballWeapon), never on a hit.

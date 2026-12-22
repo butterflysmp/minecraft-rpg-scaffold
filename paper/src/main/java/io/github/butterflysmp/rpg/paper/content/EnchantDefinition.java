@@ -87,7 +87,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
      * more distinct classes, and an effect in {@link #CLASS_LIST_EFFECTS}. The roll reads it ({@code EnchantRollItems.roster},
      * one entry per class, as B6 made one entry per weapon); {@link #allows} answers for both shapes.
      */
-    public static final java.util.Set<EnchantEffect> CLASS_LIST_EFFECTS = java.util.EnumSet.of(EnchantEffect.LOOTING);
+    public static final java.util.Set<EnchantEffect> CLASS_LIST_EFFECTS = java.util.EnumSet.of(EnchantEffect.LOOTING,
+            EnchantEffect.SCORCH_BOOST);   // + Mana Burn, 2026-12-22 (Y1): its readers (BehaviourHits.scorchStamp, SummonEnchants.manaBurn) never read the class
 
     /**
      * EVERY ENCHANT BEFORE 2026-12-20 IS ROLLABLE: the record's shape until then, with {@code rollable} true. {@code
@@ -458,8 +459,11 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // only a ranger weapon authors one. NOT universal, for the reason above. Its pool is narrowed further by requires: quiver.
             case MAGAZINE_SIZE -> Gate.RANGER_ONLY;
             // A BEHAVIOUR acts on the hits of the weapon in the MAIN HAND that made them (B2), so a fighting class or universal.
-            case SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL,
-                 FRAGMENTATION -> Gate.MAIN_HAND_ONLY;   // FRAGMENTATION (2026-12-21): the crystal of the weapon in the main hand
+            case SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, DRUMMING_BEAT, VOID_PULL,
+                 FRAGMENTATION -> Gate.MAIN_HAND_ONLY;
+            // MANA BURN (the seat's brief of 2026-12-22, Y1, Y3): a Mage's main-hand hits, as above, AND a summon's hits, read off
+            // the weapon in his hand at the cast (SummonEnchantItems.atCast). It was MAIN_HAND_ONLY, which refused summoner.
+            case SCORCH_BOOST -> Gate.MAIN_HAND_OR_SUMMONER;   // FRAGMENTATION (2026-12-21): the crystal of the weapon in the main hand
             // K9 (2026-11-25): read off the MAIN HAND, as DAMAGE is, and every fighting class's hit rolls crit.
             case CRIT_CHANCE -> Gate.MAIN_HAND_ONLY;
             // G1 (the seat, 2026-11-30): an ACCESSORY BEHAVIOUR runs off the WORN accessory that declares it, so it must be
@@ -557,7 +561,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     }
 
     /** Which gates an effect's mechanism can actually be read through. See {@link #requireGate}. */
-    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY, TOOL_ONLY, WEAPON_ONLY }
+    private enum Gate { UNIVERSAL_ONLY, SHIELD_ONLY, ARMOR_ONLY, MAIN_HAND_ONLY, MAIN_HAND_OR_SUMMONER, RANGER_ONLY, ACCESSORY_ONLY, SUMMONER_ONLY, TOOL_ONLY, WEAPON_ONLY }
 
     /**
      * THE TOOL ENCHANTS' CURVE (the seat's amendment 1, ruling 2, 2026-12-17): each entry is the VANILLA level our level
@@ -697,6 +701,16 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                                     : ", was class: " + gearClass.name().toLowerCase());
             // THE SUMMONER ENCHANTS (C1, 2026-12-08): read at a summon's CAST off the weapon that casts it, which only a
             // summoner weapon does. Stated as what the gate CAN be, MAIN_HAND_ONLY's lesson.
+            // Y1 (2026-12-22): MAIN_HAND_ONLY's allowlist plus summoner, whose summon reads it at the cast. Stated as what the
+            // gate CAN be, MAIN_HAND_ONLY's lesson. Only Mana Burn (SCORCH_BOOST) has it.
+            case MAIN_HAND_OR_SUMMONER -> gearClass == null
+                    || gearClass == GearClass.MELEE
+                    || gearClass == GearClass.RANGER
+                    || gearClass == GearClass.MAGE
+                    || gearClass == GearClass.SUMMONER
+                    ? null
+                    : "must name a fighting class, summoner or universal -- it reads the weapon in your main hand, or a"
+                            + " summon's cast, so class: " + gearClass.name().toLowerCase() + " could never fire";
             case SUMMONER_ONLY -> gearClass == GearClass.SUMMONER ? null
                     : "must be class: summoner -- it is read when a summon is cast, and only a summoner weapon casts one"
                             + (gearClass == null
