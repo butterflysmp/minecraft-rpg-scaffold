@@ -38,6 +38,7 @@ public final class SummonEnchantItems {
                 EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_FIREBALL),  // Fireball, 2026-12-22 (W3): active only
                 EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_TRAIN),   // Blaze Train, 2026-12-22 (X3): active only
                 SummonEnchants.manaBurn(io.github.butterflysmp.rpg.paper.weapon.BehaviourItems.activeOf(state, null,
-                        enchants::find)));   // Mana Burn, 2026-12-22 (Y3): the active ScorchBoost's percent at its level
+                        enchants::find)),   // Mana Burn, 2026-12-22 (Y3): the active ScorchBoost's percent at its level
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_SWARM));   // Swarm, u7/bf-swarm (S1): active only
     }
 }

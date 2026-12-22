@@ -41,8 +41,8 @@ class SummonBeesWiringTest {
         // RESTATED 2026-12-22 (the Beehive amendment 1, A3): the hive is marked before its task is made, and the first lure
         // and the first bee run as guarded steps after it, in that order; the task's own step is unchanged.
         int marked = once(s, "boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks());");
-        int expired = once(s, "if (SummonHive.expired(elapsed, hive.lifeTicks())) {");
-        int due = once(s, "&& SummonHive.beeDue(elapsed, hive.bees().get().everyTicks(), hive.lifeTicks())) bee.run();   // B1");
+        int expired = once(s, "if (SummonHive.expired(elapsed, life)) {");   // RESTATED 2026-12-22 (u7/bf-swarm)
+        int due = once(s, "&& SummonHive.beeDue(elapsed, hive.bees().get().everyTicks(), life)) bee.run();   // B1");   // RESTATED 2026-12-22 (u7/bf-swarm): life, with Swarm
         int lure = once(s, "for (SummonEnd.Failure f : SummonEnd.runEach(List.of(new SummonEnd.Step(\"first-lure\", () -> lure(ctx, summon, hive, body, refused, cast))))) {");
         int first = once(s, "for (SummonEnd.Failure f : SummonEnd.runEach(List.of(new SummonEnd.Step(\"first-bee\", () -> { if (marked) bee.run(); })))) {   // B1, A3");
         assertTrue(marked < expired && expired < due && due < lure && lure < first,

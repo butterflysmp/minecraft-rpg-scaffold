@@ -417,6 +417,16 @@ public final class EnchantEffectLine {
                         + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(damage)
                         + " damage to anything the blaze touches";
             }
+            // SWARM (u7/bf-swarm, S2): the seconds added to the hive, as authored (a time, not scaled by score).
+            // Wording: SEAT PLACEHOLDER 2026-12-22 (the brief's suggestion), OPEN FOR BEN.
+            case SUMMON_SWARM -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                yield "+" + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(
+                        EnchantCurve.valueAt(definition.valueByLevel(), level)) + "s Hive Duration";
+            }
             // SOUL BOND (the seat's brief of 2026-12-08, S1 to S6): the percent off every hit the summon takes, and his hits taken
             // by it while he rides it (Ben's answer B). Wording SEAT PLACEHOLDER 2026-12-08.
             case SOUL_BOND -> {

@@ -77,7 +77,9 @@ class SummonEndWiringTest {
     @Test
     void a3_aHiveWhoseStepThrowsIsEnded_andItsStartAlwaysMakesItsTask() throws IOException {
         List<String> h = lines("SummonHives.java");
-        int clock = once(h, "ctx.summons().clockHive(id, cast, hive.lifeTicks());   // A6: its clock, for its end");
+        // RESTATED 2026-12-22 (u7/bf-swarm): the clock carries the life AS CAST, Swarm's seconds included, so a recast
+        // on or after a Swarm hive's own last tick is its expiry (the 720 column of SummonHiveEndTest).
+        int clock = once(h, "ctx.summons().clockHive(id, cast, life);   // A6: its clock, for its end (S1: its life as cast, with Swarm)");
         int task = once(h, "RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, \"summon-hive\", SummonEnd.guarded(() -> {");
         int guard = once(h, "}, e -> stepFailed(ctx, id, e)), () -> removeLook(body.getWorld(), at, id));");
         int lure = once(h, "for (SummonEnd.Failure f : SummonEnd.runEach(List.of(new SummonEnd.Step(\"first-lure\", () -> lure(ctx, summon, hive, body, refused, cast))))) {");

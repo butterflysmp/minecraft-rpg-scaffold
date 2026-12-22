@@ -39,6 +39,16 @@ public final class SummonHive {
     }
 
     /**
+     * S1 (u7/bf-swarm, the seat's brief of 2026-12-22): THE HIVE'S LIFE AS CAST, in ticks: its file's {@code life_ticks} plus
+     * Swarm's seconds x 20, read once at the cast ({@link SummonEnchants.AtCast#swarm}). Ben: "Swarm - Adds 6/12/18 seconds
+     * to the bee hive": 600 + 120 / 240 / 360 = 720 / 840 / 960 (36 / 42 / 48 s), one / two / three more bees
+     * ({@link #beesInAll}). Without Swarm it is the file's own.
+     */
+    public static int lifeTicks(SummonDefinition.Hive hive, SummonEnchants.AtCast enchants) {
+        return hive.lifeTicks() + (int) Math.round(enchants.swarm() * 20.0);
+    }
+
+    /**
      * H6: is a lure pass due at {@code elapsed}? At the cast (0) and every {@code periodTicks} after, while it stands. A
      * negative elapsed (a clock read before the cast's tick) is never due.
      */

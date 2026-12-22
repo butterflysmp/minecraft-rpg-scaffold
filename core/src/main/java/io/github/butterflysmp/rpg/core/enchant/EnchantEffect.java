@@ -517,7 +517,16 @@ public enum EnchantEffect {
      * {@link io.github.butterflysmp.rpg.core.summon.SummonTrain}. Weapon-specific: the loader refuses it on a weapon whose
      * summon's ride authors no {@code train:}.
      */
-    SUMMON_TRAIN;
+    SUMMON_TRAIN,
+
+    /**
+     * SWARM (u7/bf-swarm, the seat's brief of 2026-12-22, S1; Ben: <i>"It's guaranteed unique enchantment is Swarm - Adds
+     * 6/12/18 seconds to the bee hive"</i>). Content token {@code summon_swarm}. SECONDS added to the hive's life, read once
+     * at the cast ({@link io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast#swarm}, {@link
+     * io.github.butterflysmp.rpg.core.summon.SummonHive#lifeTicks}). Weapon-specific: the loader refuses it on a weapon
+     * whose summon is no hive.
+     */
+    SUMMON_SWARM;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list
