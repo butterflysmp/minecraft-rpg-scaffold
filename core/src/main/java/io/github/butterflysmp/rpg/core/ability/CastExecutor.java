@@ -418,7 +418,7 @@ public final class CastExecutor {
 
             case CastSpec.Ray ray -> launchRay(ability, source, aim, ray);
 
-            case CastSpec.Projectile projectile -> launch(ability, source, aim, projectile);
+            case CastSpec.Projectile projectile -> launch(ability, source, aim, projectile, caster.position().y());
 
             case CastSpec.Dash dash -> dash(ability, caster, source, aim, dash);
 
@@ -1071,6 +1071,15 @@ public final class CastExecutor {
      * over, so the freeze is explicit at the boundary where the per-tick region hop happens.
      */
     private void launch(AbilityDefinition ability, Caster caster, Aim aim, CastSpec.Projectile spec) {
+        // A volley's shot (fireInner) carries no feet: CastSpec.Volley refuses a polygon spread, so NaN is never read.
+        launch(ability, caster, aim, spec, Double.NaN);
+    }
+
+    /**
+     * {@code feetY} is the height of the caster's FEET at the press ({@code CombatantSnapshot.position}), the plane a
+     * polygon spread lands on (the seat's G3, 2026-12-22). Every other projectile ignores it.
+     */
+    private void launch(AbilityDefinition ability, Caster caster, Aim aim, CastSpec.Projectile spec, double feetY) {
         // A SHOT THAT BURSTS (Solar Flare, the seat's F1 to F8, 2026-11-27): first, because no weapon behaviour reshapes
         // it (a stone cast carries none) and its run, its numbering and its lines are its own.
         if (spec.burst() != null) {
@@ -1118,6 +1127,25 @@ public final class CastExecutor {
             if (stone.isPresent()) {
                 launchStone(ability, caster, aim, spec, stone.get(),
                         (io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Shatter) stone.get().behaviour());
+                return;
+            }
+            // A POLYGON (the seat's G3, 2026-12-22, the Blast Fungus; Ben: "land in a triangle/square/pentagon/hexagon in
+            // front of the player"): one ordinary fused chunk a corner, each with its own launch velocity
+            // (PolygonSpread.plan), all thrown now. None down the middle. CastSpec.Projectile admits a polygon only on a fused
+            // projectile with gravity, so every one is a launchFused, exactly as launchOne's fused arm throws one.
+            if (spec.spread().polygon()) {
+                if (Double.isNaN(feetY)) {
+                    throw new IllegalStateException("a polygon spread reached a launch with no feet height (a volley's"
+                            + " shot): CastSpec.Volley refuses one, so this is a bypassed loader");
+                }
+                io.github.butterflysmp.rpg.core.combat.PolygonSpread.Throw plan =
+                        io.github.butterflysmp.rpg.core.combat.PolygonSpread.plan(aim.origin(), feetY, aim.direction(),
+                                aim.right(), spec.speed(), spec.gravity(), spec.spread().count(), spec.spread().radius());
+                for (Vec3 velocity : plan.velocities()) {
+                    ProjectileFlight.launchFused(world, caster, aim.origin(), velocity, spec.gravity(), spec.fuseTicks(),
+                            new ProjectileFlight.Look(spec.trail(), spec.item(), null),
+                            (point, cause) -> effects.detonateFused(ability.onHit(), caster, point));
+                }
                 return;
             }
             for (Vec3 direction : SpreadPattern.directionsFor(aim.direction(), aim.right(), spec.spread())) {

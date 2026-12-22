@@ -117,7 +117,9 @@ class BlastFungusContentTest {
         assertEquals(new ResourceCost("mana", 20), a.cost(), "BEN 2026-12-12: 30 -> 20");
         CastSpec.Projectile p = assertInstanceOf(CastSpec.Projectile.class, a.cast());
         assertEquals(40, p.fuseTicks(), "BEN: Keep -- 2 s from the throw");
-        assertEquals(new CastSpec.Spread(3, 25, 0), p.spread());
+        // RESTATED 2026-12-22 (BEN: "I want them to land in a triangle/square/pentagon/hexagon in front of the player"): was the
+        // ring Spread(3, 25, 0); now a polygon of three at radius 2.5 (SEAT PLACEHOLDER 2026-12-22).
+        assertEquals(CastSpec.Spread.polygon(3, 2.5), p.spread());
         assertEquals(0.7, p.speed());
         assertEquals(0.04, p.gravity());
         assertEquals("nether_wart_block", p.item());

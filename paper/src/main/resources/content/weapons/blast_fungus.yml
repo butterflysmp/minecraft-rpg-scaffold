@@ -39,6 +39,10 @@
 #   Attunement (effect damage, 5/10/15%, mage): moves each blast's hitBase, 55 x score/100 (EffectApplier's Damage arm,
 #     inside the burst). Non-zero and continuous; every Blast Fungus has it.
 #   Fast and Fungal (cast_tune cooldown, -20/40/60 ticks): moves this cast's 140. Non-zero, on the grid (120/100/80).
+#     (2026-12-22: replaced by Rapid Growth, below; this line is kept as the record of what it moved.)
+#   Rapid Growth (cast_tune spread_count, +1/2/3, since 2026-12-22; BEN: "Replace Fast and Fungal enchant with Rapid Growth -
+#     +1/2/3 Spores"): moves this cast's spread `count`, authored 3, a whole number, by whole steps: 4 / 5 / 6, all non-zero.
+#     Eligibility: `weapon: blast_fungus`, and the loader refuses the tune, by name, on a cast with no spread count to add to.
 #   Cluster Bombs (behaviour): replaces the throw; its numbers are its own (cluster_bombs.yml).
 #   Unbreaking: the eligibility half FAILED (no durability), as on the flint, crystal, knell and lantern staves; since
 #     2026-12-11 it is never offered here (U1), so it is not among this weapon's enchants.
@@ -46,6 +50,8 @@
 # 2026-12-22 (BEN: "Decrease damage of each spore from 55 -> 50", "Decrease cooldown from 7s -> 6s"): the lines above state the old
 # figures as of their dates. NOW: each blast is 50 (hitBase 50 x score/100), the cooldown 120 ticks (6 s, on the 4-tick grid), and Fast and
 # Fungal's levels read 100 / 80 / 60 ticks (-20 / 40 / 60 from 120, all non-zero and on the grid).
+# 2026-12-22, LATER THE SAME DAY (BEN: "Replace Fast and Fungal enchant with Rapid Growth - +1/2/3 Spores"): Fast and Fungal is gone, so
+# nothing shortens the 120 now; the Cooldown line reads 6.0s at every level.
 
 # The id is kept off its own line's comment: SelfTestWeaponIdsTest reads a bare `id:` line.
 id: blast_fungus
@@ -59,6 +65,14 @@ material: popped_chorus_fruit
 model: blast_fungus                        # BEN 2026-12-20: "use Blast Fungus.png" (rpg:weapon/blast_fungus, WeaponModel)
 
 # NO FLAIR LINE. BEN 2026-12-12: "Remove Flair Lines from the following: Lapis Staff, Cursed Emerald, and Blast Fungus".
+# BEN 2026-12-22: "Add a flair line: A sack of fast growing mushrooms picked from the nether that, when charged with mana, explode after a
+# short delay." His one sentence, every character kept. WeaponLoader reads `flavor:` as a LIST of lines and the tooltip does not
+# wrap (GearLore.flavorLines), so it is broken at spaces only, into three lines of 39, 39 and 34 characters (the longest shipped flair
+# line is 46). THE BREAKS ARE CC'S CALL 2026-12-22, OPEN FOR BEN.
+flavor:
+  - "A sack of fast growing mushrooms picked"
+  - "from the nether that, when charged with"
+  - "mana, explode after a short delay."
 
 triggers:
   right_click:
@@ -87,10 +101,19 @@ triggers:
       # THREE CHUNKS (BEN "x3"): the flight's own spread (SpreadPattern, READ): one down the aim and a ring of two at the
       # shooter's right and left, 25 degrees off the aim (SEAT PLACEHOLDER 2026-11-26: the old game's +/-25 of yaw). At level
       # pitch the ring IS +/-25 of yaw; pitched, it is +/-25 in the view plane (the old game rotated about world up). CC'S CALL.
+      # (Until 2026-12-22 the block below was `count: 3, angle_degrees: 25, rotation_degrees: 0`. The paragraph above is kept
+      # as that record.)
+      # SINCE 2026-12-22, A POLYGON (BEN: "I want them to land in a triangle/square/pentagon/hexagon in front of the player"):
+      # the chunks land on the corners of a REGULAR polygon lying flat at the height of his feet, about where one chunk thrown
+      # straight down his aim would land (core PolygonSpread). One corner points directly away from him along his heading
+      # (Cluster Bombs' own triangle geometry, ClusterSplit). No chunk flies down the middle. Three with no Rapid Growth (a
+      # triangle), then 4 / 5 / 6 (rapid_growth.yml). Each chunk is thrown with its own velocity so that, on level ground, all
+      # land on their corners on the same tick. On uneven ground, or meeting a wall or a mob first, a chunk rests or goes off
+      # where it meets it, as before; aimed so high that the fuse ends first, they go off in the air, in formation.
       spread:
-        count: 3
-        angle_degrees: 25
-        rotation_degrees: 0
+        pattern: polygon
+        count: 3                           # BEN "x3"; Rapid Growth ADDS to it
+        radius: 2.5                        # SEAT PLACEHOLDER 2026-12-22: the Cluster Bombs' split_distance
     on_hit:                                # A DETONATION where the chunk is (F3; FusedPayload: visuals and bursts only)
       - type: visual
         visual_id: fungus_blast            # SEAT PLACEHOLDER 2026-11-26: no block is broken or set alight (READ: F3)

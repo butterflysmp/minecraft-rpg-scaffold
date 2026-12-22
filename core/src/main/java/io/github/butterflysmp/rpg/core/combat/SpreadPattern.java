@@ -87,6 +87,12 @@ public final class SpreadPattern {
      * @throws IllegalArgumentException if the basis is degenerate -- see below
      */
     public static List<Vec3> directionsFor(Vec3 forward, Vec3 right, CastSpec.Spread spread) {
+        // A POLYGON (2026-12-22) has no ring and no aim body: its throws are PolygonSpread's, planned from his feet. Fired
+        // here it would put every body down the aim (its angle is 0), so it is refused by name.
+        if (spread.polygon()) {
+            throw new IllegalArgumentException("a polygon spread (radius " + spread.radius() + ") is thrown by"
+                    + " PolygonSpread.plan, never as a ring");
+        }
         Vec3 f = forward.normalize();
         Vec3 r = right.normalize();
         Vec3 up = r.cross(f).normalize();

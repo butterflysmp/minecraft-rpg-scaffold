@@ -70,6 +70,15 @@ import java.util.function.Supplier;
  * other piece passes step 5 unchanged. {@link #CURRENT_STEP} moved to 5. A later step is one more case in
  * {@link #applyStep} and one more move of {@link #CURRENT_STEP}.
  *
+ * <h2>STEP 6 (Ben, 2026-12-22, update 7)</h2>
+ *
+ * <i>"Replace Fast and Fungal enchant with Rapid Growth - +1/2/3 Spores"</i>; of a Blast Fungus that already has Fast and
+ * Fungal bought, <i>"Keep the level (Recommended)"</i> ("A Blast Fungus with Fast and Fungal at level II becomes Rapid Growth
+ * at level II, still active if it was active. Nothing is refunded and nothing has to be bought again."). On a piece whose
+ * Unique column may offer {@link #RAPID_GROWTH} under the rules as they are now, a {@link #FAST_AND_FUNGAL} candidate there
+ * becomes Rapid Growth at the SAME level in the SAME place, active if it was active ({@code stepSix}). Nothing is refunded;
+ * every other piece passes step 6 unchanged. {@link #CURRENT_STEP} moved to 6.
+ *
  * <h2>THE REFUND: LIST PRICE, IN FULL</h2>
  *
  * Nothing records what a player actually paid ({@link GrindstoneRefund}'s class note: the table charges and writes no
@@ -85,7 +94,7 @@ public final class EnchantConversion {
     private EnchantConversion() {}
 
     /** The step a newly rolled item is stamped with, and the one every held item is brought up to. */
-    public static final int CURRENT_STEP = 5;   // 4 until 2026-12-22 (step 5, the Blaze Lantern's Fireball); 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation); 3 until 2026-12-21 (step 4, Fortune and Smelting Touch)
+    public static final int CURRENT_STEP = 6;   // 5 until 2026-12-22 (step 6, Fast and Fungal becomes Rapid Growth); 4 until 2026-12-22 (step 5, the Blaze Lantern's Fireball); 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation); 3 until 2026-12-21 (step 4, Fortune and Smelting Touch)
 
     /** Step 1 rerolls this many leading columns of an armour piece: columns 0 and 1 (Ben's "First and Second column"). */
     public static final int STEP_ONE_COLUMNS = 2;
@@ -104,6 +113,12 @@ public final class EnchantConversion {
 
     /** The enchant step 5 adds to a Blaze Lantern's Unique column, FIRST: its content file's name (fireball.yml). */
     public static final String FIREBALL = "fireball";
+
+    /** The enchant step 6 takes off a Blast Fungus's Unique column (its content file, deleted 2026-12-22). */
+    public static final String FAST_AND_FUNGAL = "fast_and_fungal";
+
+    /** The enchant step 6 puts in its place, at its level: its content file's name (rapid_growth.yml). */
+    public static final String RAPID_GROWTH = "rapid_growth";
 
     /**
      * WHAT THE STEPS NEED TO KNOW ABOUT THE PIECE (a record is a small immutable value class with these fields).
@@ -201,6 +216,7 @@ public final class EnchantConversion {
             case 3 -> stepThree(state, gear);
             case 4 -> stepFour(state, gear, removed);
             case 5 -> stepFive(state, gear);
+            case 6 -> stepSix(state, gear, removed);
             default -> throw new IllegalStateException("no conversion step " + step + " is written");
         };
     }
@@ -275,6 +291,38 @@ public final class EnchantConversion {
         offered.add(new EnchantCandidate(FIREBALL, 0));
         offered.addAll(column.candidates());
         int active = column.activeIndex() == EnchantSlot.NONE ? EnchantSlot.NONE : column.activeIndex() + 1;
+        slots.set(EnchantRoll.WEAPON_SLOT, new EnchantSlot(offered, active));
+        return new EnchantState(slots);
+    }
+
+    /**
+     * Step 6: Fast and Fungal becomes Rapid Growth on a Blast Fungus's Unique column ({@link EnchantRoll#WEAPON_SLOT}), at
+     * the same level in the same place, so the column's active index (if any) is untouched: active stays active, locked
+     * stays locked. Bound by the column's POOL, never by a weapon id, as steps 3 and 5 are. Nothing is refunded.
+     *
+     * <p>A column that ALREADY offers Rapid Growth beside its Fast and Fungal (CC'S CALL 2026-12-22: unreachable, since no
+     * item could hold Rapid Growth before this step, and a column may not offer one enchant twice) loses the Fast and
+     * Fungal, refunded at list price as step 4's "no room" Fortune is, and keeps its Rapid Growth; an active Fast and Fungal
+     * there leaves none active. So after this step no item at step 6 holds the id.
+     */
+    private static EnchantState stepSix(EnchantState state, Gear gear, List<Removed> removed) {
+        if (!gear.poolOf().apply(EnchantRoll.WEAPON_SLOT).contains(RAPID_GROWTH)) return state;
+        if (state.slots().size() <= EnchantRoll.WEAPON_SLOT) return state;
+        EnchantSlot column = state.slots().get(EnchantRoll.WEAPON_SLOT);
+        int at = indexOf(column, FAST_AND_FUNGAL);
+        if (at < 0) return state;
+        EnchantCandidate old = column.candidates().get(at);
+        List<EnchantCandidate> offered = new ArrayList<>(column.candidates());
+        int active = column.activeIndex();
+        if (indexOf(column, RAPID_GROWTH) < 0) {
+            offered.set(at, new EnchantCandidate(RAPID_GROWTH, old.level()));
+        } else {
+            removed.add(new Removed(EnchantRoll.WEAPON_SLOT, old.enchantId(), old.level()));
+            offered.remove(at);
+            if (active == at) active = EnchantSlot.NONE;
+            else if (active > at) active--;
+        }
+        List<EnchantSlot> slots = new ArrayList<>(state.slots());
         slots.set(EnchantRoll.WEAPON_SLOT, new EnchantSlot(offered, active));
         return new EnchantState(slots);
     }

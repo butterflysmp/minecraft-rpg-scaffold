@@ -52,7 +52,7 @@ class EnchantConversionStepFiveTest {
     void aHeldLanternGainsFireballLockedInItsEmptyUniqueColumn_andNothingElseMoves() {
         Result r = EnchantConversion.convert(4, HELD_LANTERN, gear(LANTERN_POOLS), NO_ROLL);
         assertEquals(4, r.fromStep());
-        assertEquals(5, r.toStep());
+        assertEquals(6, r.toStep());   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
         assertEquals(new EnchantSlot(List.of(c(EnchantConversion.FIREBALL, 0)), EnchantSlot.NONE), r.state().slots().get(0),
                 "Fireball, locked, nothing active");
         for (int column = 1; column < 4; column++) {
@@ -88,13 +88,13 @@ class EnchantConversionStepFiveTest {
         Result staff = EnchantConversion.convert(4, HELD_LANTERN,
                 gear(Map.of(0, List.of("sharp_crystals"), 2, List.of("empower"))), NO_ROLL);
         assertSame(HELD_LANTERN, staff.state(), "a column whose pool offers no Fireball: only stamped");
-        assertEquals(5, staff.toStep());
+        assertEquals(6, staff.toStep());   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
     }
 
     @Test
     void aNewlyRolledItem_atStepFive_isNeverConverted() {
         Result r = EnchantConversion.convert(5, HELD_LANTERN, gear(LANTERN_POOLS), NO_ROLL);
         assertSame(HELD_LANTERN, r.state());
-        assertEquals(5, EnchantConversion.CURRENT_STEP);
+        assertEquals(6, EnchantConversion.CURRENT_STEP);   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
     }
 }

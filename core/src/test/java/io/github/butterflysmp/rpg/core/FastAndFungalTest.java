@@ -26,6 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * FAST AND FUNGAL (the seat's F7, 2026-11-26; Ben: "reduces cooldown by 1/2/3s"): a COOLDOWN cast tune, 20 / 40 / 60 ticks
  * off the Blast Fungus's 140, resolved in ONE place ({@link CastTunes}) that the press's stamp and the tooltip both read,
  * applied at the press by the weapon in hand (B2), never to 0.
+ *
+ * <p>2026-12-22: Fast and Fungal is DELETED (replaced by Rapid Growth, BEN: "Replace Fast and Fungal enchant with Rapid
+ * Growth - +1/2/3 Spores"). Every fixture here is built in this file (a COOLDOWN tune of 20 / 40 / 60 on a cast of 140),
+ * none read from content, so these are now the COOLDOWN arm's own mechanism tests: the arm stays in {@code CastTunes}, and
+ * no shipped enchant authors it. The name is kept as the record of where they came from.
  */
 class FastAndFungalTest {
 

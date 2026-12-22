@@ -414,7 +414,9 @@ class GateFifthUpdateNumbersTest {
 
     @Test
     void bf_cb_whoIsInsideWhichBox_atTheShippedRadii() throws IOException {
-        double small = authored("weapons/blast_fungus.yml", "radius");
+        // RESTATED 2026-12-22 (Rapid Growth, update 7): the file now authors a spread `radius:` (2.5, the polygon) ABOVE the burst's,
+        // so the burst's is read after its own `- type: burst` line. The figure compared is the gate's, unchanged.
+        double small = authoredAfter("weapons/blast_fungus.yml", "- type: burst", "radius");
         double big = authored("enchants/cluster_bombs.yml", "radius");
         assertEquals(2.25, small, 0.0);
         assertEquals(3.25, big, 0.0);

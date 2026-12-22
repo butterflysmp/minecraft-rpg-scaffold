@@ -68,7 +68,15 @@ public final class CastTunes {
                     ? with(a, new CastSpec.Volley(v.windupTicks() - (int) value, v.shots(), v.intervalTicks(), v.of(),
                             v.lockedAim(), v.warning()), a.onHit())
                     : a;
-            // FAST AND FUNGAL (F7, 2026-11-26): the cast's cooldown, cut by whole ticks. THE ONE PLACE: the press's stamp
+            // RAPID GROWTH (the seat's G1, 2026-12-22; Ben: "+1/2/3 Spores"): a projectile spread's count, ADDED in whole bodies,
+            // its shape kept (a polygon its radius, a ring its angle). The press's one commit already paid the one cost and the
+            // one cooldown (G2), so more bodies cost nothing more. A cast with no spread is untouched; the loader refuses the
+            // tune on one, by name.
+            case SPREAD_COUNT -> a.cast() instanceof CastSpec.Projectile p && p.spread() != null
+                    ? with(a, p.withSpread(p.spread().withCount(p.spread().count() + (int) value)), a.onHit())
+                    : a;
+            // FAST AND FUNGAL (F7, 2026-11-26; replaced 2026-12-22 by Rapid Growth, so no shipped enchant authors a cooldown
+            // tune now; the arm stays): the cast's cooldown, cut by whole ticks. THE ONE PLACE: the press's stamp
             // (AbilityService.stampedCooldownTicks) and the tooltip's Cooldown line (WeaponLore, through tune) both read the
             // cooldownTicks this returns. A cut that leaves 0 or less throws, by name; the loader builds every level at load.
             case COOLDOWN -> {

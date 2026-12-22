@@ -8,6 +8,10 @@
    "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["50 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Cooldown: 6.0s | Mana Cost: 20" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "A sack of fast growing mushrooms picked" color=#AAAAAA O=. B=. S=. U=. I=T
+   "from the nether that, when charged with" color=#AAAAAA O=. B=. S=. U=. I=T
+   "mana, explode after a short delay." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- blaze_kings_staff
    "Fire" color=#FF5555 O=. B=. S=. U=. I=F
@@ -1064,6 +1068,10 @@ armor.slotNoun(FEET) = Boots
    "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["57.5 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Cooldown: 6.0s | Mana Cost: 20" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "A sack of fast growing mushrooms picked" color=#AAAAAA O=. B=. S=. U=. I=T
+   "from the nether that, when charged with" color=#AAAAAA O=. B=. S=. U=. I=T
+   "mana, explode after a short delay." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- blast_fungus + cluster_bombs 3
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
@@ -1075,15 +1083,23 @@ armor.slotNoun(FEET) = Boots
    "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["50 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Cooldown: 6.0s | Mana Cost: 20" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "A sack of fast growing mushrooms picked" color=#AAAAAA O=. B=. S=. U=. I=T
+   "from the nether that, when charged with" color=#AAAAAA O=. B=. S=. U=. I=T
+   "mana, explode after a short delay." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
--- blast_fungus + fast_and_fungal 3
+-- blast_fungus + rapid_growth 3
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Fungal Barrage" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Lobs three spore chunks that burst" color=#AAAAAA O=. B=. S=. U=. I=F
+   "Lobs six spore chunks that burst" color=#AAAAAA O=. B=. S=. U=. I=F
    "after 2 seconds, or on touching a mob." color=#AAAAAA O=. B=. S=. U=. I=F
-   "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["50 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Cooldown: 3.0s | Mana Cost: 20" color=#555555 O=. B=. S=. U=. I=F
+   "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["50 x 6" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 6.0s | Mana Cost: 20" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "A sack of fast growing mushrooms picked" color=#AAAAAA O=. B=. S=. U=. I=T
+   "from the nether that, when charged with" color=#AAAAAA O=. B=. S=. U=. I=T
+   "mana, explode after a short delay." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- blaze_kings_staff + attunement 3

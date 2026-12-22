@@ -646,6 +646,19 @@ public sealed interface CastSpec {
                 throw new IllegalArgumentException("a salvo cannot also spread: no ruling combines a fan with shots one"
                         + " after another");
             }
+            // A POLYGON SPREAD (the seat's G3, 2026-12-22, the Blast Fungus; Ben: "land in a triangle/square/pentagon/
+            // hexagon in front of the player"): each chunk is thrown to come DOWN on a corner, so it must come down (gravity
+            // above 0) and stay where it lands (a fuse). Anything else has no landing to plan, and is refused by name.
+            if (spread != null && spread.polygon()) {
+                if (fuseTicks < 1) {
+                    throw new IllegalArgumentException("a polygon spread lands its bodies on its corners, so it needs a fused"
+                            + " projectile ('fuse_ticks:') that rests where it lands");
+                }
+                if (!(gravity > 0)) {
+                    throw new IllegalArgumentException("a polygon spread needs gravity above 0 to come down on its corners,"
+                            + " was " + gravity);
+                }
+            }
             if (bodyScale > 0 && item == null) {
                 throw new IllegalArgumentException("body_scale " + bodyScale + " scales an ITEM body, and this projectile"
                         + " declares no 'item:'" + (body == null ? "" : " (it declares 'body: " + body + "')"));
@@ -749,6 +762,12 @@ public sealed interface CastSpec {
         public Projectile withShot(double newSpeed, String newItem) {
             return new Projectile(newSpeed, gravity, maxLifetimeTicks, trail, newItem, homing, body, spread, fuseTicks,
                     burst, bodyScale, salvo, drag);
+        }
+
+        /** This projectile with another spread, every other field kept: a SPREAD_COUNT tune (Rapid Growth, 2026-12-22). */
+        public Projectile withSpread(Spread newSpread) {
+            return new Projectile(speed, gravity, maxLifetimeTicks, trail, item, homing, body, newSpread, fuseTicks, burst,
+                    bodyScale, salvo, drag);
         }
     }
 
@@ -907,7 +926,7 @@ public sealed interface CastSpec {
      * which causes them through a real YAML walk and reads the named, skipped file back out of the
      * log.
      */
-    record Spread(int count, double angleDegrees, double rotationDegrees) {
+    record Spread(int count, double angleDegrees, double rotationDegrees, double radius) {
 
         /**
          * The shape every file had before {@code rotation_degrees} (2026-11-22): the ring unrotated, its first body at the
@@ -917,19 +936,63 @@ public sealed interface CastSpec {
             this(count, angleDegrees, 0.0);
         }
 
+        /** A RING (every spread before 2026-12-22): one body down the aim and the rest about it. {@code radius} is 0. */
+        public Spread(int count, double angleDegrees, double rotationDegrees) {
+            this(count, angleDegrees, rotationDegrees, RING);
+        }
+
+        /** The radius a RING carries: none. Any radius above it makes the spread a POLYGON. */
+        public static final double RING = 0.0;
+
+        /**
+         * A POLYGON (the seat's G3, 2026-12-22, the Blast Fungus; Ben: "I want them to land in a triangle/square/pentagon/
+         * hexagon in front of the player"): {@code count} bodies thrown to land on the corners of a regular polygon of
+         * {@code radius} blocks lying flat at his feet' height, about where one body thrown straight down his aim would land
+         * ({@code combat.PolygonSpread}). No body flies down the middle. It has no angle and no rotation: both are 0.
+         */
+        public static Spread polygon(int count, double radius) {
+            return new Spread(count, 0.0, 0.0, radius);
+        }
+
+        /** Is this a polygon spread (a radius above 0) rather than a ring? */
+        public boolean polygon() {
+            return radius > RING;
+        }
+
+        /** This spread with another count, its shape kept: what a SPREAD_COUNT tune builds (Rapid Growth, 2026-12-22). */
+        public Spread withCount(int newCount) {
+            return new Spread(newCount, angleDegrees, rotationDegrees, radius);
+        }
+
         public Spread {
-            if (count < 2) {
+            // A POLYGON (2026-12-22) is judged on its own: three corners or more, a finite radius above 0, and no angle or
+            // rotation (they shape a ring, and a polygon authored with one would carry a number that does nothing).
+            if (!(radius >= 0) || Double.isInfinite(radius)) {
+                throw new IllegalArgumentException("spread radius must be 0 (a ring) or a finite number of blocks above 0"
+                        + " (a polygon) -- got " + radius);
+            }
+            if (radius > RING) {
+                if (count < 3) {
+                    throw new IllegalArgumentException("a polygon spread needs 3 corners or more -- got " + count);
+                }
+                if (angleDegrees != 0 || rotationDegrees != 0) {
+                    throw new IllegalArgumentException("a polygon spread has no angle_degrees or rotation_degrees (they"
+                            + " shape a ring) -- got " + angleDegrees + " and " + rotationDegrees);
+                }
+            }
+            boolean ring = radius == RING;
+            if (ring && count < 2) {
                 throw new IllegalArgumentException("spread count must be >= 2 -- got " + count
                         + ". A spread of one is a plain projectile: omit the spread block rather"
                         + " than authoring a ring with nothing in it.");
             }
-            if (!(angleDegrees > 0)) {
+            if (ring && !(angleDegrees > 0)) {
                 throw new IllegalArgumentException("spread angle_degrees must be > 0 -- got "
                         + angleDegrees + ". At or below zero every body flies down the aim vector,"
                         + " so the cast delivers " + count + " exactly-overlapping copies of one"
                         + " shot while the tooltip advertises a spread.");
             }
-            if (!(angleDegrees < 90)) {
+            if (ring && !(angleDegrees < 90)) {
                 throw new IllegalArgumentException("spread angle_degrees must be < 90 -- got "
                         + angleDegrees + ". At 90 the ring is perpendicular to the aim and its"
                         + " bodies travel sideways forever; past 90 they fly behind the shooter.");
@@ -942,7 +1005,7 @@ public sealed interface CastSpec {
             }
         }
 
-        /** How many bodies sit on the ring: everything but the one down the aim vector. */
+        /** How many bodies sit on the ring: everything but the one down the aim vector. A polygon has no ring. */
         public int ringCount() {
             return count - 1;
         }
@@ -1136,6 +1199,12 @@ public sealed interface CastSpec {
             if (of instanceof Volley) {
                 throw new IllegalArgumentException("a volley cannot repeat a volley: each shot would"
                         + " start its own burst, and the count multiplies every interval");
+            }
+            // A POLYGON SPREAD (2026-12-22, the Blast Fungus) is planned from the caster's FEET (PolygonSpread), which only
+            // the press's own dispatch carries; a volley's later shots do not. No ruling covers one, so it is refused here.
+            if (of instanceof Projectile p && p.spread() != null && p.spread().polygon()) {
+                throw new IllegalArgumentException("a volley cannot repeat a projectile with a polygon spread: the"
+                        + " polygon is planned from the caster's feet at the press, which a volley's later shots do not carry");
             }
             if (warning != null) {
                 if (!lockedAim) {

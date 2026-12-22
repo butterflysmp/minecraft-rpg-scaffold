@@ -228,7 +228,11 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
      *   <li>{@link Quantity#SHOTS}: a volley's shot count, SET to the value (Ben: "Increases volley count to 4/5/6").</li>
      *   <li>{@link Quantity#WINDUP}: SUBTRACTED from a volley's wind-up, in whole ticks.</li>
      *   <li>{@link Quantity#COOLDOWN}: SUBTRACTED from the cast's cooldown, in whole ticks (Fast and Fungal, F7,
-     *       2026-11-26). A cut that would leave the cooldown at 0 or below throws where {@code CastTunes} builds it.</li>
+     *       2026-11-26; replaced 2026-12-22 by Rapid Growth, so no shipped enchant authors it now). A cut that would leave
+     *       the cooldown at 0 or below throws where {@code CastTunes} builds it.</li>
+     *   <li>{@link Quantity#SPREAD_COUNT}: ADDED to a projectile spread's count, in whole bodies (Rapid Growth, the seat's
+     *       G1, 2026-12-22; Ben: "+1/2/3 Spores"). The spread keeps its shape (a ring its angle, a polygon its radius). It is
+     *       its own quantity, not SHOTS, because SHOTS SETS a volley's count and this ADDS to a spread's.</li>
      * </ul>
      *
      * <p>The record refuses what it can see: a blank weapon, no levels, a damage or range addition not above 0, a shot count
@@ -239,7 +243,7 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
     record CastTune(String weaponId, Quantity quantity, List<Double> valueByLevel) implements EnchantBehaviour {
 
         /** Which quantity of the weapon's right click it moves. */
-        public enum Quantity { DAMAGE, RANGE, SHOTS, WINDUP, COOLDOWN }
+        public enum Quantity { DAMAGE, RANGE, SHOTS, WINDUP, COOLDOWN, SPREAD_COUNT }
 
         public CastTune {
             if (weaponId == null || weaponId.isBlank()) throw new IllegalArgumentException("cast_tune needs its weapon id");
@@ -252,7 +256,7 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
                 boolean whole = v != null && v == Math.rint(v);
                 boolean ok = switch (quantity) {
                     case DAMAGE, RANGE -> v != null && v > 0 && Double.isFinite(v);
-                    case SHOTS, WINDUP, COOLDOWN -> whole && v >= 1 && v <= 10_000;
+                    case SHOTS, WINDUP, COOLDOWN, SPREAD_COUNT -> whole && v >= 1 && v <= 10_000;
                 };
                 if (!ok) {
                     throw new IllegalArgumentException("cast_tune " + quantity.name().toLowerCase(java.util.Locale.ROOT)
@@ -261,6 +265,7 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
                                 case SHOTS -> "a shot count is a whole number of 1 or more";
                                 case WINDUP -> "a wind-up cut is a whole number of ticks, 1 or more";
                                 case COOLDOWN -> "a cooldown cut is a whole number of ticks, 1 or more";
+                                case SPREAD_COUNT -> "a spread addition is a whole number of bodies, 1 or more";
                             });
                 }
             }

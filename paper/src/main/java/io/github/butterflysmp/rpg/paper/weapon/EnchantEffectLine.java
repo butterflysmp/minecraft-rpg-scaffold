@@ -489,8 +489,13 @@ public final class EnchantEffectLine {
                     case RANGE -> "+" + number(v) + " blocks of range";
                     case SHOTS -> "volleys of " + number(v) + " shots";
                     case WINDUP -> "-" + number(v / 20.0) + "s wind-up";
-                    // FAST AND FUNGAL (F7, 2026-11-26): in Ben's unit, seconds ("1/2/3s"). WORDING: SEAT PLACEHOLDER 2026-11-26.
+                    // FAST AND FUNGAL (F7, 2026-11-26; replaced 2026-12-22 by Rapid Growth, so no shipped enchant prints this
+                    // now): in Ben's unit, seconds ("1/2/3s"). WORDING: SEAT PLACEHOLDER 2026-11-26.
                     case COOLDOWN -> "-" + number(v / 20.0) + "s cooldown";
+                    // RAPID GROWTH (the seat's G4, 2026-12-22): Ben's words, "+1/2/3 Spores". "Spore" is the Blast Fungus's
+                    // noun; it is the only weapon a spread_count tune names. The SINGULAR at 1 is SEAT PLACEHOLDER 2026-12-22,
+                    // OPEN FOR BEN ("+1 Spores" would be wrong English).
+                    case SPREAD_COUNT -> "+" + number(v) + (v == 1 ? " Spore" : " Spores");
                 };
             }
             // SHARPENED GLASS (K9, 2026-11-25): the level's REAL number (B5), FLAT. WORDING: SEAT PLACEHOLDER 2026-11-25, OPEN FOR

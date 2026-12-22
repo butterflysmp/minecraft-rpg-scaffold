@@ -480,13 +480,14 @@ class GateSixthUpdateNumbersTest {
         assertEquals(1262, r.refundPoints());
         assertEquals(1262, EnchantConversion.refundFor(List.of(new EnchantConversion.Removed(2, "unbreaking", 2))));
         String line = EnchantConversion.logLine("<him>", "iron_sword", r);
+        // RESTATED 2026-12-22 (Rapid Growth, update 7): step=0->5 -> step=0->6, CURRENT_STEP being 6 (a sword passes step 6 untouched).
         // RESTATED 2026-12-22 (Fireball, update 7): step=0->4 -> step=0->5, CURRENT_STEP being 5 (a sword passes step 5 untouched).
         // RESTATED 2026-12-21 (Smelting Touch, update 7): step=0->3 -> step=0->4, CURRENT_STEP being 4 (a sword passes step 4 untouched).
         // RESTATED 2026-12-21 (Fragmentation, update 7): step=0->2 -> step=0->3, CURRENT_STEP being 3 (a sword's Unique pool has no
         // Fragmentation, so step 3 only stamps it). The gate document is frozen and keeps its own head's 0->2: the inDoc below
         // reads it with that one figure put back, and nothing else.
-        assertEquals("ENCHANT-CONVERT player=<him> item=iron_sword step=0->5 removed=[unbreaking=2@col2] refunded=1262", line);
-        inDoc("`" + line.replace(" step=0->5 ", " step=0->2 ") + "`", "`" + EnchantConversion.chatLine("Iron Sword", 1262) + "`");
+        assertEquals("ENCHANT-CONVERT player=<him> item=iron_sword step=0->6 removed=[unbreaking=2@col2] refunded=1262", line);
+        inDoc("`" + line.replace(" step=0->6 ", " step=0->2 ") + "`", "`" + EnchantConversion.chatLine("Iron Sword", 1262) + "`");
         // The refund lands on an empty bar (the row zeroes it first) through XpCurve's inverse (EnchantConversionItems.refund):
         // what `xp query @s levels` and `xp query @s points` then answer, the points as vanilla computes them, in float.
         int level = io.github.butterflysmp.rpg.core.xp.XpCurve.levelFor(1262);

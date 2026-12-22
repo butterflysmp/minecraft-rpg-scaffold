@@ -545,6 +545,27 @@ final class AbilitySchema {
      */
     private static CastSpec.Spread parseSpread(ConfigurationSection s) {
         if (s == null) return null;
+        // `pattern:` (the seat's G3, 2026-12-22, the Blast Fungus) is OPTIONAL: absent, or `ring`, is today's ring, so every
+        // file written before it reads exactly as before. `polygon` lands the bodies on a regular polygon's corners
+        // (core PolygonSpread) and REQUIRES `radius:`; a ring's `angle_degrees` and `rotation_degrees` beside it are refused
+        // by name (numbers that would do nothing), as is a `radius:` on a ring. Any other word is refused by name.
+        String pattern = s.getString("pattern", "ring");
+        if (pattern.equals("polygon")) {
+            for (String ringOnly : List.of("angle_degrees", "rotation_degrees")) {
+                if (s.contains(ringOnly)) {
+                    throw new IllegalArgumentException("spread: a polygon has no '" + ringOnly + "' (it shapes a ring);"
+                            + " remove it");
+                }
+            }
+            return CastSpec.Spread.polygon(reqInt(s, "count"), reqDouble(s, "radius"));
+        }
+        if (!pattern.equals("ring")) {
+            throw new IllegalArgumentException("spread: pattern '" + pattern + "' must be ring or polygon");
+        }
+        if (s.contains("radius")) {
+            throw new IllegalArgumentException("spread: 'radius' is a polygon's; a ring is shaped by angle_degrees"
+                    + " (add 'pattern: polygon', or remove it)");
+        }
         // rotation_degrees is OPTIONAL (2026-11-22, the seat's ruling 1): absent is 0, today's ring, so every file written
         // before it is byte-identical in behaviour. Present, it must be a number (reqDouble), never silently 0.
         double rotation = s.contains("rotation_degrees") ? reqDouble(s, "rotation_degrees") : 0.0;

@@ -646,8 +646,9 @@ public final class EnchantLoader {
      *
      * <pre>
      * cast_tune:
-     *   quantity: damage              # damage | range | shots | windup
-     *   value_by_level: [4, 8, 12]    # one per level; damage and range ADD, shots SETS, windup SUBTRACTS (ticks)
+     *   quantity: damage              # damage | range | shots | windup | cooldown | spread_count
+     *   value_by_level: [4, 8, 12]    # one per level; damage and range ADD, shots SETS, windup SUBTRACTS (ticks);
+     *                                 # cooldown SUBTRACTS (ticks); spread_count ADDS bodies to a projectile spread
      * </pre>
      *
      * Refused BY NAME (ruling H's spirit: a tune must never advertise a number the cast cannot receive): an enchant that
@@ -678,7 +679,7 @@ public final class EnchantLoader {
                     raw.toUpperCase(java.util.Locale.ROOT));
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("enchant '" + id + "' cast_tune: quantity '" + raw
-                    + "' must be one of damage, range, shots, windup, cooldown");
+                    + "' must be one of damage, range, shots, windup, cooldown, spread_count");
         }
         io.github.butterflysmp.rpg.core.ability.CastSpec spec = cast.cast();
         boolean has = switch (quantity) {
@@ -690,6 +691,8 @@ public final class EnchantLoader {
             case SHOTS, WINDUP -> spec instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Volley;
             // F7 (2026-11-26): a cooldown tune needs a cooldown to cut; never to 0, refused below where every level is built.
             case COOLDOWN -> cast.cooldownTicks() > 0;
+            // RAPID GROWTH (the seat's G1 and G7, 2026-12-22): a spread count to add to, on a projectile; refused by name otherwise.
+            case SPREAD_COUNT -> spec instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Projectile p && p.spread() != null;
         };
         if (!has) {
             throw new IllegalArgumentException("enchant '" + id + "' cast_tune: weapon '" + weaponId + "''s right click has"
