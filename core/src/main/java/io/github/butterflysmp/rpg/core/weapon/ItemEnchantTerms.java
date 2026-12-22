@@ -29,9 +29,13 @@ import java.util.Optional;
  *                          ({@code ability_description:}, T7), by enchant id; absent when it authors none
  * @param baseDamage        the flat points its active BASE_DAMAGE enchants add to THIS weapon's authored attack_damage
  *                          ({@code BaseDamageEnchants.bonus}; Heavy Shots, B6, 2026-12-12), before the score scales it
+ * @param summon            the summoner enchants a cast from this item would fix on its summon (Empower, Thick Skin,
+ *                          Soul Bond), read as the cast reads them ({@code SummonEnchantItems.atCast}; the Summoner lore
+ *                          piece, 2026-12-21): what the stat lines of a summoner weapon multiply by
  */
 public record ItemEnchantTerms(List<ActiveBehaviour> behaviours, double damagePercent, double critPercentPoints,
-                               Map<String, List<String>> prose, double baseDamage) {
+                               Map<String, List<String>> prose, double baseDamage,
+                               io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast summon) {
 
     /** An unenchanted item: every term neutral, so every line renders exactly as it did before this slice. */
     public static final ItemEnchantTerms NONE = new ItemEnchantTerms(List.of(), 0.0, 0.0, Map.of(), 0.0);
@@ -39,6 +43,14 @@ public record ItemEnchantTerms(List<ActiveBehaviour> behaviours, double damagePe
     public ItemEnchantTerms {
         behaviours = behaviours == null ? List.of() : List.copyOf(behaviours);
         prose = prose == null ? Map.of() : Map.copyOf(prose);
+        summon = summon == null ? io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast.NONE : summon;
+    }
+
+    /** Every term but the summoner enchants: every caller written before the Summoner lore piece (2026-12-21). */
+    public ItemEnchantTerms(List<ActiveBehaviour> behaviours, double damagePercent, double critPercentPoints,
+                            Map<String, List<String>> prose, double baseDamage) {
+        this(behaviours, damagePercent, critPercentPoints, prose, baseDamage,
+                io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast.NONE);
     }
 
     /** Every term but base damage: every caller written before Heavy Shots (B6, 2026-12-12). */

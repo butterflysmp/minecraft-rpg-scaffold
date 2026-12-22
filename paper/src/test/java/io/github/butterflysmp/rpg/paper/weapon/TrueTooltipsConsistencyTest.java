@@ -92,7 +92,11 @@ class TrueTooltipsConsistencyTest {
     static Content load() {
         String base = "src/main/resources/content/";
         ElementRegistry elements = new ElementLoader(LOG).loadAll(new File(base + "elements"));
-        var weaponRegistry = new WeaponLoader(LOG).loadAll(new File(base + "weapons"));
+        // 2026-12-21 (the Summoner lore piece): the server's RESOLVING form, so a summoner weapon carries its summon and
+        // its tooltip its stat lines, as in game. Was new WeaponLoader(LOG), which attaches none.
+        var summonDefs = new io.github.butterflysmp.rpg.paper.content.SummonLoader(LOG, key -> true)
+                .loadAll(new File(base + "summons"));
+        var weaponRegistry = WeaponLoader.resolving(LOG, summonDefs::find).loadAll(new File(base + "weapons"));
         // THE LOADER THE SERVER USES (EnchantLoader.withWeapons): the plain constructor drops every weapon-specific and
         // element enchant (it read 11 of 24 here), which would leave the walk blind to the whole slice.
         EnchantRegistry enchants = EnchantLoader.withWeapons(LOG, id -> elements.find(id).isPresent(), weaponRegistry::find,
@@ -336,6 +340,98 @@ class TrueTooltipsConsistencyTest {
         return out;
     }
 
+    // ================================================================== the summoner weapons (2026-12-21, R1 and R2)
+
+    /** The percent one enchant at one level grants to {@code effect}: its own value_by_level, or 0 for another effect. */
+    static double rawPercent(EnchantDefinition def, int level, EnchantEffect effect) {
+        if (def.effect() != effect || def.valueByLevel().isEmpty()) return 0.0;
+        return def.valueByLevel().get(level - 1);
+    }
+
+    private static final Pattern SUMMON_NUMBER = Pattern.compile("^([A-Za-z ]+: )([0-9.]+)( x ([0-9]+))?$");
+
+    /**
+     * R2 (the seat's amendment 1): EVERY number a summoner weapon's tooltip shows, against the summon definition's RAW
+     * fields and the plain arithmetic, never a production function: a figure x score / 100 x (1 + percent / 100), a bolt
+     * x bolt_fraction, a period ticks / 20 to one decimal. Health, damage (and a sentry's shot count), the attack period,
+     * a vanguard's bolt damage and period, and the ride's fireball damage row and its cooldown line.
+     */
+    static List<String> summonMismatches(String label, List<String> lore, WeaponDefinition w, int score,
+                                         double empower, double thickSkin) {
+        io.github.butterflysmp.rpg.core.summon.SummonDefinition def = w.summon().orElseThrow();
+        double f = score / 100.0;
+        double damage = def.damage() * f * (1 + empower / 100.0);
+        List<String> out = new ArrayList<>();
+        expectFigure(out, label, lore, "Summon Health: ", def.health() * f * (1 + thickSkin / 100.0), 1);
+        int shots = def.kind() instanceof io.github.butterflysmp.rpg.core.summon.SummonDefinition.Sentry s ? s.shots() : 1;
+        expectFigure(out, label, lore, "Summon Damage: ", damage, shots);
+        int ticks = switch (def.kind()) {
+            case io.github.butterflysmp.rpg.core.summon.SummonDefinition.Guard g -> g.attackCadenceTicks();
+            case io.github.butterflysmp.rpg.core.summon.SummonDefinition.Sentry s -> s.burstEveryTicks();
+            case io.github.butterflysmp.rpg.core.summon.SummonDefinition.Vanguard v -> v.meleeCadenceTicks();
+            case io.github.butterflysmp.rpg.core.summon.SummonDefinition.Watcher x -> x.beamEveryTicks();
+        };
+        expectExact(out, label, lore, "Attack Speed: " + seconds(ticks));
+        if (def.kind() instanceof io.github.butterflysmp.rpg.core.summon.SummonDefinition.Vanguard v) {
+            expectFigure(out, label, lore, "Bolt Damage: ", damage * v.boltFraction(), 1);
+            expectExact(out, label, lore, "Bolt Attack Speed: " + seconds(v.boltEveryTicks()));
+        }
+        def.ride().flatMap(io.github.butterflysmp.rpg.core.summon.SummonDefinition.Ride::fireball).ifPresent(fb -> {
+            expectFigure(out, label, lore, "Summoner Damage: ", fb.damage() * f * (1 + empower / 100.0), 1);
+            expectExact(out, label, lore, "Cooldown: " + seconds(fb.cooldownTicks()));
+        });
+        return out;
+    }
+
+    /** Ticks as seconds to one decimal, with the unit: 50 -> "2.5s". */
+    private static String seconds(int ticks) {
+        return String.format(java.util.Locale.ROOT, "%.1fs", ticks / 20.0);
+    }
+
+    private static void expectExact(List<String> out, String label, List<String> lore, String want) {
+        if (!lore.contains(want)) out.add(label + ": no line reads '" + want + "' " + lore);
+    }
+
+    /** The one line labelled {@code prefix} shows {@code want} (to the tooltip's two decimals) and {@code count} shots. */
+    private static void expectFigure(List<String> out, String label, List<String> lore, String prefix, double want,
+                                     int count) {
+        List<String> lines = lore.stream().filter(l -> l.startsWith(prefix)).toList();
+        if (lines.size() != 1) {
+            out.add(label + ": " + lines.size() + " lines labelled '" + prefix + "', want 1 " + lore);
+            return;
+        }
+        Matcher m = SUMMON_NUMBER.matcher(lines.get(0));
+        if (!m.matches()) {
+            out.add(label + ": the line '" + lines.get(0) + "' is not a figure");
+            return;
+        }
+        int shown = m.group(4) == null ? 1 : Integer.parseInt(m.group(4));
+        if (Math.abs(Double.parseDouble(m.group(2)) - want) > 0.005 + 1e-9 || shown != count) {
+            out.add(label + ": '" + lines.get(0) + "', the summon's raw numbers give " + want + " x " + count);
+        }
+    }
+
+    /**
+     * The tooltip without the lines {@link #summonMismatches} owns: the stat lines, and the Fireball's one damage row.
+     * The hit walk then sees what is left, so a damage line anything else adds is still a hit line with no hit.
+     */
+    static List<String> withoutSummonLines(List<String> lore, WeaponDefinition w) {
+        List<String> out = new ArrayList<>();
+        boolean fireball = w.summon().flatMap(io.github.butterflysmp.rpg.core.summon.SummonDefinition::ride)
+                .flatMap(io.github.butterflysmp.rpg.core.summon.SummonDefinition.Ride::fireball).isPresent();
+        boolean fireballRowTaken = false;
+        for (String l : lore) {
+            if (l.startsWith("Summon Health: ") || l.startsWith("Summon Damage: ") || l.startsWith("Attack Speed: ")
+                    || l.startsWith("Bolt Damage: ") || l.startsWith("Bolt Attack Speed: ")) continue;
+            if (fireball && !fireballRowTaken && l.startsWith("Summoner Damage: ")) {
+                fireballRowTaken = true;
+                continue;
+            }
+            out.add(l);
+        }
+        return out;
+    }
+
     // ================================================================== the test
 
     @Test
@@ -345,15 +441,31 @@ class TrueTooltipsConsistencyTest {
         int cases = 0, weaponCases = 0, armorCases = 0, shieldCases = 0, unmoved = 0;
         int setRegenLines = 0;   // U5: set-bonus regen lines checked; zero is a defect (a discovery that found nothing)
 
+        int summonCases = 0;   // the summoner tooltips read against their summon's raw numbers (R2, below)
         for (WeaponDefinition w : c.weapons()) {
+            // THE SUMMONER WEAPONS (the Summoner lore piece, 2026-12-21; the seat's amendment 1, R1 and R2). They stay in
+            // EVERY check of this walk but one: their stat lines and the Fireball's damage row are the SUMMON's numbers, so
+            // the hit comparison (weaponMismatches' damage-line count and figures) and the damage-label check
+            // (labelMismatches; Ben's stat labels are "Summon Damage" and "Bolt Damage", not the class word) run on the
+            // tooltip with exactly those lines taken out (withoutSummonLines). They are read instead by summonMismatches,
+            // against the summon definition's raw fields and plain arithmetic. Everything else runs as for any weapon: the
+            // crit line (none), the cadence lines (cooldownMismatches), the unmoved rule (with the summon's own terms
+            // added to "the engine moves nothing") and the case count.
+            boolean summoner = w.summon().isPresent();
             boolean statBlock = w.triggers().stream().anyMatch(t -> DamagePayload.isBasicAttack(t.ability().onHit()));
             for (int score : SCORES) {
                 List<String> bare = plain(WeaponLore.build(w, c.elements(), OptionalInt.empty(), OptionalInt.empty(),
                         OptionalInt.of(score), ItemEnchantTermsReader.of(EnchantState.empty(), w, c.enchants())));
                 List<Hit> bareHits = engineDamage(w, EnchantState.empty(), score, c.enchants());
                 double bareCrit = engineCrit(w, EnchantState.empty(), c.enchants());
-                mismatches.addAll(weaponMismatches(w.id() + " bare @" + score, bare, bareHits, bareCrit, statBlock));
-                mismatches.addAll(labelMismatches(w.id() + " bare @" + score, bare, w));
+                List<String> bareHit = bare;
+                if (summoner) {
+                    mismatches.addAll(summonMismatches(w.id() + " bare @" + score, bare, w, score, 0, 0));
+                    bareHit = withoutSummonLines(bare, w);
+                    summonCases++;
+                }
+                mismatches.addAll(weaponMismatches(w.id() + " bare @" + score, bareHit, bareHits, bareCrit, statBlock));
+                mismatches.addAll(labelMismatches(w.id() + " bare @" + score, bareHit, w));
                 mismatches.addAll(cooldownMismatches(w.id() + " bare @" + score, bare, w, EnchantState.empty(), c.enchants()));
                 for (String e : poolsOf(w, c)) {
                     EnchantDefinition def = c.enchants().find(e).orElseThrow();
@@ -364,12 +476,23 @@ class TrueTooltipsConsistencyTest {
                         List<Hit> hits = engineDamage(w, state, score, c.enchants());
                         double crit = engineCrit(w, state, c.enchants());
                         String label = w.id() + " + " + e + " " + level + " @" + score;
-                        mismatches.addAll(weaponMismatches(label, lore, hits, crit, statBlock));
-                        mismatches.addAll(labelMismatches(label, lore, w));
+                        // R2: the enchant's own percent, off its file (value_by_level), by the effect it names.
+                        double empower = rawPercent(def, level, EnchantEffect.SUMMON_DAMAGE);
+                        double thickSkin = rawPercent(def, level, EnchantEffect.SUMMON_HEALTH);
+                        List<String> loreHit = lore;
+                        if (summoner) {
+                            mismatches.addAll(summonMismatches(label, lore, w, score, empower, thickSkin));
+                            loreHit = withoutSummonLines(lore, w);
+                            summonCases++;
+                        }
+                        mismatches.addAll(weaponMismatches(label, loreHit, hits, crit, statBlock));
+                        mismatches.addAll(labelMismatches(label, loreHit, w));
                         mismatches.addAll(cooldownMismatches(label, lore, w, state, c.enchants()));
                         boolean granted = !GrantedTriggers.granted(w, BehaviourItems.activeOf(state, w.id(), c.enchants()::find)).isEmpty();
                         // F8 (2026-11-26): and the cooldowns the press stamps, or a cooldown tune would read as moving nothing.
-                        if (hits.equals(bareHits) && crit == bareCrit && !granted
+                        // 2026-12-21: and, on a summoner weapon, the summon's own terms (Empower, Thick Skin).
+                        boolean summonMoved = summoner && (empower != 0 || thickSkin != 0);
+                        if (hits.equals(bareHits) && crit == bareCrit && !granted && !summonMoved
                                 && stamped(w, state, c.enchants()).equals(stamped(w, EnchantState.empty(), c.enchants()))) {
                             unmoved++;
                             if (!lore.equals(bare)) mismatches.add(label + ": the engine moves nothing, the tooltip moved " + lore);
@@ -493,8 +616,12 @@ class TrueTooltipsConsistencyTest {
         System.out.println("TRUE TOOLTIPS T13: " + cases + " cases (weapons " + weaponCases + ", armor " + armorCases
                 + ", shields " + shieldCases + "), " + unmoved + " where the engine moves nothing");
         System.out.println("TRUE TOOLTIPS T13: " + setRegenLines + " set-bonus regen lines read against the reconcile");
+        System.out.println("TRUE TOOLTIPS T13 SUMMON: " + summonCases + " summoner tooltips read against their summon's raw numbers");
         mismatches.forEach(m -> System.out.println("T13 MISMATCH " + m));
         org.junit.jupiter.api.Assertions.assertTrue(setRegenLines > 0, "U5 found no set-bonus regen line to check");
+        // 2026-12-21 (R2): the three summoner weapons at 2 scores, bare and at each of their 33 pooled enchant levels: 2 x
+        // (3 + 33) = 72, READ off this run's T13 SUMMON line. Zero would be a walk that found none.
+        assertEquals(72, summonCases, "CONTROL: the summoner weapons were compared");
         assertEquals(List.of(), mismatches, mismatches.size() + " tooltip lines disagree with the engine");
         assertEquals(EXPECTED_CASES, cases, "the generated count moved: recount it from this run's line and re-pin it");
     }

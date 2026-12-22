@@ -6,6 +6,10 @@
 # THE ELEMENT, BEN, 2026-12-08: "3. I want to change the element of the Bone Whistle to Kinetic" (was nature, BEN
 # 2026-11-24). It reaches the wolf's hits (SummonService passes the weapon's element) and the enchant roll: Kinetic
 # Tremors stays barred, because both triggers are summon casts (ruling K; UniqueSlotContentTest).
+# 2026-12-21 (the Summoner lore piece; Ben: "make them look cleaner, get some of the numbers out of the ability
+# description ... and shorten the ability descriptions"): the summon's numbers are stat lines at the top now, worked out
+# from its summon file for the item's score (SummonLoreLines); the descriptions carry none. The lines above that say the
+# descriptions hold the numbers are kept as the record. The riding abilities are named in riding: below.
 id: bone_whistle
 display_name: "Bone Whistle"
 element: kinetic
@@ -17,9 +21,8 @@ flavor:
 triggers:
   right_click:
     name: "Call the Wolf"                           # SEAT PLACEHOLDER
-    description:                                    # SEAT PLACEHOLDER wording; the numbers are the summon file's
-      - "Summons a wolf: 160 health, 23 damage"
-      - "(x gear score / 100). Recast to replace it."
+    description:                                    # SEAT PLACEHOLDER 2026-12-21 (the Summoner lore piece); the numbers are now stat lines
+      - "Summons a wolf that fights beside you."    # SEAT PLACEHOLDER 2026-12-21 (was two lines with the numbers)
     cooldown_ticks: 400                             # BEN, 2026-12-01: "Up the bone whistle to 20s as well" (was 200, "10s cooldown")
     cost:
       resource: mana
@@ -29,10 +32,20 @@ triggers:
       summon: bone_whistle_wolf
   left_click:
     name: "Sic"                                     # SEAT PLACEHOLDER
-    description:                                    # SEAT PLACEHOLDER
-      - "Sends your wolf at the mob you point at"
-      - "(up to 32 blocks)."
-      - "While riding it: your wolf bites in front of it."   # SEAT PLACEHOLDER 2026-12-08 (R17)
+    description:                                    # SEAT PLACEHOLDER 2026-12-21 (the Summoner lore piece)
+      - "Your wolf attacks the mob you point at."   # SEAT PLACEHOLDER 2026-12-21 (was two lines and R17's riding line of 2026-12-08)
     cast:
       type: direct_summon
       reach: 32                                     # SEAT PLACEHOLDER (D5)
+# THE RIDING ABILITIES (the Summoner lore piece, 2026-12-21; Ben: "Name them as abilities"). One block per ability the
+# summon authors while ridden (its bite and its leap), keyed by the summon file's key; the loader refuses a key the summon
+# does not author and a riding ability with no block. Text only: no number of either is written here.
+riding:
+  bite:
+    name: "Bite"                                    # SEAT PLACEHOLDER 2026-12-21
+    description:
+      - "Your wolf bites in front of it."           # SEAT PLACEHOLDER 2026-12-21
+  leap:
+    name: "Leap"                                    # SEAT PLACEHOLDER 2026-12-21
+    description:
+      - "Your wolf leaps forward."                  # SEAT PLACEHOLDER 2026-12-21

@@ -305,8 +305,13 @@ class SummonRideWiringTest {
     @Test
     void theWhistlesLeftClickSaysWhatItDoesInTheSaddle() throws IOException {
         String yml = Files.readString(Path.of("src", "main", "resources", "content", "weapons", "bone_whistle.yml"));
-        assertTrue(yml.contains("      - \"While riding it: your wolf bites in front of it.\"   # SEAT PLACEHOLDER 2026-12-08 (R17)"),
-                "R17");
+        // RESTATED 2026-12-21 (the Summoner lore piece; Ben: "Name them as abilities"): the saddle's bite is its own named
+        // riding block, "Bite", keyed as the summon file's bite. Was R17's line in the left click's description,
+        // "      - \"While riding it: your wolf bites in front of it.\"   # SEAT PLACEHOLDER 2026-12-08 (R17)".
+        assertTrue(yml.contains("  bite:\r\n    name: \"Bite\"") || yml.contains("  bite:\n    name: \"Bite\""), "the Bite block");
+        assertTrue(yml.contains("      - \"Your wolf bites in front of it.\"           # SEAT PLACEHOLDER 2026-12-21"),
+                "R17's words, as the Bite block's description");
+        assertTrue(!yml.contains("- \"While riding it:"), "R17's line is gone");
     }
 
     /** An {@code org.bukkit.Input} with fixed keys: the interface has seven getters and no state. */

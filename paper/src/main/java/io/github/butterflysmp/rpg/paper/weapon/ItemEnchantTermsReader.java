@@ -40,6 +40,9 @@ public final class ItemEnchantTermsReader {
                 DamageEnchantItems.percentOn(state, weapon, enchants),
                 EnchantValues.totalFor(state, enchants, EnchantEffect.CRIT_CHANCE),
                 prose,
-                DamageEnchantItems.baseDamageOn(state, weapon.id(), enchants));   // B6: the stat's own read
+                DamageEnchantItems.baseDamageOn(state, weapon.id(), enchants),   // B6: the stat's own read
+                // The Summoner lore piece (2026-12-21): the summoner enchants, the CAST's own read (WeaponFire hands
+                // SummonEnchantItems.atCast the same main hand), so a summoner weapon's stat lines carry them.
+                io.github.butterflysmp.rpg.paper.summon.SummonEnchantItems.atCast(state, enchants));
     }
 }

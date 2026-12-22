@@ -16,6 +16,10 @@
 #
 # SEAT PLACEHOLDERS 2026-12-01, OPEN FOR BEN: the flavor, both ability names and both descriptions (their numbers are
 # real: the summon file's, at score 100).
+# 2026-12-21 (the Summoner lore piece; Ben: "make them look cleaner, get some of the numbers out of the ability
+# description ... and shorten the ability descriptions"): the summon's numbers are stat lines at the top now, worked out
+# from its summon file for the item's score (SummonLoreLines); the descriptions carry none. The lines above that say the
+# descriptions hold the numbers are kept as the record. No riding: block: the golem authors no ride.
 id: mini_golem_seeds
 display_name: "Mini Golem Seeds"
 element: kinetic
@@ -27,11 +31,9 @@ flavor:
 triggers:
   right_click:
     name: "Raise the Golem"                         # SEAT PLACEHOLDER 2026-12-01
-    description:                                    # SEAT PLACEHOLDER 2026-12-01 wording; the numbers are the summon file's
-      - "Summons a small iron golem: 320 health."
-      - "It strikes for 50 and knocks the mob up,"
-      - "and fires a bolt of 25 every 3s from afar"
-      - "(x gear score / 100). Recast to replace it."
+    description:                                    # SEAT PLACEHOLDER 2026-12-21 (the Summoner lore piece); the numbers are now stat lines
+      - "Summons a small iron golem that fights beside you."   # SEAT PLACEHOLDER 2026-12-21 (was four lines with the numbers)
+      - "Its strikes knock mobs into the air."                 # SEAT PLACEHOLDER 2026-12-21
     cooldown_ticks: 400                             # BEN: "45 mana 20 seconds"
     cost:
       resource: mana
@@ -41,9 +43,8 @@ triggers:
       summon: mini_golem
   left_click:
     name: "Charge"                                  # SEAT PLACEHOLDER 2026-12-01
-    description:                                    # SEAT PLACEHOLDER 2026-12-01
-      - "Sends your golem at the mob you point at"
-      - "(up to 32 blocks)."
+    description:                                    # SEAT PLACEHOLDER 2026-12-21 (the Summoner lore piece)
+      - "Sends your golem at the mob you point at."  # SEAT PLACEHOLDER 2026-12-21 (was two lines with "(up to 32 blocks).")
     cast:
       type: direct_summon
       reach: 32                                     # SEAT PLACEHOLDER 2026-12-01 (the whistle's)
