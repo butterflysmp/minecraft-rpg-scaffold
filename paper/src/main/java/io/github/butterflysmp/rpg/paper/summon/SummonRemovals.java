@@ -48,6 +48,7 @@ public final class SummonRemovals {
         Entity body = Bukkit.getEntity(s.body());
         Vec3 at = body == null ? null : vec(body.getLocation());   // O2: gone means at=unknown
         ctx.stats().clear(s.body());
+        SummonTrains.removed(ctx, s, cause, Bukkit.getCurrentTick());   // A1: its running train ends here, once, before the eject
         if (body != null) SummonRides.eject(ctx, body, SummonRide.of(cause), s.weaponId());   // R12: him off first, in this tick
         if (body != null && body.isValid()) body.remove();
         ctx.log().info(SummonTrace.removed(s, at, cause));

@@ -230,6 +230,24 @@ public final class SummonSentry {
      */
     public static BurstStep burst(SummonDefinition.Sentry def, Optional<Burst> running, long lastStart,
                                   Optional<UUID> heldTarget, boolean heldInSight, long now) {
+        return burst(def, running, lastStart, heldTarget, heldInSight, now, false);
+    }
+
+    /**
+     * X8 (the seat's brief of 2026-12-22; Ben: "While in the dash, the blaze's main attack gets put on hold"): the same,
+     * {@code onHold} true during a Blaze Train's DASH ({@link SummonTrain#burstOnHold}): a running burst ENDS (its unfired
+     * shots fired at nobody, as a dropped target's) and none fires. THE CLOCK RUNS ON THROUGH THE DASH: a burst the rule
+     * above would START now is swallowed, its start taken (so {@code lastStart} moves to now) and nothing fired. So the
+     * burst "resumes on its ordinary clock afterwards and does not fire a saved-up burst at once" (the brief): the next
+     * burst is at most {@code burst_every_ticks} after the last swallowed start, never at the dash's end because it was
+     * due. (SEAT PLACEHOLDER 2026-12-22 for "ordinary clock".) Off hold it is the rule above, unchanged.
+     */
+    public static BurstStep burst(SummonDefinition.Sentry def, Optional<Burst> running, long lastStart,
+                                  Optional<UUID> heldTarget, boolean heldInSight, long now, boolean onHold) {
+        if (onHold) {
+            long swallowed = burst(def, Optional.empty(), lastStart, heldTarget, heldInSight, now, false).lastStart();
+            return new BurstStep(Optional.empty(), Optional.empty(), swallowed, running);
+        }
         if (running.isPresent()) {
             Burst b = running.get();
             if (heldTarget.isEmpty() || !heldTarget.get().equals(b.target())) {

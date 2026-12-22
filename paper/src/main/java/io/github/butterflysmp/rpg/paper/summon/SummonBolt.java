@@ -105,8 +105,11 @@ final class SummonBolt {
                 });
     }
 
-    /** THE ONE HIT (M6): a bolt's on the body it struck, and the fireball's on each body in its burst. */
-    private static void hit(AdapterContext ctx, SummonStore.Summon summon, UUID bodyId, Combatant struck, double amount,
+    /**
+     * THE ONE HIT (M6): a bolt's on the body it struck, and the fireball's on each body in its burst; since 2026-12-22 (X7)
+     * also each Blaze Train touch ({@code SummonTrains}). Returns what was sent (Mark's price of {@code amount}).
+     */
+    static double hit(AdapterContext ctx, SummonStore.Summon summon, UUID bodyId, Combatant struck, double amount,
                             double authored) {
         Entity self = Bukkit.getEntity(bodyId);   // FOLIA DEBT: read off the body's region; correct on Paper
         Location at = self == null ? null : self.getLocation();
@@ -118,5 +121,6 @@ final class SummonBolt {
         struck.handle().applyDamageAs(MobHostility.Side.SUMMON, sent,
                 summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
         ctx.log().info(SummonTrace.hit(summon, from, struck.id(), authored, sent, summon.element(), tick));
+        return sent;
     }
 }

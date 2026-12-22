@@ -124,8 +124,19 @@ public final class SummonFireball {
 
     private static void consider(Combatant c, UUID bodyId, Set<UUID> seen, List<Combatant> out) {
         if (c.id().equals(bodyId) || !seen.add(c.id())) return;
-        if (!MobHostility.summonHarms(c.state().side(), c.state().passive())) return;
-        if (SummonBite.boltSpares(true, c.state().passive(), c.id())) return;
+        if (!mayHit(c, bodyId)) return;
         out.add(c);
+    }
+
+    /**
+     * May this summon's ridden hit land on {@code c}? Not its own body; a body a summon's hit may harm
+     * ({@link MobHostility#summonHarms}: never a player, never a summon); and one a saddle's bolt would not spare
+     * ({@link SummonBite#boltSpares}: never a passive body). The burst's rule since B5, and Blaze Train's touch's (X7,
+     * 2026-12-22), one rule for both.
+     */
+    public static boolean mayHit(Combatant c, UUID bodyId) {
+        if (c.id().equals(bodyId)) return false;
+        if (!MobHostility.summonHarms(c.state().side(), c.state().passive())) return false;
+        return !SummonBite.boltSpares(true, c.state().passive(), c.id());
     }
 }

@@ -64,8 +64,14 @@ class SummonLoaderSentryTest {
                         "blaze_lantern_bolt_trail", "blaze_lantern_shot",
                         java.util.Optional.of(new SummonDefinition.Ride(7.0, 1.0, 60, false,
                                 java.util.Optional.of(new SummonDefinition.Fly(0.11, 0.19)),
-                                java.util.Optional.of(shippedFireball()))),
+                                java.util.Optional.of(shippedFireball()),
+                                java.util.Optional.of(shippedTrain()))),   // RESTATED 2026-12-22 (Blaze Train, X2): + the ride's train
                         java.util.Optional.of(new SummonDefinition.BoltBody("fire_charge", 0.6))));
+    }
+
+    /** X2 (2026-12-22): the shipped ride.train, every value: 40, 80, 10.0 and 320 BEN's; 1.5 and the two visuals SEAT PLACEHOLDERS. */
+    static SummonDefinition.Train shippedTrain() {
+        return new SummonDefinition.Train(40, 80, 10.0, 320, 1.5, "blaze_lantern_fireball_cast", "blaze_lantern_fireball_burst");
     }
 
     /** B5 (2026-12-19): the shipped ride.fireball, every value. RESTATED 2026-12-22 (the Fireball enchant, W2): no damage, which left the file. */

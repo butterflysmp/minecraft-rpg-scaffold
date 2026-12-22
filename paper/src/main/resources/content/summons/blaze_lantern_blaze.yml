@@ -79,3 +79,13 @@ ride:                           # THE RIDE (the seat's brief "J", J1 to J5, 2026
     trail: blaze_lantern_fireball_trail        # SEAT PLACEHOLDER 2026-12-19
     cast_visual: blaze_lantern_fireball_cast   # SEAT PLACEHOLDER 2026-12-19
     burst_visual: blaze_lantern_fireball_burst # SEAT PLACEHOLDER 2026-12-19
+  train:                        # X2 (2026-12-22): the Blaze Train. His left click while riding a blaze cast with the Blaze
+                                # Train enchant ACTIVE charges, then dashes where he looks (SummonTrain). NO damage KEY: each
+                                # touch deals the enchant's value at its level (content/enchants/blaze_train.yml: 25 / 40 / 55).
+    charge_ticks: 40            # BEN: "Charge up a dash for 2s"
+    dash_ticks: 80              # BEN: "The dash should last 4 seconds"
+    speed: 10.0                 # BEN: "10 blocks a second", along his full look, re-read every tick
+    cooldown_ticks: 320         # BEN: "16s cooldown"; from the CLICK: SEAT PLACEHOLDER 2026-12-22
+    touch_radius: 1.5           # SEAT PLACEHOLDER 2026-12-22: the player dash's DASH_HIT_RADIUS, blocks from its path
+    charge_visual: blaze_lantern_fireball_cast   # SEAT PLACEHOLDER 2026-12-22: once, as the charge starts
+    dash_visual: blaze_lantern_fireball_burst    # SEAT PLACEHOLDER 2026-12-22: once, as the dash starts

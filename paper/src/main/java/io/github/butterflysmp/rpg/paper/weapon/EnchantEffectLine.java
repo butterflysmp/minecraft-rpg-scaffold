@@ -405,6 +405,18 @@ public final class EnchantEffectLine {
                 yield "Left Click while riding: fire a large fireball dealing "
                         + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(damage) + " damage";
             }
+            // BLAZE TRAIN (the seat's brief of 2026-12-22, X11): the Fireball arm's form, a touch's damage at the item's score.
+            // Wording from Ben's sentence: SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN.
+            case SUMMON_TRAIN -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                double damage = GearScore.scaledDamage(EnchantCurve.valueAt(definition.valueByLevel(), level), pieceScore);
+                yield "Left Click while riding: charge for 2s, then dash where you look, dealing "
+                        + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(damage)
+                        + " damage to anything the blaze touches";
+            }
             // SOUL BOND (the seat's brief of 2026-12-08, S1 to S6): the percent off every hit the summon takes, and his hits taken
             // by it while he rides it (Ben's answer B). Wording SEAT PLACEHOLDER 2026-12-08.
             case SOUL_BOND -> {

@@ -68,7 +68,13 @@ class RideHeadroomWiringTest {
         int write = at(l, ".ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));");
         assertEquals(vel + 2, guard, "L2: on the chooser's value, nothing between");
         assertEquals(guard + 1, write, "L2: before the write, nothing between");
-        assertEquals(1, code(l, "RideHeadroom.applies("), "L1: the one gate, in the loop");
+        // RESTATED 2026-12-22 (Blaze Train, X6): 1 -> 2, the same gate on the dash's velocity, the line after it, then its write.
+        // It read assertEquals(1, ..., "L1: the one gate, in the loop").
+        int dash = at(l, "Vec3 d = RideHeadroom.applies(ride) ? headroom(him, id, dash.get(), guard) : dash.get();");
+        assertEquals("body.setVelocity(new Vector(d.x(), d.y(), d.z()));", l.get(dash + 1), "X6: the dash, guarded, then written");
+        assertTrue(dash < vel, "X6: the dash is asked before his steering");
+        assertEquals(2, code(l, "RideHeadroom.applies("), "L1: the one gate, in the loop, on his steering and on the dash");
+        assertEquals(1, code(l, "headroom(him, id, dash.get(), guard)"), "the dash's one call");
         assertEquals(1, code(l, "headroom(him, id, v, guard)"), "the guard's one caller");
         assertEquals(1, code(l, "RideHeadroom.choose("), "core chooses, once");
         int width = at(l, "double width = him.getWidth();");   // L3: his width READ, never a hard-coded 0.6

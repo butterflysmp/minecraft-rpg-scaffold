@@ -211,6 +211,36 @@ public final class SummonTrace {
     }
 
     /**
+     * X10 (the seat's brief of 2026-12-22): THE BLAZE TRAIN'S LINES, in the fireball's shape. The charge began at the click
+     * (with its two lengths), the dash began, one touch (the mob, Mark's {@code before=} and {@code sent=} as
+     * {@code SUMMON mark} prints them), the end with its cause, and a refused click with the ticks its clock has left and
+     * where the run is ({@code idle}, {@code charge} or {@code dash}).
+     */
+    public static String trainCharge(SummonStore.Summon s, Vec3 at, int chargeTicks, int dashTicks, long tick) {
+        return String.format(Locale.ROOT, "SUMMON train-charge %s charge=%d dash=%d tick=%d", where(s, at), chargeTicks,
+                dashTicks, tick) + item(s);
+    }
+
+    public static String trainDash(SummonStore.Summon s, Vec3 at, long tick) {
+        return String.format(Locale.ROOT, "SUMMON train-dash %s tick=%d", where(s, at), tick) + item(s);
+    }
+
+    public static String trainHit(SummonStore.Summon s, Vec3 at, UUID victim, double before, double sent, long tick) {
+        return String.format(Locale.ROOT, "SUMMON train-hit %s victim=%s before=%.3f sent=%.3f tick=%d", where(s, at), victim,
+                before, sent, tick) + item(s);
+    }
+
+    public static String trainEnd(SummonStore.Summon s, Vec3 at, String cause, int struck, long tick) {
+        return String.format(Locale.ROOT, "SUMMON train-end %s cause=%s struck=%d tick=%d", where(s, at), cause, struck, tick)
+                + item(s);
+    }
+
+    public static String trainRefused(SummonStore.Summon s, Vec3 at, long remaining, String phase, long tick) {
+        return String.format(Locale.ROOT, "SUMMON train-refused %s remaining=%d phase=%s tick=%d", where(s, at), remaining,
+                phase, tick) + item(s);
+    }
+
+    /**
      * W5 (the seat's brief of 2026-12-22): A RIDDEN CLICK ON A BODY WHOSE CAST CARRIED NO RIDE ABILITY (no Fireball enchant
      * active at the cast), in the shape of {@link #fireballRefused}: the identity fields and the tick. The click is consumed;
      * no fireball, no order; the player is shown nothing.
