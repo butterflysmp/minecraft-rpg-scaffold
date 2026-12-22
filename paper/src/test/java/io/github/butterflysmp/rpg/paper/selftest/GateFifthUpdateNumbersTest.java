@@ -444,8 +444,8 @@ class GateFifthUpdateNumbersTest {
         assertEquals("8.71", String.format(Locale.ROOT, "%.2f", 6.65 + 3.3 * tOut));
         assertEquals("9.32", String.format(Locale.ROOT, "%.2f", 9.15 + 0.8 * tIn));
         assertEquals("9.65", String.format(Locale.ROOT, "%.2f", 9.15 + 0.8 * tOut));
-        // The damage: 55 a chunk at 100 (x 100/100), three chunks on b1; 55 for Cluster Bombs I's big blast.
-        assertEquals(55.0, authoredAfter("weapons/blast_fungus.yml", "radius: 2.25", "amount"), 0.0);
+        // The damage: 55 a chunk at 100 (x 100/100), three chunks on b1; 55 for Cluster Bombs I's big blast. (The gate document's own figures stay: 835.000, 945.000.)
+        assertEquals(50.0, authoredAfter("weapons/blast_fungus.yml", "radius: 2.25", "amount"), 0.0);   // RESTATED 2026-12-22 (BEN: "Decrease damage of each spore from 55 -> 50"): the current file is 50; the gate's 55 above is frozen
         assertEquals("835.000", f(1000 - 3 * 55.0));
         assertEquals("945.000", f(1000 - 55.0));
         inDoc("box 2.55", "box 3.55", "OLD 3.3", "OLD 5.3", "835.000", "945.000", "7.34", "8.71", "9.32", "9.65");

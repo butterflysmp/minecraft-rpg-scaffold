@@ -66,7 +66,7 @@ class ClusterBombsContentTest {
         assertEquals("blast_fungus", c.weapon());
         assertFalse(c.guaranteed(), "BEN: \"No its not guaranteed\"");
         var b = assertInstanceOf(EnchantBehaviour.ClusterBombs.class, c.behaviour());
-        assertEquals(List.of(55.0, 80.0, 105.0), b.damageByLevel(), "BEN");
+        assertEquals(List.of(50.0, 75.0, 100.0), b.damageByLevel(), "BEN 2026-12-22: \"Decrease damage of Cluster Bombs from 55/80/105 -> 50/75/100\" (was 55 / 80 / 105, BEN 2026-11-26)");
         assertEquals(3.25, b.radius(), "BEN 2026-12-20: \"Change it to 6.5 diameter for the big one\", \"Diameters: smaller"
                 + " blasts\": radius 3.25 (was 5, his \"make the blast size of the big bomb 5 blocks\")");
         assertEquals(3, b.splitCount(), "BEN: splits into 3");

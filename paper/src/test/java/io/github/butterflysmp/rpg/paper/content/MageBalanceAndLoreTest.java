@@ -106,7 +106,7 @@ class MageBalanceAndLoreTest {
         assertEquals(27.0, damage(rightClick(w, "cursed_emerald")), 0.0);
         assertEquals(48, rightClick(w, "knell_beam").cooldownTicks());
         assertEquals(63.0, damage(rightClick(w, "knell_beam")), 0.0);
-        assertEquals(140, rightClick(w, "blast_fungus").cooldownTicks());
+        assertEquals(120, rightClick(w, "blast_fungus").cooldownTicks());   // RESTATED 2026-12-22 (BEN: "Decrease cooldown from 7s -> 6s"): was 140
     }
 
     /** B1, the cadence line a player reads, rendered from the shipped files by the tooltip builder. */
@@ -120,7 +120,7 @@ class MageBalanceAndLoreTest {
                         "living_lantern: Cooldown: 2.0s | Mana Cost: 10",
                         "cursed_emerald: Cooldown: 1.6s | Mana Cost: 15",
                         "knell_beam: Cooldown: 2.4s | Mana Cost: 18",
-                        "blast_fungus: Cooldown: 7.0s | Mana Cost: 20"),
+                        "blast_fungus: Cooldown: 6.0s | Mana Cost: 20"),   // RESTATED 2026-12-22 (BEN: "Decrease cooldown from 7s -> 6s"): was 7.0s
                 List.of("crystal_shard_staff", "lapis_staff", "living_lantern", "cursed_emerald", "knell_beam", "blast_fungus")
                         .stream().map(id -> id + ": " + plain(WeaponLore.build(w.find(id).orElseThrow(), elements)).stream()
                                 .filter(l -> l.startsWith("Cooldown: ")).findFirst().orElseThrow()).toList());

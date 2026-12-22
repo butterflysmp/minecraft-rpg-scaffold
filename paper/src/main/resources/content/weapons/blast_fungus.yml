@@ -43,6 +43,10 @@
 #   Unbreaking: the eligibility half FAILED (no durability), as on the flint, crystal, knell and lantern staves; since
 #     2026-12-11 it is never offered here (U1), so it is not among this weapon's enchants.
 
+# 2026-12-22 (BEN: "Decrease damage of each spore from 55 -> 50", "Decrease cooldown from 7s -> 6s"): the lines above state the old
+# figures as of their dates. NOW: each blast is 50 (hitBase 50 x score/100), the cooldown 120 ticks (6 s, on the 4-tick grid), and Fast and
+# Fungal's levels read 100 / 80 / 60 ticks (-20 / 40 / 60 from 120, all non-zero and on the grid).
+
 # The id is kept off its own line's comment: SelfTestWeaponIdsTest reads a bare `id:` line.
 id: blast_fungus
 display_name: "Blast Fungus"               # the old game's name (Ben: "blast fungus")
@@ -62,7 +66,8 @@ triggers:
     description:                           # SEAT PLACEHOLDER 2026-11-26. {shots_word} is the spread's count ("three")
       - "Lobs {shots_word} spore chunks that burst"
       - "after 2 seconds, or on touching a mob."
-    cooldown_ticks: 140                    # BEN: "increase the cooldown to 7s". On the 4-tick grid (140 = 35 x 4)
+    # BEN 2026-12-22: "Decrease cooldown from 7s -> 6s" (was 140, BEN 2026-11-26: "increase the cooldown to 7s"). 120 = 30 x 4, on the grid.
+    cooldown_ticks: 120
     cost:
       resource: mana
       amount: 20                           # BEN 2026-12-12: "Blast Fungus Balance: Mana Cost 30 -> 20" (was 30, BEN)
@@ -103,5 +108,6 @@ triggers:
         needs_sight: true
         effects:
           - type: damage
-            amount: 55                     # BEN: "55x3 damage", scaled by the gear score, as every literal
+            # BEN 2026-12-22: "Decrease damage of each spore from 55 -> 50" (was 55, BEN 2026-11-26: "55x3 damage"). Also each Cluster Bombs small chunk.
+            amount: 50                     # scaled by the gear score, as every literal
             element: nature                # BEN
