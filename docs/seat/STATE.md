@@ -8477,3 +8477,7 @@ Every piece: 0 frozen paths, 0 `flavor:` lines, 0 CR.
 **READ from origin by the seat:** see the line below this entry's command output in the seat's session: head, parent o, file list (BuildLore and BuildLoreTest in, BuildMenu out), 0 frozen paths, 0 `flavor:` lines, 0 CR (control 1), the `BuildLore` hunk, PR #670's head, base and checks.
 **The seat keeps the Time Bomb bottom-line question OPEN FOR BEN in its own list** (said to him at 03:50): it reads "Kinetic Summoner Aspect".
 **STILL OFF THE LINE, on u or w:** w (up, unread), x, y (building); bb (to be re-homed on w), ba (building); z (finished). **A last join is owed:** after p, in an order to be ruled once they are all finished.
+
+### 2026-12-22, 04:01 (clock read). THE SEAT'S READ OF p `a756f5b6`, WHICH THE LAST ENTRY POINTED AT AND DID NOT CARRY
+
+The last entry said the seat's read was "in the seat's session"; a record must carry its own figures. **READ from origin:** p `a756f5b6f7a792b69d71d71c0a1b2b63025018ac`, parent o `e421f86f`, 34 files; against the old p's 33: `BuildLore.java` and `BuildLoreTest.java` in, `BuildMenu.java` out; 0 frozen paths, 0 `flavor:` lines, 0 CR (control 1); the `BuildLore` hunk is the one ruled line with its Joined comment; PR #670 head `a756f5b6`, base `u7/o-levitate`, 34 files, checks pass pass.
