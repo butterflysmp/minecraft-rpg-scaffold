@@ -8559,3 +8559,15 @@ Tidy ak queued: re-mark four placeholders as ruled.
 **Launched:** one first-pass reviewer (Sonnet, read-only) on `e25cee3f` against rules R1 to R8 (own element wins, only Time Bomb declares, read only by the bottom line, nothing else moves, refused at load, no hardcoding, no frozen path or flair, core stays pure).
 Tidy al queued (the one-argument constructor).
 **The line is now 29 pieces; tip bc `e25cee3f`.** Stop 4 is still NOT given.
+
+### 2026-12-22, 16:16 (clock read). THE REVIEW OF bc IS IN: NO DEFECT, R1 TO R8 MET; bc IS FINISHED ON THE SEAT'S SIDE; UPDATE 7 IS ONE LINE OF 29 PIECES
+
+**The reviewer's word (Sonnet, read-only; it ran no build or test; READ unless marked):** no defect. R1 MET: `BuildMenu.aspectFooter` is the only aspect footer builder and both the cell and the picker go through it; the other two `BuildFooter.of` callers are the ability and fragment ones. R2 MET: only `time_bomb.yml` declares `element:`, and a test asserts exactly that list. R3 MET: the component is read only inside `footerElement`. R4 MET (the full set INFERRED): the footer table is compared whole and one row changed; the only production `new AspectDefinition(` is the loader's. R5 MET: an unknown element throws, the catch logs the file's name, `RpgPlugin` assigns `elements` before it builds the aspect loader, and no other production code builds one. R6 MET. R7 MET (EXECUTED): no frozen path, no `flavor:` line, `PLAYTEST.md` one line added and none removed. R8 MET: core gains a String and a method, no import.
+**Design facts:** the element lookup is exact, so `Fire` or a padded value is refused and the WHOLE aspect file is skipped (a pool naming it then fails its check); an aspect with its own element and a missing target still reads its own; the name stays gold `#FFAA00` while the line is Fire's `#FF5555`; tests using the one-argument loader would not catch an unknown element (tidy al).
+**It did not** compile or run anything, read CI, or read all of `AspectLoaderTest` or `ContentValidator`.
+**READ by the seat just now:** PR #679's first three body lines: see below; CI: pending pass ; branch head e25cee3f.
+**No amendment. bc is finished on the seat's side.** The seat asked the builder to cut one stale clause ("no gate rows") from the PR body; body only.
+**NEXT waits on Ben:** stop 4. Four of the nine questions remain unanswered (2, 3, 4, 9) and ship as built.
+PR body lines as read: Tier: FULL (reason 5: the first use of a loader key, the aspect key element:)
+Reason: a hover-text change on the Build screen (one aspect's bottom line), carried by a new aspect key.
+The seat raised this PR to FULL on 2026-12-22, and its gate row goes in update 7's gate: the cell and the picker show "Fire Summoner Aspect" in Fire's colour.
