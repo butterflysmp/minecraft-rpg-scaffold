@@ -8614,3 +8614,24 @@ THE BUILDER'S OWN DECISIONS, for the seat to rule after the review:
 REVIEW: one Sonnet reviewer launched, read-only, on all four pieces, given the brief's rules H1-H9, B1-B9, L1-L2, D1-D2, S1-S2, T1-T4 and thirteen questions (things left behind, the stored IntConsumer, the pig body, vanilla bee behaviour, timing arithmetic, removal causes, the cap, the lure, other summon enchants, existing summons unchanged, content refusal, tests that cannot fail, threading). No result yet.
 
 Nothing booted, gated or merged. Stop 4 not given.
+
+### 2026-12-22, 18:32 (clock read). The Beehive: the review's findings, the seat's rulings, amendment 1 sent
+
+The Sonnet review of bd 7c8fa16c, be f9f9718e, bf 65459489, bg 645505b2 returned. It ran nothing but one read-only javap. Its rule table: H1-H9, B1-B9, L1-L2, D1-D2, S1-S2, T1-T4 all MET (T3 except the order, below). Threading: nothing found. Existing summons: unchanged in the diffs it read.
+
+DEFECTS IT REPORTED, and the seat's ruling on each (amendment 1, sent to the Beehive builder):
+- A1, CONFIRMED by javap of Pig.thunderHit: lightning converts the hive's pig body to a zombified piglin and discards it with no removal cause; no handler of ours stops it. RULED: a summon body is never transformed; refuse it for any entity carrying the summon-owner tag, after reading the jar for which cancellation keeps the pig. STOP if cancellation cannot keep the body.
+- A2, SUSPECT (no throwing input found): the end of a hive is not exception-isolated and the fallible steps run before body.remove(). RULED: every step of a removal runs, as Levitate's end does.
+- A3, SUSPECT: a throw in the hive's per-tick step stops the task and leaves a hive that never expires and holds the slot. RULED: such a hive is ended through the ordinary removal (BACKSTOP) with one warning; start() creates the task whatever the first lure pass does.
+- A4, CONFIRMED (and reported by the builder as T3): a bee released by Territorial does not take the hive's standing left-click order. RULED: it takes the order that stood when the hive ended, if small; else left as built with the reason.
+- A5, CONFIRMED: the bee's `entity:` key is decorative (the hatch hardcodes Bee). RULED: the loader refuses any `bees.bee.entity` but `bee`.
+- A6, observation: hive life 600 equals cooldown 600, so a recast on the first allowed tick can remove the hive as REPLACE before its own end, and Territorial releases nothing by an ordering accident. RULED: a hive whose time is already up when it is replaced ends as EXPIRED. A hive replaced before its time is up is still REPLACE and releases none (SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN: his answer was "Whenever the hive ends").
+- A7, CONFIRMED by comparison: the hive-phase bee has its own candidate builder (no party widening, no damaged-him feed), and each bee scans 72 blocks around the hive every second tick. RULED: use the shared candidate rule centred on the hive; scan no wider and no more often than a wolf; share one scan per hive if cheap.
+
+NOT SENT FOR FIXING, queued for the tidy piece as items am and an: four Java constants marked CC'S CALL; three weak tests.
+
+READ BY THE REVIEWER AND LEFT AS BUILT BY THE SEAT: world damage (fire, lava, drowning) lands on the hive's health as on any summon; owner switching items does not end the hive.
+
+NOT READ by the reviewer: SummonBatteries, SummonMarks, SummonRides.interact, SummonDismiss, SummonGuard.decide internals, CombatSides.of, MobTargets.set, EntityTaskTarget; javap on Bee, Mob.convertTo, noPhysics, portals; the count-pin and content tests. NOT read by the seat: any Java line of the four pieces.
+
+The builder is running amendment 1. Nothing booted, gated or merged. Stop 4 not given.
