@@ -17,6 +17,9 @@
 
 display_name: "<gold>Time Bomb</gold>"   # coloured as the shipped fire aspects' names are
 target: levitate
+# ITS OWN ELEMENT, for the Build screen's bottom line ONLY (Ben, 2026-12-22, asked whether Time Bomb's bottom line reads Fire,
+# not Levitate's Kinetic: "It is fire"). Nothing the aspect does reads it: the burst's fire damage is its own effect's.
+element: fire
 add_on_end:
   - type: burst
     radius: 3.0

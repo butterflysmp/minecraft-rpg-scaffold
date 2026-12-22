@@ -384,7 +384,9 @@ public final class RpgPlugin extends JavaPlugin {
         // Aspects are PARSED before the pools (a pool naming an aspect nothing defines, or one whose target it
         // does not offer, is refused) and CHECKED after them: every aspect a pool lists, alone and in every
         // same-target pair, is resolved against its target (section 2.4.1), and a refused one leaves the registry.
-        var aspectLoader = new io.github.butterflysmp.rpg.paper.content.AspectLoader(getLogger());
+        // An aspect's own `element:` (Time Bomb's bottom line, 2026-12-22) must name a loaded element; the elements load above.
+        var aspectLoader = new io.github.butterflysmp.rpg.paper.content.AspectLoader(getLogger(),
+                id -> elements.find(id).isPresent());
         AspectRegistry parsedAspects = aspectLoader.loadAll(new File(contentDir, "aspects"));
         PoolLoader poolLoader = new PoolLoader(getLogger());
         java.util.function.Supplier<PoolRegistry> loadPools = () -> poolLoader.loadAll(new File(contentDir, "builds"),

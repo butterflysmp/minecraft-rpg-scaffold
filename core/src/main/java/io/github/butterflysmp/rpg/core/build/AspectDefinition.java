@@ -23,6 +23,8 @@ import java.util.Set;
  *       Damage", "On Top" of Sunder's own, which is unchanged). The target must be a dash.</li>
  *   <li>{@code addOnEnd}: effects that fire AT THE BODY when the target's decoy ends (update 7's Time Bomb, 2026-12-21:
  *       "When Levitate's timer runs out, your body explodes"). The target must be a decoy.</li>
+ *   <li>{@code element}: the aspect's OWN element, read ONLY by the Build screen's bottom line ({@link #footerElement}),
+ *       never by what the aspect does. Null when its file declares none (every aspect but Time Bomb, 2026-12-22).</li>
  * </ul>
  *
  * <p>A record: an immutable value whose fields are fixed at construction.
@@ -31,7 +33,25 @@ public record AspectDefinition(String id, String displayName, List<String> descr
                                List<EffectSpec> addOnHit, List<EffectSpec.Visual> addOnCast,
                                List<NumberChange> modify, Recast recast,
                                io.github.butterflysmp.rpg.core.ability.ResourceCost replaceCost,
-                               List<EffectSpec> addOnLand, List<EffectSpec> addOnEnd) {
+                               List<EffectSpec> addOnLand, List<EffectSpec> addOnEnd, String element) {
+
+    /** An aspect with no element of its own: every aspect before Time Bomb's bottom line (2026-12-22). */
+    public AspectDefinition(String id, String displayName, List<String> description, String target,
+                            List<EffectSpec> addOnHit, List<EffectSpec.Visual> addOnCast, List<NumberChange> modify,
+                            Recast recast, io.github.butterflysmp.rpg.core.ability.ResourceCost replaceCost,
+                            List<EffectSpec> addOnLand, List<EffectSpec> addOnEnd) {
+        this(id, displayName, description, target, addOnHit, addOnCast, modify, recast, replaceCost, addOnLand, addOnEnd,
+                null);
+    }
+
+    /**
+     * THE ELEMENT THE BUILD SCREEN'S BOTTOM LINE TAKES: the aspect's OWN when its file declares one, else
+     * {@code targetElement}, the element of the ability it changes (SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN; Ben, of Time
+     * Bomb, 2026-12-22: "It is fire"). Null when neither is known.
+     */
+    public String footerElement(String targetElement) {
+        return element != null ? element : targetElement;
+    }
 
     /** An aspect with nothing at a decoy's end: every aspect before update 7's Time Bomb (2026-12-21). */
     public AspectDefinition(String id, String displayName, List<String> description, String target,
@@ -97,6 +117,7 @@ public record AspectDefinition(String id, String displayName, List<String> descr
         modify = modify == null ? List.of() : List.copyOf(modify);
         addOnLand = addOnLand == null ? List.of() : List.copyOf(addOnLand);
         addOnEnd = addOnEnd == null ? List.of() : List.copyOf(addOnEnd);
+        if (element != null && element.isBlank()) element = null;
         if (replaceCost != null && replaceCost.all()) {
             throw new IllegalArgumentException("aspect " + id + ": replace_cost cannot be 'all' (only a consumed_burst"
                     + " reads N)");

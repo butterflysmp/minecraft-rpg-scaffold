@@ -63,7 +63,7 @@ class LiveLoadedLinesTest {
         log.info("Loaded " + summons.size() + " summon(s)");   // RpgPlugin logs this one itself
         new AmmoLoader(log, name -> true).loadAll(new File(CONTENT, "ammo"));
         var fragments = new FragmentLoader(log, name -> true).loadAll(new File(CONTENT, "fragments"));
-        var aspectLoader = new AspectLoader(log);
+        var aspectLoader = new AspectLoader(log, id -> elements.find(id).isPresent());
         var parsedAspects = aspectLoader.loadAll(new File(CONTENT, "aspects"));
         var pools = new PoolLoader(log).loadAll(new File(CONTENT, "builds"),
                 id -> abilities.find(id).isPresent(), id -> fragments.find(id).isPresent(),

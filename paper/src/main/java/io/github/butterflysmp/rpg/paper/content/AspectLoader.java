@@ -33,6 +33,8 @@ import java.util.logging.Logger;
  *   add_on_cast: [ ... ]                  visuals only (AbilitySchema's on_cast parser)
  *   modify:
  *     - { field: damage.amount, percent: -25 }   a whitelisted field (AspectField); flat and/or percent
+ *   element: fire                         optional: the aspect's OWN element, a loaded one; the Build screen's bottom
+ *                                         line only (absent: the target's)
  * </pre>
  *
  * <p>TWO STAGES. {@link #loadAll} parses each file alone, skipping a bad one by name. {@link #checkAgainstPools}
@@ -43,9 +45,21 @@ import java.util.logging.Logger;
 public final class AspectLoader {
 
     private final Logger log;
+    /** Is this a loaded element's id: an aspect's own {@code element:} must be one, or the file is refused by name. */
+    private final Predicate<String> knownElement;
 
+    /**
+     * A loader that does NOT check an aspect's own {@code element:} against the elements (any id is kept): for tests
+     * that load aspects without the elements. {@code RpgPlugin} uses {@link #AspectLoader(Logger, Predicate)}.
+     */
     public AspectLoader(Logger log) {
+        this(log, id -> true);
+    }
+
+    /** @param knownElement is this id a loaded element (the elements load before the aspects in RpgPlugin) */
+    public AspectLoader(Logger log, Predicate<String> knownElement) {
         this.log = log;
+        this.knownElement = knownElement;
     }
 
     public AspectRegistry loadAll(File aspectsDir) {
@@ -62,7 +76,7 @@ public final class AspectLoader {
             }
             try {
                 String id = f.getName().substring(0, f.getName().length() - ".yml".length());
-                registry.register(parse(id, YamlConfiguration.loadConfiguration(f)));
+                registry.register(parse(id, YamlConfiguration.loadConfiguration(f), knownElement));
             } catch (RuntimeException ex) {
                 skipped++;
                 log.warning("Skipping aspect '" + f.getName() + "': " + ex.getMessage());
@@ -88,8 +102,15 @@ public final class AspectLoader {
      */
     static final java.util.Set<String> RETIRED_FILES = java.util.Set.of("banked_embers.yml");
 
-    static AspectDefinition parse(String id, ConfigurationSection s) {
+    static AspectDefinition parse(String id, ConfigurationSection s, Predicate<String> knownElement) {
         String target = s.getString("target");
+        // Time Bomb's bottom line (Ben, 2026-12-22: "It is fire"): `element:` is the aspect's OWN element, optional, read ONLY
+        // by the Build screen's bottom line (AspectDefinition#footerElement); nothing the aspect does reads it. One that names
+        // no loaded element refuses the file, by name (loadAll's catch).
+        String element = s.getString("element");
+        if (element != null && !element.isBlank() && !knownElement.test(element)) {
+            throw new IllegalArgumentException("element '" + element + "' is no loaded element");
+        }
         List<NumberChange> modify = new ArrayList<>();
         for (Map<?, ?> m : s.getMapList("modify")) {
             Object token = m.get("field");
@@ -113,7 +134,8 @@ public final class AspectLoader {
                 // Update 7's Time Bomb (P2, 2026-12-21): `add_on_end:` an effect list in the on_hit grammar, fired at the body
                 // when the target's decoy ends (the add_on_land family). A DECLARED field, as add_on_land is.
                 // AMENDMENT 1's B2 (2026-12-22): the one list where recorded_damage may stand, inside a burst.
-                AbilitySchema.parseEndEffects(s.getMapList("add_on_end")));
+                AbilitySchema.parseEndEffects(s.getMapList("add_on_end")),
+                element);
     }
 
     /** Section 7.4: {@code recast: { ability, from_ticks, window_ticks }}, all three required. Null when absent. */
