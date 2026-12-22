@@ -461,7 +461,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> Gate.ACCESSORY_ONLY;
             // THE SUMMONER ENCHANTS (the seat's brief of 2026-12-08, C1): read off the weapon in his hand AT THE CAST of a summon, and
             // only a summoner weapon casts one. Universal would put them in every weapon's pool, inert.
-            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK -> Gate.SUMMONER_ONLY;   // SUMMON_MARK: Mark, 2026-12-21 (C2)
+            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY -> Gate.SUMMONER_ONLY;   // SUMMON_MARK: Mark, SUMMON_BATTERY: Arcane Battery, 2026-12-21 (C2)
             // SOUL SIPHON (the seat's brief of 2026-12-20): read off the MAIN HAND, the weapon whose harvesting the kill reads,
             // so a fighting class or universal (it ships universal, narrowed to the undead weapons by its element).
             case SOUL_SIPHON -> Gate.MAIN_HAND_ONLY;
@@ -483,7 +483,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> true;
             // MENDING (2026-12-20): its value_by_level is the durability restored per XP point, [2, 3, 4].
             case MENDING -> true;
-            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK -> true;
+            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK, SUMMON_BATTERY -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
             case FRAGMENTATION -> false;   // 2026-12-21: its fragmentation: block owns its numbers
             case SMELTING_TOUCH -> false;  // 2026-12-21: one level, no number to curve (NAME THE QUANTITY: smelting_touch.yml)
@@ -811,7 +811,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     ? maxLevel : -1;
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
             case SMELTING_TOUCH -> null;   // 2026-12-21: no behaviour block
-            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK -> null;
+            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY -> null;
         };
         if (levels == null) {
             if (behaviour != null) {

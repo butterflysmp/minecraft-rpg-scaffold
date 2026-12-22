@@ -480,7 +480,15 @@ public enum EnchantEffect {
      * the rule is {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#marked}. Gated {@code requires:
      * direct_summon} ({@link EnchantRoll.Requires#DIRECT_SUMMON}): a weapon that cannot order its summon has no mark.
      */
-    SUMMON_MARK;
+    SUMMON_MARK,
+
+    /**
+     * ARCANE BATTERY (the seat's brief of 2026-12-21, A1 to A6; Ben: <i>"Arcane Battery - Mana you gain while at max mana
+     * heals your summons for 2/4/6 HP/Mana"</i>). Content token {@code summon_battery}. HP per mana at score 100, scaled by
+     * the score the summon was cast at; read once at the cast. The mana is what the owner's pool threw away at its ceiling
+     * ({@code ResourcePool.discardedSince}); the rule is {@link io.github.butterflysmp.rpg.core.summon.SummonEnchants#battery}.
+     */
+    SUMMON_BATTERY;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

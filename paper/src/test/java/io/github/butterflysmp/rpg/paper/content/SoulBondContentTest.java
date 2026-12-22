@@ -99,15 +99,16 @@ class SoulBondContentTest {
                     sorted(EnchantRoll.normalPoolFor(has, GearClass.SUMMONER, roster))));
         }
         System.out.print("C4 OUTPUT (soul bond)\n" + out);
+        // RESTATED 2026-12-21 (Arcane Battery, update 7): + arcane_battery in each row's normal pool (class: summoner, no requires); read off this run's output.
         // RESTATED 2026-12-21 (Mark, update 7): + mark in each row's normal pool (requires: direct_summon, which all three meet); read off this run's output.
         // RESTATED 2026-12-20 (Looting and Critical, update 6): + looting in each row's normal pool; read off this run's output.
         // RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride): the Blaze Lantern's row was
         // "ROLL blaze_lantern ride=false weapon=[] unique=[] normal=[empower, thick_skin]"; read off this run's output.
         assertEquals("""
                 ENCHANT soul_bond name="Soul Bond" effect=soul_bond class=summoner max_level=3 values=[10, 20, 30] icon=saddle requires=ride element=null weapon=null
-                ROLL blaze_lantern ride=true weapon=[] unique=[] normal=[empower, looting, mark, soul_bond, thick_skin]
-                ROLL bone_whistle ride=true weapon=[] unique=[] normal=[empower, looting, mark, soul_bond, thick_skin]
-                ROLL mini_golem_seeds ride=false weapon=[] unique=[] normal=[empower, looting, mark, thick_skin]
+                ROLL blaze_lantern ride=true weapon=[] unique=[] normal=[arcane_battery, empower, looting, mark, soul_bond, thick_skin]
+                ROLL bone_whistle ride=true weapon=[] unique=[] normal=[arcane_battery, empower, looting, mark, soul_bond, thick_skin]
+                ROLL mini_golem_seeds ride=false weapon=[] unique=[] normal=[arcane_battery, empower, looting, mark, thick_skin]
                 """.replace("\r", ""), out.toString().replace("\r", ""));
     }
 

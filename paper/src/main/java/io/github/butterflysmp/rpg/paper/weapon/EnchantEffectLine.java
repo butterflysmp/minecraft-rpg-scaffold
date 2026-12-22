@@ -379,6 +379,19 @@ public final class EnchantEffectLine {
                 yield String.format("+%.0f%% Summon Damage to the marked target",
                         EnchantCurve.valueAt(definition.valueByLevel(), level));
             }
+            // ARCANE BATTERY (the seat's brief of 2026-12-21, A6): TRUE AT THE ITEM'S SCORE. The HP per mana a summon cast
+            // from this item heals, GearScore.scaledDamage(value, pieceScore), the call the heal itself makes
+            // (SummonEnchants.battery) at the cast score, which is this item's. With no item, pieceScore is 100 and the line
+            // is the authored value. TRIMMED as the Defense arm is. Wording SEAT PLACEHOLDER 2026-12-21.
+            case SUMMON_BATTERY -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                double perMana = GearScore.scaledDamage(EnchantCurve.valueAt(definition.valueByLevel(), level), pieceScore);
+                yield "Mana gained at max Mana heals your summon "
+                        + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(perMana) + " HP per Mana";
+            }
             // SOUL BOND (the seat's brief of 2026-12-08, S1 to S6): the percent off every hit the summon takes, and his hits taken
             // by it while he rides it (Ben's answer B). Wording SEAT PLACEHOLDER 2026-12-08.
             case SOUL_BOND -> {

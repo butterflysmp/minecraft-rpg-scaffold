@@ -633,12 +633,13 @@ class GateSixthUpdateNumbersTest {
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
         // RESTATED 2026-12-21 (Smelting Touch, update 7): + smelting_touch, 55 -> 56 enchants, read back to the gate's 54 the same way.
         // RESTATED 2026-12-21 (Mark, update 7): + mark, 56 -> 57 enchants, read back to the gate's 54 the same way.
+        // RESTATED 2026-12-21 (Arcane Battery, update 7): + arcane_battery, 57 -> 58 enchants, read back to the gate's 54 the same way.
         // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation, 54 -> 55 enchants): the gate's document is frozen and
         // keeps its own head's main line, so that one line is read with the enchant count put back, after atGateHead.
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + atGateHead(l) + "`");
         String last = atGateHead(dev.getLast());
-        assertTrue(last.contains(" 57 enchants, "), "the main line at this head carries 57 enchants: " + last);
-        inDoc("`" + last.replace(" 57 enchants, ", " 54 enchants, ") + "`");
+        assertTrue(last.contains(" 58 enchants, "), "the main line at this head carries 58 enchants: " + last);
+        inDoc("`" + last.replace(" 58 enchants, ", " 54 enchants, ") + "`");
     }
 
     @Test
