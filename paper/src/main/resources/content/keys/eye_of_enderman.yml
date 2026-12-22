@@ -10,7 +10,7 @@
 #   rarity:       the name's colour and the footer's first word ("Rare Key Item")
 #   material:     the vanilla item it is carried on; every use the normal game has for it is refused for ours
 #   opens_fight:  the id of the fight file it opens (content/fights/dragon.yml); if no such fight loads, the item still
-#                 loads and drops, with one WARNING at startup, and opens no fight until one loads
+#                 loads and drops, with one WARNING at startup, and its prompt answers "No Dragon Fight is loaded."
 
 name: "Eye of Enderman"
 rarity: rare

@@ -335,6 +335,73 @@ class WaypointBookTest {
         assertEquals(Optional.of(fight), book.rift().orElseThrow().instance());
     }
 
+    /**
+     * R7 (the seat's Eye brief, 2026-12-21; Ben: "20 minutes until the first person enters then it becomes 2 minutes"):
+     * a Rift closes 20 minutes after its opening while nobody has arrived, and at its FIRST arrival its closing tick
+     * becomes that tick + 2 minutes. Every Rift's rule, the dev command's too.
+     */
+    @Test
+    void theRiftsWindowBecomesTwoMinutesAtItsFirstArrival() {
+        assertEquals(2400, WaypointBook.RIFT_AFTER_START_TICKS, "Ben: \"then it becomes 2 minutes\"");
+        book.openRift(A, true);
+        assertEquals(1000 + 24000, book.rift().orElseThrow().closesAt(), "20 minutes while nobody has arrived");
+        now = 7000;
+        book.riftStarted(new UUID(9, 9), HERE);
+        assertEquals(7000 + 2400, book.rift().orElseThrow().closesAt(), "the arrival's tick + 2 minutes");
+        now = 9000;
+        assertFalse(book.riftStarted(new UUID(8, 8), HERE));
+        assertEquals(7000 + 2400, book.rift().orElseThrow().closesAt(), "a later arrival does not move it again");
+    }
+
+    /** R7: the window is the arrival's tick + 2 minutes even when less than that was left (the brief's words). */
+    @Test
+    void aLateFirstArrivalStillGetsTwoMinutes() {
+        book.openRift(A, true);
+        now = 1000 + 24000 - 100;
+        book.riftStarted(new UUID(9, 9), HERE);
+        assertEquals(now + 2400, book.rift().orElseThrow().closesAt());
+    }
+
+    /**
+     * R7: WHAT A RIFT'S BOOK SAYS AFTER ITS FIRST ARRIVAL. Its 5-minute warning is already past and is never sent late;
+     * its 1-minute warning falls on its tick; then it expires. (The service tells players the warnings of a PYLON only,
+     * so a Rift's two are trace lines; its expiry is told to its owner's allies.)
+     */
+    @Test
+    void afterTheFirstArrivalOnlyTheOneMinuteWarningThenTheExpiry() {
+        book.openRift(A, true);
+        now = 2000;
+        book.riftStarted(new UUID(9, 9), HERE);
+        changes.clear();
+        for (now = 2001; now <= 2000 + 2400; now++) book.tick();
+        assertEquals(List.of(Event.WARN_LAST, Event.GONE_EXPIRED), events());
+        assertTrue(book.rift().isEmpty());
+    }
+
+    /**
+     * Amendment 2's P2-6 (pins what {@code riftStarted}'s comment says; no behaviour changed): a first arrival with under a
+     * minute left moves the closing tick LATER, so the 1-minute warning, already fired, fires a SECOND time. The 5-minute
+     * one was fired once, at its tick, before the arrival.
+     */
+    @Test
+    void aFirstArrivalWithUnderAMinuteLeftFiresTheOneMinuteWarningASecondTime() {
+        Waypoint w = book.openRift(A, true).orElseThrow();
+        for (now = 1001; now < w.closesAt() - 600; now++) book.tick();   // to 30 seconds left
+        book.riftStarted(new UUID(9, 9), HERE);
+        for (; now <= w.closesAt() - 600 + 2400; now++) book.tick();
+        assertEquals(List.of(Event.WARN_FIRST, Event.WARN_LAST, Event.WARN_LAST, Event.GONE_EXPIRED),
+                events().stream().filter(e -> e != Event.RIFT_OPENED && e != Event.RIFT_STARTED).toList());
+    }
+
+    /** R7: pylons are unchanged: 20 minutes from the placing, both warnings. */
+    @Test
+    void aPylonsWindowIsUnchanged() {
+        book.placePylon(A, HERE);
+        changes.clear();
+        for (now = 1001; now <= 1000 + 24000; now++) book.tick();
+        assertEquals(List.of(Event.WARN_FIRST, Event.WARN_LAST, Event.GONE_EXPIRED), events());
+    }
+
     @Test
     void theInstanceEndingTakesTheRiftAndNoOtherInstanceDoes() {
         book.openRift(A, true);

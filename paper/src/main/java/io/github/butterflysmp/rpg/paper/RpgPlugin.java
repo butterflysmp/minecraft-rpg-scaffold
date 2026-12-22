@@ -1136,7 +1136,7 @@ public final class RpgPlugin extends JavaPlugin {
         });
         // THE RIFT (the seat's ruling (b)): its traveller goes in by enter's own path; /rpg fight enter is refused while one
         // is open; its instance's end, by any route, takes it.
-        waypoints.bindRiftDoor((p, withDragon, done) -> fightFixtures.enterByRift(p, withDragon, e -> done.accept(
+        waypoints.bindRiftDoor((p, withDragon, mayStart, done) -> fightFixtures.enterByRift(p, withDragon, mayStart, e -> done.accept(
                 switch (e) {
                     case io.github.butterflysmp.rpg.paper.fight.FightFixtures.Entry.Entered x ->
                             new io.github.butterflysmp.rpg.paper.waypoint.WaypointService.Arrival.Entered(x.instance(), x.at());
@@ -1250,6 +1250,12 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
         listeners.bindFriends(friends);   // K4, K5: a join records his name and reminds him of waiting requests
         listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
+        // THE EYE OF ENDERMAN (the seat's Eye brief, piece 2, 2026-12-21): its prompt, the party ready check and the pull; the
+        // Rift's first arrival takes one Eye from its holder (R6). The key items are read at each ask (a reload's are asked).
+        var eye = new io.github.butterflysmp.rpg.paper.keyitem.EyeService(adapters, waypoints, parties::book,
+                id -> keyItems.find(id), fightFixtures::loaded, fightFixtures::arenaBusy);
+        waypoints.bindFirstArrival(eye::firstArrival);
+        listeners.bindEye(eye);
         listeners.bindLaunches(ultimateWindows.launches());   // Solar Divergence part 2, PR 2: the jump, teleport, world, glide and join
         listeners.bindAttacks(ultimateWindows.attacks());   // Solar Divergence part 3 (R10): the teleport, world and mount
         // THE TIMED SAVE (the seat's S2 to S6, 2026-12-11): one timer per player on his own entity scheduler, started at

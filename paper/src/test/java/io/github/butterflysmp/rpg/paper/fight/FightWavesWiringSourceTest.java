@@ -116,7 +116,8 @@ class FightWavesWiringSourceTest {
         assertTrue(body(f, "private String enterPath(Player p, boolean withDragon, java.util.function.Consumer<Entry> done)")
                 .contains("return enterPath(p, withDragon, false, done);"), "plain enter and enter nodragon: no waves");
         assertTrue(body(f, "public void enterByRift(Player p, boolean withDragon,")
-                .contains("enterPath(p, withDragon, withDragon, e -> {"), "a Rift: the waves follow the dragon");
+                .contains("enterPath(p, withDragon, withDragon, mayStart, e -> {"),   // RESTATED 2026-12-21: + amendment 3's Q1 question
+                        "a Rift: the waves follow the dragon");
         assertTrue(body(f, "public String enter(Player p, boolean withDragon, boolean withWaves)")
                 .contains("return enterPath(p, withDragon, withWaves, NO_ONE);"), "enter ... waves asks");
         assertTrue(body(f, "private ArenaFight startArena(").contains(

@@ -99,7 +99,7 @@ public final class KeyItemLoader {
         // every world-drop rule with it. The key loads, and says so once.
         if (!fightLoaded.test(def.opensFight())) {
             log.warning("Key item '" + id + ".yml' opens fight '" + def.opensFight() + "', which is not loaded: the item"
-                    + " still loads and drops, and opens no fight until one loads.");
+                    + " still loads and drops, and its prompt answers \"No Dragon Fight is loaded.\"");
         }
         return def;
     }

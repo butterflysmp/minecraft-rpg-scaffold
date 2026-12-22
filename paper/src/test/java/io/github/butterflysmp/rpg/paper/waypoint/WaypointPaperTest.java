@@ -228,7 +228,9 @@ class WaypointPaperTest {
         assertTrue(s.contains("return new Place(at.getWorld().getName(), at.getX(), at.getY(), at.getZ(), at.getYaw());"),
                 "placeOf carries the location's yaw, exact");
         assertTrue(s.contains("book.placePylon(id, placeOf(at));"), "the placing's location is his");
-        assertTrue(s.contains("book.riftStarted(e.instance(), placeOf(e.at()));"), "the Rift's is the arrival's");
+        // RESTATED 2026-12-21 (the seat's Eye brief, piece 2): the call is now an if's condition in bindArrival (R7's log of
+        // the window needs to know it bound); the place is still the arrival's.
+        assertTrue(s.contains("if (book.riftStarted(e.instance(), placeOf(e.at()))) {"), "the Rift's is the arrival's");
     }
 
     @Test

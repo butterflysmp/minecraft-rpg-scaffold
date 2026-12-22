@@ -168,12 +168,18 @@ class MenuNavigationSignatureTest {
      * screen"): a click that ACTS through the waypoint service, then closes, then returns. Never a hop. Listed by file
      * and by the exact act it follows, so a new action close is a decision made here, not a pattern copied.
      */
-    private static final Map<String, Integer> ACTION_CLOSES = new TreeMap<>(Map.of("RiftsAndPylonsMenu.java", 4));
+    private static final Map<String, Integer> ACTION_CLOSES = new TreeMap<>(Map.of("RiftsAndPylonsMenu.java", 4,
+            "EyeMenu.java", 4));
 
-    /** 2026-12-19: his bed's click joined (Ben: "teleport to your bed via the rifts and pylons menu"). */
+    /**
+     * 2026-12-19: his bed's click joined (Ben: "teleport to your bed via the rifts and pylons menu"). 2026-12-21: the Eye
+     * of Enderman's four buttons joined (the seat's Eye brief, piece 2, R2 to R4), each acting through the Eye's service.
+     */
     private static final java.util.Set<String> ACTION_CLOSE_ACTS = java.util.Set.of(
             "s.place(viewer);", "s.remove(viewer);", "s.startChannel(viewer, shown.get(entry.waypoint()).id());",
-            "s.startBedChannel(viewer);");
+            "s.startBedChannel(viewer);",
+            "service.confirmSoon(viewer, eyeId);", "service.cancel(viewer);",
+            "service.choose(viewer, Choice.ACCEPT, \"click\");", "service.choose(viewer, Choice.OPT_OUT, \"click\");");
 
     // ------------------------------------------------------------------ the scanner's own controls
 

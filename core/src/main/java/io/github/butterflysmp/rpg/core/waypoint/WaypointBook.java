@@ -43,6 +43,12 @@ public final class WaypointBook {
     /** Ben: "20 Minutes". */
     public static final long LIFE_TICKS = 24000;
 
+    /**
+     * R7 (the seat's Eye brief, 2026-12-21). Ben: "20 minutes until the first person enters then it becomes 2 minutes". At
+     * a Rift's first arrival its closing tick becomes that tick + this.
+     */
+    public static final long RIFT_AFTER_START_TICKS = 2400;
+
     /** Ben: "uses 6 max", and for the Rift "At most 6 per fight". */
     public static final int USES = 6;
 
@@ -214,12 +220,26 @@ public final class WaypointBook {
         return w.isPresent();
     }
 
-    /** The first arrival started {@code instance}, whose way in is {@code place}. Bound once; false otherwise. */
+    /**
+     * The first arrival started {@code instance}, whose way in is {@code place}. Bound once; false otherwise.
+     *
+     * <p>R7 (the seat's Eye brief, 2026-12-21): its closing tick becomes NOW + {@link #RIFT_AFTER_START_TICKS}, for
+     * every Rift, the dev command's included. The clock fires a warning only on its exact tick ({@link #tick}), so the
+     * move has two effects (amendment 2, P2-6; no behaviour changed):
+     * <ul>
+     *   <li>An EARLY first arrival (more than 5 minutes left) moves the closing tick earlier, past the 5-minute
+     *       warning's tick: that warning is SKIPPED, never sent. The 1-minute warning falls on its new tick.</li>
+     *   <li>A first arrival with UNDER A MINUTE left moves the closing tick LATER, so the 1-minute warning, already fired,
+     *       fires A SECOND TIME at its new tick ({@code WaypointBookTest}). The service tells players a PYLON's warnings
+     *       only, so for a Rift the second one is a trace line only.</li>
+     * </ul>
+     */
     public synchronized boolean riftStarted(UUID instance, Place place) {
         Optional<Waypoint> r = rift();
         if (r.isEmpty() || r.get().instance().isPresent()) return false;
         Waypoint w = r.get();
-        Waypoint bound = new Waypoint(w.id(), w.kind(), w.owner(), Optional.of(place), w.openedAt(), w.closesAt(),
+        long closes = now.getAsLong() + RIFT_AFTER_START_TICKS;
+        Waypoint bound = new Waypoint(w.id(), w.kind(), w.owner(), Optional.of(place), w.openedAt(), closes,
                 w.usesLeft(), w.held(), w.withDragon(), Optional.of(instance));
         waypoints.put(w.id(), bound);
         listener.accept(new Change(Event.RIFT_STARTED, bound));

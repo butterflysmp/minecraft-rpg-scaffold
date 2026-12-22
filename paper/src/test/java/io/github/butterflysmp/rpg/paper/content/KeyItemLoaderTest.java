@@ -61,7 +61,7 @@ class KeyItemLoaderTest {
         assertEquals(List.of(new KeyItemDefinition("eye_of_enderman", "Eye of Enderman", Rarity.RARE, "ender_eye", "dragon")),
                 r.all());
         assertEquals(List.of("WARNING Key item 'eye_of_enderman.yml' opens fight 'dragon', which is not loaded: the item"
-                        + " still loads and drops, and opens no fight until one loads.",
+                        + " still loads and drops, and its prompt answers \"No Dragon Fight is loaded.\"",
                 "INFO Loaded 1 key item(s) [eye_of_enderman]"), lines);
     }
 

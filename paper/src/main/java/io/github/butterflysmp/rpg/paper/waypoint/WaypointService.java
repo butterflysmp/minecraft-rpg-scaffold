@@ -71,8 +71,15 @@ public final class WaypointService {
      * by the fight at enable; until then a Rift's arrival is refused and spends nothing.
      */
     public interface RiftDoor {
-        /** Sends him in by enter's own path; {@code done} is told exactly once, now or after the fight's preparation. */
-        void enter(Player player, boolean withDragon, Consumer<Arrival> done);
+        /** The question every call but the Eye pull's first-capable one passes (amendment 3, Q1): nothing changes for it. */
+        java.util.function.BooleanSupplier ALWAYS = () -> true;
+
+        /**
+         * Sends him in by enter's own path; {@code done} is told exactly once, now or after the fight's preparation.
+         * {@code mayStart} is asked on the tick a NEW arena would start (amendment 3, Q1); false refuses the start, and the
+         * door then tells him nothing (the asker tells its own line).
+         */
+        void enter(Player player, boolean withDragon, java.util.function.BooleanSupplier mayStart, Consumer<Arrival> done);
     }
 
     /** What enter's path did with a Rift traveller. Enter's own lines are told to him by the door, never here. */
@@ -379,16 +386,10 @@ public final class WaypointService {
             return;
         }
         String label = name(w);
-        door.enter(p, w.withDragon(), arrival -> {
+        door.enter(p, w.withDragon(), RiftDoor.ALWAYS, arrival -> {
             switch (arrival) {
                 case Arrival.Entered e -> {
-                    Optional<Waypoint> now = book.find(w.id());
-                    if (now.isPresent() && now.get().instance().isEmpty()) {
-                        book.riftStarted(e.instance(), placeOf(e.at()));
-                    } else if (now.isPresent() && !now.get().instance().equals(Optional.of(e.instance()))) {
-                        ctx.log().warning("CHANNEL rift instance mismatch waypoint=" + w.id() + " bound="
-                                + now.get().instance().map(UUID::toString).orElse("none") + " entered=" + e.instance());
-                    }
+                    bindArrival(w, e, p.getName(), "CHANNEL");
                     book.confirm(held);
                     bar(p, WaypointWords.teleportedTo(label));
                     trace(String.format(Locale.ROOT, "CHANNEL sent player=%s waypoint=%d to=%s %.3f %.3f %.3f"
@@ -398,6 +399,187 @@ public final class WaypointService {
                 case Arrival.Refused f -> failed(p, held, "enter-refused line=\"" + f.line() + "\"");
             }
         });
+    }
+
+    /**
+     * EVERY RIFT ARRIVAL'S BINDING, the channel's and the Eye's pull alike: the FIRST arrival binds the Rift to its
+     * instance ({@code riftStarted}), which shrinks its window (R7, the seat's Eye brief, 2026-12-21: the closing tick
+     * becomes that tick + {@link WaypointBook#RIFT_AFTER_START_TICKS}), logged always with the old and new closing tick;
+     * the first-arrival listener (the Eye's R6) is then told. A later arrival into another instance is a loud mismatch.
+     */
+    private void bindArrival(Waypoint w, Arrival.Entered e, String player, String via) {
+        Optional<Waypoint> now = book.find(w.id());
+        if (now.isPresent() && now.get().instance().isEmpty()) {
+            long from = now.get().closesAt();
+            if (book.riftStarted(e.instance(), placeOf(e.at()))) {
+                long to = book.find(w.id()).map(Waypoint::closesAt).orElse(-1L);
+                logAlways("RIFT window id=" + w.id() + " from=" + from + " to=" + to + " first=" + player + " via="
+                        + via + " tick=" + Bukkit.getCurrentTick());
+                firstArrival.accept(w.id());
+            }
+        } else if (now.isPresent() && !now.get().instance().equals(Optional.of(e.instance()))) {
+            ctx.log().warning(via + " rift instance mismatch waypoint=" + w.id() + " bound="
+                    + now.get().instance().map(UUID::toString).orElse("none") + " entered=" + e.instance());
+        }
+    }
+
+    /** Told a Rift's id at its first arrival (the Eye's R6); none until bound. */
+    private volatile java.util.function.LongConsumer firstArrival = id -> { };
+
+    public void bindFirstArrival(java.util.function.LongConsumer listener) {
+        this.firstArrival = listener;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the Eye (R3, R5)
+
+    /**
+     * The Eye's watch over its pull (the seat's Eye brief, amendment 2, P2-1 d and e, 2026-12-21).
+     */
+    public interface PullWatch {
+        /**
+         * Asked before EVERY door call that can become the Rift's first arrival: the pull's first, and each "next goes
+         * first" after a refusal. False stops the pull and nobody else is sent; the watcher has removed the Rift, told and
+         * logged.
+         */
+        boolean mayCallFirst();
+
+        /** The pull ended with nobody arrived: the Rift was removed here at once, with no further line to anyone. */
+        void nobodyArrived(long rift);
+
+        /** Amendment 3, Q5: the pull found no Rift at all; it ends, as every other end of a pull does. */
+        void noRift();
+
+        /**
+         * Amendment 4, R1: the pull's first arrival came in, but its Rift had been removed meanwhile, so no first arrival
+         * was told; the pull ends here and nobody else is sent. {@code arrived} is who came in.
+         */
+        void riftGone(long rift, String arrived);
+
+        /**
+         * Amendment 3, Q1: passed with the pull's first-capable door call and asked by the fight on the tick that call
+         * would START the arena. False refuses the start; the Refused arrival then reaches {@link #mayCallFirst} first.
+         */
+        boolean mayStart();
+    }
+
+    /**
+     * R3 (the seat's Eye brief, 2026-12-21; amendment 2, P2-1 c): at the ready check's END the Rift opens for the holder
+     * WITH the dragon, by the same book call the dev command makes. The caller has asked R2's questions; the book still
+     * refuses a second Rift. Logged always.
+     */
+    public Optional<Waypoint> openEyeRift(Player holder) {
+        Optional<Waypoint> r = book.openRift(holder.getUniqueId(), true);
+        logAlways("RIFT open by=eye player=" + holder.getName() + " opened=" + r.isPresent() + " id="
+                + r.map(w -> String.valueOf(w.id())).orElse("none") + " closes_at="
+                + r.map(w -> String.valueOf(w.closesAt())).orElse("none") + " tick=" + Bukkit.getCurrentTick());
+        return r;
+    }
+
+    /**
+     * R5, THE PULL (Ben: "all party members that accept are pulled into the arena at the same time"): {@code group}, the
+     * holder first, is sent through the fight's own door with NO channel, each spending one use as a channel's arrival
+     * does (reserve, then confirm on arrival, release on a refusal).
+     *
+     * <p><b>TOGETHER, AND WHY THIS ORDER (READ, {@code FightFixtures.enterPath}).</b> With no arena running, the first
+     * door call creates the END world and sets {@code preparing}; for the next 4 ticks every OTHER call is refused ("The
+     * fight's world is being prepared"). So the first is sent alone, and every other is sent from inside the first's
+     * arrival: {@code join} tells the door AFTER the arena is registered, so each later call joins it, all on that one
+     * tick. Nothing about how an arena is started changed. If the first is refused, the next in line goes first.
+     *
+     * <p>A refused member is told the door's own line BY THE DOOR ({@code enterByRift} tells it), never again here.
+     *
+     * <p>Amendment 2: {@code watch} is asked before every door call that can become the first arrival (P2-1 d), and a pull
+     * in which nobody arrived removes the Rift at once and tells {@code watch} (P2-1 e).
+     */
+    public void pull(List<Player> group, PullWatch watch) {
+        Optional<Waypoint> r = book.rift();
+        RiftDoor door = riftDoor;
+        if (r.isEmpty() || door == null) {
+            boolean removed = r.isPresent() && book.removeRift();
+            logAlways("EYE pull refused why=" + (r.isEmpty() ? "no-rift" : "no-door") + " removed=" + removed + " tick="
+                    + Bukkit.getCurrentTick());
+            if (r.isPresent()) watch.nobodyArrived(r.get().id());
+            else watch.noRift();
+            return;
+        }
+        pullFirst(new java.util.ArrayDeque<>(group), r.get(), door, watch);
+    }
+
+    /**
+     * Amendment 3, Q1: the GATE COMES FIRST, before the next is polled, so a first arrival refused because the holder was
+     * lost at the start reaches the gate (which removes the Rift and tells R4's line) before "nobody arrived" can.
+     */
+    private void pullFirst(java.util.Deque<Player> waiting, Waypoint w, RiftDoor door, PullWatch watch) {
+        if (!watch.mayCallFirst()) return;
+        Player p = waiting.poll();
+        if (p == null) {
+            boolean removed = book.find(w.id()).isPresent() && book.removeRift();
+            logAlways("EYE pull nobody-arrived rift=" + w.id() + " removed=" + removed + " tick=" + Bukkit.getCurrentTick());
+            watch.nobodyArrived(w.id());
+            return;
+        }
+        Reserve.Held held = reserveForPull(p, w);
+        if (held == null) {
+            pullFirst(waiting, w, door, watch);
+            return;
+        }
+        List<Player> rest = List.copyOf(waiting);
+        door.enter(p, w.withDragon(), watch::mayStart, arrival -> {
+            switch (arrival) {
+                case Arrival.Entered e -> {
+                    // Amendment 4, R1: the Rift removed meanwhile (an op's command, or the selftest's clear, during an End
+                    // world's 4 ticks): bindArrival finds no Rift and tells no first arrival, so the watch is told here,
+                    // and the rest are not sent. Otherwise the same tick: the arena now runs, so each joins it.
+                    boolean gone = book.find(w.id()).isEmpty();
+                    arrivedByPull(p, w, held, e);
+                    if (gone) watch.riftGone(w.id(), p.getName());
+                    else for (Player q : rest) pullOne(q, w, door);
+                }
+                case Arrival.Refused f -> {
+                    refusedByPull(p, held, f);
+                    pullFirst(new java.util.ArrayDeque<>(rest), w, door, watch);
+                }
+            }
+        });
+    }
+
+    private void pullOne(Player p, Waypoint w, RiftDoor door) {
+        Reserve.Held held = reserveForPull(p, w);
+        if (held == null) return;
+        door.enter(p, w.withDragon(), RiftDoor.ALWAYS, arrival -> {
+            switch (arrival) {
+                case Arrival.Entered e -> arrivedByPull(p, w, held, e);
+                case Arrival.Refused f -> refusedByPull(p, held, f);
+            }
+        });
+    }
+
+    /** A use held for him, or null (logged, and told as a channel's end is) when the Rift refuses him. */
+    private Reserve.Held reserveForPull(Player p, Waypoint w) {
+        if (!p.isOnline()) {
+            logAlways("EYE pull refused player=" + p.getName() + " why=offline tick=" + Bukkit.getCurrentTick());
+            return null;
+        }
+        Reserve r = book.reserve(w.id(), p.getUniqueId(), ctx.allegiance());
+        if (r instanceof Reserve.Refused refused) {
+            tell(p, WaypointWords.refusedAtEnd(refused));
+            logAlways("EYE pull refused player=" + p.getName() + " why=" + refused.why() + " tick="
+                    + Bukkit.getCurrentTick());
+            return null;
+        }
+        return (Reserve.Held) r;
+    }
+
+    private void arrivedByPull(Player p, Waypoint w, Reserve.Held held, Arrival.Entered e) {
+        bindArrival(w, e, p.getName(), "EYE");
+        book.confirm(held);
+        logAlways(String.format(Locale.ROOT, "EYE arrived player=%s rift=%d instance=%s tick=%d", p.getName(), w.id(),
+                e.instance(), Bukkit.getCurrentTick()));
+    }
+
+    private void refusedByPull(Player p, Reserve.Held held, Arrival.Refused f) {
+        book.release(held);
+        logAlways("EYE refused player=" + p.getName() + " line=\"" + f.line() + "\" spent=no tick=" + Bukkit.getCurrentTick());
     }
 
     private void failed(Player p, Reserve.Held held, String why) {
