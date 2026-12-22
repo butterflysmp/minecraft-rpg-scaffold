@@ -42,6 +42,9 @@ class EnchantQuantityGateTest {
             // 2026-12-11 (U1): + unbreaking on both, a lantern and pumpkin seeds have no durability.
             // RESTATED 2026-12-17 (the seat's brief "J": the blaze gained a ride): the Blaze Lantern's blaze can be ridden now,
             // so it keeps soul_bond and loses unbreaking alone (was "soul_bond,unbreaking").
+            // ADDED 2026-12-22 (the Beehive): its hive has no ride (soul_bond), it has no direct order yet (mark, u7/be-bees adds
+            // it), and a bee nest has no durability (unbreaking).
+            Map.entry("beehive", "mark,soul_bond,unbreaking"),
             Map.entry("blaze_lantern", "unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
             // RESTATED 2026-12-18 (R2): + the Voidren Eye, as the golem's seeds: its eye has no ride, and popped chorus fruit no durability.
             // RESTATED 2026-12-19: - voidren_eye, deleted, and its row ("soul_bond,unbreaking") with it.

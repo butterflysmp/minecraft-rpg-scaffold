@@ -114,7 +114,7 @@ class NoKnockOffWiringTest {
     }
 
     private SummonDefinition shippedWolf() {
-        SummonRegistry shipped = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        SummonRegistry shipped = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(SUMMONS.toFile());
         return shipped.find("bone_whistle_wolf").orElseThrow();
     }

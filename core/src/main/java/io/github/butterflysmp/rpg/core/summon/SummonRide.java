@@ -175,7 +175,8 @@ public final class SummonRide {
             case REPLACE -> Dismount.REPLACE;
             case QUIT -> Dismount.QUIT;
             // UNEQUIP (2026-12-19, the Voidren set): removed. No set-kept body is ridden today (a watcher has no ride block).
-            case OWNER_DEATH, WORLD_CHANGE, STOP, CLEAR, ORPHAN, BACKSTOP, VOID, KILLED, DISMISS, UNEQUIP -> Dismount.REMOVED;
+            // EXPIRED (2026-12-22, the Beehive): removed. No hive or bee has a ride block.
+            case OWNER_DEATH, WORLD_CHANGE, STOP, CLEAR, ORPHAN, BACKSTOP, VOID, KILLED, DISMISS, UNEQUIP, EXPIRED -> Dismount.REMOVED;
         };
     }
 

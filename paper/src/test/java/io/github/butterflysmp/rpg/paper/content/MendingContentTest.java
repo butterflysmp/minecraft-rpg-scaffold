@@ -129,7 +129,7 @@ class MendingContentTest {
         assertEquals(29, tools, "CONTROL: the 29 shipped tools");
         assertEquals(30, offered.size(), "the 29 tools and the elytra");
         assertTrue(offered.contains("elytra") && offered.contains("shears") && offered.contains("netherite_axe"), offered.toString());
-        assertEquals(118, l.gear().size(), "CONTROL: the 118 shipped gear");
+        assertEquals(119, l.gear().size(), "CONTROL: the 119 shipped gear");   // RESTATED 2026-12-22: + beehive, 118 -> 119
     }
 
     /** "The pool of common enchants": a tool's and the elytra's Common columns hold it, beside Unbreaking. */

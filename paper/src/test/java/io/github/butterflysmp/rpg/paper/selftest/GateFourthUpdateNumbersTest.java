@@ -69,7 +69,7 @@ class GateFourthUpdateNumbersTest {
     }
 
     static SummonDefinition summon(String id) {
-        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile()).find(id).orElseThrow(() -> new AssertionError("no " + id));
     }
 
@@ -99,12 +99,15 @@ class GateFourthUpdateNumbersTest {
      */
     static String beforeTheEye(String line) {
         if (!line.startsWith("Loaded world drops ")) return line;
-        assertEquals("Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge,"
+        // RESTATED 2026-12-22 (u7/bd-beehive): the live line carries the Beehive's rule too, 18 for 18 with mob_death:bee;
+        // both are taken back out for the frozen documents.
+        assertEquals("Loaded world drops 'drops': 18 rules for 18 sources [barter, chest:bastion_bridge,"
                 + " chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure,"
                 + " chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply,"
-                + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:blaze,"
+                + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:bee, mob_death:blaze,"
                 + " mob_death:enderman, mob_death:piglin_brute, mob_death:skeleton]", line);
-        return line.replace("17 rules for 17 sources", "16 rules for 16 sources").replace(" mob_death:enderman,", "");
+        return line.replace("18 rules for 18 sources", "16 rules for 16 sources").replace(" mob_death:enderman,", "")
+                .replace(" mob_death:bee,", "");
     }
 
     /** Vanilla's POINTS query: floor(experienceProgress * xpNeededForNextLevel), in float (ExperienceCommand$Type, READ). */
@@ -311,7 +314,7 @@ class GateFourthUpdateNumbersTest {
                 // Joined 2026-12-22: 6 -> 7 aspects (a no-op replace, as p says) (Time Bomb on Levitate) at this position in the line
                 // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
                 // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
-                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 44 weapons, ", " 45 weapons, ").replace(" 80 visuals, ", " 73 visuals, ")   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 45 weapons, ", " 45 weapons, ").replace(" 80 visuals, ", " 73 visuals, ")   // RESTATED 2026-12-22 (the Beehive: + beehive): 44 -> 45 weapons at this head, the gate's own 45, so the weapons replace is a no-op now. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
                         .replace(" 61 enchants, ", " 50 enchants, ").replace("Loaded 34 abilities, ", "Loaded 35 abilities, ").replace(" 24 pools, ", " 28 pools, ").replace(" 9 fragments, ", " 8 fragments, ").replace(" 6 aspects, ", " 7 aspects, "),   // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): this head loads 7 aspects again, so the 6 -> 7 replace is now a no-op, kept for the record. RESTATED 2026-12-20 (Purify, update 6 piece three: - lingering_sun): 7 aspects became 6. RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9. RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools)   // RESTATED 2026-12-22 (Blaze Train, update 7): + blaze_train, 59 -> 60 enchants)
                           // RESTATED 2026-12-22 (Mana Siphon, update 7): + mana_siphon, 58 -> 59 enchants)   // RESTATED 2026-12-22 (Fireball, update 7): + fireball, 58 -> 59 enchants)   // RESTATED 2026-12-21 (Arcane Battery, update 7): + arcane_battery, 57 -> 58 enchants)   // RESTATED 2026-12-21 (Mark, update 7): + mark, 56 -> 57 enchants)   // RESTATED 2026-12-21 (Smelting Touch, update 7): + smelting_touch, 55 -> 56 enchants)   // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation, 54 -> 55 enchants)   // RESTATED 2026-12-20 (Mending, update 6: + mending, 53 -> 54 enchants)   // RESTATED 2026-12-20 (Looting and Critical, update 6: + looting, + critical, 51 -> 53 enchants)   // RESTATED 2026-12-20 (Soul Siphon, update 6: + soul_siphon, 50 -> 51 enchants)   // RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 fireball visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the armour, weapon and visual counts moved from the gate's line");

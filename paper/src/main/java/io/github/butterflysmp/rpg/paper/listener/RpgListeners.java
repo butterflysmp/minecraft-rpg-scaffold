@@ -1854,6 +1854,30 @@ public final class RpgListeners implements Listener {
      * {@code LivingEntity.kill} is {@code hurtServer(genericKill)}, cause KILL, which {@link #onSummonDamaged} cancels
      * before removing the body ({@code cause=killed}), so no death event fires and no loot table runs.
      */
+    /**
+     * A1 (the Beehive's amendment 1, 2026-12-22): A SUMMON BODY IS NEVER TRANSFORMED, any body, any transformation (a
+     * hive's pig struck by lightning, a zombie summon drowning, any {@code EntityTransformEvent}). READ, paper-api 26.3:
+     * {@code PigZapEvent} extends Paper's {@code EntityZapEvent}, which keeps ITS OWN handler list, so the zap is heard
+     * separately from the transform. HIGHEST, so it is cancelled after any other listener's say. See
+     * {@code SummonRemovals.refuseTransform} for what was READ in the server jar.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSummonTransform(org.bukkit.event.entity.EntityTransformEvent event) {
+        refuseSummonTransform(event.getEntity(), event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onSummonZap(com.destroystokyo.paper.event.entity.EntityZapEvent event) {
+        refuseSummonTransform(event.getEntity(), event);
+    }
+
+    private void refuseSummonTransform(org.bukkit.entity.Entity e, org.bukkit.event.Cancellable event) {
+        if (io.github.butterflysmp.rpg.paper.summon.SummonRemovals.refuseTransform(adapters.keys().summonOwner, e, event)) {
+            adapters.log().info("SUMMON transform-refused body=" + e.getUniqueId() + " type="
+                    + e.getType().getKey().getKey() + " event=" + event.getClass().getSimpleName());
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSummonDeathDrops(EntityDeathEvent event) {
         String owner = event.getEntity().getPersistentDataContainer().get(adapters.keys().summonOwner,

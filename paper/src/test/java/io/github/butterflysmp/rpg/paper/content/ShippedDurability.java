@@ -38,6 +38,7 @@ public final class ShippedDurability {
     /** Material token (as authored in content, which is the vanilla item id) to vanilla 26.3's max_damage. */
     static final Map<String, Integer> MAX_DAMAGE = Map.ofEntries(
             Map.entry("amethyst_shard", 0),
+            Map.entry("bee_nest", 0),   // 2026-12-22 (the Beehive): read from the regenerated 26.3 reports (1658 items, 84 with a max_damage); none
             Map.entry("blaze_rod", 0),
             Map.entry("bone", 0),
             Map.entry("book", 0),

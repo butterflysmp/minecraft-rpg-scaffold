@@ -33,7 +33,12 @@ public enum SummonRemoval {
      * The armour set that kept it is no longer live: a piece came off, or was swapped for another set's (the Voidren set's
      * V4, 2026-12-19; {@link SetSummon}).
      */
-    UNEQUIP("unequip");
+    UNEQUIP("unequip"),
+    /**
+     * Its time ran out (the Beehive, 2026-12-22): a hive whose life ended ({@link SummonHive#expired}). Ben: "It drops a
+     * stationary bee hive that lasts for 30s". Not a death: the hive was not destroyed.
+     */
+    EXPIRED("expired");
 
     private final String token;
 

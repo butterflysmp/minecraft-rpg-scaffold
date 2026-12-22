@@ -201,7 +201,7 @@ class GateSecondUpdateNumbersTest {
     // Joined 2026-12-22: 60 -> 61 enchants (Blaze Train on Rapid Growth: + blaze_train; each side counted one more) at this position in the line
     // RESTATED 2026-12-22 (Blaze Train, update 7: + blaze_train.yml): 59 enchants became 60.
     static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 61 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
-            + " 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+            + " 7 aspects, 45 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"   // RESTATED 2026-12-22 (the Beehive): 44 -> 45 weapons
             + " 4 vein sizes";
     /**
      * RN1: on a dev boot the loot line names the dev table. RESTATED 2026-12-18 (F11, the reward): this head's tail lists

@@ -98,7 +98,7 @@ class SummonLifecycleTest {
     @Test
     void eachRemovalCauseIsOneValueWithItsLogToken() {
         assertEquals(List.of("death", "owner-death", "quit", "world", "replace", "stop", "clear", "orphan", "backstop",
-                "void", "killed", "dismiss", "unequip"), Arrays.stream(SummonRemoval.values()).map(SummonRemoval::token).toList());
+                "void", "killed", "dismiss", "unequip", "expired"), Arrays.stream(SummonRemoval.values()).map(SummonRemoval::token).toList());
     }
 
     @Test

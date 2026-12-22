@@ -98,7 +98,7 @@ class DurabilityByRarityContentTest {
         // RESTATED 2026-12-19 (the elytra, Rare, 432 vanilla): 98 -> 99. RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces, diamond armour, durable: 94 -> 98
         assertEquals(30, durable, "the durable shipped items, executed");
         assertEquals(69, madeUnbreakable.size(), "the shipped items that lose their durability today, executed");
-        assertEquals(92, notDurable.size(), "the shipped items with no durability: 82 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
+        assertEquals(93, notDurable.size(), "the shipped items with no durability: 83 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-22: + beehive, a weapon with no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
         assertEquals(10, accessories, "CONTROL: every accessory file loaded, the dev ones included");
     }
 

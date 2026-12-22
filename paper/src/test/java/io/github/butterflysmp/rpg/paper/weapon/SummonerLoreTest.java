@@ -210,7 +210,7 @@ class SummonerLoreTest {
                 assertTrue(w.summon().isEmpty() && w.riding().isEmpty(), w.id() + " is not a summoner's weapon");
             }
         }
-        assertEquals(List.of("blaze_lantern", "bone_whistle", "mini_golem_seeds"), summoners.stream().sorted().toList());
+        assertEquals(List.of("beehive", "blaze_lantern", "bone_whistle", "mini_golem_seeds"), summoners.stream().sorted().toList());   // RESTATED 2026-12-22: + beehive
     }
 
     /** L6: the three flair blocks are byte-equal to the base's (b2a420fc), copied here verbatim. */

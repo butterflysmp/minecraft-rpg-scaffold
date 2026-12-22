@@ -81,9 +81,9 @@ class KeyItemLoaderTest {
                 WorldDropFixtures.capturing(lines), id -> gear.test(id) || keys.find(id).isPresent(),
                 WorldDropFixtures::dev, WorldDropFixtures.MOBS::contains, WorldDropFixtures.CHESTS::contains)
                 .loadAll(WorldDropFixtures.CONTENT.resolve("loot").resolve("world").toFile());
-        assertEquals(17, rules.size(), lines.toString());
+        assertEquals(18, rules.size(), lines.toString());   // RESTATED 2026-12-22 (+ mob_death:bee, beehive): 17 -> 18; the name keeps "Seventeen"
         assertEquals(1, lines.size(), lines.toString());
-        assertTrue(lines.get(0).startsWith("INFO Loaded world drops 'drops': 17 rules for 17 sources ["), lines.toString());
+        assertTrue(lines.get(0).startsWith("INFO Loaded world drops 'drops': 18 rules for 18 sources ["), lines.toString());   // RESTATED 2026-12-22: 17 -> 18, + mob_death:bee
     }
 
     private File one(Path dir, String body) throws IOException {

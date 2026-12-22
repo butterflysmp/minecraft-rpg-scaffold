@@ -69,7 +69,7 @@ class GateThirdUpdateNumbersTest {
     }
 
     static SummonDefinition summon(String id) {
-        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile()).find(id).orElseThrow(() -> new AssertionError("no " + id));
     }
 
@@ -787,9 +787,9 @@ class GateThirdUpdateNumbersTest {
     void r0_theSummonsLoaded_theBlazeWithItsRideAndFly() throws Exception {
         assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + GATE_THIRD_UPDATE_OWN_HEAD_SUMMONS + "`"),
                 "the gate's document keeps its own head's line");
-        var all = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        var all = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
-        assertEquals("Loaded 4 summon(s)", "Loaded " + all.size() + " summon(s)");
+        assertEquals("Loaded 5 summon(s)", "Loaded " + all.size() + " summon(s)");   // RESTATED 2026-12-22 (the Beehive): 4 -> 5, + beehive_hive
         assertTrue(blaze().ride().orElseThrow().fly().isPresent());
         assertFalse(blaze().ride().orElseThrow().canBeKnockedOff());
     }
@@ -826,7 +826,7 @@ class GateThirdUpdateNumbersTest {
                 // Joined 2026-12-22: 6 -> 7 aspects (a no-op replace, as p says) (Time Bomb on Levitate) at this position in the line
                 // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
                 // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
-                dev.getLast().replace(" 61 enchants, ", " 49 enchants, ").replace(" 44 weapons, ", " 42 weapons, ").replace(" 80 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 37 armor, ", " 32 armor, ").replace("Loaded 34 abilities, ", "Loaded 35 abilities, ").replace(" 24 pools, ", " 28 pools, ").replace(" 9 fragments, ", " 8 fragments, ").replace(" 6 aspects, ", " 7 aspects, "),   // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): this head loads 7 aspects again, so the 6 -> 7 replace is now a no-op, kept for the record. RESTATED 2026-12-20 (Purify, update 6 piece three: - lingering_sun): 7 aspects became 6. RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9. RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools)
+                dev.getLast().replace(" 61 enchants, ", " 49 enchants, ").replace(" 45 weapons, ", " 42 weapons, ").replace(" 80 visuals, ", " 67 visuals, ").replace(" 2 shields, ", " 1 shields, ").replace(" 37 armor, ", " 32 armor, ").replace("Loaded 34 abilities, ", "Loaded 35 abilities, ").replace(" 24 pools, ", " 28 pools, ").replace(" 9 fragments, ", " 8 fragments, ").replace(" 6 aspects, ", " 7 aspects, "),   // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): this head loads 7 aspects again, so the 6 -> 7 replace is now a no-op, kept for the record. RESTATED 2026-12-20 (Purify, update 6 piece three: - lingering_sun): 7 aspects became 6. RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9. RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools)
                   // RESTATED 2026-12-18 (K1: + skreel_spear, + 5 visuals); RESTATED 2026-12-18 (Ben: + buckler, + 1 shield); RESTATED 2026-12-19 (the Voidren set: + 4 armor); RESTATED 2026-12-19 (- voidren_eye, deleted: 45 -> 44 weapons); RESTATED 2026-12-19 (the Blaze Lantern polish: + 3 visuals, 73 -> 76); RESTATED 2026-12-19 (the elytra: + 1 armor, 36 -> 37)
                 "control: only the enchant, weapon and visual counts moved from the gate's own head (RESTATED 2026-12-18, R2: + 1 weapon, + 1 visual)");
     }

@@ -64,7 +64,9 @@ class WorldDropContentTest {
             // RESTATED 2026-12-19 (Ben: "decrease the chance of the blaze lantern to 1 in 100"): was 0.025.
             new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("blaze"), "blaze_lantern", 0.01),
             // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): the seventeenth rule, a key item.
-            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("enderman"), "eye_of_enderman", 0.004));
+            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("enderman"), "eye_of_enderman", 0.004),
+            // ADDED 2026-12-22 (u7/bd-beehive; Ben: "This item should be a 1/20 drop from bees for now"): the eighteenth rule.
+            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("bee"), "beehive", 0.05));
 
     /** ADDED 2026-12-19: Ben's words of 2026-12-19, verbatim, for each lowered mob_death rule, by item. */
     private static final Map<String, String> LOWERED_2026_12_19 = Map.of(
@@ -94,10 +96,11 @@ class WorldDropContentTest {
         // RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): 15 rules for 15 sources -> 16 for 16, + mob_death:blaze.
         // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): 16 for 16 -> 17 for 17, +
         // mob_death:enderman. GATE-sixth-update.md's R0 quotes the 16; that gate is frozen and is not edited.
-        assertEquals(List.of("INFO Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge,"
+        // RESTATED 2026-12-22 (u7/bd-beehive): 17 for 17 -> 18 for 18, + mob_death:bee.
+        assertEquals(List.of("INFO Loaded world drops 'drops': 18 rules for 18 sources [barter, chest:bastion_bridge,"
                 + " chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure,"
                 + " chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply,"
-                + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:blaze,"
+                + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:bee, mob_death:blaze,"
                 + " mob_death:enderman, mob_death:piglin_brute,"
                 + " mob_death:skeleton]"), lines);
     }
@@ -213,6 +216,43 @@ class WorldDropContentTest {
         assertEquals(List.of(), drops);
     }
 
+    /**
+     * ADDED 2026-12-22 (u7/bd-beehive, D1; Ben: "This item should be a 1/20 drop from bees for now"): a bee's death,
+     * credited to a player, lands ONLY the Beehive below a draw of 0.05 and misses at 0.05; the bee is no other rule's
+     * source.
+     */
+    @Test
+    void theBeeIsOneInTwenty_theBeehiveAlone() {
+        WorldDropEvent bee = new WorldDropEvent(WorldDropKind.MOB_DEATH, "bee", false, true);
+        assertEquals(List.of("beehive"), WorldDrops.decide(shipped(), bee, one(0.049)).stream()
+                .map(WorldDropRule::item).toList());
+        assertEquals(List.of(), WorldDrops.decide(shipped(), bee, one(0.05)));
+        assertEquals(List.of(), WorldDrops.decide(shipped(), bee, one(0.5)));
+        assertEquals(List.of("beehive"), WorldDrops.decide(shipped(), bee, WorldDrops.EVERY_RULE_LANDS).stream()
+                .map(WorldDropRule::item).toList());
+    }
+
+    /**
+     * ADDED 2026-12-22 (u7/bd-beehive, D2): A SUMMONED BEE NEVER DROPS ANYTHING, by the same two layers as the Lantern's
+     * blaze above (a bee of the Beehive is a vanilla {@code bee} carrying {@code summon_owner}, not {@code mob_id}). Its
+     * hive's body, a {@code pig}, is no rule's source at all.
+     */
+    @Test
+    void aSummonedBeeNeverDropsABeehive_andTheHivesBodyIsNoSource() {
+        List<WorldDropRule> rules = shipped();
+        DoubleSupplier never = () -> { throw new AssertionError("no rule should be rolled"); };
+        List<WorldDropRule> credited = WorldDrops.decide(rules,
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "bee", false, true), WorldDrops.EVERY_RULE_LANDS);
+        assertEquals(List.of("beehive"), credited.stream().map(WorldDropRule::item).toList(), "the mob_id arm does not see a summon");
+        assertEquals(List.of(), WorldDrops.decide(rules,
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "bee", false, false), never), "uncredited: nothing, no draw");
+        List<Object> drops = new java.util.ArrayList<>(credited);
+        assertTrue(io.github.butterflysmp.rpg.core.summon.SummonDrops.clear(true, drops, 3).isPresent());
+        assertEquals(List.of(), drops, "the summon marker's clear empties it");
+        assertEquals(List.of(), WorldDrops.decide(rules,
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "pig", false, true), WorldDrops.EVERY_RULE_LANDS), "the hive's body");
+    }
+
     /** No other mob and no other table: a stray, a wither skeleton, a piglin, the stronghold's other two tables. */
     @Test
     void theCousinsAndTheOtherStrongholdTablesGiveNothing() {
@@ -255,7 +295,8 @@ class WorldDropContentTest {
         for (WorldDropRule r : shipped()) items.add(r.item());
         // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): nine gear items -> nine and the
         // Eye of Enderman, a KEY ITEM (content/keys/), which is not gear.
-        assertEquals(new TreeSet<>(List.of("blast_fungus", "blaze_lantern", "blink_tome", "bone_club", "broken_bottle",
+        // RESTATED 2026-12-22 (u7/bd-beehive): + beehive, a gear item.
+        assertEquals(new TreeSet<>(List.of("beehive", "blast_fungus", "blaze_lantern", "blink_tome", "bone_club", "broken_bottle",
                 "clump_of_gold", "eye_of_enderman", "healing_tome", "mana_necklace", "soul_knife")), items);
         for (String none : List.of("short_bow", "gilded_slingshot", "gilded_bow", "gilded_crossbow",
                 "withered_shortbow", "locust", "revenant_repeater", "knell_beam", "blaze_kings_staff", "dragons_breath",
@@ -317,13 +358,16 @@ class WorldDropContentTest {
     void eachRuleCarriesItsRuling() throws Exception {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(new File(DIR, "drops.yml"));
         List<Map<?, ?>> raw = y.getMapList("rules");
-        assertEquals(17, raw.size());   // RESTATED 2026-12-21 (u7/j-eye-item): 16 -> 17, the Eye of Enderman
+        assertEquals(18, raw.size());   // RESTATED 2026-12-22 (u7/bd-beehive): 17 -> 18, the Beehive. RESTATED 2026-12-21 (u7/j-eye-item): 16 -> 17, the Eye of Enderman
         for (Map<?, ?> m : raw) {
             String ruled = String.valueOf(m.get("ruled"));
             boolean blaze = "blaze_lantern".equals(m.get("item"));
             // RESTATED 2026-12-21 (u7/j-eye-item): the Eye's rule carries Ben's words of 2026-12-21, whole.
             boolean eye = "eye_of_enderman".equals(m.get("item"));
-            assertTrue(eye ? ruled.equals("BEN 2026-12-21: \"Rare drop from enderman, 1 in 250\"")
+            // ADDED 2026-12-22 (u7/bd-beehive): the Beehive's rule carries Ben's words of 2026-12-22, whole.
+            boolean bee = "beehive".equals(m.get("item"));
+            assertTrue(bee ? ruled.equals("BEN 2026-12-22: \"This item should be a 1/20 drop from bees for now\"")
+                    : eye ? ruled.equals("BEN 2026-12-21: \"Rare drop from enderman, 1 in 250\"")
                     : ruled.contains(blaze ? "BEN 2026-12-18: \"1 in 40 from blazes for the Blaze lantern\""
                     : "BEN 2026-12-15: \""), ruled);
             boolean barter = "barter".equals(m.get("source"));

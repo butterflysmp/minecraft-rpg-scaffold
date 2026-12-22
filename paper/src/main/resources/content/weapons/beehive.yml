@@ -1,0 +1,35 @@
+# THE BEEHIVE (the fourth summoner weapon; the seat's brief of 2026-12-22, H1 to H9). Ben, verbatim: "I have a new Summoner
+# weapon. This one is slightly different than the others. It drops a stationary bee hive that lasts for 30s and Summons a
+# bee every 6 seconds. The bee hive had health and attracts enemies. ... It's nature element. ... The hive has a 30 second
+# cooldown. ... This item should be a 1/20 drop from bees for now."; the item's name, "Beehive".
+#
+# WHAT EACH KEY DOES HERE (the summon's own numbers are beehive_hive.yml's):
+#   element nature        BEN. Every hit of its summons is in the WEAPON's element (E1).
+#   rarity uncommon       SEAT PLACEHOLDER 2026-12-22: the Blaze Lantern's, the other mob-drop summon weapon.
+#   material bee_nest     SEAT PLACEHOLDER 2026-12-22. A placeable block, as the Lantern's lantern: a minted weapon is never
+#                         placed (RpgListeners.onWeaponPlace, keyed by the weapon id), and its right click is the cast.
+#   NO recipe file        Ben named one source: the drop (loot/world/drops.yml, mob_death:bee, 0.05).
+#   cooldown_ticks 600    BEN: "The hive has a 30 second cooldown"; from the cast; a multiple of 4.
+#   cost 50 mana          SEAT PLACEHOLDER 2026-12-22.
+#
+# THE CAP: the hive is his summon (Ben: "Hive takes the slot, bees are free"). With another weapon's summon alive at
+# max_summons 1 the cast is refused, as every summon weapon's is; a recast of THIS item replaces its own hive.
+# No flavor: key: Ben gave no flair line.
+id: beehive
+display_name: "Beehive"                             # BEN
+element: nature                                     # BEN
+rarity: uncommon                                    # SEAT PLACEHOLDER 2026-12-22
+class: summoner
+material: bee_nest                                  # SEAT PLACEHOLDER 2026-12-22
+triggers:
+  right_click:
+    name: "Set the Hive"                            # SEAT PLACEHOLDER 2026-12-22
+    description:                                    # SEAT PLACEHOLDER 2026-12-22
+      - "Drops a beehive that lures enemies."       # SEAT PLACEHOLDER 2026-12-22
+    cooldown_ticks: 600                             # BEN: "The hive has a 30 second cooldown"
+    cost:
+      resource: mana
+      amount: 50                                    # SEAT PLACEHOLDER 2026-12-22
+    cast:
+      type: summon
+      summon: beehive_hive

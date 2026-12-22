@@ -1,4 +1,15 @@
 === WEAPONS ===
+-- beehive
+   "Nature" color=#55FF55 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Hive Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["250" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Hive Duration: " color=#AAAAAA O=. B=. S=. U=. I=F ["30s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Set the Hive" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Drops a beehive that lures enemies." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 30.0s | Mana Cost: 50" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- blast_fungus
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1059,6 +1070,17 @@ armor.slotNoun(LEGS) = Leggings
 armor.slotNoun(FEET) = Boots
 
 === ENCHANTED WEAPONS (top level, score absent) ===
+-- beehive + thick_skin 3
+   "Nature" color=#55FF55 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Hive Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["400" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Hive Duration: " color=#AAAAAA O=. B=. S=. U=. I=F ["30s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Set the Hive" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Drops a beehive that lures enemies." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 30.0s | Mana Cost: 50" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- blast_fungus + attunement 3
    "Nature" color=#55FF55 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1886,4 +1908,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 225 renderings ===
+=== 227 renderings ===

@@ -1,0 +1,24 @@
+# THE BEEHIVE'S HIVE (the seat's brief of 2026-12-22, H1 to H9). Ben, verbatim: "I have a new Summoner weapon. This one is
+# slightly different than the others. It drops a stationary bee hive that lasts for 30s and Summons a bee every 6 seconds.
+# The bee hive had health and attracts enemies."; of its health, "250"; of the summon slot, "Hive takes the slot, bees are
+# free".
+#
+# A HIVE (kind: hive, SummonHive): it never moves, stands for life_ticks and then ends (cause=expired), and turns ordinary
+# hostile mobs near it on itself, by Levitate's own rule (Decoys.lures: "Ordinary mobs only", the dragon and the Mage are
+# never fooled). It deals no damage, so this file authors no damage (the loader refuses the key). Mobs damage it, priced as
+# a mob's hit on any summon; players cannot (the one sides table, as every summon). At 0 it dies (cause=death).
+#
+# THE ENTITIES (CC'S CALL, SEAT PLACEHOLDER 2026-12-22): the body mobs target and hit is an INVISIBLE pig, a Mob (every
+# summon body is one, SummonService.spawn), with every goal removed, no gravity and no physics, held in place every tick;
+# what a player sees is a block display of look_block standing on the same spot. A pig because it is a goal-driven mob
+# (no brain for removeAllGoals to miss) about a block in size (0.9 x 0.9) with no vanilla tick of its own that moves it.
+kind: hive
+entity: pig                     # CC'S CALL, SEAT PLACEHOLDER 2026-12-22: the invisible hit box (see above)
+name: "{owner}'s Hive"          # SEAT PLACEHOLDER 2026-12-22
+silent: true                    # SEAT PLACEHOLDER 2026-12-22: an invisible pig makes no pig sounds
+health: 250                     # BEN: "250", x gear score / 100 at the cast, as every summon's
+life_ticks: 600                 # BEN: "lasts for 30s"
+lure_radius: 24                 # SEAT PLACEHOLDER 2026-12-22: Levitate's
+lure_period_ticks: 10           # SEAT PLACEHOLDER 2026-12-22: Levitate's; the first pass at the cast
+ground_drop: 8                  # SEAT PLACEHOLDER 2026-12-22: Levitate's; cast in the air, it stands on the ground at most 8 below him
+look_block: bee_nest            # SEAT PLACEHOLDER 2026-12-22: what a player sees, a block display

@@ -170,6 +170,17 @@ public final class SummonLoader {
     static final List<String> WATCHER_VISUALS = List.of("beam_visual", "beam_sound");
 
     /**
+     * THE HIVE (the Beehive, the seat's brief of 2026-12-22): the numbers a HIVE file must declare, and its one block id.
+     * Each is required: no default is invented. A hive declares NO {@code damage}: it deals none, so the key is refused as
+     * foreign ({@link #foreign}), and the definition carries 0. {@code life_ticks} and {@code lure_period_ticks} are whole
+     * ticks (the {@code _ticks} rule above).
+     */
+    static final List<String> HIVE_REQUIRED = List.of("health", "life_ticks", "lure_radius", "lure_period_ticks",
+            "ground_drop");
+
+    static final List<String> HIVE_NAMES = List.of("look_block");
+
+    /**
      * R2 (the seat's ruling on R2's STOP, 2026-12-18): {@code silent}, optional for EVERY kind, true or false; absent is
      * false. True, the body is spawned silent ({@code SummonService.spawn}). No kind owns it, so it is never foreign.
      */
@@ -192,6 +203,9 @@ public final class SummonLoader {
         java.util.Set<String> watcher = new java.util.HashSet<>(WATCHER_REQUIRED);
         watcher.addAll(WATCHER_VISUALS);
         OWN.put("watcher", java.util.Set.copyOf(watcher));
+        java.util.Set<String> hive = new java.util.HashSet<>(HIVE_REQUIRED);   // the Beehive (2026-12-22)
+        hive.addAll(HIVE_NAMES);
+        OWN.put("hive", java.util.Set.copyOf(hive));
     }
 
     /**
@@ -241,8 +255,9 @@ public final class SummonLoader {
             case "sentry" -> SENTRY_REQUIRED;
             case "vanguard" -> VANGUARD_REQUIRED;
             case "watcher" -> WATCHER_REQUIRED;
+            case "hive" -> HIVE_REQUIRED;   // the Beehive (2026-12-22)
             default -> throw new IllegalArgumentException("unknown kind '" + kind
-                    + "'; a summon is a guard, a sentry, a vanguard or a watcher");
+                    + "'; a summon is a guard, a sentry, a vanguard, a watcher or a hive");
         };
         boolean sentry = kind.equals("sentry");
         for (String key : required) {
@@ -283,6 +298,14 @@ public final class SummonLoader {
                     scale, new SummonDefinition.Guard(s.getDouble("guard_radius"), s.getDouble("trigger_radius"),
                     s.getDouble("give_up_range"), s.getDouble("teleport_back"), s.getInt("attack_cadence_ticks"),
                     s.getInt("damaged_window_ticks"), bite(s), leap(s), ride(s, false)), silent);
+        }
+        if (kind.equals("hive")) {   // the Beehive (2026-12-22)
+            for (String key : HIVE_NAMES) {
+                if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a block");
+            }
+            return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), 0.0, scale,
+                    new SummonDefinition.Hive(s.getInt("life_ticks"), s.getDouble("lure_radius"),
+                            s.getInt("lure_period_ticks"), s.getDouble("ground_drop"), s.getString("look_block")), silent);
         }
         if (kind.equals("watcher")) {
             for (String key : WATCHER_VISUALS) {

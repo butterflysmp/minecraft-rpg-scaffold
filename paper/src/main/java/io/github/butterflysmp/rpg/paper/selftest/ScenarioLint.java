@@ -441,7 +441,8 @@ final class ScenarioLint {
     static final java.util.Set<String> SUMMON_SELECTORS = java.util.Set.of("type=minecraft:wolf",
             "type=minecraft:blaze",   // GATE-blaze-lantern, 2026-12-01: the Blaze Lantern's Blaze
             "type=minecraft:iron_golem",   // GATE-mini-golem, 2026-12-01: the Mini Golem Seeds' golem
-            "type=minecraft:guardian");   // R2, 2026-12-18: the Voidren Eye
+            "type=minecraft:guardian",   // R2, 2026-12-18: the Voidren Eye
+            "type=minecraft:pig");   // 2026-12-22: the Beehive's hive (its invisible body). No gate names this selector (grep, 2026-12-22)
 
     /**
      * X1: THE GATES SUMMON_UNSTAGED FOUND WHEN {@code type=minecraft:guardian} JOINED {@link #SUMMON_SELECTORS} (R2, the

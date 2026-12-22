@@ -12,6 +12,8 @@
 # 0.025. No chest or barter rule moved. The "1 in 40" and "0.025" above are kept as the record.
 # 2026-12-21 (u7/j-eye-item): SEVENTEEN RULES. The seventeenth, last below, is Ben's: "Rare drop from enderman, 1 in 250"
 # (mob_death:enderman, eye_of_enderman, 0.004). The Eye is a KEY ITEM, not gear (content/keys/).
+# 2026-12-22 (u7/bd-beehive): EIGHTEEN RULES. The eighteenth, last below, is Ben's: "This item should be a 1/20 drop from
+# bees for now" (mob_death:bee, beehive, 0.05).
 #
 # A rule:
 #   source:      mob_death | chest | barter
@@ -134,3 +136,13 @@ rules:
     item: eye_of_enderman
     chance: 0.004
     ruled: 'BEN 2026-12-21: "Rare drop from enderman, 1 in 250"'
+
+  # THE BEEHIVE (the seat's Beehive brief, D1, 2026-12-22), a summoner weapon. THE QUANTITY: a probability per credited bee
+  # kill, 0.05 (1 in 20), continuous. Every vanilla bee has it (a plain one carries no mob_id). A SUMMONED bee (the
+  # Beehive's own) drops nothing: it carries summon_owner, and RpgListeners.onSummonDeathDrops (HIGHEST) clears a summon's
+  # drops after this roll (HIGH), whoever killed it (D2).
+  - source: mob_death
+    applies_to: [bee]
+    item: beehive
+    chance: 0.05
+    ruled: 'BEN 2026-12-22: "This item should be a 1/20 drop from bees for now"'

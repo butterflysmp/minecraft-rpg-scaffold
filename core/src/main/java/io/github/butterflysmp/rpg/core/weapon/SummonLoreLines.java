@@ -58,6 +58,7 @@ public final class SummonLoreLines {
     public static List<Row> stats(SummonDefinition def, int score, SummonEnchants.AtCast enchants) {
         SummonStore.Summon s = asCast(def, score, enchants);
         List<Row> rows = new ArrayList<>();
+        if (def.kind() instanceof SummonDefinition.Hive hive) return hiveStats(hive, s);
         rows.add(new Row(HEALTH, WeaponLoreLines.damageNumber(s.health())));
         String shots = def.kind() instanceof SummonDefinition.Sentry sentry && sentry.shots() > 1
                 ? " x " + sentry.shots() : "";
@@ -68,6 +69,26 @@ public final class SummonLoreLines {
             rows.add(new Row(BOLT_SPEED, WeaponLoreLines.cooldownLabel(v.boltEveryTicks())));
         }
         return rows;
+    }
+
+    /** THE BEEHIVE (2026-12-22, H9): the hive's labels. SEAT PLACEHOLDERS 2026-12-22. */
+    public static final String HIVE_HEALTH = "Hive Health: ";
+    public static final String HIVE_DURATION = "Hive Duration: ";
+
+    /**
+     * H9: a hive's stat block: its health, as the cast scales it, and how long it stands, in whole seconds when whole
+     * ("30s"), else to a tenth.
+     */
+    static List<Row> hiveStats(SummonDefinition.Hive hive, SummonStore.Summon s) {
+        List<Row> rows = new ArrayList<>();
+        rows.add(new Row(HIVE_HEALTH, WeaponLoreLines.damageNumber(s.health())));
+        rows.add(new Row(HIVE_DURATION, seconds(hive.lifeTicks())));
+        return rows;
+    }
+
+    /** Ticks as seconds: "30s" when whole, else "30.5s". */
+    static String seconds(int ticks) {
+        return ticks % 20 == 0 ? (ticks / 20) + "s" : String.format(java.util.Locale.ROOT, "%.1fs", ticks / 20.0);
     }
 
     /**
@@ -81,6 +102,7 @@ public final class SummonLoreLines {
             case SummonDefinition.Sentry s -> s.burstEveryTicks();
             case SummonDefinition.Vanguard v -> v.meleeCadenceTicks();
             case SummonDefinition.Watcher w -> w.beamEveryTicks();
+            case SummonDefinition.Hive h -> 0;   // a hive attacks nothing (2026-12-22); stats() never asks it
         };
     }
 
