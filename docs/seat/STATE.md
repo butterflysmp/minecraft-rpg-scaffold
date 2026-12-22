@@ -8280,3 +8280,21 @@ Also move fortune to common enchant pool"
 **A first-pass review launched (Sonnet, read-only):** whether the extraction from `ringPass` and the bar sink's change are pure moves for Smolder and Solar Divergence; threads; I1 to I14; attempts to leave a body or a bar, to tick after an end, to strike outside the ring; whether the orphan sweep can remove a live ring's body; two bars at once; crit rolled once against Smolder's practice; the schema; what the regular fixtures cannot see.
 **For the join:** v, o and r all touch `WeaponLoreLines`; v and p both touch `CastExecutor`, `CastSpec`, `ScorchContentInvariantTest` (each takes 19 to 20) and the gate number tests' counts; v and k both touch `RpgListeners`.
 **Building now:** s then u. **Reviewing:** v. **Waiting on Ben:** whether the amendment for o and p is sent (entry before this one).
+
+### 2026-12-22, 00:56 (clock read). THE REVIEW OF INFERNO (v `e46b7f44`) IS IN: NOTHING BREAKS I1 TO I14; NO AMENDMENT; v IS FINISHED ON THE SEAT'S SIDE
+
+**The review (Sonnet, read-only; READ unless marked; it ran nothing):** I1, I3, I4, I5, I6, I7, I8, I9, I13, I14 MET. **The moved code is a pure move:** the caster check went from `ringPass`'s filter line into `pulseAdmits` as its first line, the `MobHostility.harms(... PvpPath.PULSE)` call and the strike block (`EffectApplier.applyAll`, `tracePulse`, `pulseHitReport`) are identical, no log line changed; `UltimateWindow.barText` keeps the same arithmetic (the added `Math.max(0, ...)` is a no-op for windows); `BossBarSink.show(WindowContext)` delegates to the new five-argument `show`, so Solar Divergence's bar reads, colours, refreshes and hides as before. **Threads:** every tick is booked through `CombatWorld.scheduleOnCancellable`, which is `Scheduler.onEntityLater` on the caster; no packet thread; no new static state; `OrbitRuns` is one synchronized instance in `AdapterContext`; every end takes the run out first, cancels the pending link, removes the bodies and hides the bar; a stale link rechecks `isCurrent`. All ends wired and read: duration, death (also the fight's cancelled death that makes him "down"), quit, world change (a fight's end-teleport is one), disable, both selftest clears, a second cast. **The orphan sweep cannot remove a live ring's body:** the tags are set AFTER `world.spawn`, so the add event sees none, and a non-persistent body cannot come back on a chunk reload. **Crit is rolled once at the cast for all ten ticks, as `beginPulses` does for Smolder's four** (one frozen `Caster` reused).
+**The vertical measure, confirmed and qualified:** Inferno and Smolder both take a box about the feet and then keep by horizontal distance. Smolder's box is always its full 12 blocks; Inferno's shrinks with the ring. So at radius 2 a mob 2 or more blocks above his feet is missed, and a flying mob or one on a ledge 3 blocks up stops being hit once the radius drops below 3 (after tick 150). **OPEN FOR BEN, added to the list: whether the ring's height should shrink with it or stay tall.**
+**Findings, each RULED by the seat LEFT AS BUILT and put in the tidy queue (items g to k), none reachable from shipped content:** nothing refuses an orbit cast on a weapon trigger or an enchant grant; a throw in the middle of the eight spawns would leave bodies nobody tracks (INFERRED, no reachable throw found); `parseOrbit` accepts an interval above the duration and unbounded count, duration and height; `OrbitRemovalsTest`'s teleport guard is vacuous and no executed test has a mob below the feet, a caster moving vertically, two casters, or crit and level terms; a misplaced comment in `RpgPlugin`. **Not executed by any test, only read:** `PaperCombatWorld.spawnOrbitBody`, the sweep, the five-argument `show`: a boot's to show. The count pins and the `mage_fire.yml` hash were recomputed by the reviewer and hold; none is weaker.
+**CI, READ at this entry:**
+PR 663 dc519614:
+    build fail 13s
+    build pass 2m55s
+PR 665 a23437f3:
+    build pass 2m59s
+    build pass 3m36s
+PR 671 e46b7f44:
+    build pass 2m54s
+    build pass 2m58s
+**No amendment is sent for v.** The seat's amendment for o and p is still unsent, waiting on Ben's word (entry 328).
+**Building now:** s then u. **Finished on the seat's side, waiting for the gate:** j, k, l, m, q, r, v. **Open:** o and p.
