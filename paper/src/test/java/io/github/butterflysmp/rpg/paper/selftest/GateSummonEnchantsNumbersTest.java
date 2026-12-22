@@ -71,7 +71,7 @@ class GateSummonEnchantsNumbersTest {
         WeaponRegistry weapons = new WeaponLoader(quiet()).loadAll(dir("weapons"));
         EnchantRegistry enchants = EnchantLoader.withWeapons(quiet(), ELEMENTS::contains, weapons::find, false)
                 .loadAll(dir("enchants"));
-        SummonRegistry summons = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        SummonRegistry summons = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(dir("summons"));
         assertEquals(5, summons.all().size(), "CONTROL: the five shipped summons loaded (RESTATED 2026-12-22, the Beehive: 4 -> 5, + beehive_hive, ls content/summons/*.yml | wc -l = 5; RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian)");
         return new Shipped(enchants, summons);

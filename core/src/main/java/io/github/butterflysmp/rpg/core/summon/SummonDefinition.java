@@ -59,10 +59,18 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * @param groundDrop      BLOCKS: dropped in the air, it stands on the first ground at most this far below his feet,
      *                        else where he is (SEAT PLACEHOLDER 2026-12-22: Levitate's {@code ground_drop}, 8)
      * @param lookBlock       a BLOCK id: what a player sees standing there, a block display (SEAT PLACEHOLDER 2026-12-22: bee_nest)
+     * @param bees            what it produces while it stands (u7/be-bees, 2026-12-22); empty: none
      */
-    public record Hive(int lifeTicks, double lureRadius, int lurePeriodTicks, double groundDrop, String lookBlock)
-            implements Kind {
+    public record Hive(int lifeTicks, double lureRadius, int lurePeriodTicks, double groundDrop, String lookBlock,
+                       java.util.Optional<Bees> bees) implements Kind {
+
+        /** A hive that produces nothing (the hive of u7/bd-beehive, and a test's). */
+        public Hive(int lifeTicks, double lureRadius, int lurePeriodTicks, double groundDrop, String lookBlock) {
+            this(lifeTicks, lureRadius, lurePeriodTicks, groundDrop, lookBlock, java.util.Optional.empty());
+        }
+
         public Hive {
+            if (bees == null) throw new IllegalArgumentException("a hive's bees must be present or empty, not null");
             if (lifeTicks < 1) throw new IllegalArgumentException("life_ticks must be at least 1, was " + lifeTicks);
             positiveKey("lure_radius", lureRadius);
             if (lurePeriodTicks < 1) {
@@ -72,6 +80,53 @@ public record SummonDefinition(String id, String entity, String name, double hea
                 throw new IllegalArgumentException("ground_drop must be 0 or more, was " + groundDrop);
             }
             named("look_block", lookBlock);
+        }
+    }
+
+    /**
+     * THE HIVE'S BEES (u7/be-bees, the seat's brief of 2026-12-22, B1 to B9). Ben: "Summons a bee every 6 seconds", "The bees
+     * have 60 health and deal 8 damage", "Every 2 seconds", "They guard the hive", and "Bees stay until killed or the hive
+     * is destroyed then a 30s timer starts and they disappear". NAME THE QUANTITY, each:
+     *
+     * @param bee          the bee itself, a GUARD (its own health, damage, cadence and its numbers for guarding HIM once
+     *                     its hive is gone, the wolf's way), declared inside the hive's file
+     * @param everyTicks   TICKS between two bees, the first at the cast (BEN: "every 6 seconds", 120)
+     * @param guardRadius  BLOCKS from the HIVE within which a mob is a reason for its bees to attack it while it stands
+     *                     (SEAT PLACEHOLDER 2026-12-22: 12)
+     * @param hoverRadius  BLOCKS from the hive beyond which an idle bee flies back to it (SEAT PLACEHOLDER 2026-12-22: 4)
+     * @param lingerTicks  TICKS a bee lives on once its hive has ended (BEN: "a 30s timer", 600)
+     */
+    public record Bees(SummonDefinition bee, int everyTicks, double guardRadius, double hoverRadius, int lingerTicks) {
+        public Bees {
+            if (bee == null || !(bee.kind() instanceof Guard)) {
+                throw new IllegalArgumentException("a hive's bee must be a guard");
+            }
+            // B9: a bee is never ridden. CC'S CALL: nor does it bite or leap (its one hit is its sting, every cadence).
+            Guard own = (Guard) bee.kind();
+            if (own.ride().isPresent() || own.bite().isPresent() || own.leap().isPresent()) {
+                throw new IllegalArgumentException("a hive's bee declares a ride, a bite or a leap; a bee has none");
+            }
+            if (everyTicks < 1) throw new IllegalArgumentException("bee_every_ticks must be at least 1, was " + everyTicks);
+            positiveKey("bee_guard_radius", guardRadius);
+            positiveKey("bee_hover_radius", hoverRadius);
+            if (lingerTicks < 1) throw new IllegalArgumentException("bee_linger_ticks must be at least 1, was " + lingerTicks);
+            hiveGuard(bee, guardRadius, hoverRadius);   // refused here if the bee's own numbers cannot guard a hive
+        }
+
+        /**
+         * B5: THE BEE AS IT GUARDS THE HIVE, for {@link SummonGuard#decide} measured from the HIVE: the bee's own file with
+         * its guard radius the hive's hover radius and its trigger radius the hive's guard radius; its give-up range,
+         * teleport-back, cadence and damaged window are its own.
+         */
+        public SummonDefinition hiveGuard() {
+            return hiveGuard(bee, guardRadius, hoverRadius);
+        }
+
+        private static SummonDefinition hiveGuard(SummonDefinition bee, double guardRadius, double hoverRadius) {
+            Guard g = (Guard) bee.kind();
+            return new SummonDefinition(bee.id(), bee.entity(), bee.name(), bee.health(), bee.damage(), bee.scale(),
+                    new Guard(hoverRadius, guardRadius, g.giveUpRange(), g.teleportBack(), g.attackCadenceTicks(),
+                            g.damagedWindowTicks(), g.bite(), g.leap(), g.ride()), bee.silent());
         }
     }
 

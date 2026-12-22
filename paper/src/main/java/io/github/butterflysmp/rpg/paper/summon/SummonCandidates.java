@@ -59,20 +59,63 @@ final class SummonCandidates {
      */
     static List<SummonGuard.Candidate> guard(AdapterContext ctx, SummonFeeds feeds, Mob body, Player owner, double range,
                                              Optional<UUID> directed, Optional<UUID> held) {
+        return around(ctx, feeds, body, owner, null, owner.getNearbyEntities(range, range, range), directed, held, l -> false);
+    }
+
+    /**
+     * A7 (the Beehive's amendment 1, 2026-12-22): THE SAME RULE, over bodies already found ({@code scanned}) around a
+     * centre that need not be him. {@link #guard} is this with his own surroundings, no guarded body and no extra reason,
+     * so the wolf's and the golem's candidates are exactly what they were. A hive's bee passes the hive's surroundings,
+     * the HIVE as {@code guarded} (never a candidate; a mob whose target it is has a reason), and the bee's own extra
+     * reason ({@code alsoReason}: a hostile kind, B5); his party and the "damaged him" feed are read as for the wolf.
+     */
+    static List<SummonGuard.Candidate> around(AdapterContext ctx, SummonFeeds feeds, Mob body, Player owner, Entity guarded,
+                                              List<Entity> scanned, Optional<UUID> directed, Optional<UUID> held,
+                                              java.util.function.Predicate<LivingEntity> alsoReason) {
         Set<UUID> defended = defended(ctx, owner, body);
         List<SummonGuard.Candidate> out = new ArrayList<>();
         Set<UUID> seen = new HashSet<>();
-        List<Entity> near = new ArrayList<>(owner.getNearbyEntities(range, range, range));
+        List<Entity> near = new ArrayList<>(scanned);
         directed.map(Bukkit::getEntity).ifPresent(near::add);
         held.map(Bukkit::getEntity).ifPresent(near::add);
         for (Entity e : near) {
             if (!(e instanceof LivingEntity l) || l.equals(body) || l.equals(owner) || !seen.add(l.getUniqueId())) continue;
+            if (guarded != null && l.equals(guarded)) continue;   // A7: the guarded hive is never a candidate
             if (!l.getWorld().equals(owner.getWorld())) continue;   // G1: another world is gone
+            LivingEntity target = l instanceof Mob m ? m.getTarget() : null;
+            boolean targets = target != null && (defended.contains(target.getUniqueId())
+                    || (guarded != null && target.equals(guarded)));
             out.add(new SummonGuard.Candidate(l.getUniqueId(), CombatSides.of(l, ctx.keys()), vec(l), LiveTargets.isLive(l),
-                    feeds.damagedAnyAt(defended, l.getUniqueId()),
-                    l instanceof Mob m && m.getTarget() != null && defended.contains(m.getTarget().getUniqueId())));
+                    feeds.damagedAnyAt(defended, l.getUniqueId()), targets || alsoReason.test(l)));
         }
         return out;
+    }
+
+    /**
+     * A7 (b): ONE SCAN OF A HIVE'S SURROUNDINGS PER PASS, shared by all its bees. A bee's goal runs every other server tick
+     * (as the wolf's, READ: {@code SummonGoal}), on its own tick's parity, so a scan younger than {@link #SCAN_EVERY}
+     * ticks is reused: the hive's surroundings are searched once per two ticks, whatever the number of bees. The radius is
+     * the caller's (the bee's give-up range, the wolf's 72). One per hive, made at its cast; read on the bees' thread.
+     */
+    static final class HiveScan {
+        static final int SCAN_EVERY = 2;
+        private long tick = Long.MIN_VALUE / 2;
+        private List<Entity> near = List.of();
+        private int scans;
+
+        List<Entity> near(Entity hive, double range, long now) {
+            if (now - tick >= SCAN_EVERY || now < tick) {
+                near = List.copyOf(hive.getNearbyEntities(range, range, range));
+                tick = now;
+                scans++;
+            }
+            return near;
+        }
+
+        /** How many searches it made: the test's read. */
+        int scans() {
+            return scans;
+        }
     }
 
     private static Vec3 vec(Entity e) {

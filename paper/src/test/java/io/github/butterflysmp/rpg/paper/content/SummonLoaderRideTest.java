@@ -43,7 +43,7 @@ class SummonLoaderRideTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains);
+        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains);
     }
 
     private SummonRegistry load(String yaml) throws IOException {

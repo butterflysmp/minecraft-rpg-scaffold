@@ -69,7 +69,7 @@ class GateThirdUpdateNumbersTest {
     }
 
     static SummonDefinition summon(String id) {
-        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile()).find(id).orElseThrow(() -> new AssertionError("no " + id));
     }
 
@@ -787,7 +787,7 @@ class GateThirdUpdateNumbersTest {
     void r0_theSummonsLoaded_theBlazeWithItsRideAndFly() throws Exception {
         assertTrue(GateThirdUpdateCommandTest.doc().contains("`" + GATE_THIRD_UPDATE_OWN_HEAD_SUMMONS + "`"),
                 "the gate's document keeps its own head's line");
-        var all = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        var all = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
         assertEquals("Loaded 5 summon(s)", "Loaded " + all.size() + " summon(s)");   // RESTATED 2026-12-22 (the Beehive): 4 -> 5, + beehive_hive
         assertTrue(blaze().ride().orElseThrow().fly().isPresent());

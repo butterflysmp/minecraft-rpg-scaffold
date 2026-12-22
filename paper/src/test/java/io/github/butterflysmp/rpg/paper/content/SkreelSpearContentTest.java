@@ -43,7 +43,7 @@ class SkreelSpearContentTest {
     private static WeaponDefinition spear() {
         List<String> warnings = new ArrayList<>();
         SummonRegistry s = new SummonLoader(capturing(new ArrayList<>()),
-                java.util.Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+                java.util.Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
         WeaponRegistry w = new WeaponLoader(capturing(warnings), id -> s.find(id).isPresent())
                 .loadAll(CONTENT.resolve("weapons").toFile());

@@ -69,7 +69,7 @@ class EmpowerThickSkinContentTest {
         WeaponRegistry weapons = new WeaponLoader(quiet(warnings)).loadAll(dir("weapons"));
         EnchantRegistry enchants = EnchantLoader.withWeapons(quiet(warnings), ELEMENTS::contains, weapons::find, false)
                 .loadAll(dir("enchants"));
-        SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(dir("summons"));
         assertTrue(enchants.find("empower").isPresent() && enchants.find("thick_skin").isPresent(),
                 "both files loaded: " + warnings);

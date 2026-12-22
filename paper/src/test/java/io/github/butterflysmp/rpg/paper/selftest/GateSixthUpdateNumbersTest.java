@@ -390,7 +390,7 @@ class GateSixthUpdateNumbersTest {
 
     @Test
     void sc_theWolfAtTheCast_theWhistlesCooldown_andTheLimits() throws IOException {
-        var summons = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        var summons = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
         SummonDefinition wolf = summons.find("bone_whistle_wolf").orElseThrow();
         SummonStore.Summon s = SummonStore.Summon.cast(HIM, "bone_whistle", BODY, wolf, 100, "kinetic");

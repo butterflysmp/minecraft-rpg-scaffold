@@ -150,6 +150,7 @@ public final class SummonService {
      */
     public Optional<CastResult> direct(Player player, WeaponDefinition weapon, CastSpec.DirectSummon spec,
                                        Supplier<CastResult> charge) {
+        if (beeClick(player, weapon)) return directBees(player, weapon, spec, charge);   // L1 (u7/be-bees): a hive's bees
         // SUMMON COPIES (C4, Ben 2026-12-20: "Only that whistle's wolf"): the summon THE HELD COPY cast. A copy with none
         // alive, or never stamped, orders nothing, exactly as a whistle with no wolf out did; the ridden bite and the
         // ridden fireball below are asked of that same body.
@@ -174,6 +175,50 @@ public final class SummonService {
         }
         CastResult charged = charge.get();
         if (charged instanceof CastResult.Success) store().direct(body.get(), target.getUniqueId());
+        return Optional.of(charged);
+    }
+
+    /**
+     * L1 (the Beehive's bees, u7/be-bees): is this left click a Beehive's? True when the held copy has a living bee, or its
+     * summon is a standing hive (a hive with none of its bees alive yet, or left). A hive has no ride, so no saddle click
+     * is skipped by asking this first.
+     */
+    private boolean beeClick(Player player, WeaponDefinition weapon) {
+        String item = SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse("");
+        if (item.isEmpty()) return false;
+        return !store().bees(player.getUniqueId(), weapon.id(), item).isEmpty()
+                || store().slotBody(player.getUniqueId(), weapon.id(), item).filter(store()::isHive).isPresent();
+    }
+
+    /**
+     * L1, L2 (Ben: "Sends every bee at a mob"): the mob his ray picks, by the same ray and the same rules as the order above
+     * ({@link #directable}), becomes the order of EVERY living bee of the held copy's hive, and of the hive itself while it
+     * stands, so a bee made while the order lasts takes it ({@link SummonStore#directBees}). With no living bee: EMPTY, and
+     * nothing is charged. Mark (L2) needs nothing more: each bee's hit asks its own order ({@link SummonMarks#sent}).
+     */
+    private Optional<CastResult> directBees(Player player, WeaponDefinition weapon, CastSpec.DirectSummon spec,
+                                            Supplier<CastResult> charge) {
+        String item = SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse("");
+        if (store().bees(player.getUniqueId(), weapon.id(), item).isEmpty()) return Optional.empty();
+        // the left click's own ray and rules, word for word but for its name (the wiring tests hold the order's ray to one)
+        org.bukkit.Location eye = player.getEyeLocation();
+        org.bukkit.util.RayTraceResult picked = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),
+                org.bukkit.FluidCollisionMode.NEVER, true, 0.0, e -> {
+                    org.bukkit.entity.LivingEntity b = io.github.butterflysmp.rpg.paper.adapter.LiveTargets.resolve(e);
+                    return b != null && !b.equals(player) && !io.github.butterflysmp.rpg.paper.adapter.CombatSides.refused(
+                            io.github.butterflysmp.rpg.core.mob.MobHostility.Side.PLAYER,
+                            io.github.butterflysmp.rpg.paper.adapter.CombatSides.of(b, ctx.keys()));
+                });
+        org.bukkit.entity.LivingEntity target = picked == null ? null
+                : io.github.butterflysmp.rpg.paper.adapter.LiveTargets.resolve(picked.getHitEntity());
+        if (target == null || !directable(io.github.butterflysmp.rpg.paper.adapter.CombatSides.of(target, ctx.keys()))) {
+            return Optional.empty();
+        }
+        CastResult charged = charge.get();
+        if (charged instanceof CastResult.Success) {
+            store().directBees(player.getUniqueId(), weapon.id(), item,
+                    store().slotBody(player.getUniqueId(), weapon.id(), item).orElse(null), target.getUniqueId());
+        }
         return Optional.of(charged);
     }
 
@@ -352,7 +397,9 @@ public final class SummonService {
             case SummonDefinition.Watcher w -> Bukkit.getMobGoals().addGoal(body, 0,
                     new SummonWatcherGoal(ctx, feeds, placed[0], w, body, scaledEye[0]));
             // H4 to H8 (the Beehive, 2026-12-22): a hive has NO goal; its one step a tick is SummonHives'.
-            case SummonDefinition.Hive h -> SummonHives.start(ctx, placed[0], h, body, lureRefused);
+            // B1 (u7/be-bees): and its bees, each made by SummonBees with this cast's score and enchants (B8).
+            case SummonDefinition.Hive h -> SummonHives.start(ctx, placed[0], h, body, lureRefused, h.bees()
+                    .map(b -> SummonBees.maker(ctx, feeds, mana, placed[0], b, body)).orElse(null));   // A7 (b): one shared scan per hive
         }
         // A4 (Arcane Battery, 2026-12-21): its own heal step, only if it was cast with the enchant.
         SummonBatteries.start(ctx, mana, placed[0], body);

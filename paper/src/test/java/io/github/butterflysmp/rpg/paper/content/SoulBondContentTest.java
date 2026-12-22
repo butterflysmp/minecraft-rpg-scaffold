@@ -65,7 +65,7 @@ class SoulBondContentTest {
         WeaponRegistry weapons = new WeaponLoader(quiet(warnings)).loadAll(dir("weapons"));
         EnchantRegistry enchants = EnchantLoader.withWeapons(quiet(warnings), ELEMENTS::contains, weapons::find, false)
                 .loadAll(dir("enchants"));
-        SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(dir("summons"));
         assertTrue(enchants.find("soul_bond").isPresent(), "the file loaded: " + warnings);
         assertEquals(5, summons.all().size(), "CONTROL: the five shipped summons loaded (RESTATED 2026-12-22, the Beehive: 4 -> 5, + beehive_hive, ls content/summons/*.yml | wc -l = 5; RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian): " + warnings);

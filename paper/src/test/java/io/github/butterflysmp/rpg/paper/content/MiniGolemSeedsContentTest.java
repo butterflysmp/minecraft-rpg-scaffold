@@ -59,7 +59,7 @@ class MiniGolemSeedsContentTest {
     }
 
     private SummonLoader loader() {
-        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains);
+        return new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains);
     }
 
     /** Exactly the numbers the summon file declares, each with whose it is (the file's comments). */

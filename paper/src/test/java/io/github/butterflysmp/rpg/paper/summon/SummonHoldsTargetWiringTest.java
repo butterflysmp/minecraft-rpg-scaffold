@@ -53,10 +53,12 @@ class SummonHoldsTargetWiringTest {
         assertTrue(g.contains("return SummonCandidates.guard(ctx, feeds, body, owner, def.giveUpRange(), directed, "
                 + "current.map(SummonGuard.Held::id));"), "the one named value, and the held target by id");
         String b = read("summon/SummonCandidates.java");
-        int scan = b.indexOf("static List<SummonGuard.Candidate> guard(");
-        String body = b.substring(scan, b.indexOf("\n    }\n", scan));
-        assertTrue(body.contains("List<Entity> near = new ArrayList<>(owner.getNearbyEntities(range, range, range));"),
+        // RESTATED 2026-12-22 (the Beehive amendment 1, A7): guard hands HIS surroundings to the one rule, around; the held
+        // add and the world check are read in around's body.
+        assertTrue(b.contains("return around(ctx, feeds, body, owner, null, owner.getNearbyEntities(range, range, range), directed, held, l -> false);"),
                 "the scan is that range, around HIM");
+        int scan = b.indexOf("static List<SummonGuard.Candidate> around(");
+        String body = b.substring(scan, b.indexOf("\n    }\n", scan));
         assertTrue(body.contains("held.map(Bukkit::getEntity).ifPresent(near::add);"),
                 "a held body beyond the scan is still found by id, so it is dropped for RANGE, not GONE");
         assertTrue(body.contains("if (!l.getWorld().equals(owner.getWorld())) continue;"), "another world reads as gone");

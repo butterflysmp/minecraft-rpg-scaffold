@@ -55,10 +55,10 @@ class SummonMarkWiringTest {
         sites.forEach((f, n) -> seen.append(f).append('=').append(n[0]).append('/').append(n[1]).append('/').append(n[2]).append(' '));
         // the five kinds of hit: the wolf's single hit, every bite (its own and the saddle's), every bolt and the ridden
         // fireball's burst (one shared call), the golem's strike, the Watcher's beam
-        assertEquals("SummonBites.java=1/1/1 SummonBolt.java=1/1/1 SummonGoal.java=1/1/1 SummonVanguardGoal.java=1/1/1 "
+        assertEquals("SummonBeeGoal.java=1/1/1 SummonBites.java=1/1/1 SummonBolt.java=1/1/1 SummonGoal.java=1/1/1 SummonVanguardGoal.java=1/1/1 "
                 + "SummonWatcherGoal.java=1/1/1 ", seen.toString());
         int total = sites.values().stream().mapToInt(n -> n[0]).sum();
-        assertEquals(5, total, "CONTROL: the scan found the five summon hits");
+        assertEquals(6, total, "CONTROL: the scan found the six summon hits");   // RESTATED 2026-12-22 (u7/be-bees): + the bee's sting (5 -> 6)
     }
 
     @Test

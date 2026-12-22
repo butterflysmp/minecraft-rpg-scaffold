@@ -25,7 +25,7 @@ triggers:
   right_click:
     name: "Set the Hive"                            # SEAT PLACEHOLDER 2026-12-22
     description:                                    # SEAT PLACEHOLDER 2026-12-22
-      - "Drops a beehive that lures enemies."       # SEAT PLACEHOLDER 2026-12-22
+      - "Drops a beehive that lures enemies and sends out a bee every 6s."   # SEAT PLACEHOLDER 2026-12-22 (the brief's H9 text)
     cooldown_ticks: 600                             # BEN: "The hive has a 30 second cooldown"
     cost:
       resource: mana
@@ -33,3 +33,13 @@ triggers:
     cast:
       type: summon
       summon: beehive_hive
+  # L1, L2 (u7/be-bees). Ben, of the left click: "Sends every bee at a mob (Recommended)". The mob he points at becomes
+  # the order of EVERY living bee of this copy's hive (standing or ended), and of every bee the hive makes while the order
+  # lasts; with no bee alive the click does nothing and costs nothing. Mark rolls on this weapon because of this click.
+  left_click:
+    name: "Sting"                                   # SEAT PLACEHOLDER 2026-12-22
+    description:                                    # SEAT PLACEHOLDER 2026-12-22 (the brief's H9 text)
+      - "Your bees attack the mob you point at."
+    cast:
+      type: direct_summon
+      reach: 32                                     # SEAT PLACEHOLDER 2026-12-22: the Bone Whistle's

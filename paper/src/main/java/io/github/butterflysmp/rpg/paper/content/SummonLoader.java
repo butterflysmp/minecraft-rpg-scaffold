@@ -186,6 +186,48 @@ public final class SummonLoader {
      */
     static final String SILENT_KEY = "silent";
 
+    /**
+     * THE HIVE'S BEES (u7/be-bees, 2026-12-22, B1 to B9): a hive's optional {@code bees} block. Absent, the hive makes none.
+     * Present, it must declare every one of {@link #BEES_REQUIRED} and a {@code bee} block, which is read as a GUARD
+     * summon file is (the same keys, the same refusals) under the id {@code <hive id>_bee}; a bee may declare no ride,
+     * bite or leap (B9, {@code SummonDefinition.Bees}). Its bee is not a summon of its own: the registry holds the hive.
+     */
+    static final String HIVE_BEES = "bees";
+    static final List<String> BEES_REQUIRED = List.of("every_ticks", "guard_radius", "hover_radius", "linger_ticks");
+
+    private java.util.Optional<SummonDefinition.Bees> bees(String id, ConfigurationSection s) {
+        if (!s.contains(HIVE_BEES)) return java.util.Optional.empty();
+        ConfigurationSection b = s.getConfigurationSection(HIVE_BEES);
+        if (b == null) throw new IllegalArgumentException("'" + HIVE_BEES + "' must be a block");
+        for (String key : BEES_REQUIRED) {
+            if (!b.isInt(key) && !b.isDouble(key)) {
+                throw new IllegalArgumentException("bees '" + key + "' is missing or not a number; it has no default");
+            }
+            if (key.endsWith("_ticks") && !b.isInt(key)) {
+                throw new IllegalArgumentException("bees '" + key + "' must be a whole number of ticks, was " + b.get(key));
+            }
+        }
+        for (String key : b.getKeys(false)) {
+            if (!BEES_REQUIRED.contains(key) && !key.equals("bee")) {
+                throw new IllegalArgumentException("bees declares '" + key + "', which a hive's bees block does not have");
+            }
+        }
+        ConfigurationSection bee = b.getConfigurationSection("bee");
+        if (bee == null) throw new IllegalArgumentException("bees declares no 'bee' block");
+        if (!bee.getString("kind", "guard").equals("guard")) {
+            throw new IllegalArgumentException("a hive's bee must be a guard");
+        }
+        SummonDefinition beeDef = parse(id + "_bee", bee);
+        // A5 (the Beehive's amendment 1, 2026-12-22): SummonBees hatches a vanilla Bee whatever the file says, so the file
+        // may say nothing else.
+        if (!"bee".equals(bee.getString("entity"))) {
+            throw new IllegalArgumentException("a hive's bee declares entity: " + bee.getString("entity")
+                    + "; a hive hatches bees only (entity: bee)");
+        }
+        return java.util.Optional.of(new SummonDefinition.Bees(beeDef, b.getInt("every_ticks"), b.getDouble("guard_radius"),
+                b.getDouble("hover_radius"), b.getInt("linger_ticks")));
+    }
+
     /** Every key each kind declares (its numbers and its visuals), in the order the kinds are named. */
     private static final java.util.Map<String, java.util.Set<String>> OWN = new java.util.LinkedHashMap<>();
     static {
@@ -205,6 +247,7 @@ public final class SummonLoader {
         OWN.put("watcher", java.util.Set.copyOf(watcher));
         java.util.Set<String> hive = new java.util.HashSet<>(HIVE_REQUIRED);   // the Beehive (2026-12-22)
         hive.addAll(HIVE_NAMES);
+        hive.add(HIVE_BEES);   // u7/be-bees: its optional bees block
         OWN.put("hive", java.util.Set.copyOf(hive));
     }
 
@@ -305,7 +348,8 @@ public final class SummonLoader {
             }
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), 0.0, scale,
                     new SummonDefinition.Hive(s.getInt("life_ticks"), s.getDouble("lure_radius"),
-                            s.getInt("lure_period_ticks"), s.getDouble("ground_drop"), s.getString("look_block")), silent);
+                            s.getInt("lure_period_ticks"), s.getDouble("ground_drop"), s.getString("look_block"),
+                            bees(id, s)), silent);
         }
         if (kind.equals("watcher")) {
             for (String key : WATCHER_VISUALS) {
