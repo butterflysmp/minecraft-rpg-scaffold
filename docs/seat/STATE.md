@@ -8307,3 +8307,8 @@ PR 671 e46b7f44:
 **A first-pass review of s and u launched (Sonnet, read-only):** what changed in `EnchantRoll` for every class; any summon hit site that misses `SummonMarks.sent`; the Empower division; the stale order; `ResourcePool.discarded` under spends, rate changes, restamps and an owner away for an hour; which thread reads the owner's pool; a leaked or doubled battery task; the tooltip against the engine; NAME THE QUANTITY's two halves; whether a summon's damage with no Mark is bit-identical; the restated pins.
 **For the join:** s and u both touch `ItemEnchantTerms`-adjacent enchant tests with r; s, u, o, p, v and r all restate count pins (enchants, abilities, visuals, aspects, true-tooltip cases) that must be re-derived at the joined tip, not merged by hand.
 **Every update 7 builder is now idle. Reviewing:** s and u. **Open:** o and p, the amendment unsent, waiting on Ben's word (entry 328).
+
+### 2026-12-22, 01:06 (clock read). BEN: "yes send the corrections". AMENDMENT 1 FOR o AND p IS SENT TO THEIR BUILDER
+
+**Ben's word, typed by him in answer to the seat's question (send as listed, send with changes, or leave both as they are): "yes send the corrections".** The seat sent the amendment written at entry 328, unchanged but for one phrase ("the seat has told Ben" where it read "will tell"): A1 to A7 for o, B1 and B2 for p, each piece one commit, leased on `193c4c1e126d946a537da711533befed6ae701ab` and `a1c8d74abf69197502da4e2daf7f0612635f55fb`, scratch prefix `lv2-`. The builder is to STOP on A3 if the jar shows no road to record a mob's hit with MOB_GRIEFING false.
+**Building now:** o then p, amendment 1. **Reviewing:** s and u. **Finished on the seat's side, waiting for the gate:** j, k, l, m, q, r, v.
