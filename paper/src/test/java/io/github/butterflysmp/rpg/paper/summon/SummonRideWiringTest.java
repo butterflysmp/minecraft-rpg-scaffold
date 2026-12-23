@@ -270,8 +270,9 @@ class SummonRideWiringTest {
     @Test
     void everyRemovalOfOursEjectsHimFirst_andARecastFromTheSaddleIsBornAtTheOldFeet() throws IOException {
         List<String> r = lines("summon", "SummonRemovals.java");
-        int eject = at(r, "if (body != null) SummonRides.eject(ctx, body, SummonRide.of(cause), s.weaponId());   // R12: him off first, in this tick");
-        int remove = at(r, "if (body != null && body.isValid()) body.remove();");
+        // RESTATED 2026-12-22 (the Beehive amendment 1, A2): each is a step of discard's one list, every step run; the order is unchanged.
+        int eject = at(r, "new SummonEnd.Step(\"eject\", () -> { if (body != null) SummonRides.eject(ctx, body, SummonRide.of(why), s.weaponId()); }),   // R12: him off first, in this tick");
+        int remove = at(r, "new SummonEnd.Step(\"body\", () -> { if (body != null && body.isValid()) body.remove(); })));");
         assertEquals(eject + 1, remove, "R12: ejected, then removed, in the one place every removal passes");
         List<String> l = rides();
         int set = at(l, "ctx.summons().ejecting(rider.getUniqueId(), reason);");

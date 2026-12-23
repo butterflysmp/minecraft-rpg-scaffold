@@ -80,6 +80,17 @@ public final class SummonService {
         this.rides = new SummonRides(ctx, registry);   // R14: the notice holds the one action bar, through ctx.notices()
     }
 
+    /**
+     * H6 (the Beehive, 2026-12-22): does one of our rules refuse this mob ANY target (a Phalanx's shot, a paired Skreel)?
+     * Levitate's own question ({@code DecoyService.refusesAnyTarget}), bound once at enable; a hive's lure asks it, since
+     * its target seam raises no event.
+     */
+    private volatile java.util.function.Predicate<Entity> lureRefused = e -> false;
+
+    public void bindLureRefusals(java.util.function.Predicate<Entity> refused) {
+        this.lureRefused = refused == null ? e -> false : refused;
+    }
+
     /** Riding a summon (PR 4): the listeners' one way in. */
     public SummonRides rides() {
         return rides;
@@ -272,6 +283,9 @@ public final class SummonService {
             Vec3 point = io.github.butterflysmp.rpg.core.summon.SummonWatcher.orbitPoint(watcher, vec(at),
                     Bukkit.getCurrentTick());
             at = new Location(at.getWorld(), point.x(), point.y(), point.z(), at.getYaw(), 0);
+        } else if (def.kind() instanceof SummonDefinition.Hive hive) {
+            // H3 (the Beehive, 2026-12-22): a hive stands on the ground beneath him (Levitate's ground_drop rule).
+            at = SummonHives.standAt(owner, hive);
         } else if (def.kind() instanceof SummonDefinition.Vanguard) {
             // CC'S CALL (the Mini Golem Seeds brief): a vanguard is born VANGUARD_BIRTH blocks on his LEFT, level with his
             // feet (not in his feet, which pushed him for the wolf, V7 (b); not in front of his aim). Alternative: his feet.
@@ -311,6 +325,8 @@ public final class SummonService {
             if (def.kind() instanceof SummonDefinition.Sentry) mob.setGravity(false);
             // R2: a watcher holds itself on its orbit by our velocity, as the sentry does its hover.
             if (def.kind() instanceof SummonDefinition.Watcher) mob.setGravity(false);
+            // H3, H8 (the Beehive, 2026-12-22): a hive's hit box is invisible, without gravity or physics, and tagged.
+            if (def.kind() instanceof SummonDefinition.Hive) SummonHives.prepare(mob);
             // R2 (the seat's ruling on R2's STOP): the file's optional silent. READ (javap, 26.3 jar): the ambient
             // (Mob.playAmbientSound), hurt (LivingEntity.playHurtSound) and death (LivingEntity.handleEntityEvent) sounds
             // all reach Entity.playSound(SoundEvent, float, float), whose first act is isSilent(). Absent, nothing is set.
@@ -335,6 +351,8 @@ public final class SummonService {
                     new SummonVanguardGoal(ctx, feeds, placed[0], def, body, scaledEye[0]));
             case SummonDefinition.Watcher w -> Bukkit.getMobGoals().addGoal(body, 0,
                     new SummonWatcherGoal(ctx, feeds, placed[0], w, body, scaledEye[0]));
+            // H4 to H8 (the Beehive, 2026-12-22): a hive has NO goal; its one step a tick is SummonHives'.
+            case SummonDefinition.Hive h -> SummonHives.start(ctx, placed[0], h, body, lureRefused);
         }
         // A4 (Arcane Battery, 2026-12-21): its own heal step, only if it was cast with the enchant.
         SummonBatteries.start(ctx, mana, placed[0], body);

@@ -116,6 +116,14 @@ public final class DecoyService implements TargetGuard {
         this.refusedAnyTarget = refused == null ? e -> false : refused;
     }
 
+    /**
+     * Does one of our rules refuse this mob ANY target (the predicate {@link #bindRefusals} bound)? Read, never changed,
+     * by the Beehive's lure (2026-12-22, {@code SummonService.bindLureRefusals}), which asks Levitate's same question.
+     */
+    public boolean refusesAnyTarget(Entity mob) {
+        return refusedAnyTarget.test(mob);
+    }
+
     /** A boss (O5): the Ender Dragon, or a fight's Mage (its {@code fightMage} key). */
     boolean isBoss(Entity mob) {
         return mob instanceof EnderDragon || mob.getPersistentDataContainer().has(adapters.keys().fightMage);

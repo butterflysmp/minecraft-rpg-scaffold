@@ -390,7 +390,7 @@ class GateSixthUpdateNumbersTest {
 
     @Test
     void sc_theWolfAtTheCast_theWhistlesCooldown_andTheLimits() throws IOException {
-        var summons = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        var summons = new SummonLoader(quiet(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
         SummonDefinition wolf = summons.find("bone_whistle_wolf").orElseThrow();
         SummonStore.Summon s = SummonStore.Summon.cast(HIM, "bone_whistle", BODY, wolf, 100, "kinetic");
@@ -608,6 +608,12 @@ class GateSixthUpdateNumbersTest {
      * (asserted present exactly once first, so a line that never had it cannot pass), any other line unchanged.
      */
     static String atGateHead(String line) {
+        // RESTATED 2026-12-22 (the Beehive: + beehive_hive): this head loads 5 summons; the frozen gates read 4, put back here
+        // after asserting the live line whole.
+        if (line.startsWith("Loaded ") && line.endsWith(" summon(s)")) {
+            assertEquals("Loaded 5 summon(s)", line);
+            return "Loaded 4 summon(s)";
+        }
         if (!line.startsWith("Loaded fight 'dragon': ")) return line;
         assertEquals(line.indexOf(UPDATE_7_FIGHT_CLAUSE), line.lastIndexOf(UPDATE_7_FIGHT_CLAUSE), line);
         assertTrue(line.contains(UPDATE_7_FIGHT_CLAUSE), "the fight line carries update 7's clause: " + line);
@@ -655,7 +661,7 @@ class GateSixthUpdateNumbersTest {
         // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
         assertTrue(last.contains(" 61 enchants, "), "the main line at this head carries 61 enchants: " + last);
         inDoc("`" + last.replace(" 61 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 80 visuals, ", " 76 visuals, ")
-                .replace(" 7 aspects, ", " 6 aspects, ") + "`");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 45 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     }
 
     @Test

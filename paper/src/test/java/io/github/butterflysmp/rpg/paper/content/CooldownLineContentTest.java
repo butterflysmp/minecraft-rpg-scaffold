@@ -109,6 +109,7 @@ class CooldownLineContentTest {
 
     /** READ by execution 2026-12-12, at the cooldown-lines branch's base 5bb20375 plus this branch (no content changed). */
     private static final String EXPECTED = ""
+            + "beehive right_click => Set the Hive -- ready in 30.0s (600 ticks)\n"   // ADDED 2026-12-22 (the Beehive; BEN: "The hive has a 30 second cooldown")
             + "blast_fungus right_click => Fungal Barrage -- ready in 6.0s (120 ticks)\n"   // RESTATED 2026-12-22 (BEN: "Decrease cooldown from 7s -> 6s"): was 7.0s (140 ticks)
             + "blaze_kings_staff right_click => Fireball -- ready in 0.4s (8 ticks)\n"
             + "blaze_lantern right_click => Kindle the Blaze -- ready in 20.0s (400 ticks)\n"

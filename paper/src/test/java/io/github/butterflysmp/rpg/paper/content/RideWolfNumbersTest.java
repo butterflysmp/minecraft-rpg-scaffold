@@ -54,14 +54,14 @@ class RideWolfNumbersTest {
     }
 
     private SummonDefinition wolf() {
-        SummonRegistry shipped = new SummonLoader(log(), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        SummonRegistry shipped = new SummonLoader(log(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
         assertEquals(List.of(), warnings, "the shipped summons load clean");
         return shipped.find("bone_whistle_wolf").orElseThrow();
     }
 
     private WeaponDefinition whistle() {
-        WeaponRegistry weapons = new WeaponLoader(log(), Set.of("bone_whistle_wolf", "blaze_lantern_blaze", "mini_golem", "voidren_eye_guardian")::contains)
+        WeaponRegistry weapons = new WeaponLoader(log(), Set.of("bone_whistle_wolf", "blaze_lantern_blaze", "mini_golem", "voidren_eye_guardian", "beehive_hive")::contains)
                 .loadAll(CONTENT.resolve("weapons").toFile());
         assertEquals(List.of(), warnings, "the shipped weapons load clean");
         return weapons.find("bone_whistle").orElseThrow();

@@ -443,6 +443,32 @@ public final class SummonStore {
         return out;
     }
 
+    // ------------------------------------------------------------------------------------------------ a hive's clock
+
+    /** A6 (the Beehive's amendment 1, 2026-12-22): when a hive was cast, and how long it stands (read once, at the cast). */
+    public record HiveClock(long cast, int lifeTicks) {}
+
+    /** A6: hive body to its clock, from its start until its removal takes it. Hives only; no other summon has one. */
+    private final Map<UUID, HiveClock> hiveClocks = new HashMap<>();
+
+    /** A6: this owned hive's clock. Nothing for a body the store does not own. */
+    public synchronized void clockHive(UUID hive, long cast, int lifeTicks) {
+        if (byBody.containsKey(hive)) hiveClocks.put(hive, new HiveClock(cast, lifeTicks));
+    }
+
+    /**
+     * A6: the removal TAKES the hive's clock (it is read once, and then gone), so a hive's end can tell a recast that came
+     * after its time was up from one that came before. Empty for any other body.
+     */
+    public synchronized Optional<HiveClock> takeHiveClock(UUID body) {
+        return Optional.ofNullable(hiveClocks.remove(body));
+    }
+
+    /** A bounded-map read for the tests. */
+    public synchronized int hiveClocks() {
+        return hiveClocks.size();
+    }
+
     /** Stop owning every body (server stop). */
     public synchronized List<Summon> removeAll() {
         List<Summon> out = new ArrayList<>(byBody.values());

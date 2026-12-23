@@ -45,7 +45,42 @@ public record SummonDefinition(String id, String entity, String name, double hea
     }
 
     /** What a summon DOES: the wolf's guard, the Blaze's sentry, the golem's vanguard, or the Voidren Eye's watcher. */
-    public sealed interface Kind permits Guard, Sentry, Vanguard, Watcher {}
+    public sealed interface Kind permits Guard, Sentry, Vanguard, Watcher, Hive {}
+
+    /**
+     * THE HIVE (the Beehive, the seat's brief of 2026-12-22, H1 to H9; Ben: "It drops a stationary bee hive that lasts for
+     * 30s ... The bee hive had health and attracts enemies"). A body that NEVER MOVES, stands for {@code lifeTicks} and then
+     * ends ({@link SummonRemoval#EXPIRED}), and turns ordinary hostile mobs near it on itself ({@link SummonHive#lures}).
+     * It deals no damage of its own: its file authors none, and its {@code damage} is 0. NAME THE QUANTITY, each:
+     *
+     * @param lifeTicks       TICKS from the cast to its end (BEN: "lasts for 30s", 600)
+     * @param lureRadius      BLOCKS from the hive within which a mob is turned on it (SEAT PLACEHOLDER 2026-12-22: Levitate's 24)
+     * @param lurePeriodTicks TICKS between two lure passes, the first at the cast (SEAT PLACEHOLDER 2026-12-22: Levitate's 10)
+     * @param groundDrop      BLOCKS: dropped in the air, it stands on the first ground at most this far below his feet,
+     *                        else where he is (SEAT PLACEHOLDER 2026-12-22: Levitate's {@code ground_drop}, 8)
+     * @param lookBlock       a BLOCK id: what a player sees standing there, a block display (SEAT PLACEHOLDER 2026-12-22: bee_nest)
+     */
+    public record Hive(int lifeTicks, double lureRadius, int lurePeriodTicks, double groundDrop, String lookBlock)
+            implements Kind {
+        public Hive {
+            if (lifeTicks < 1) throw new IllegalArgumentException("life_ticks must be at least 1, was " + lifeTicks);
+            positiveKey("lure_radius", lureRadius);
+            if (lurePeriodTicks < 1) {
+                throw new IllegalArgumentException("lure_period_ticks must be at least 1, was " + lurePeriodTicks);
+            }
+            if (!(groundDrop >= 0 && Double.isFinite(groundDrop))) {
+                throw new IllegalArgumentException("ground_drop must be 0 or more, was " + groundDrop);
+            }
+            named("look_block", lookBlock);
+        }
+    }
+
+    /** The hive's numbers. Another kind has none: asking is a wiring defect, said by name. */
+    public Hive hive() {
+        if (kind instanceof Hive h) return h;
+        throw new IllegalStateException("summon '" + id + "' is a " + kind.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT)
+                + ", not a hive: it has no hive numbers");
+    }
 
     /**
      * THE WATCHER (the seat's brief R2, 2026-12-18; Ben: "I also want to bring the Voidren Eye set bonus from the Voidren
@@ -495,7 +530,13 @@ public record SummonDefinition(String id, String entity, String name, double hea
         if (!(health > 0 && Double.isFinite(health))) {
             throw new IllegalArgumentException("summon '" + id + "' health must be more than 0, was " + health);
         }
-        if (!(damage > 0 && Double.isFinite(damage))) {
+        // THE HIVE (2026-12-22) deals no damage of its own: its damage is exactly 0. Every other kind's is more than 0.
+        if (kind instanceof Hive) {
+            if (damage != 0.0) {
+                throw new IllegalArgumentException("summon '" + id + "' is a hive, which deals no damage; its damage must be 0, was "
+                        + damage);
+            }
+        } else if (!(damage > 0 && Double.isFinite(damage))) {
             throw new IllegalArgumentException("summon '" + id + "' damage must be more than 0, was " + damage);
         }
         if (scale == null) throw new IllegalArgumentException("summon '" + id + "' scale must be present or empty, not null");
@@ -506,6 +547,7 @@ public record SummonDefinition(String id, String entity, String name, double hea
             case Sentry s -> checkSentry(id, s);
             case Vanguard v -> checkVanguard(id, v);
             case Watcher w -> checkWatcher(id, w);
+            case Hive h -> { }   // its own record checks its numbers
         }
     }
 

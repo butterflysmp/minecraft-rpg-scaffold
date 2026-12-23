@@ -1191,6 +1191,9 @@ public final class RpgPlugin extends JavaPlugin {
         selfTest.refusals().forEach(getLogger()::warning);
         this.summons = new io.github.butterflysmp.rpg.paper.summon.SummonService(adapters, () -> summonDefs, profiles, armor,
                 summonFeeds, resources);   // R14: the ride notice holds the one action bar, through adapters.notices(); A4: the mana pool Arcane Battery reads
+        // H6 (the Beehive, 2026-12-22): a hive's lure asks Levitate's own refusal (a shot, a paired Skreel), read through
+        // the decoy service, which holds it.
+        summons.bindLureRefusals(e -> this.decoys != null && this.decoys.refusesAnyTarget(e));
         // V4 (the Voidren set, 2026-12-19): an armour set's kept summon, asked by the same reconcile pass as the strike,
         // spawning through the summon service's one spawn path. Bound here, after the service it needs.
         this.healthSystem.bindArmorSummons(new io.github.butterflysmp.rpg.paper.summon.ArmorSummonDriver(adapters, summons,

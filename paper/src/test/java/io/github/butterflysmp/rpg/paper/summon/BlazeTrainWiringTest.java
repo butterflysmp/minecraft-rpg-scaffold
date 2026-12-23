@@ -110,10 +110,11 @@ class BlazeTrainWiringTest {
     @Test
     void a1_everyRemoval_endsItsRunningTrain_once_beforeTheEject() throws IOException {
         List<String> r = lines("summon", "SummonRemovals.java");
-        int clear = at(r, "ctx.stats().clear(s.body());");
-        assertEquals("SummonTrains.removed(ctx, s, cause, Bukkit.getCurrentTick());   // A1: its running train ends here, once, before the eject",
+        // RESTATED 2026-12-22 (the Beehive amendment 1, A2): discard is one list of steps, every step run; the order is unchanged.
+        int clear = at(r, "new SummonEnd.Step(\"stats\", () -> ctx.stats().clear(s.body())),");
+        assertEquals("new SummonEnd.Step(\"train\", () -> SummonTrains.removed(ctx, s, why, Bukkit.getCurrentTick())),   // A1: its running train ends here, once, before the eject",
                 r.get(clear + 1), "in discard, which every removal (remove, removeAllOf, removeAll, a recast's replace) goes through");
-        assertTrue(r.get(clear + 2).startsWith("if (body != null) SummonRides.eject("), "then the eject, whose dismount finds no run");
+        assertTrue(r.get(clear + 2).startsWith("new SummonEnd.Step(\"eject\", () -> { if (body != null) SummonRides.eject("), "then the eject, whose dismount finds no run");
         assertEquals(1, code(r, "SummonTrains.removed("), "once");
         List<String> t = lines("summon", "SummonTrains.java");
         int take = at(t, "Optional<SummonTrain.Run> run = ctx.summons().takeDroppedTrain(s.body());");

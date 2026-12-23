@@ -142,7 +142,7 @@ class BlazeLanternContentTest {
     private static SummonDefinition loadedBlaze() {
         Logger log = Logger.getLogger("BlazeLanternContentTest-" + System.nanoTime());
         log.setUseParentHandlers(false);
-        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(new File(CONTENT, "summons")).find("blaze_lantern_blaze").orElseThrow();
     }
 

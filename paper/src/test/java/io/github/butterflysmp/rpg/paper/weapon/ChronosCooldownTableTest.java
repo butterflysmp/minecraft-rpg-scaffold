@@ -115,6 +115,7 @@ class ChronosCooldownTableTest {
 
     /** Read off the run of 2026-11-28 on feat/chronos, then pinned. */
     static final List<String> EXPECTED_WEAPONS = List.of(
+            "beehive/right_click base=600 I=540 II=480 III=420 floor=0",   // ADDED 2026-12-22 (the Beehive; BEN: "The hive has a 30 second cooldown"), READ off this run
             "blast_fungus/right_click base=120 I=108 II=96 III=84 floor=0",   // RESTATED 2026-12-22 (BEN: "Decrease cooldown from 7s -> 6s"): was base=140 I=126 II=112 III=98
             "blaze_kings_staff/right_click base=8 I=7 II=6 III=6 floor=0",
             "blaze_lantern/right_click base=400 I=360 II=320 III=280 floor=0",   // 2026-12-01: + blaze_lantern

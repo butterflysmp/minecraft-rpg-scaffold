@@ -118,7 +118,8 @@ class WorldDropForceTest {
         List<WorldDropRule> shipped = shippedRules();
         // RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): 15 -> 16, + mob_death:blaze.
         // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): 16 -> 17, + mob_death:enderman.
-        assertEquals(17, shipped.size(), "control: the shipped file's seventeen rules were read");
+        // RESTATED 2026-12-22 (u7/bd-beehive; Ben: "This item should be a 1/20 drop from bees for now"): 17 -> 18, + mob_death:bee.
+        assertEquals(18, shipped.size(), "control: the shipped file's eighteen rules were read");
         s.force(true, true);
         List<WorldDropRule> skeleton = WorldDrops.decide(shipped,
                 new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true), s.draw());

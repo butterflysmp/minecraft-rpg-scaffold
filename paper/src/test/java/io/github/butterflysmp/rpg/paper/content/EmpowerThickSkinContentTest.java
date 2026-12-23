@@ -69,11 +69,11 @@ class EmpowerThickSkinContentTest {
         WeaponRegistry weapons = new WeaponLoader(quiet(warnings)).loadAll(dir("weapons"));
         EnchantRegistry enchants = EnchantLoader.withWeapons(quiet(warnings), ELEMENTS::contains, weapons::find, false)
                 .loadAll(dir("enchants"));
-        SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian")::contains)
+        SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
                 .loadAll(dir("summons"));
         assertTrue(enchants.find("empower").isPresent() && enchants.find("thick_skin").isPresent(),
                 "both files loaded: " + warnings);
-        assertEquals(4, summons.all().size(), "CONTROL: the four shipped summons loaded (RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian): " + warnings);
+        assertEquals(5, summons.all().size(), "CONTROL: the five shipped summons loaded (RESTATED 2026-12-22, the Beehive: 4 -> 5, + beehive_hive, ls content/summons/*.yml | wc -l = 5; RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian): " + warnings);
         return new Shipped(weapons, enchants, summons);
     }
 
@@ -155,7 +155,8 @@ class EmpowerThickSkinContentTest {
         carrying.sort(null);
         // RESTATED 2026-12-18 (R2): + voidren_eye, the fourth summoner weapon, both normal slots (the name keeps "Three").
         // RESTATED 2026-12-19: - voidren_eye, deleted (its two slots leave): the three summoner weapons again.
-        assertEquals(List.of("blaze_lantern@2", "blaze_lantern@3", "bone_whistle@2", "bone_whistle@3",
+        // RESTATED 2026-12-22 (the Beehive): + beehive, the fourth summoner weapon, both normal slots (the name keeps "Three").
+        assertEquals(List.of("beehive@2", "beehive@3", "blaze_lantern@2", "blaze_lantern@3", "bone_whistle@2", "bone_whistle@3",
                 "mini_golem_seeds@2", "mini_golem_seeds@3"), carrying);
     }
 
