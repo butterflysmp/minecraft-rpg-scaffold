@@ -1155,3 +1155,134 @@ furnace smelts"*.
 ## THE BOOT'S READINGS
 
 (None yet. NOT RUN.)
+
+### THE BOOT OF `4cfbfee5`, 2026-12-22: RUN. ALL 30 ROWS RAN AND NONE FAILED; 0 VOID, 0 SKIPPED; 23 SAME TO THE LETTER, 7 SAME IN WHAT THEY TEST WITH A WRONG WORD IN THE PREDICTION; 0 DAMAGE TO BEN
+
+**Appended by the seat after the boot. Nothing above this heading was changed.** The lines above that say the gate is
+not run were true until this boot. The seat booted and read it itself; every figure here is from the boot's own log
+(`run/logs/latest.log`, 645380 = 645380 bytes, 4461 lines, copied and size-checked before anything else was read) unless
+it says otherwise. His name and his id are written `<him>` here.
+
+**Ben's "ready":** asked "Type "ready" when you want me to boot the test server for update 7's gate.", he typed, exactly,
+*"reaaedy"*. The seat read it as "ready", said so to him, and booted.
+
+#### THE CHECKLIST (C1 to C15), ticked
+
+| step | what it printed |
+|---|---|
+| C1 | the seat's approval of `4cfbfee5` from origin (amendment 1, A1 to A11, read line by line; the gate then FROZEN); Ben's word above |
+| C2 | `git ls-remote --heads origin gate/seventh-update` = `4cfbfee57caade5d8ff4476c52850a03c0c37217` = `git rev-parse HEAD`; `u7/bg-territorial` `95b5f9016cf76ca430d76ba25208911371fdc32c`; `git status --porcelain` 0 lines; CI by head commit: `4cfbfee5` two `build` runs `completed success`; `95b5f901` two success and one cancelled |
+| C3 | `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 3205 files in the WORKING TREE (tracked + untracked, ignores honoured): 68 LF, 3137 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.` |
+| C4 | `java.exe` count 0; `tail` count 0 |
+| C5 | the baseline log copied, 309927 = 309927 bytes, `[Rpg] Build: ef3b9bb9` |
+| C6 | `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-22-pre-seventh-update`: world 196 = 196 files, 207457683 = 207457683 bytes without `session.lock`; `plugins\Rpg` 340 = 340 files; his profile 405 bytes, SHA-256 `52e6340725f1fbffb117abbfc1d4adbb439be213e2219ff2d0797d63f927669c`, `schemaVersion` 6, `lifetimeXp` 712711; his builds file 1105 bytes, SHA-256 `68591f6f9b9f3701a6e3a1c11730194f22e59754dec1ff99fa168d62a3c97bae`, `schemaVersion` 4; `friends.json` absent |
+| C7 | before, from C6's backup, the OVERWORLD's files (`world/dimensions/minecraft/overworld/data/minecraft/`): difficulty "normal"; `Data.Time = 22633314L`; `advance_time = 0b`, `fall_damage = 1b`, `mob_griefing = 1b`, `spawn_mobs = 0b`, `spawn_phantoms = 1b`, `keep_inventory = 0b`, `immediate_respawn = 0b`, `advance_weather = 1b`; `raining = 0b`, `thundering = 0b`; his player data `XpLevel = 2012`, `XpTotal = 6340`, `foodLevel = 12`, `Health = 32f`, `playerGameType = 0`, the overworld |
+| C8 | the boot command was `./scripts/dev-server.sh --refresh-content`; before it the data folder held stale content (`fast_and_fungal` present, 54 enchants, the fungus `cooldown_ticks: 140`, shatter_step `element: fire`, no beehive); after it 63 enchants, `rapid_growth` present, `cooldown_ticks: 120`, `element: kinetic`, the beehive present |
+| C9 | "BOOTING NOW" in its own message; the boot command went out in a later turn, started by a 40-second timer and by no word of Ben's |
+| C10 | start mark 21:43:20.000; the deployed jar 21:45:59.828; `latest.log`'s first line 21:46:00; `Done (7.052s)!` at 21:46:07 in that log |
+| C11 | R0 read at 21:46:27 with 0 `joined the game` lines; "R0 PASSED" sent in its own message; his first `joined the game` 21:58:06 |
+| C12 | `SELFTEST RUN CAPTURED armour=4 offhand=0 class=mage accessories=[healing_tome(…),clump_of_gold(…),mana_necklace(…),-] discoveries=25 vanilla_total=6340 builds=[ranger/fire:…;melee/fire:…;mage/fire:…] …`; `setup START` and `setup DONE ticks=28`; `RUN FINISHED`; `RUN RESTORED xp=712711 cell=mage/fire gamemode=SURVIVAL held=0 mana=230.0 trace=false spawn_mobs=false time=1000 weather=clear blocks=11 blocksBack=1/1 mobsRemoved=0 orbsRemoved=0 keep_inventory=false immediate_respawn=false difficulty=NORMAL health=620.000 vanilla_xp=2012+0.503 spawn_phantoms=true … souls=0 vanilla_total=6340 discoveries=25 …` |
+| C13 | 21:58:11 his `issued server command: /rpg selftest seventh-update`; `SELFTEST RUN START seventh-update rows=30 selftest=4cfbfee5`; the one ask, `BH8 ASK 1 question="Is the hive 4 blocks in front of you a bee nest block, with no pig in it or under it?" answer="yes" ticks=195`; the run ended 22:04:47 |
+| C14 | his `/stop` 22:04:50, `Stopping server`, `Disabling Rpg`, `dev-server exited 0 at 22:04:51`; `java.exe` 0; the feeder `tail` (pid 1291, the seat's own) stopped, then the `tail` count 0. After, against C6's backup: difficulty "normal"; the overworld's rules file 0 lines different once sorted (59 values; the file's own order moved); `raining = 0b`, `thundering = 0b` (the two countdowns moved: `thunder_time` 39036 to 24506, `rain_time` 111264 to 96734); `Data.Time` 22633314L to 22655773L (22459 ticks of server time; `advance_time` still `0b`). His profile 406 bytes: `lastSeenEpochMillis` moved, `mana` 230.0 to 125.66, every other field equal (`schemaVersion` 6, `lifetimeXp` 712711, `health` 620.0). His builds file 1105 bytes: `schemaVersion` 4 to 5, the three cells equal to the backup's. `friends.json` created, 176 bytes: `schemaVersion` 1, 0 friendships, 0 requests, 1 name (his). His player data: `XpLevel`, `XpTotal`, `XpP`, `foodLevel`, `Health`, `playerGameType` and the dimension equal; `foodExhaustionLevel` 0.125 to 0.340; his position 0.6 of a block from the backup's (he moved between his login and his command); the recipe book equal as a set; one attribute more (`safe_fall_distance`, base 3) and one modifier more (`rpg:armor_bar_override`); the items, under WHAT THE LOGIN CONVERTED |
+| C15 | over the run's lines: **0** `LOOP stopped name=.* dead=false`; **0** `REGEN untracked player=`; **0** `REGEN unpaid player=`; **0** `SUMMON end-failed`, `step-failed` or `start-failed`; **0** `LEVITATE end-failed`, `start-failed` or `EYE unpaid`. Positive controls: exactly **31** `SELFTEST seventh-update … START` lines (the setup and 30 rows) and **47** `SUMMON spawn` lines. Also 31 `DONE`, 0 `SKIPPED`, 0 `HURT`, 0 `WARN]`, 0 `ERROR]` |
+
+#### PART A: EVERY LINE SAME
+
+Read at 21:46:27 with nobody online (the log then 18635 bytes, 150 lines). R0a 1 (Paper 26.3-273); R0b 1; **R0c**
+`[Rpg] Build: 4cfbfee5` once, HEAD `4cfbfee5`, tree `df07ff2665a70205a67a4659c5b30b84880921bd`, 0 status lines; **R0d** 10
+of 10 pairs EQUAL (the scenario, 54798 bytes, and nine classes); **R0e** each of the 14 lines count 1, 0 `Skipping
+malformed`, and beside them `Loaded 1 key item(s) [eye_of_enderman]` once, `Smelting Touch: 163 smelting inputs read, 0
+named twice (the first kept)`, `Friends: loaded 0 friendships, 0 waiting requests, 0 known names`, `Friend command /friend
+registered as [friend, rpg:friend, f, rpg:f]`; **R0f** count 1, the exact head (1002 scenarios across 103 gates) and the
+exact tail (`…, sixth-update, seventh-update]`); **R0g** `PACK server=none required=false hash=absent` once, 0 PACK
+warnings; **R0i** 0 warnings, 0 traces, 0 exceptions, 0 row lines, 0 key warnings (controls: 147 `INFO]` lines, 46 `[Rpg]`
+messages, the Refusing control found 1); **R0k** 173 lines fed, 2 `[Server] PARSECHECK` lines, exactly 1 `<--[HERE]` (the
+control's, `Expected double`), 0 `Unknown or incomplete command`, 0 `Incorrect argument`; the table's 170 commands equal
+the scenario's 170 distinct commands (0 differing lines).
+
+#### PART B: THE 30 ROWS
+
+`<H>`, `<v4>` and the like stand for the bodies' ids. A tick written `C+n` counts from the row's own cast.
+
+| row | verdict | what the log printed |
+|---|---|---|
+| BH8 | SAME | `HELD beehive BEE_NEST x1 … "Swarm III" … "Hive Health: 375" "Hive Duration: 48s" "Bee Health: 90" "Bee Damage: 12" "Attack Speed: 2.0s"`; `Slot 0 active: Swarm III (+18s Hive Duration).`; the hive `score=150 health=375.000 damage=0.000`; 8 bee spawns, one after each lure of C, C+120, …, C+840; 96 lure lines 10 apart, the last C+950; `SUMMON removed … cause=expired`; no ninth bee; the last probe: no pig, 8 bees. Ben's answer to the ask: "yes" |
+| BH1 | SAME, wrong word | cooldown `base=600 … ticks=600`; mana 110.000 to 60.000; hive `375.000/375.000 entity=pig`, bee `90.000/90.000`; `SUMMON refused … weapon=bone_whistle verdict=REFUSED_FULL max=1`, "You cannot summon more (max 1)."; 5 bees (C, +120, +240, +360, +480); 60 lures 10 apart to C+590; lz1 `target=pig <H>`, lz2 `target=self` (REPORTED); 41 `SUMMON hit … authored=8.000 score=150 sent=12.000 … element=nature`, none on him, the hive or a bee; Sting: 11 bees `why=directed` at `<v5>`; at C+600 six release spawns BEFORE `removed … body=<H> … cause=expired`; 11 bee removals `cause=expired` at C+1200; `SUMMONPROBE none … store=0`; `ENTITIES BEE count=0`. **The wrong word is the row's clock:** Sting landed at C+215 (written C+175) and the two late probes at C+651 and C+671 (written C+591 and C+611). See THE KILL SETTLE |
+| BH7 | SAME, wrong word | the bee `drops_cleared … entity=bee stacks=0 xp=0` then `removed … cause=death` ("Applied 40.0 damage to <him>'s Bee": A1's starve lands); no `why=directed`; hive `directed=none`; the hive `drops_cleared … entity=pig stacks=1 xp=0`, six release spawns, then `removed … cause=death`; the probe 7 bees, no pig. **The wrong word:** "the two `MANA` lines equal" read 60.300 and 60.600. The two reads are 6 ticks apart and mana regenerates 0.05 a tick; the click charged nothing |
+| BH9 | SAME | `ARMOR slot=CHEST item=iron_chestplate`; `COOLDOWN … base=600 reduction=30 ticks=420`; the recast at C+426: the new hive, its first bee, then `removed … body=<old H> … cause=replace`, no bee between; the probe: one pig, the old four bees and the new one |
+| LV1 | SAME | "Saved: Left = Levitate"; `CELL class=summoner element=water`; lz `target=self` before; `COOLDOWN start … key=levitate base=400 reduction=0 ticks=400 kind=active`; `LEVITATE start … ends_tick=<cast+160>`; mana 100.000 to 50.100 two ticks on; `INVIS present=true ticks=158 amp=0 particles=false`; speed 0.100 to 0.240; the reply holds `jump_boost … amplifier: 1b` and `invisibility`; `ENTITIES MANNEQUIN count=1`; `TARGET tag=lz … target=mannequin <body>`; 16 lure lines; `LEVITATE end … why=expired hits=0 recorded=0.000`; after: INVIS false, speed 0.100, "Found no elements matching active_effects", `MANNEQUIN count=0`, lz `target=none` then `self`. 0 `why=broken`, 0 `LEVITATE hit`, 0 `TIMEBOMB` |
+| LV3 | SAME | after the staff's `DRIVE use … item=flint_staff`: `LEVITATE end … why=broken hits=0 recorded=0.000`; after `DRIVE attack Player#attack target=<t3>`: a second `why=broken`; 0 `why=expired` in the row |
+| LV4 | SAME | `SUMMON spawn … summon=bone_whistle_wolf score=100 health=160.000 damage=23.000` three ticks after the cast; 0 `why=broken`; exactly one `LEVITATE end … why=expired hits=0 recorded=0.000` |
+| TB1 | SAME | in order: `PLAYERHIT … source=decoy target=<v1> … element=fire sent=100.000 crit=false`, the same for `<v2>`, `TIMEBOMB … recorded=0.000 floor=100.000 dealt=100.000 victims=2`, `LEVITATE end … why=expired hits=0 recorded=0.000`; two `BURN add … dealt=100.000 share=0.300 added=30.000`; nothing naming c1 or him |
+| TB2 | SAME | `LEVITATE hit … by=zombie amount=150.000`; `PLAYERHIT … source=decoy … sent=150.000`; `TIMEBOMB … recorded=150.000 floor=100.000 dealt=150.000 victims=1`; `LEVITATE end … why=expired hits=1 recorded=150.000`; `BURN add … dealt=150.000 share=0.300 added=45.000`. REPORTED, not predicted: vanilla answered the `damage` command on the body "Target is invulnerable to the given damage type" (the body takes nothing; our counter took the hit) |
+| TB3 | SAME | in order: `LEVITATE end … why=broken hits=0 recorded=0.000`, the punch's own PLAYERHIT, `PLAYERHIT … source=decoy target=<v1> … sent=100.000`, `TIMEBOMB … recorded=0.000 floor=100.000 dealt=100.000 victims=1` |
+| BC1 | SAME, wrong word | the picker's `SLOT 10 FIRE_CHARGE name="Time Bomb" … lore=["Changes Levitate" [gold]; "Adds 2 effect(s) at the end" [green]; "" []; "Fire Summoner Aspect" [red]; "Current" [green]]` (the gate wrote "Click to choose." for the picker's last line: the entry was already the chosen one, so it reads "Current"); the cell's `SLOT 21 … "Fire Summoner Aspect" [red]; "Click to change." [dark_gray]]`; 0 `"Kinetic Summoner Aspect"`. The name, see THE NAME'S WRAPPER |
+| BS1 | SAME, wrong word | SLOT 11, 13, 21 and 28: every lore line as predicted, letter for letter (`"Fire Mage Ultimate" [red]`, `"Kinetic Mage Active" [white]`, `"Kinetic Mage Aspect" [white]`, `"Fragment" [white]`). The names, see THE NAME'S WRAPPER |
+| BS2 | SAME, wrong word | `"Sunder Left" … "Cost: 30" … "Cooldown: 12.0 s" … "Kinetic Melee Active" [white]`; `"Recall Left" … "Cost: 35" … "Cooldown: 18.0 s" … "Kinetic Ranger Active" [white]`; `"Levitate Left" … "Cost: 50" … "Cooldown: 20.0 s" … "Kinetic Summoner Active" [white]`; the Water Mage's Left picker offering `"Shatter Step Left"`, then the cell as BS1's SLOT 13. The names, see THE NAME'S WRAPPER |
+| BS3 | SAME, wrong word | `DRIVE click … slot=13 "Shatter Step Left" [white, yellow]` on `click: "Left: "`; `SCREEN BuildPickerMenu title="Choose an Active (Left)" [dark_gray]`; `SLOT 10 … lore=["Damage: 40" [gray, red]; "Cost: 30" [gray, red]; "Cooldown: 8.0 s" [gray, red]; "" []; "Kinetic Mage Active" [white]; "Current" [green]]`; 0 `AMBIGUOUS` in the whole run. The name, see THE NAME'S WRAPPER |
+| SL1 | SAME | the Lantern, locked: `"Gear Score: 150"`, `"Fire"`, `"Summon Health: 240"`, `"Summon Damage: 45 x 3"`, `"Attack Speed: 2.5s"`, `"Kindle the Blaze Right-Click"`, `"Summons a blaze that fights beside you."`, `"Mark Left-Click"`, `"Uncommon Summoner Weapon" [green]`, no Fireball line or block; Fireball III: `"Fireball III" [yellow]` and the block `"Fireball Left Click (Riding)"`, `"Hurls a fireball where you look."`, `"Summoner Damage: 120"`, `"Cooldown: 5.0s"`; Blaze Train III: `"Blaze Train III"`, `"Blaze Train Left Click (Riding)"`, `"Charges for 2s, then dashes where you look for 4s."`, `"Summoner Damage: 82.5"`, `"Cooldown: 16.0s"`, no Fireball block; the Whistle `240`, `34.5`, `2.0s`, `"Bite Left Click (Riding)"`, `"Leap Jump (Riding)"`, `"Common Summoner Weapon" [white]`; the Seeds `480`, `75`, `1.0s`, `"Bolt Damage: 37.5"`, `"Bolt Attack Speed: 3.0s"`. 0 HELD lines hold `gear score /`; the control `gear score` hits 7 |
+| EY1 | SAME, wrong word | `HELD ender_eye ENDER_EYE x1 name="Eye of Enderman" … lore=["Right click to open a Rift to the Dragon Fight." [gray]; "" []; "Rare Key Item" [blue]]`; `ITEMS material=ender_eye count=1 …`. The name, see THE NAME'S WRAPPER |
+| FR1 | SAME | "You have no friends or friend requests yet." [yellow] after `/friend list` and after `/f list`; "No player known by the name NoSuchPlayerG7xq." [red] |
+| MS1 | SAME | `Pool: attunement, looting, mana_siphon`; `Slot 0 active: Mana Siphon III (20% chance on a kill: +5 mana).` |
+| SL2 | SAME | `summon=blaze_lantern_blaze score=150 health=240.000 damage=45.000`, probe `240.000/240.000`; `summon=bone_whistle_wolf score=150 health=240.000 damage=34.500`, `240.000/240.000`; `summon=mini_golem score=150 health=480.000 damage=75.000`, `480.000/480.000` |
+| MK1 | SAME | `SUMMON spawn … damage=51.750`; six hits on `<zn>` `authored=30.000 score=150 sent=51.750`, no mark line; after the order, each hit on `<zf>`: `SUMMON mark … percent=30 empower=15 before=51.750 sent=65.250` then `SUMMON hit … sent=65.250` (six of each); 0 mark lines naming `<zn>` |
+| AB1 | SAME | the wolf `health=120.000/240.000`; mana 60.600 then 63.600 sixty ticks on, no battery line between; after the refill six `SUMMON battery … discarded=1.000 per_mana=9.000 heal=9.000 before=… max=240.000`, 20 ticks apart, `before=` 120, 129, 138, 147, 156, 165; the last probe `174.000/240.000` |
+| FB1 | SAME | `SUMMON ride-click-none …`; 0 `SUMMON fireball` lines of any kind; `RIDE dismount … reason=sneak` |
+| FB2 | SAME | `SUMMON fireball … yaw=-90.00 pitch=0.00 aim=130.50 202.53 -3.50` from 106.50; `SUMMON fireball-burst … victims=1 amount=120.000`; `SUMMON hit … authored=80.000 score=150 sent=120.000 … element=fire`; `BURN add … dealt=120.000 share=0.300 added=36.000`; 21 ticks on `SUMMON fireball-refused … remaining=79`; one `SUMMON fireball ` line |
+| MB1 | SAME | `Unique pool: mana_burn`; `SUMMON hit … authored=30.000 score=150 sent=45.000 … element=fire`; `BURN add … dealt=45.000 share=0.390 added=17.550` (every add in the row) |
+| BT1 | SAME | the click at T: `SUMMON train-charge … charge=40 dash=80 tick=T`; T+20 `train-refused … remaining=300 phase=charge`; `train-dash … tick=T+40`; one `SUMMON hit … victim=<tt> authored=55.000 score=150 sent=82.500 … element=fire` and its `train-hit … before=82.500 sent=82.500`; `train-end … cause=complete struck=1 tick=T+120`; T+130 `train-refused … remaining=190 phase=idle`. The control: three `SUMMON shot` lines between the mount (T-61) and T (T-30, T-26, T-22). 0 shots between `train-dash` and `train-end`; 0 `train-hit` naming to. REPORTED: the blaze ended 40.00 blocks east of where it began the dash, in 80 ticks |
+| FG1 | SAME | `PLAYERHIT … source=crystal_shard_staff/right_click target=<fga> … element=kinetic sent=16.000 crit=false triggerScore=100`; `PLAYERHIT … source=fragmentation/fragment target=<fgb> … sent=12.000`; `FRAGMENT split … enchant=fragmentation level=3 struck=1`; two PLAYERHIT lines in the row |
+| IN1 | SAME | `ENTITIES BLOCK_DISPLAY count=0`; `COOLDOWN start … key=inferno base=6000 reduction=0 ticks=6000 kind=ultimate`; mana 110.000 to 30.150 three ticks on; `INFERNO cast … bodies=8 radius=6.000`; `BLOCK_DISPLAY count=8`; ten `INFERNO tick`, radius 5.600 down to 2.000 by 0.400, struck 2 at t = 20 to 80 and 1 after; ia 10 hits, ib 4, ic 0, each `sent=80.000 crit=false` with `BURN add … dealt=80.000 share=0.300 added=24.000`; `INFERNO end … t=200 cause=duration`; `BLOCK_DISPLAY count=0`; one `INFERNO cast` and one inferno cooldown line in the row. REPORTED: at the tenth tick he stood 0.024 nearer ia, and by the last probes about a quarter of a block nearer all three bodies, his view 0.4 of a degree off; no clause read it |
+| RG1 | SAME | "Unknown enchant: fast_and_fungal" [red]; `Slot 0 active: Rapid Growth III (+3 Spores).`; one `COOLDOWN start … key=blast_fungus/right_click base=120` per press; six throws from x 104.500, six rests, six `detonate … cause=fuse`. The rests (x, z): (113.650, -3.500), (112.400, -5.665), (109.900, -5.665), (108.650, -3.500), (109.900, -1.335), (112.400, -1.335): mean (111.150, -3.500), 6.650 east of the throw at the same z; each 2.500 from the mean and each neighbour 2.500 apart, to 0.0001. One `PLAYERHIT … source=blast_fungus/right_click target=<rz> … element=nature sent=50.000 crit=false triggerScore=100`; 0 BURN. With no enchant: three of each line (REPORTED: the three rest on a triangle) |
+| ST1 | SAME | `DRIVE break_block … was=IRON_ORE … broke=true now=AIR`; `ENTITIES ITEM count=1 radius=4 dying=0 types=[iron_ingot x1]`; with the enchant a locked candidate: `types=[raw_iron x1]` |
+| ST2 | SAME | `DRIVE break_block … was=ANDESITE … broke=true now=AIR`; `ENTITIES ITEM count=1 … types=[andesite x1]` |
+
+#### THE NAME'S WRAPPER (BC1, BS1, BS2, BS3, EY1)
+
+The gate wrote an item's name with the colours of our own component: `name="Smolder Q" [gold, yellow]`, `name="Time
+Bomb" [gold]`, `name="Vigor" [red]`, `name="Eye of Enderman" [blue]`. The dump printed `[white, gold, yellow] italic`,
+`[white, gold] italic`, `[white, red] italic`, `[white, blue] italic`, and `[white, yellow] italic` where the gate wrote
+`[white, yellow]`. READ: `SelfTestDrivers` prints `item.effectiveName()`, which is the name inside vanilla's own
+hover-name style (the rarity's white, and the slant vanilla gives a custom name), and `SelfTestLines.styled` collects
+every colour and any italic in that tree. It is the instrument's form on every item: all 127 `SLOT` and `HELD` lines of
+this run carry it, and update 6's boot log prints `name="Blast Fungus" [white, green] italic` the same way. **The name is
+not slanted in the game:** his own Blast Fungus, read from his saved player data after the run, stores `custom_name.italic
+= 0b`. Every LORE line in the five rows is as predicted, letter for letter. The wrong word is the gate's.
+
+#### THE KILL SETTLE (BH1)
+
+A scenario step `cmd: "kill @e[…]"` is followed by a 20-tick settle (`SETTLED dying=0 ticks=20`). The gate's tick
+arithmetic did not count it, so a row with a kill in its middle runs later than its written clock: 30 such settles in the
+run (BH1 4, BH7 1, BT1 2, FB2 1, FG1 4, IN1 3, LV1 3, LV3 1, MB1 1, MK1 2, RG1 1, TB1 3, TB2 2, TB3 2). Only BH1 wrote
+ticks that a mid-row kill moved, and no bound clause of BH1 depended on them: the hive's own lines (5 bees, 60 lures, the
+release before the removal at C+600, the bees' removal at C+1200) are counted from the cast by the game, not by the row.
+
+#### WHAT THE LOGIN CONVERTED (his own items, read from his saved player data before and after)
+
+- **His Blast Fungus (gear score 400):** the enchant data `fast_and_fungal=0,cluster_bombs=3:1` became
+  `rapid_growth=0,cluster_bombs=3:1` (the level kept: it was locked at 0 and is locked at 0; Cluster Bombs III still
+  active); "Magic Damage: 483" became "460" and "253 x 3" became "230 x 3"; "Cooldown: 7.0s" became "6.0s"; and the lore
+  gained his flair line, in three lines, word for word: "A sack of fast growing mushrooms picked" / "from the nether
+  that, when charged with" / "mana, explode after a short delay."
+- **Every other enchanted item he carries or wears** (five weapons, four armour pieces) moved `enchant_step` 2 to 6 and
+  nothing else; the fungus moved it too. He holds no Blaze Lantern, pickaxe or Crystal Shard Staff on the test server, so those conversions were not seen
+  on an item of his.
+
+#### NOT TRACED
+
+- His profile's `mana` reads 125.66 three seconds after `RUN RESTORED … mana=230.0`. The gate names `mana` as expected to
+  move; why it is lower at the save than at the restore was not traced.
+- His saved attributes gained the modifier `rpg:armor_bar_override` (absent from the backup). Not traced.
+
+#### THE SEAT'S RULINGS ON THIS BOOT
+
+- **All 30 rows stand as read. None failed, none is void, none is re-run.**
+- **The seven wrong words** (BH1's clock; BH7's "equal" mana; the name's wrapper in BC1, BS1, BS2, BS3 and EY1, with
+  BC1's picker line "Current") are the gate's, change no verdict, and the game was right in each.
+- **Planned damage to Ben 0.000; damage read 0** (0 `HURT` lines in the run).
+- **For Ben, seen in this run and not clauses:** with nothing to fight, all eight bees of BH8 stood at exactly the hive's
+  spot at ground height; a lured mob read `target=self` once in BH1 between two lure passes (the hive pulls it back within
+  10 ticks).
+- **Still UNREAD by this gate, as its own text says:** the Eye's right click, screen, party check and pull; party glow;
+  friends between two players; everything inside a dragon fight; Inferno's bar; lightning on a hive; every drop chance
+  and Mana Siphon's grant.
