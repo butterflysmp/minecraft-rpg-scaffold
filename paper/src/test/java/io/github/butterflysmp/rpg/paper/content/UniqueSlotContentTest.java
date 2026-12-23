@@ -340,7 +340,7 @@ class UniqueSlotContentTest {
                             : g.id().equals("crystal_shard_staff") ? List.of("fragmentation", "sharp_crystals")   // RESTATED 2026-12-21 (Fragmentation, update 7)
                             : g.id().equals("knell_beam") ? List.of("early_toll")
                             : g.id().equals("broken_bottle") ? List.of("sharpened_glass")
-                            : g.id().equals("blast_fungus") ? List.of("cluster_bombs", "fast_and_fungal")
+                            : g.id().equals("blast_fungus") ? List.of("cluster_bombs", "rapid_growth")   // RESTATED 2026-12-22 (Rapid Growth, update 7): was fast_and_fungal
                             : g.id().equals("bone_club") ? List.of("drumming_beat")
                             // 2026-12-22 (the Fireball enchant, update 7): Fireball, the weapon slot of the Blaze Lantern alone (guaranteed). It was empty.
                             : g.id().equals("blaze_lantern") ? List.of("fireball")

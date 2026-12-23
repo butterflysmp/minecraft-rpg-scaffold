@@ -67,7 +67,7 @@ class EnchantConversionStepFourTest {
         EnchantSlot right = new EnchantSlot(List.of(c("unbreaking", 0)), EnchantSlot.NONE);
         Result r = convert(state(unique(1), EnchantSlot.empty(), left, right), PICKAXE);
         assertEquals(3, r.fromStep());
-        assertEquals(5, r.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)
+        assertEquals(6, r.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
         assertEquals(new EnchantSlot(List.of(c("silk_touch", 0), c(SMELT, 0)), EnchantSlot.NONE), r.state().slots().get(0),
                 "Fortune out FIRST, then Smelting Touch locked after what is left");
         assertEquals(new EnchantSlot(List.of(c("efficiency", 1), c("mending", 0), c(FORTUNE, 2)), 2), r.state().slots().get(2),
@@ -123,7 +123,7 @@ class EnchantConversionStepFourTest {
         EnchantState axe = state(new EnchantSlot(List.of(c("silk_touch", 1)), 0), EnchantSlot.empty(),
                 new EnchantSlot(List.of(c("efficiency", 2)), 0), EnchantSlot.empty());
         Result r = convert(axe, AXE);
-        assertEquals(5, r.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)
+        assertEquals(6, r.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
         assertEquals(axe, r.state());
         assertFalse(r.changed());
         assertFalse(r.logged());
@@ -241,14 +241,14 @@ class EnchantConversionStepFourTest {
                     throw new AssertionError("neither step rolls a whole item");
                 });
         assertEquals(2, r.fromStep());
-        assertEquals(5, r.toStep(), "stamped 4");   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)
+        assertEquals(6, r.toStep(), "stamped 4");   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
         assertEquals(List.of(c("silk_touch", 0), c(EnchantConversion.FRAGMENTATION, 0), c(SMELT, 0)),
                 r.state().slots().get(0).candidates(), "step 3's Fragmentation, then step 4's Smelting Touch");
         assertEquals(new EnchantSlot(List.of(c(FORTUNE, 2)), 0), r.state().slots().get(2));
         // A real pickaxe stamped 2 (no Fragmentation in its pool): step 3 leaves it, step 4 converts it, stamped 4.
         Result pick = EnchantConversion.convert(2, state(unique(1), EnchantSlot.empty(), EnchantSlot.empty(), EnchantSlot.empty()),
                 gear(PICKAXE), () -> null);
-        assertEquals(5, pick.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)
+        assertEquals(6, pick.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
         assertEquals(new EnchantSlot(List.of(c("silk_touch", 0), c(SMELT, 0)), EnchantSlot.NONE), pick.state().slots().get(0));
     }
 
@@ -268,7 +268,7 @@ class EnchantConversionStepFourTest {
         Result empty = convert(none, PICKAXE);
         assertSame(none, empty.state(), "nothing to convert");
         assertFalse(empty.changed());
-        assertEquals(5, empty.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)
+        assertEquals(6, empty.toStep());   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
     }
 
     /**
@@ -302,7 +302,7 @@ class EnchantConversionStepFourTest {
 
     @Test
     void theCurrentStepIsFour() {
-        assertEquals(5, EnchantConversion.CURRENT_STEP);   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)
+        assertEquals(6, EnchantConversion.CURRENT_STEP);   // RESTATED 2026-12-22 (Fireball, update 7): 4 -> 5, CURRENT_STEP being 5 (step 5 leaves this piece alone)   // RESTATED 2026-12-22 (Rapid Growth, update 7): 5 -> 6, CURRENT_STEP being 6 (step 6 leaves this piece alone)
         assertEquals("fortune", EnchantConversion.FORTUNE);
         assertEquals("smelting_touch", EnchantConversion.SMELTING_TOUCH);
         assertEquals(SmeltingTouch.ID, EnchantConversion.SMELTING_TOUCH);

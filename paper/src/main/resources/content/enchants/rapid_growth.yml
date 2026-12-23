@@ -1,0 +1,30 @@
+# RAPID GROWTH -- the Blast Fungus's GUARANTEED weapon enchant (the seat's brief of 2026-12-22, G1 to G8). It replaces Fast
+# and Fungal (fast_and_fungal.yml, deleted the same day).
+# Ben, verbatim: "Replace Fast and Fungal enchant with Rapid Growth - +1/2/3 Spores"; of how they land, "I want them to land
+# in a triangle/square/pentagon/hexagon in front of the player"; of a Blast Fungus that already has Fast and Fungal bought,
+# "Keep the level (Recommended)".
+#
+# WHAT IT DOES: while it is the ACTIVE candidate of the Blast Fungus's Unique column, a press throws 3 + level chunks (4, 5,
+# 6) in place of three, on the weapon's own polygon (blast_fungus.yml's `spread:`): a square, a pentagon, a hexagon. ADDED
+# to the spread's count in ONE place (core CastTunes, the SPREAD_COUNT arm), which the press, the `{shots_word}` of the
+# description and the tooltip all read. ONE press still pays one mana cost and one cooldown (G2): the cooldown stays the
+# weapon's 6.0s at every level. Each chunk is an ordinary chunk: its damage, radius, sight rule, fuse, resting and touch are
+# the weapon's. With Cluster Bombs active instead (one active candidate a column), the press is the Cluster Bombs' and this
+# grants nothing.
+#
+# HELD ITEMS (Ben: "Keep the level"): conversion step 6 (core EnchantConversion.stepSix) turns a held Blast Fungus's Fast
+# and Fungal into Rapid Growth at the same level in the same place, active if it was active. Nothing is refunded.
+#
+# NAME THE QUANTITY: the right click's spread `count`, authored 3, a whole number, moved by whole steps (+1 / +2 / +3: 4 / 5 /
+# 6, all non-zero). The eligibility half is `weapon: blast_fungus` (W1): the loader refuses a spread_count tune, by name, on
+# a weapon whose right click has no spread count to add to.
+display_name: "Rapid Growth"               # BEN
+icon: red_mushroom                         # SEAT PLACEHOLDER 2026-12-22: Fast and Fungal's icon
+max_level: 3                               # BEN: three values
+effect: cast_tune
+class: universal                           # the loader holds a weapon-specific enchant to its weapon's class or universal
+weapon: blast_fungus                       # W1: the Blast Fungus's Unique column
+guaranteed: true                           # it takes Fast and Fungal's place as the guaranteed enchant
+cast_tune:
+  quantity: spread_count                   # ADDED to the right click's spread count
+  value_by_level: [1, 2, 3]                # BEN: "+1/2/3 Spores"

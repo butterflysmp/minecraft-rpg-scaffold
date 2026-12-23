@@ -30,7 +30,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * CLUSTER BOMBS AS SHIPPED (the seat's F9, F10, 2026-11-26): Ben's 55 / 80 / 105 and radius 5 (3.25 since 2026-12-20, his
  * 6.5 across), three splits, the
  * Blast Fungus's and NOT guaranteed; the loader refuses it, by name, on a weapon whose right click is not fused; and slot
- * 0 of a fresh Blast Fungus offers Fast and Fungal FIRST and Cluster Bombs beside it (only one is ever ACTIVE).
+ * 0 of a fresh Blast Fungus offers Rapid Growth (Fast and Fungal until 2026-12-22) FIRST and Cluster Bombs beside it (only one
+ * is ever ACTIVE).
  */
 class ClusterBombsContentTest {
 
@@ -91,9 +92,9 @@ class ClusterBombsContentTest {
         assertTrue(warnings.stream().anyMatch(m -> m.contains("on_flint") && m.contains("not a fused projectile")), warnings.toString());
     }
 
-    /** G1 with two candidates: 500 seeded rolls, Fast and Fungal always first and locked; Cluster Bombs offered too. */
+    /** G1 with two candidates: 500 seeded rolls, Rapid Growth (Fast and Fungal until 2026-12-22) always first and locked; Cluster Bombs offered too. */
     @Test
-    void slotZeroOffersFastAndFungalFirstAndClusterBombsBesideIt() {
+    void slotZeroOffersRapidGrowthFirstAndClusterBombsBesideIt() {
         Logger log = quiet(new ArrayList<>());
         WeaponRegistry w = new WeaponLoader(log).loadAll(new File(CONTENT, "weapons"));
         EnchantRegistry e = enchants(log, w, new File(CONTENT, "enchants"));
@@ -101,7 +102,8 @@ class ClusterBombsContentTest {
         var cascade = new EnchantCandidatesLoader(log).load(new File(CONTENT, "enchant_candidates.yml"));
         WeaponDefinition fungus = w.find("blast_fungus").orElseThrow();
         var cls = GearItems.gearClassOf(fungus);
-        assertEquals(List.of("cluster_bombs", "fast_and_fungal"), EnchantRoll.weaponPoolFor(fungus.id(),
+        // RESTATED 2026-12-22 (Rapid Growth, update 7): fast_and_fungal -> rapid_growth, the guaranteed enchant in its place.
+        assertEquals(List.of("cluster_bombs", "rapid_growth"), EnchantRoll.weaponPoolFor(fungus.id(),
                 ShippedDurability.has(fungus), cls, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
         Random random = new Random(527L);
         int cluster = 0;
@@ -109,9 +111,10 @@ class ClusterBombsContentTest {
             EnchantState s = EnchantRoll.roll(fungus.id(), fungus.gearElement(), ShippedDurability.has(fungus), cls, roster,
                     cascade, random::nextDouble);
             List<EnchantCandidate> slot0 = s.slots().get(0).candidates();
-            assertEquals("fast_and_fungal", slot0.getFirst().enchantId(), "roll " + i);
+            assertEquals("rapid_growth", slot0.getFirst().enchantId(), "roll " + i);   // RESTATED 2026-12-22 (Rapid Growth): was fast_and_fungal
             assertEquals(0, slot0.getFirst().level());
-            assertEquals(List.of("fast_and_fungal", "cluster_bombs"), slot0.stream().map(EnchantCandidate::enchantId).toList(),
+            // RESTATED 2026-12-22 (Rapid Growth): was fast_and_fungal first.
+            assertEquals(List.of("rapid_growth", "cluster_bombs"), slot0.stream().map(EnchantCandidate::enchantId).toList(),
                     "roll " + i + ": READ, CandidateCascade.count caps every tier at the one candidate left, so it is always offered");
             cluster++;
         }

@@ -307,7 +307,7 @@ public final class AbilityService {
 
     /**
      * {@link #fireTrigger(CombatantSnapshot, AbilityDefinition, Aim)} with the ACTIVE behaviours of the weapon in hand AT
-     * THE PRESS (B2), so a cooldown tune (Fast and Fungal, F7, 2026-11-26) sets the length this press stamps. The cast
+     * THE PRESS (B2), so a cooldown tune (Fast and Fungal, F7, 2026-11-26; replaced 2026-12-22 by Rapid Growth, so none ships now) sets the length this press stamps. The cast
      * the Success carries is the UNTUNED one: {@code CastExecutor} tunes it again at the commit, as it always has.
      */
     public CastResult fireTrigger(CombatantSnapshot caster, AbilityDefinition trigger, Aim aim,
@@ -384,7 +384,7 @@ public final class AbilityService {
         // retroactively lengthen or shorten a timer already running. Deliberate: the swing you have
         // already committed to keeps the cadence it was committed at.
         //
-        // F7 (2026-11-26): the cooldown is the TUNED one (Fast and Fungal), and the whole computation, the floor below
+        // F7 (2026-11-26): the cooldown is the TUNED one (Fast and Fungal, replaced 2026-12-22 by Rapid Growth: no shipped cooldown tune now), and the whole computation, the floor below
         // included, is stampedCooldownTicks: ONE function, which the tooltip's consistency test also calls.
 
         // AND THE CAST SHAPE MAY RAISE A FLOOR UNDER THAT, WHICH IS THE IN-FLIGHT GUARD. A volley

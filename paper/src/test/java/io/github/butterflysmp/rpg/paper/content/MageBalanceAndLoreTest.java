@@ -170,9 +170,12 @@ class MageBalanceAndLoreTest {
     @Test
     void b4_threeFlairLinesRemoved_theOthersKept() {
         WeaponRegistry w = shipped();
-        for (String id : List.of("lapis_staff", "cursed_emerald", "blast_fungus")) {
+        // RESTATED 2026-12-22 (BEN: "Add a flair line: A sack of fast growing mushrooms ..."): the Blast Fungus has a flair
+        // line again, Ben's own, so it leaves this list; RapidGrowthContentTest pins its exact words.
+        for (String id : List.of("lapis_staff", "cursed_emerald")) {
             assertTrue(w.find(id).orElseThrow().flavor().isEmpty(), "Ben 11: " + id + " has no flair line");
         }
+        assertFalse(w.find("blast_fungus").orElseThrow().flavor().isEmpty(), "Ben, 2026-12-22: the Blast Fungus's new flair line");
         assertEquals(List.of("Early magicians learned you could", "create fire by striking flint with mana."),
                 w.find("flint_staff").orElseThrow().flavor(), "CONTROL: a flair line Ben did not name is kept");
         assertFalse(w.find("boltor").orElseThrow().flavor().isEmpty(), "CONTROL: the Boltor keeps its flair line");

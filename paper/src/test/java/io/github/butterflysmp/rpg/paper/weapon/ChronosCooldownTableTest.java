@@ -55,22 +55,28 @@ class ChronosCooldownTableTest {
         assertEquals(EXPECTED_WEAPONS, rows);
     }
 
-    /** T5 and CH4: Blast Fungus with Fast and Fungal III: the flat change first (120 - 60 = 60, was 140 - 60 = 80 before 2026-12-22), then the percent: 42 (was 56). */
+    /**
+     * T5 and CH2 to CH4 on the Blast Fungus. RESTATED 2026-12-22 (Rapid Growth, update 7): Fast and Fungal is DELETED, so
+     * the CH4 rows that priced it (120 - 60 = 60, then 42; and the other order's 24) are REMOVED with it: no shipped enchant
+     * cuts a cooldown by a flat amount now, and the order flat-then-percent stays pinned on its fixture in core
+     * ({@code AbilityServiceChronosTest}, a -60 tune). In their place: Rapid Growth III, which does NOT change the cooldown,
+     * so the press reads exactly the base rows with it active. (The method's name is kept for the gate document that cites it.)
+     */
     @Test
     void theOrder_flatFirstThenThePercent() {
         var c = TrueTooltipsConsistencyTest.load();
         WeaponDefinition fungus = c.weapons().stream().filter(w -> w.id().equals("blast_fungus")).findFirst().orElseThrow();
         AbilityDefinition press = fungus.trigger("right_click").orElseThrow().ability();
-        List<ActiveBehaviour> fast3 = BehaviourItems.activeOf(TrueTooltipsConsistencyTest.activeAt("fast_and_fungal", 3),
+        List<ActiveBehaviour> rapid3 = BehaviourItems.activeOf(TrueTooltipsConsistencyTest.activeAt("rapid_growth", 3),
                 fungus.id(), c.enchants()::find);
+        assertEquals(1, rapid3.size(), "CONTROL: Rapid Growth III is active on the Blast Fungus (a missing id would be an empty list)");
         assertEquals(120, at(press, List.of(), 0, CooldownReduction.Kind.WEAPON), "CH2's base; RESTATED 2026-12-22 (BEN: \"Decrease cooldown from 7s -> 6s\"), was 140");
         assertEquals(List.of(108, 96, 84), List.of(at(press, List.of(), 10, CooldownReduction.Kind.WEAPON),
                 at(press, List.of(), 20, CooldownReduction.Kind.WEAPON), at(press, List.of(), 30, CooldownReduction.Kind.WEAPON)),
                 "CH2 and CH3 (RESTATED 2026-12-22: were 126, 112, 98 at base 140)");
-        assertEquals(60, at(press, fast3, 0, CooldownReduction.Kind.WEAPON), "CH4's base: 120 - 60 (RESTATED 2026-12-22: was 140 - 60 = 80)");
-        assertEquals(42, at(press, fast3, 30, CooldownReduction.Kind.WEAPON), "CH4: (120 - 60) x 0.7 (RESTATED 2026-12-22: was 56 = (140 - 60) x 0.7)");
-        // The other order would read 120 x 0.7 - 60 = 24 (RESTATED 2026-12-22: was 140 x 0.7 - 60 = 38): the row can tell them apart.
-        assertEquals(24, CooldownReduction.reduce(120, 30) - 60);
+        assertEquals(List.of(120, 108, 96, 84), List.of(at(press, rapid3, 0, CooldownReduction.Kind.WEAPON),
+                at(press, rapid3, 10, CooldownReduction.Kind.WEAPON), at(press, rapid3, 20, CooldownReduction.Kind.WEAPON),
+                at(press, rapid3, 30, CooldownReduction.Kind.WEAPON)), "Rapid Growth III: the cooldown is NOT changed by it");
     }
 
     /**

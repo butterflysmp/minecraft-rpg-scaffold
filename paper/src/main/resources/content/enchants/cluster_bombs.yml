@@ -20,7 +20,8 @@
 # account above states the old figures as of its date. NOW the level's blast is 50 / 75 / 100 and each split chunk lands the weapon's 50.
 #
 # ONLY ONE OF THE TWO SLOT-0 CANDIDATES IS ACTIVE AT A TIME (as on every weapon with two, e.g. the Living Lantern's Wildfire
-# and Airburst Flames): with Cluster Bombs active, Fast and Fungal's cooldown cut is not; that is the trade-off.
+# and Airburst Flames): with Cluster Bombs active, Fast and Fungal's cooldown cut is not; that is the trade-off. (Fast and Fungal replaced
+# 2026-12-22 by Rapid Growth: with Cluster Bombs active, Rapid Growth's extra chunks do not exist.)
 #
 # NAME THE QUANTITY: it reads the Blast Fungus's FUSED projectile (fuse 40, speed 0.7, gravity 0.04, authored, present) and
 # replaces its throw; the eligibility half is `weapon: blast_fungus` (W1). The loader refuses it, by name, on a weapon whose

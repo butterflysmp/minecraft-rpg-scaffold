@@ -11,7 +11,7 @@
 # WHAT THE NUMBERS DO (EXECUTED, CooldownReductionTest and ChronosCooldownTableTest), round half up, never under 4 ticks:
 #
 #   Blast Fungus 140 ticks           I 126   II 112   III 98
-#   with Fast and Fungal III (-60)   80 -> III 56     (the flat change first, then the percent)
+#   with Fast and Fungal III (-60)   80 -> III 56     (the flat change first, then the percent) (replaced 2026-12-22 by Rapid Growth)
 #   Solar Lance (an Active) 100      I 90    II 80    III 70
 #   Smolder (an Ultimate) 6000       6000 at every level: ultimates are not reduced (BEN)
 #

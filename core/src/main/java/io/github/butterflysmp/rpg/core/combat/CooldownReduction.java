@@ -8,9 +8,9 @@ package io.github.butterflysmp.rpg.core.combat;
  * <h2>The arithmetic</h2>
  *
  * {@code ticks = round-half-up(base x (1 - percent / 100))}, never below {@link #FLOOR_TICKS} and never above the base.
- * {@code base} is the cooldown AFTER every flat change (Fast and Fungal's tune, an aspect's {@code cooldown_ticks}
+ * {@code base} is the cooldown AFTER every flat change (Fast and Fungal's tune (replaced 2026-12-22 by Rapid Growth), an aspect's {@code cooldown_ticks}
  * change, attack speed on a basic attack): the length the engine started before Chronos existed. So the order is the
- * seat's T5: flat first, then the percent. Blast Fungus with Fast and Fungal III and Chronos III: (140 - 60) x 0.7 = 56.
+ * seat's T5: flat first, then the percent. Blast Fungus with Fast and Fungal III and Chronos III: (140 - 60) x 0.7 = 56 (a preserved reading: Fast and Fungal replaced 2026-12-22 by Rapid Growth).
  *
  * <p><b>The percent is clamped to 0..{@link #MAX_PERCENT} where it is read</b> ({@link #clamp}): a guard for a later
  * source, not a ruling on balance (T2). A negative never lengthens a cooldown.
