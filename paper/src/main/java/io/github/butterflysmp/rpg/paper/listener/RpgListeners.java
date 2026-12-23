@@ -2977,7 +2977,50 @@ public final class RpgListeners implements Listener {
                 action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK,
                 io.github.butterflysmp.rpg.paper.keyitem.KeyItems.isKeyItem(event.getItem(), adapters.keys()))) {
             event.setCancelled(true);
+            // R2 (the seat's Eye brief, piece 2, 2026-12-21): the cancelled click opens his prompt, ONCE per click: the
+            // off hand's event only when the main hand is EMPTY (amendment 2, P2-2, SEAT PLACEHOLDER 2026-12-21, OPEN FOR
+            // BEN; EyePrompt.opensFrom). With anything in the main hand the off hand's Eye is still cancelled, above.
+            if (eye != null && io.github.butterflysmp.rpg.core.keyitem.EyePrompt.opensFrom(
+                    event.getHand() == org.bukkit.inventory.EquipmentSlot.HAND,
+                    event.getPlayer().getInventory().getItemInMainHand().isEmpty(),
+                    true)) {
+                eye.onRightClick(event.getPlayer(), event.getItem());
+            }
         }
+    }
+
+    /** The Eye's prompt and ready check (the seat's Eye brief, piece 2, 2026-12-21). Until bound, a key item only refuses. */
+    public void bindEye(io.github.butterflysmp.rpg.paper.keyitem.EyeService eye) {
+        this.eye = java.util.Objects.requireNonNull(eye);
+    }
+
+    private io.github.butterflysmp.rpg.paper.keyitem.EyeService eye;
+
+    /** R4: the holder's quit ends the check; an asked member's is his opt out. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEyeQuit(PlayerQuitEvent event) {
+        if (eye != null) eye.onQuit(event.getPlayer());
+    }
+
+    /**
+     * Amendment 2's P2-1 f (2026-12-21): while his pull is pending, his drop of a key item of ours is cancelled, so the Eye
+     * that pays cannot leave by the drop key or a drag out of the window. Both raise this event (READ, paper-26.3.jar:
+     * {@code ServerPlayer.drop(boolean)} and {@code AbstractContainerMenu.doClick}'s drops reach {@code LivingEntity.drop},
+     * which constructs and calls {@code PlayerDropItemEvent} and puts the item back when it is cancelled). The Nexus
+     * star's precedent: cancel, then {@code updateInventory}.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onEyeDrop(PlayerDropItemEvent event) {
+        if (eye != null && eye.refusesDrop(event.getPlayer(), event.getItemDrop().getItemStack())) {
+            event.setCancelled(true);
+            event.getPlayer().updateInventory();
+        }
+    }
+
+    /** R4: the holder's death ends the check (a cancelled death, inside a fight, is no death). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEyeDeath(PlayerDeathEvent event) {
+        if (eye != null) eye.onDeath(event.getPlayer());
     }
 
     /**

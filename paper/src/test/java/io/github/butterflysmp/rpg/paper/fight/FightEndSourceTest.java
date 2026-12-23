@@ -96,9 +96,10 @@ class FightEndSourceTest {
         int start = f.indexOf("startArena(p, f, use, withDragon, withWaves);");
         assertTrue(check > 0 && inert > check && end > inert && normal > end && start > normal, f);
         // (2026-12-03: enter's path is enterPath, shared with the Rift's door; it carries the door's done.)
+        // RESTATED 2026-12-21 (the Eye brief, amendment 3, Q1): and the Rift's question; the same needle, one argument longer.
         String e = body(code("fight/FightFixtures.java"), "private String enterPath(Player p, boolean withDragon,");
         assertTrue(e.contains("if (w.getEnvironment() == World.Environment.THE_END) {")
-                && e.contains("adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, withWaves, done),")
+                && e.contains("adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, withWaves, mayStart, done),")
                 && e.contains("END_CHECK_DELAY_TICKS);"), "an END world is checked before anything is built: " + e);
     }
 

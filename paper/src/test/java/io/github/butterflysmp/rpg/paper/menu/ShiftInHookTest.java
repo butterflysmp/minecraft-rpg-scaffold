@@ -73,10 +73,11 @@ class ShiftInHookTest {
         assertEquals(Set.of("AnvilMenu", "CraftingMenu", "EnchantMenu", "GrindstoneMenu", "NexusMenu",
                         "NexusSlotPickerMenu", "SettingsMenu", "RecipeBrowserMenu", "NexusVaultMenu",
                         "EquipmentMenu", "BuildMenu", "BuildPickerMenu", "LevelMenu",
-                        "CatalogueMenu", "CatalogueDetailMenu", "RiftsAndPylonsMenu"), names,
+                        "CatalogueMenu", "CatalogueDetailMenu", "RiftsAndPylonsMenu", "EyeMenu"), names,
                 "the nine existing menus, the Equipment screen, the Build screen and its picker, the level"
                         + " screen, the Catalogue's two screens and Rifts and Pylons (which keep the default: they hold"
-                        + " nothing, so a shift-in moves nothing; the Catalogue and Rifts and Pylons, 2026-12-03) -- a"
+                        + " nothing, so a shift-in moves nothing; the Catalogue and Rifts and Pylons, 2026-12-03), and"
+                        + " the Eye of Enderman's screens (the default: they hold nothing; 2026-12-21) -- a"
                         + " new menu must be added here with its verdict");
 
         for (Class<?> m : menus) {

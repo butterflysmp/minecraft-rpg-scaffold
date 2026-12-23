@@ -274,18 +274,26 @@ public final class FightFixtures {
      * THE RIFT'S DOOR (the seat's ruling (b)): {@code enter}'s own path, every line it says told to him as the command
      * tells them, and {@code done} told once with what came of it. The first traveller starts the instance (the END
      * world's 4-tick check included) and is its first entrant; every later one joins it. A refusal moves nobody.
+     *
+     * <p>A refusal AFTER this call returned (the END world's check) has nobody else to tell him; an arrival then is told by
+     * finishEndStart, as the command's is. F10 part 3 (amendment A1, RULED): through a Rift with the dragon, the real way
+     * in, the waves run by default.
+     *
+     * <p><b>{@code mayStart} (the seat's Eye brief, amendment 3, Q1).</b> Asked on the tick a new arena would start. When a
+     * refusal arrives while it answers false, the door is QUIET: neither line is told, because the asker (the Eye's pull)
+     * tells him R4's {@code RIFT_NOT_OPENED}, once. It is decided before {@code done} is told, on the same tick.
      */
-    public void enterByRift(Player p, boolean withDragon, java.util.function.Consumer<Entry> done) {
+    public void enterByRift(Player p, boolean withDragon, java.util.function.BooleanSupplier mayStart,
+                            java.util.function.Consumer<Entry> done) {
         boolean[] pending = {true};
-        // F10 part 3 (amendment A1, RULED): through a Rift with the dragon, the real way in, the waves run by default.
-        String line = enterPath(p, withDragon, withDragon, e -> {
-            // A refusal AFTER this call returned (the END world's check) has nobody else to tell him; an arrival then
-            // is told by finishEndStart, as the command's is.
-            if (!pending[0] && e instanceof Entry.Refused r && p.isOnline()) tell(p, r.line());
+        boolean[] quiet = {false};
+        String line = enterPath(p, withDragon, withDragon, mayStart, e -> {
+            if (e instanceof Entry.Refused && !mayStart.getAsBoolean()) quiet[0] = true;
+            if (!pending[0] && e instanceof Entry.Refused r && p.isOnline() && !quiet[0]) tell(p, r.line());
             done.accept(e);
         });
         pending[0] = false;
-        tell(p, line);
+        if (!quiet[0]) tell(p, line);
     }
 
     private static void tell(Player p, String line) {
@@ -295,25 +303,34 @@ public final class FightFixtures {
     /**
      * {@code enter}'s path, unchanged, with {@code done} told of each final outcome. Returns the line to say now.
      * {@code withWaves} (F10 part 3) reaches a NEW fight only.
+     *
+     * <p>Amendment 3 (the seat's Eye brief, 2026-12-21), two new lines and nothing else. Q8: a DEAD player is refused after
+     * the three existing refusals and before anything is created, reserved or scheduled (READ, paper-26.3.jar:
+     * {@code CraftEntity.teleport0} moves no entity that is not alive, so he would count as entered and hold an empty arena
+     * open). Q1: a NEW arena asks {@code mayStart} before its world is made; for an END world, {@code finishEndStart} asks
+     * it again on the tick it starts.
      */
-    private String enterPath(Player p, boolean withDragon, boolean withWaves, java.util.function.Consumer<Entry> done) {
+    private String enterPath(Player p, boolean withDragon, boolean withWaves,
+                             java.util.function.BooleanSupplier mayStart, java.util.function.Consumer<Entry> done) {
         Optional<FightContent> content = fight.get();
         if (content.isEmpty()) return refused(done, "No fight '" + FIGHT_ID + "' is loaded (see the startup log).");
         if (FightWorlds.isFightWorld(p.getWorld())) return refused(done, "You are already in a fight world.");
         if (profiles.profile(p.getUniqueId()).isEmpty()) {
             return refused(done, "Your profile is not loaded yet, so your way back cannot be saved; try again in a moment.");
         }
+        if (p.isDead()) return refusedDead(p, "enter", done);
         FightContent f = content.get();
         ArenaFight a = runningArena();
         if (a == null) {
             if (preparing != null) return refused(done, "The fight's world is being prepared; try again in a moment.");
+            if (!mayStart.getAsBoolean()) return refusedHolderLost(p, "enter", done);
             World w = worlds.create(f.arena());
             if (w == null) return refused(done, "The fight's world could not be created (see the log).");
             if (w.getEnvironment() == World.Environment.THE_END) {
                 // F9c: an END world is checked before anything is built in it or anyone enters it (section 3 c).
                 preparing = w;
                 UUID who = p.getUniqueId();
-                adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, withWaves, done),
+                adapters.scheduler().onGlobalLater(() -> finishEndStart(who, f, w, withDragon, withWaves, mayStart, done),
                         END_CHECK_DELAY_TICKS);
                 return "Preparing an End world for the fight; you enter once vanilla's dragon fight is checked inert.";
             }
@@ -322,6 +339,31 @@ public final class FightFixtures {
             a.site().addEntrant(p.getUniqueId());
         }
         return join(p, a, f, done);
+    }
+
+    /** Every path but the Rift's door: its question is always true, so it behaves as before (amendment 3, Q1). */
+    static final java.util.function.BooleanSupplier ALWAYS = () -> true;
+
+    /** The {@code enter ... waves} commands' path, unchanged: {@link #ALWAYS}. */
+    private String enterPath(Player p, boolean withDragon, boolean withWaves, java.util.function.Consumer<Entry> done) {
+        return enterPath(p, withDragon, withWaves, ALWAYS, done);
+    }
+
+    /**
+     * Amendment 3, Q8 b: no new word. None of {@code enterPath}'s or {@code join}'s existing refusal lines is true of a
+     * dead player, so his refusal carries the existing "could not be used; try again" line (OPEN FOR BEN); the log says why.
+     */
+    static final String UNUSED = "The fight's world was prepared but could not be used; try again.";
+
+    private String refusedDead(Player p, String at, java.util.function.Consumer<Entry> done) {
+        adapters.log().info("FIGHTWORLD refused player=" + p.getName() + " at=" + at + " why=dead");
+        return refused(done, UNUSED);
+    }
+
+    /** Amendment 3, Q1: the Rift's holder lost at the start. Through the Rift's door this line is never told (it is quiet). */
+    private String refusedHolderLost(Player p, String at, java.util.function.Consumer<Entry> done) {
+        adapters.log().info("FIGHTWORLD refused player=" + p.getName() + " at=" + at + " why=holder-lost");
+        return refused(done, UNUSED);
     }
 
     /**
@@ -349,9 +391,14 @@ public final class FightFixtures {
      * F9c, section 3 c: THE END WORLD'S SELF-CHECK, then the fight. Inert: logged, and the arena is built and he
      * enters. NOT inert: a loud line, that world ended through the normal unload-and-delete, and a NORMAL world made
      * instead, so a fight never runs beside vanilla's. Gone or already fighting meanwhile: the world is ended unused.
+     *
+     * <p>Amendment 3 (the seat's Eye brief, 2026-12-21): that refusal is now core's {@code EntrantCheck.refusedAtStart},
+     * its three terms in their old order with two more, and it leaves exactly what it always left. Q8: the entrant DEAD.
+     * Q1: the Rift's holder lost ({@code mayStart}), asked on THIS tick, the tick the arena starts and the Eye is taken.
+     * Its log line now names why.
      */
     private void finishEndStart(UUID who, FightContent f, World w, boolean withDragon, boolean withWaves,
-                                java.util.function.Consumer<Entry> done) {
+                                java.util.function.BooleanSupplier mayStart, java.util.function.Consumer<Entry> done) {
         preparing = null;
         io.github.butterflysmp.rpg.core.fight.EndFightCheck.Reading r = worlds.endSelfCheck(w, f.arena().shape());
         String line = io.github.butterflysmp.rpg.core.fight.EndFightCheck.line(w.getName(), r);
@@ -370,9 +417,13 @@ public final class FightFixtures {
             }
         }
         Player p = Bukkit.getPlayer(who);
-        if (p == null || !p.isOnline() || runningArena() != null || FightWorlds.isFightWorld(p.getWorld())) {
-            adapters.log().info("FIGHTWORLD prepared but unused name=" + use.getName()
-                    + " (the player left or a fight began meanwhile)");
+        boolean online = p != null && p.isOnline();
+        Optional<String> no = io.github.butterflysmp.rpg.core.fight.EntrantCheck.refusedAtStart(online,
+                online && p.isDead(), runningArena() != null, online && FightWorlds.isFightWorld(p.getWorld()),
+                mayStart.getAsBoolean());
+        if (no.isPresent()) {
+            adapters.log().info("FIGHTWORLD prepared but unused name=" + use.getName() + " why=" + no.get()
+                    + " (the player left, died or a fight began meanwhile, or the Rift's holder was lost)");
             worlds.unloadAndDeleteNow(use, FightWorlds.folderOf(use));
             done.accept(new Entry.Refused("The fight's world was prepared but could not be used; try again."));
             return;
@@ -445,8 +496,16 @@ public final class FightFixtures {
         return templates.export(a.world(), content.get().arena().shape(), a.site().layout(), name);
     }
 
-    /** Saves his way back and sends him in. */
+    /**
+     * Saves his way back and sends him in. Amendment 3, Q8: a DEAD player is refused first, before his way back is saved
+     * and before he counts as entered, and is taken out of the arena's entrants again (an arena started for him alone
+     * then ends by nobody inside).
+     */
     private String join(Player p, ArenaFight a, FightContent f, java.util.function.Consumer<Entry> done) {
+        if (p.isDead()) {
+            a.site().removeEntrant(p.getUniqueId());
+            return refusedDead(p, "join", done);
+        }
         Location from = p.getLocation();
         // F9d d: the mode he entered in travels with his way back.
         FightReturn back = new FightReturn(from.getWorld().getName(), from.getX(), from.getY(), from.getZ(),

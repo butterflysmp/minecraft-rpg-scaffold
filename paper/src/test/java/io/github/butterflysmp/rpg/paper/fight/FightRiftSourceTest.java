@@ -58,9 +58,14 @@ class FightRiftSourceTest {
         String f = code("fight/FightFixtures.java");
         String path = body(f, "private String enterPath(Player p, boolean withDragon,");
         assertEquals(5, count(path, "return refused(done, "), "each early refusal tells the door");
+        // RESTATED 2026-12-21 (the Eye brief, amendment 3, Q8 and Q1): two more refusals, each telling the door through
+        // its helper, which is refused(done, ...) again.
+        assertEquals(1, count(path, "return refusedDead(p, \"enter\", done);"));
+        assertEquals(1, count(path, "return refusedHolderLost(p, \"enter\", done);"));
         assertEquals(1, count(path, "return join(p, a, f, done);"));
         // RESTATED 2026-12-18 (F10 part 3): the END world's check also carries withWaves; the same needle, one argument longer.
-        assertEquals(1, count(path, "finishEndStart(who, f, w, withDragon, withWaves, done)"),
+        // RESTATED 2026-12-21 (amendment 3, Q1): and the Rift's question, one argument longer again.
+        assertEquals(1, count(path, "finishEndStart(who, f, w, withDragon, withWaves, mayStart, done)"),
                 "the END world's check carries it");
         String join = body(f, "private String join(Player p, ArenaFight a, FightContent f,");
         int teleport = join.indexOf("p.teleportAsync(entry);");
@@ -91,7 +96,14 @@ class FightRiftSourceTest {
         int confirm = rift.indexOf("book.confirm(held);");
         assertTrue(entered > 0 && confirm > entered && refused > confirm, "spent in the Entered arm only: " + rift);
         assertTrue(rift.substring(refused).contains("failed(p, held,"), "a refusal releases the held use");
-        assertTrue(rift.contains("book.riftStarted(e.instance(), placeOf(e.at()));"),
+        // RESTATED 2026-12-21 (the seat's Eye brief, piece 2, R5 and R7): the binding moved, word for word, into
+        // bindArrival, which the channel's arrival and the Eye's pull both call; the channel's arm calls it before the use
+        // is spent.
+        int bind = rift.indexOf("bindArrival(w, e, p.getName(), \"CHANNEL\");");
+        assertTrue(bind > entered && bind < confirm, "the first arrival binds, in the Entered arm, before the use is spent");
+        assertTrue(body(code("waypoint/WaypointService.java"),
+                "private void bindArrival(Waypoint w, Arrival.Entered e, String player, String via)")
+                .contains("book.riftStarted(e.instance(), placeOf(e.at()))"),
                 "the first arrival binds the instance and the place");
     }
 
