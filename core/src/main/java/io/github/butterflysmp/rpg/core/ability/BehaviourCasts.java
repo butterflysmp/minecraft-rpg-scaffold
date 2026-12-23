@@ -93,6 +93,34 @@ public final class BehaviourCasts {
     }
 
     /**
+     * Fragmentation (the seat's brief of 2026-12-21): the active behaviour that splits a projectile of its weapon's OWN cast
+     * on a mob ({@code <weapon>/...}, as Shatter's check: the dev command can stage any enchant on any weapon, and another
+     * weapon's shot must not split). Empty for every other cast.
+     */
+    public static Optional<ActiveBehaviour> fragmentation(String abilityId, List<ActiveBehaviour> behaviours) {
+        if (abilityId == null || behaviours == null) return Optional.empty();
+        for (ActiveBehaviour active : behaviours) {
+            if (active.behaviour() instanceof EnchantBehaviour.Fragmentation f && abilityId.startsWith(f.weaponId() + "/")) {
+                return Optional.of(active);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * A FRAGMENT'S DAMAGE (G3): the weapon's own on_hit's FIRST literal {@link EffectSpec.Damage} with its amount replaced
+     * by {@code amount} in {@code element}, keeping its {@code scoredBy}, so the Damage arm prices it exactly as it prices
+     * the weapon's own hit (the gear score, the enchant percent, the class bonus, the charge, the crit). Empty when the
+     * on_hit authors no literal damage (the loader refuses such a weapon).
+     */
+    public static Optional<EffectSpec.Damage> fragmentDamage(List<EffectSpec> onHit, double amount, String element) {
+        for (EffectSpec effect : onHit) {
+            if (effect instanceof EffectSpec.Damage d) return Optional.of(new EffectSpec.Damage(amount, element, d.scoredBy()));
+        }
+        return Optional.empty();
+    }
+
+    /**
      * The BIG chunk's detonation (F9): the weapon's own on_hit with every burst's radius replaced by {@code radius} and
      * every damage inside it replaced by {@code amount} in {@code element}; every other effect (the blast visual) kept as
      * authored. What the executor sets off and what the tooltip's first Cluster Bombs row reads. Each rewritten burst

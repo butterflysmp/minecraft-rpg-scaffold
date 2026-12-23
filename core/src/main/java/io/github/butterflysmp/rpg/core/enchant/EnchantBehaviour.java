@@ -14,7 +14,39 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
         EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink, EnchantBehaviour.VoidPull,
-        EnchantBehaviour.SoulSiphon {
+        EnchantBehaviour.SoulSiphon, EnchantBehaviour.Fragmentation {
+
+    /**
+     * {@code effect: fragmentation}'s block (Fragmentation, the Crystal Shard Staff's; the seat's brief of 2026-12-21, G1 and
+     * G2). Ben, verbatim: "Crystals split on impact hitting all targets in a 3 block radius dealing 4/8/12 damage"; asked,
+     * "Only the others", "Yes, with gear score" and "Yes, walls block it". When a projectile of the weapon {@code weaponId}'s
+     * own cast HITS A MOB, every OTHER mob whose body is within {@code radius} blocks of the point of impact (and, with
+     * {@code needsSight}, in clear sight of it) takes {@link #damageAt} the level, in {@code element}, ONCE, as SECONDARY
+     * damage through the same Damage arm the weapon's own hit uses ({@code core.ability.effect.CrystalSplit}). {@code visual}
+     * plays at each mob a fragment hits, or nothing when null. Refused by name: a blank weapon or element; a damage or
+     * radius not above 0.
+     */
+    record Fragmentation(String weaponId, List<Double> damageByLevel, String element, double radius, boolean needsSight,
+                         String visual) implements EnchantBehaviour {
+        public Fragmentation {
+            if (weaponId == null || weaponId.isBlank()) throw new IllegalArgumentException("fragmentation needs its weapon id");
+            damageByLevel = positive("damage_by_level", damageByLevel);
+            if (element == null || element.isBlank()) throw new IllegalArgumentException("fragmentation element is required");
+            if (!(radius > 0) || Double.isInfinite(radius)) {
+                throw new IllegalArgumentException("fragmentation radius must be above 0, was " + radius);
+            }
+            if (visual != null && visual.isBlank()) visual = null;
+        }
+
+        /** The damage at {@code level} (1-based), clamped into the authored levels, BEFORE the hit's terms. */
+        public double damageAt(int level) {
+            return damageByLevel.get(clamp(level, damageByLevel.size()) - 1);
+        }
+
+        public int levels() {
+            return damageByLevel.size();
+        }
+    }
 
     /**
      * {@code effect: soul_siphon}'s block (the seat's brief of 2026-12-20, F2): the CHANCE beside its value_by_level (the

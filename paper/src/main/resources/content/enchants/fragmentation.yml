@@ -1,0 +1,29 @@
+# FRAGMENTATION -- the Crystal Shard Staff's second weapon enchant, in its Unique column (the seat's brief of 2026-12-21).
+# Ben, verbatim: "A new Unique enchantment for the Crystal Shard Staff, Fragmentation - Crystals split on impact hitting all
+# targets in a 3 block radius dealing 4/8/12 damage"
+# His answers: "Only the others (Recommended)" (the struck mob takes the staff's own 16; every OTHER mob within 3 blocks takes
+# the level's damage, once); "Yes, with gear score (Recommended)" (4 / 8 / 12 at score 100, 16 / 32 / 48 at 400); "Yes, walls
+# block it (Recommended)" (needs_sight); "Yes, add it (Recommended)" (staffs already held gain it, locked: conversion step 3).
+#
+# WHAT IT DOES (core CrystalSplit, wired in CastExecutor's fragmentationImpact): when the staff's crystal strikes a MOB and
+# its own damage lands, every other mob the caster may harm whose body is within radius blocks of the point of impact, with
+# nothing solid between, takes the level's damage once. It is the staff's own on_hit damage with the amount replaced, so it
+# carries the staff's gear score, damage enchants, class bonus and the cast's crit; Sharp Crystals' +N is NOT added to it.
+# A fragment is not a hit: it splits nothing further. A crystal ending on a block or by its lifetime splits nothing.
+#
+# NAME THE QUANTITY: the level's damage, an authored base scaled by the staff's gear score like the crystal's 16. It is
+# continuous and non-zero at every level (4 / 8 / 12, all positive). It can roll only on the Crystal Shard Staff (weapon:),
+# whose right click is a projectile crystal with a literal damage: the loader refuses any weapon without one.
+display_name: "Fragmentation"              # BEN
+icon: amethyst_shard                       # SEAT PLACEHOLDER 2026-12-21
+max_level: 3                               # BEN: three values
+effect: fragmentation
+class: universal
+weapon: crystal_shard_staff                # BEN: the Crystal Shard Staff's
+guaranteed: true                           # SEAT PLACEHOLDER 2026-12-21
+fragmentation:
+  damage_by_level: [4, 8, 12]              # BEN: "4/8/12"
+  element: kinetic                         # the staff's own element
+  radius: 3                                # BEN: "a 3 block radius"
+  needs_sight: true                        # BEN: "Yes, walls block it"
+  visual: crystal_impact                   # SEAT PLACEHOLDER 2026-12-21: played at each mob a fragment hits

@@ -44,6 +44,14 @@ import java.util.function.Supplier;
  * A tool, the elytra and an accessory pass step 2 unchanged. The item's damage is cleared by paper
  * ({@code EnchantConversionItems.convertIfDue}), since an enchant state carries none.
  *
+ * <h2>STEP 3 (Ben, 2026-12-21, update 7)</h2>
+ *
+ * Asked whether Crystal Shard Staffs players already hold gain Fragmentation, <i>"Yes, add it (Recommended)"</i>: "At the
+ * player's next login every Crystal Shard Staff they hold gets Fragmentation, locked, to unlock with XP like any other
+ * enchant." A piece whose Unique column ({@link EnchantRoll#WEAPON_SLOT}) may offer {@link #FRAGMENTATION} under the rules
+ * as they are now, and does not, gains it there, locked at no level, after what it offers ({@code stepThree}). Nothing is
+ * removed or refunded; every other piece passes step 3 unchanged. {@link #CURRENT_STEP} moved to 3.
+ *
  * <h2>THE REFUND: LIST PRICE, IN FULL</h2>
  *
  * Nothing records what a player actually paid ({@link GrindstoneRefund}'s class note: the table charges and writes no
@@ -59,13 +67,16 @@ public final class EnchantConversion {
     private EnchantConversion() {}
 
     /** The step a newly rolled item is stamped with, and the one every held item is brought up to. */
-    public static final int CURRENT_STEP = 2;   // 1 until 2026-12-20, when step 2 (unbreakable gear) was added
+    public static final int CURRENT_STEP = 3;   // 1 until 2026-12-20 (step 2, unbreakable gear); 2 until 2026-12-21 (step 3, Fragmentation)
 
     /** Step 1 rerolls this many leading columns of an armour piece: columns 0 and 1 (Ben's "First and Second column"). */
     public static final int STEP_ONE_COLUMNS = 2;
 
     /** The enchant step 2 adds to an undead weapon's empty Elemental column: its content file's name. */
     public static final String SOUL_SIPHON = "soul_siphon";
+
+    /** The enchant step 3 adds to a Crystal Shard Staff's Unique column: its content file's name. */
+    public static final String FRAGMENTATION = "fragmentation";
 
     /**
      * WHAT THE STEPS NEED TO KNOW ABOUT THE PIECE (a record is a small immutable value class with these fields).
@@ -155,8 +166,29 @@ public final class EnchantConversion {
         return switch (step) {
             case 1 -> stepOne(state, gear.armour(), freshRoll, removed);
             case 2 -> stepTwo(state, gear, removed);
+            case 3 -> stepThree(state, gear);
             default -> throw new IllegalStateException("no conversion step " + step + " is written");
         };
+    }
+
+    /**
+     * Step 3: Fragmentation into a Crystal Shard Staff's Unique column ({@link EnchantRoll#WEAPON_SLOT}), locked, after what
+     * it offers. Bound by the column's POOL, never by a weapon id: only gear whose Unique column may offer Fragmentation
+     * under the rules as they are now (its {@code weapon:} names the staff) is touched. A column that already offers it,
+     * and a FULL one ({@link EnchantRoll#MAX_CANDIDATES}: CC'S CALL 2026-12-21, unreachable with shipped content, whose staff
+     * pool holds two), is left as it is. Every other candidate keeps its level, and the active one stays active.
+     */
+    private static EnchantState stepThree(EnchantState state, Gear gear) {
+        if (!gear.poolOf().apply(EnchantRoll.WEAPON_SLOT).contains(FRAGMENTATION)) return state;
+        List<EnchantSlot> slots = new ArrayList<>(state.slots());
+        while (slots.size() <= EnchantRoll.WEAPON_SLOT) slots.add(EnchantSlot.empty());
+        EnchantSlot column = slots.get(EnchantRoll.WEAPON_SLOT);
+        if (indexOf(column, FRAGMENTATION) >= 0) return state;
+        if (column.candidates().size() >= EnchantRoll.MAX_CANDIDATES) return state;
+        List<EnchantCandidate> offered = new ArrayList<>(column.candidates());
+        offered.add(new EnchantCandidate(FRAGMENTATION, 0));
+        slots.set(EnchantRoll.WEAPON_SLOT, new EnchantSlot(offered, column.activeIndex()));
+        return new EnchantState(slots);
     }
 
     /** Step 2: on unbreakable gear, Unbreaking out (each replaced by one fresh draw), and Soul Siphon into an empty Elemental. */

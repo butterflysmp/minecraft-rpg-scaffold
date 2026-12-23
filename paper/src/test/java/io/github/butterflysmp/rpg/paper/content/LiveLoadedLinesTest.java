@@ -212,6 +212,7 @@ class LiveLoadedLinesTest {
             // RESTATED 2026-12-20 (Shatter Step, update 6 piece two: + fragment_ember_step): 8 fragments became 9.
             // RESTATED 2026-12-20 (Purify, update 6 piece three: - lingering_sun): 7 aspects became 6. Abilities stay 32: - solar_grenade, + purify.
             // RESTATED 2026-12-20 (Mending, update 6: + mending): 53 enchants became 54.
-            "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 54 enchants, 24 pools, 9 fragments, 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
+            // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation): 54 enchants became 55.
+            "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 55 enchants, 24 pools, 9 fragments, 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

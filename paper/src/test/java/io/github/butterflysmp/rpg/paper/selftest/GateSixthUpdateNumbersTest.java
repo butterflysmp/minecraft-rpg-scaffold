@@ -480,8 +480,11 @@ class GateSixthUpdateNumbersTest {
         assertEquals(1262, r.refundPoints());
         assertEquals(1262, EnchantConversion.refundFor(List.of(new EnchantConversion.Removed(2, "unbreaking", 2))));
         String line = EnchantConversion.logLine("<him>", "iron_sword", r);
-        assertEquals("ENCHANT-CONVERT player=<him> item=iron_sword step=0->2 removed=[unbreaking=2@col2] refunded=1262", line);
-        inDoc("`" + line + "`", "`" + EnchantConversion.chatLine("Iron Sword", 1262) + "`");
+        // RESTATED 2026-12-21 (Fragmentation, update 7): step=0->2 -> step=0->3, CURRENT_STEP being 3 (a sword's Unique pool has no
+        // Fragmentation, so step 3 only stamps it). The gate document is frozen and keeps its own head's 0->2: the inDoc below
+        // reads it with that one figure put back, and nothing else.
+        assertEquals("ENCHANT-CONVERT player=<him> item=iron_sword step=0->3 removed=[unbreaking=2@col2] refunded=1262", line);
+        inDoc("`" + line.replace(" step=0->3 ", " step=0->2 ") + "`", "`" + EnchantConversion.chatLine("Iron Sword", 1262) + "`");
         // The refund lands on an empty bar (the row zeroes it first) through XpCurve's inverse (EnchantConversionItems.refund):
         // what `xp query @s levels` and `xp query @s points` then answer, the points as vanilla computes them, in float.
         int level = io.github.butterflysmp.rpg.core.xp.XpCurve.levelFor(1262);
@@ -607,7 +610,12 @@ class GateSixthUpdateNumbersTest {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         dev.forEach(l -> System.out.println("G6DEV " + l));
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        for (String l : dev) inDoc("`" + atGateHead(l) + "`");
+        // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation, 54 -> 55 enchants): the gate's document is frozen and
+        // keeps its own head's main line, so that one line is read with the enchant count put back, after atGateHead.
+        for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + atGateHead(l) + "`");
+        String last = atGateHead(dev.getLast());
+        assertTrue(last.contains(" 55 enchants, "), "the main line at this head carries 55 enchants: " + last);
+        inDoc("`" + last.replace(" 55 enchants, ", " 54 enchants, ") + "`");
     }
 
     @Test

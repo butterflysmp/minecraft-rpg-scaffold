@@ -142,6 +142,9 @@ public final class BehaviourHits {
                 case EnchantBehaviour.VoidPull ignored -> { }
                 // Soul Siphon acts on a KILL (SoulsService.onKill, the souls code's one gain), never on a hit.
                 case EnchantBehaviour.SoulSiphon ignored -> { }
+                // Fragmentation acts at the IMPACT of its weapon's projectile (CastExecutor.launchOne, CrystalSplit), where
+                // the point of impact is known; this port is handed only the body. Its fragments are secondary, never hits.
+                case EnchantBehaviour.Fragmentation ignored -> { }
             }
         }
     }

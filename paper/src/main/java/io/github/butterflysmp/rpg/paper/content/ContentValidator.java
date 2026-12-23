@@ -240,6 +240,12 @@ public final class ContentValidator {
                 problems.add("enchant '" + enchant.id() + "' names shockwave visual '" + w.visual()
                         + "', which is not a loaded visual; the shockwave will land unseen");
             }
+            // FRAGMENTATION (2026-12-21): the visual played at each mob a fragment hits.
+            if (enchant.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Fragmentation f
+                    && f.visual() != null && !visualExists.test(f.visual())) {
+                problems.add("enchant '" + enchant.id() + "' names fragmentation visual '" + f.visual()
+                        + "', which is not a loaded visual; its fragments will land unseen");
+            }
         }
         return problems;
     }
