@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * BEN, 2026-12-21: "Change sunder to be a Kinetic ability and it appears on all melee classes"; asked what should change
  * (both were already kinetic and class-wide), "Make it read as Kinetic"; then "Make the same change with Ranger's Recall".
  * Their names take KINETIC's own colour, as {@code elements/kinetic.yml} draws it (white), and both stay kinetic.
+ * And 2026-12-21, asked whether Shatter Step (on every Mage, filed as fire) should become Kinetic: "Yes, make it Kinetic".
  */
 class KineticNamesContentTest {
 
@@ -54,5 +55,24 @@ class KineticNamesContentTest {
         assertEquals("<white>Recall</white>", abilities.find("recall").orElseThrow().displayName());
         // Nothing else moved: Recall's follow-up keeps its own name.
         assertEquals("<gold>Updraft Leap</gold>", abilities.find("recall_updraft").orElseThrow().displayName());
+    }
+
+    /** Shatter Step is filed as kinetic (Ben, 2026-12-21), its name stays in Kinetic's colour, and its hit stays kinetic. */
+    @Test
+    void shatterStepIsKineticAndReadsInKineticsColour() {
+        Logger log = Logger.getAnonymousLogger();
+        log.setUseParentHandlers(false);
+        AbilityRegistry abilities = new AbilityLoader(log).loadAll(new File(CONTENT, "abilities"));
+        ElementRegistry elements = new ElementLoader(log).loadAll(new File(CONTENT, "elements"));
+        TextColor kinetic = colourOf(elements.find("kinetic").orElseThrow().displayName());
+        assertEquals(TextColor.color(0xFFFFFF), kinetic, "Kinetic's own colour, read from elements/kinetic.yml");
+        AbilityDefinition step = abilities.find("shatter_step").orElseThrow(() -> new AssertionError("shatter_step is not shipped"));
+        assertEquals("kinetic", step.element(), "shatter_step's element");
+        assertEquals(kinetic, colourOf(step.displayName()), "shatter_step's name in Kinetic's colour");
+        assertEquals("<white>Shatter Step</white>", step.displayName());
+        assertEquals(java.util.List.of(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Damage(40, "kinetic",
+                        io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.ScoredBy.OWN)),
+                step.onHit().stream().filter(e -> e instanceof io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Damage).toList(),
+                "its hit: 40 kinetic, the caster's own score, unchanged");
     }
 }

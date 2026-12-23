@@ -374,7 +374,8 @@ class BuildLoreTest {
                 "purify | #FFAA00 | fire | Fire Mage Active #FF5555",
                 "recall | #FFFFFF | kinetic | Kinetic Ranger Active #FFFFFF",
                 "recall_updraft | #FFAA00 | fire | (in no pool: not on the Build screen)",
-                "shatter_step | #FFFFFF | fire | Fire Mage Active #FF5555",
+                // RESTATED 2026-12-21 (Ben: "Yes, make it Kinetic"): Shatter Step is filed as kinetic; was "fire | Fire Mage Active #FF5555".
+                "shatter_step | #FFFFFF | kinetic | Kinetic Mage Active #FFFFFF",
                 "smolder | #FFAA00 | fire | Fire Mage Ultimate #FF5555",
                 "solar_divergence | #FFAA00 | fire | Fire Melee Ultimate #FF5555",
                 "solar_flare | #FFAA00 | fire | Fire Ranger Ultimate #FF5555",
@@ -385,7 +386,8 @@ class BuildLoreTest {
                 "keen_arc | #FFAA00 | (target active_placeholder_melee) fire | Fire Melee Aspect #FF5555",
                 "restless_quake | #FFAA00 | (target ultimate_placeholder_melee) fire | Fire Melee Aspect #FF5555",
                 "searing_lance | #FFAA00 | (target solar_lance) fire | Fire Ranger Aspect #FF5555",
-                "second_step | #FFAA00 | (target shatter_step) fire | Fire Mage Aspect #FF5555",
+                // RESTATED 2026-12-21: its TARGET, Shatter Step, is kinetic now; was "fire | Fire Mage Aspect #FF5555".
+                "second_step | #FFAA00 | (target shatter_step) kinetic | Kinetic Mage Aspect #FFFFFF",
                 "thrash | #00AA00 | (target sunder) kinetic | Kinetic Melee Aspect #FFFFFF",
                 "updraft | #FFAA00 | (target recall) kinetic | Kinetic Ranger Aspect #FFFFFF",
                 "fragment_ember_cache | #FFAA00 | - | Ranger Fragment #FFFFFF",
