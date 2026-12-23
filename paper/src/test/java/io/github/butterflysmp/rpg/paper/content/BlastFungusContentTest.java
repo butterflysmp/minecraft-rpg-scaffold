@@ -112,7 +112,7 @@ class BlastFungusContentTest {
     void theRightClickIsThreeFusedChunksEachABurstOf55() {
         AbilityDefinition a = fungus(new ArrayList<>()).trigger("right_click").orElseThrow().ability();
         assertEquals("blast_fungus/right_click", a.id());
-        assertEquals(140, a.cooldownTicks(), "BEN: 7 s");
+        assertEquals(120, a.cooldownTicks(), "BEN 2026-12-22: \"Decrease cooldown from 7s -> 6s\" (was 140, BEN: 7 s)");
         assertEquals(0, a.cooldownTicks() % 4, "on the 4-tick grid");
         assertEquals(new ResourceCost("mana", 20), a.cost(), "BEN 2026-12-12: 30 -> 20");
         CastSpec.Projectile p = assertInstanceOf(CastSpec.Projectile.class, a.cast());
@@ -124,8 +124,8 @@ class BlastFungusContentTest {
         assertNull(p.homing());
         assertNull(p.body());
         assertEquals(List.of(new EffectSpec.Visual("fungus_blast"),
-                new EffectSpec.Burst(2.25, List.of(new EffectSpec.Damage(55, "nature")), true)), a.onHit(),
-                "BEN 2026-12-20: \"4.5 diameter for the small ones\", \"Normal Blast Fungus too\": radius 2.25 (was 3);"
+                new EffectSpec.Burst(2.25, List.of(new EffectSpec.Damage(50, "nature")), true)), a.onHit(),
+                "BEN 2026-12-22: \"Decrease damage of each spore from 55 -> 50\" (was 55); BEN 2026-12-20: \"4.5 diameter for the small ones\", \"Normal Blast Fungus too\": radius 2.25 (was 3);"
                         + " and \"Yes, walls block it\": needs_sight true");
     }
 

@@ -55,7 +55,7 @@ class ChronosCooldownTableTest {
         assertEquals(EXPECTED_WEAPONS, rows);
     }
 
-    /** T5 and CH4: Blast Fungus with Fast and Fungal III: the flat change first (140 - 60 = 80), then the percent: 56. */
+    /** T5 and CH4: Blast Fungus with Fast and Fungal III: the flat change first (120 - 60 = 60, was 140 - 60 = 80 before 2026-12-22), then the percent: 42 (was 56). */
     @Test
     void theOrder_flatFirstThenThePercent() {
         var c = TrueTooltipsConsistencyTest.load();
@@ -63,14 +63,14 @@ class ChronosCooldownTableTest {
         AbilityDefinition press = fungus.trigger("right_click").orElseThrow().ability();
         List<ActiveBehaviour> fast3 = BehaviourItems.activeOf(TrueTooltipsConsistencyTest.activeAt("fast_and_fungal", 3),
                 fungus.id(), c.enchants()::find);
-        assertEquals(140, at(press, List.of(), 0, CooldownReduction.Kind.WEAPON), "CH2's base");
-        assertEquals(List.of(126, 112, 98), List.of(at(press, List.of(), 10, CooldownReduction.Kind.WEAPON),
+        assertEquals(120, at(press, List.of(), 0, CooldownReduction.Kind.WEAPON), "CH2's base; RESTATED 2026-12-22 (BEN: \"Decrease cooldown from 7s -> 6s\"), was 140");
+        assertEquals(List.of(108, 96, 84), List.of(at(press, List.of(), 10, CooldownReduction.Kind.WEAPON),
                 at(press, List.of(), 20, CooldownReduction.Kind.WEAPON), at(press, List.of(), 30, CooldownReduction.Kind.WEAPON)),
-                "CH2 and CH3");
-        assertEquals(80, at(press, fast3, 0, CooldownReduction.Kind.WEAPON), "CH4's base: 140 - 60");
-        assertEquals(56, at(press, fast3, 30, CooldownReduction.Kind.WEAPON), "CH4: (140 - 60) x 0.7");
-        // The other order would read 140 x 0.7 - 60 = 38: the row can tell them apart.
-        assertEquals(38, CooldownReduction.reduce(140, 30) - 60);
+                "CH2 and CH3 (RESTATED 2026-12-22: were 126, 112, 98 at base 140)");
+        assertEquals(60, at(press, fast3, 0, CooldownReduction.Kind.WEAPON), "CH4's base: 120 - 60 (RESTATED 2026-12-22: was 140 - 60 = 80)");
+        assertEquals(42, at(press, fast3, 30, CooldownReduction.Kind.WEAPON), "CH4: (120 - 60) x 0.7 (RESTATED 2026-12-22: was 56 = (140 - 60) x 0.7)");
+        // The other order would read 120 x 0.7 - 60 = 24 (RESTATED 2026-12-22: was 140 x 0.7 - 60 = 38): the row can tell them apart.
+        assertEquals(24, CooldownReduction.reduce(120, 30) - 60);
     }
 
     /**
@@ -109,7 +109,7 @@ class ChronosCooldownTableTest {
 
     /** Read off the run of 2026-11-28 on feat/chronos, then pinned. */
     static final List<String> EXPECTED_WEAPONS = List.of(
-            "blast_fungus/right_click base=140 I=126 II=112 III=98 floor=0",
+            "blast_fungus/right_click base=120 I=108 II=96 III=84 floor=0",   // RESTATED 2026-12-22 (BEN: "Decrease cooldown from 7s -> 6s"): was base=140 I=126 II=112 III=98
             "blaze_kings_staff/right_click base=8 I=7 II=6 III=6 floor=0",
             "blaze_lantern/right_click base=400 I=360 II=320 III=280 floor=0",   // 2026-12-01: + blaze_lantern
             "blaze_lantern/left_click base=0 I=0 II=0 III=0 floor=0",

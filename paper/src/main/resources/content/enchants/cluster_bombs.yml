@@ -16,6 +16,9 @@
 # the press froze them), its radius 2.25 (3 until 2026-12-20; blast_fungus.yml's burst, the one number for both), its
 # visual.
 #
+# 2026-12-22 (BEN: "Decrease damage of each spore from 55 -> 50", "Decrease damage of Cluster Bombs from 55/80/105 -> 50/75/100"): the
+# account above states the old figures as of its date. NOW the level's blast is 50 / 75 / 100 and each split chunk lands the weapon's 50.
+#
 # ONLY ONE OF THE TWO SLOT-0 CANDIDATES IS ACTIVE AT A TIME (as on every weapon with two, e.g. the Living Lantern's Wildfire
 # and Airburst Flames): with Cluster Bombs active, Fast and Fungal's cooldown cut is not; that is the trade-off.
 #
@@ -32,7 +35,8 @@ ability_description:                       # T7/F10: replaces the Fungal Barrage
   - "Lobs one great spore chunk that"      # "three" is this enchant's own split count, which no enchant changes: authored, not a token
   - "bursts, then splits into three more."
 cluster_bombs:
-  damage_by_level: [55, 80, 105]           # BEN: "dealing 55/80/105" -- the BIG chunk's blast
+  # BEN 2026-12-22: "Decrease damage of Cluster Bombs from 55/80/105 -> 50/75/100" (was 55 / 80 / 105, BEN 2026-11-26: "dealing 55/80/105").
+  damage_by_level: [50, 75, 100]           # the BIG chunk's blast
   element: nature                          # the Blast Fungus's element
   # BEN 2026-12-20: "Change it to 6.5 diameter for the big one and 4.5 diameter for the small ones"; asked whether he
   # meant diameters, he chose "Diameters: smaller blasts". 6.5 blocks across is a radius of 3.25. It was 5, his own

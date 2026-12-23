@@ -109,7 +109,7 @@ class CooldownLineContentTest {
 
     /** READ by execution 2026-12-12, at the cooldown-lines branch's base 5bb20375 plus this branch (no content changed). */
     private static final String EXPECTED = ""
-            + "blast_fungus right_click => Fungal Barrage -- ready in 7.0s (140 ticks)\n"
+            + "blast_fungus right_click => Fungal Barrage -- ready in 6.0s (120 ticks)\n"   // RESTATED 2026-12-22 (BEN: "Decrease cooldown from 7s -> 6s"): was 7.0s (140 ticks)
             + "blaze_kings_staff right_click => Fireball -- ready in 0.4s (8 ticks)\n"
             + "blaze_lantern right_click => Kindle the Blaze -- ready in 20.0s (400 ticks)\n"
             + "bone_whistle right_click => Call the Wolf -- ready in 20.0s (400 ticks)\n"

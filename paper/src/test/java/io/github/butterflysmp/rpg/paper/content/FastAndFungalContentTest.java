@@ -74,16 +74,16 @@ class FastAndFungalContentTest {
         assertEquals(List.of(20.0, 40.0, 60.0), tune.valueByLevel(), "BEN: 1 / 2 / 3 s");
     }
 
-    /** F7: the loader builds every level and REFUSES, by name, a cut that leaves the cooldown at 0 (here 140 - 140). */
+    /** F7: the loader builds every level and REFUSES, by name, a cut that leaves the cooldown at 0 (here 120 - 120; RESTATED 2026-12-22: the Blast Fungus cooldown is 120 since BEN "Decrease cooldown from 7s -> 6s", it was 140 - 140). */
     @Test
     void theRealLoaderRefusesACutToZero(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve("too_fungal.yml"), String.join("\n",
                 "display_name: \"Too Fungal\"", "max_level: 3", "effect: cast_tune", "class: universal",
-                "weapon: blast_fungus", "cast_tune:", "  quantity: cooldown", "  value_by_level: [20, 40, 140]", ""),
+                "weapon: blast_fungus", "cast_tune:", "  quantity: cooldown", "  value_by_level: [20, 40, 120]", ""),
                 StandardCharsets.UTF_8);
         Files.writeString(dir.resolve("fine_fungal.yml"), String.join("\n",
                 "display_name: \"Fine Fungal\"", "max_level: 3", "effect: cast_tune", "class: universal",
-                "weapon: blast_fungus", "cast_tune:", "  quantity: cooldown", "  value_by_level: [20, 40, 139]", ""),
+                "weapon: blast_fungus", "cast_tune:", "  quantity: cooldown", "  value_by_level: [20, 40, 119]", ""),
                 StandardCharsets.UTF_8);
         List<String> warnings = new ArrayList<>();
         Logger log = quiet(warnings);
