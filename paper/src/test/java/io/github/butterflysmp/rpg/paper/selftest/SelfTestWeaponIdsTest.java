@@ -89,7 +89,7 @@ class SelfTestWeaponIdsTest {
      */
     static Set<String> fileNamedGearIds() {
         Set<String> ids = new TreeSet<>();
-        for (String kind : List.of("shields", "accessories")) {
+        for (String kind : List.of("shields", "accessories", "keys")) {   // "keys" since 2026-12-22: GATE-seventh-update EY1 gives the Eye of Enderman, a key item whose file name is its id (RpgCommand.give resolves key items)
             for (Path p : yaml(kind)) {
                 String name = p.getFileName().toString();
                 ids.add(name.substring(0, name.length() - ".yml".length()));

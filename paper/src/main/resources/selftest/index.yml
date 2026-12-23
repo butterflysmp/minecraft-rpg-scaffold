@@ -328,3 +328,8 @@ gates:
 # FG2 (THE ASK), SC1 to SC6, SH1 to SH3, PU1, PU2, IB1, IB2, UB1 to UB3, MD1, EN1 to EN6, AR1, AR2, all
 # driven. Typed alone: /rpg selftest sixth-update. Its document is docs/gates/GATE-sixth-update.md.
   - sixth-update
+# seventh-update (2026-12-22, gate/seventh-update): update 7's one gate (#651 to #683; #651, #659, #661, #664, #666 and
+# #673 have no row). BH8 (THE ASK) first, then BH1, BH7, BH9, LV1, LV3, LV4, TB1 to TB3, BC1, BS1 to BS3, SL1, EY1,
+# FR1, MS1, SL2, MK1, AB1, FB1, FB2, MB1, BT1, FG1, IN1, RG1, ST1, ST2, all driven. Typed alone: /rpg selftest
+# seventh-update. Its document is docs/gates/GATE-seventh-update.md.
+  - seventh-update
