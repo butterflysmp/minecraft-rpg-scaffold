@@ -590,6 +590,12 @@ class GateSixthUpdateNumbersTest {
     static final String UPDATE_7_FIGHT_CLAUSE =
             "; hunt every 20 ticks holding 88.0 blocks, staged members at their last stage";
 
+    /** The waves' clause as the live line prints it (update 7, N, 2026-12-21: Ben's gear score 350). */
+    static final String UPDATE_7_FIGHT_GS_NOW = " waves from first_slow_close at GS 350: ";
+    /** What the frozen gates' documents print (update 7, N, 2026-12-21: the score was 100 until Ben's 350). */
+    static final String UPDATE_7_FIGHT_GS_FROZEN = " waves from first_slow_close at GS 100: ";
+
+
     /**
      * A loaded line as a gate frozen before update 7 read it: the fight's line without {@link #UPDATE_7_FIGHT_CLAUSE}
      * (asserted present exactly once first, so a line that never had it cannot pass), any other line unchanged.
@@ -598,7 +604,11 @@ class GateSixthUpdateNumbersTest {
         if (!line.startsWith("Loaded fight 'dragon': ")) return line;
         assertEquals(line.indexOf(UPDATE_7_FIGHT_CLAUSE), line.lastIndexOf(UPDATE_7_FIGHT_CLAUSE), line);
         assertTrue(line.contains(UPDATE_7_FIGHT_CLAUSE), "the fight line carries update 7's clause: " + line);
-        return line.replace(UPDATE_7_FIGHT_CLAUSE, "");
+        // RESTATED 2026-12-21 (update 7, N: the fight's mobs are gear score 350, Ben): the clause's score is put back to the
+        // 100 the frozen gates printed, after asserting the live line carries 350 exactly once (as for the clause above).
+        assertEquals(line.indexOf(UPDATE_7_FIGHT_GS_NOW), line.lastIndexOf(UPDATE_7_FIGHT_GS_NOW), line);
+        assertTrue(line.contains(UPDATE_7_FIGHT_GS_NOW), "the fight line carries the waves' gear score 350: " + line);
+        return line.replace(UPDATE_7_FIGHT_CLAUSE, "").replace(UPDATE_7_FIGHT_GS_NOW, UPDATE_7_FIGHT_GS_FROZEN);
     }
 
     /**

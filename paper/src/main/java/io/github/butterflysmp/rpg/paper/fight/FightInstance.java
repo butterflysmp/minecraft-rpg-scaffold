@@ -61,8 +61,13 @@ import java.util.stream.Collectors;
  */
 public final class FightInstance {
 
-    /** The Mage is spawned at this gear score, so his health is his file's {@code max_health}. */
-    static final int MAGE_GEAR_SCORE = 100;
+    /**
+     * The Mage and the dragon are spawned at this gear score. Ben, 2026-12-21: "The dragon fight mobs are intened to be gear
+     * score 350", "All of them" (it was 100 until then). Their health is their file's {@code max_health} x 350 / 100: the Mage's
+     * 6000 is 21000, the dragon's 20000 is 70000, and each of the dragon's attacks is x 3.5 (bite 80 is 280). The same number is
+     * dragon.yml's {@code waves.gear_score}, for the wave mobs and the Endermen.
+     */
+    static final int MAGE_GEAR_SCORE = 350;
 
     /** {@code land random} tries this many uniformly random spots before refusing for want of ground. */
     static final int RANDOM_TRIES = 20;
@@ -793,8 +798,8 @@ public final class FightInstance {
     // --- the dragon (step F9) ------------------------------------------------------------------------------------------
 
     /**
-     * The dragon, made ours in the spawn's own pre-add step as the Mage is: the mob file stamped, gear score 100 (so its
-     * maximum is the file's {@code max_health}), tagged, NOT PERSISTED, its podium the arena's centre floor. Guarded at
+     * The dragon, made ours in the spawn's own pre-add step as the Mage is: the mob file stamped, gear score 350 (so its
+     * maximum is the file's {@code max_health} x 3.5), tagged, NOT PERSISTED, its podium the arena's centre floor. Guarded at
      * once: while a Mage is alive every hit on it is refused. Its boss bar is made here and shown from the first tick.
      */
     private void spawnDragon() {
