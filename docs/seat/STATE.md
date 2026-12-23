@@ -8899,3 +8899,20 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **The seat's one review after the boot (gate-tiers 2):** the diff read from origin in entry 371, the three lines
   above: no defect. CI on 1022bc21: build COMPLETED SUCCESS twice.
 - **Owed:** Ben's "good to merge". #686 sits on the notes PR #685, so the merge is #685 then #686.
+
+### 2026-12-23, 01:59 (clock read). THE SEAT'S MERGE APPROVAL: #685 then #686, on Ben's "good to merge"
+
+- **Ben's word:** asked 'Do you want me to merge pull requests #685 and #686 into master? If so, type "good to
+  merge".', he typed "good to merge".
+- **Table (heads EQUAL to the wire at 01:57):** #685 docs/seventh-update-notes
+  1c3ab7d01ea1b82ea75b6a4eee1116f87ee3605f tree 76b12a033daed919ae1b92ef8918fde6a826030f (parent = master 6dd9a77c);
+  #686 u8/a-eye-drop-off 1022bc21dbe239953d27603ea2f0c22f4474a3a6 tree cce59ca2169a608c7ae8a59bb081f68387166a4a
+  (parent 1c3ab7d0). **Required final tree of master: cce59ca2169a608c7ae8a59bb081f68387166a4a.**
+- **CI by head:** each reads pull_request completed success and push completed success, no other run.
+- **Tiers:** #685 LIGHT (docs only). #686 LIGHT, booted (entry 372), reviewed once after the boot: no defect.
+- **Tooling:** merge8/chain.sh is merge7's with four lines changed (diff read); syntax ok. Subjects are the two
+  titles as read from the remote, with (#N). The two squash bodies were written by the seat itself (two PRs; no
+  helper), each with Final state, the tip line, Defects found and the approval; 0 non-ASCII, 0 CR. They end with the
+  two attribution lines, which update 7's bodies did not carry.
+- **Pre-flight:** check-absorbed on origin/u8/a-eye-drop-off: control: PASS, NOT ABSORBED, exit 1 (right before any
+  squash). Checkout clean on 1022bc21; 0 java. The chain starts now.
