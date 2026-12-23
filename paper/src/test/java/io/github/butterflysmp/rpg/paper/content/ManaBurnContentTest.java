@@ -72,7 +72,10 @@ class ManaBurnContentTest {
         assertEquals(3, m.maxLevel());
         assertEquals(new EnchantBehaviour.ScorchBoost(List.of(10.0, 20.0, 30.0)), m.behaviour(), "Ben: \"by 10/20/30%\"");
         assertEquals("fire", m.element(), "UNIQUE: slot 1");
-        assertEquals(GearClass.MAGE, m.gearClass(), "the brief: class mage");
+        // RESTATED 2026-12-22 (Mana Burn on the Blaze Lantern, Y1): class: [mage, summoner], a class list, so gearClass() is null and
+        // the classes are gearClasses(); it read assertEquals(GearClass.MAGE, m.gearClass(), "the brief: class mage").
+        assertEquals(List.of(GearClass.MAGE, GearClass.SUMMONER), m.gearClasses(), "the brief: class mage; + summoner (Y1)");
+        assertNull(m.gearClass(), "a class list names no single class");
         assertNull(m.weapon(), "no weapon: it is not a weapon-slot enchant");
         assertFalse(m.guaranteed(), "NOT guaranteed");
         assertEquals("fire_charge", m.icon(), "SEAT PLACEHOLDER");
@@ -96,13 +99,16 @@ class ManaBurnContentTest {
                     .map(EnchantRoll.Rollable::enchantId).toList();
             if (unique.contains("mana_burn")) holders.add(w.id());
             if (FIRE_MAGE.contains(w.id())) assertEquals(List.of("mana_burn"), unique, w.id());
+            if (w.id().equals("blaze_lantern")) assertEquals(List.of("mana_burn"), unique, "Y1 (2026-12-22): the Lantern, fire and summoner");
             assertFalse(EnchantRoll.normalPoolFor(ShippedDurability.has(w), cls, roster).stream()
                     .anyMatch(r -> r.enchantId().equals("mana_burn")), w.id() + " normal pool");
             assertFalse(EnchantRoll.weaponPoolFor(w.id(), ShippedDurability.has(w), cls, roster).stream()
                     .anyMatch(r -> r.enchantId().equals("mana_burn")), w.id() + " weapon pool");
         }
         assertTrue(asked >= 20, "CONTROL: every weapon was asked, " + asked);
-        assertEquals(FIRE_MAGE, holders.stream().sorted().toList());
+        // RESTATED 2026-12-22 (Mana Burn on the Blaze Lantern, Y1): + blaze_lantern, the one fire summoner weapon; it read
+        // assertEquals(FIRE_MAGE, holders...). ManaBurnBlazeContentTest walks the same set before (class: mage) and after.
+        assertEquals(List.of("blaze_kings_staff", "blaze_lantern", "flint_staff", "living_lantern"), holders.stream().sorted().toList());
         var breath = weapons().find("dragons_breath").orElseThrow();
         assertEquals(java.util.Optional.of("fire"), breath.gearElement(), "the control is fire");
         assertEquals(List.of(), EnchantRoll.uniquePoolFor(breath.gearElement(), ShippedDurability.has(breath),

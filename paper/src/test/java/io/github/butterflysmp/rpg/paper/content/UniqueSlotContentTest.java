@@ -288,6 +288,9 @@ class UniqueSlotContentTest {
             } else if (FIRE_MAGE.contains(g.id())) {
                 assertEquals(List.of("mana_burn"), pool, g.id());
                 fireMage++;
+            } else if (g.id().equals("blaze_lantern")) {
+                // 2026-12-22 (Mana Burn on the Blaze Lantern, Y1): the fire summoner weapon's Elemental pool was empty; it is mana_burn.
+                assertEquals(List.of("mana_burn"), pool, g.id());
             } else if (g.gearElement().equals(Optional.of("undead"))) {
                 // CHANGED 2026-12-20 (Soul Siphon, update 6): the undead weapons' Elemental pool was empty; it is soul_siphon.
                 assertEquals(List.of("soul_siphon"), pool, g.id());
@@ -315,6 +318,7 @@ class UniqueSlotContentTest {
             boolean tremors = g.gearElement().equals(Optional.of("kinetic")) && ShippedDurability.has(g).wielderHit();   // K
             assertEquals(tremors ? List.of("kinetic_tremors")
                             : FIRE_MAGE.contains(g.id()) ? List.of("mana_burn")
+                            : g.id().equals("blaze_lantern") ? List.of("mana_burn")   // 2026-12-22 (Y1): the fire summoner weapon
                             : UNDEAD.contains(g.id()) ? List.of("soul_siphon") : List.of(),   // 2026-12-20, update 6
                     ids(EnchantRoll.uniquePoolFor(g.gearElement(), ShippedDurability.has(g), cls, realRoster)), g.id());
         }

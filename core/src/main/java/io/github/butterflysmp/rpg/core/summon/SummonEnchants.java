@@ -29,14 +29,16 @@ public final class SummonEnchants {
      * Mark's ({@code summon_mark}, 2026-12-21, M1). {@code battery} is Arcane Battery's ({@code summon_battery},
      * 2026-12-21, A1): HP per mana at score 100, not a percent. {@code fireball} is the Fireball enchant's
      * ({@code summon_fireball}, 2026-12-22, W3): the ridden fireball's DAMAGE at score 100, the enchant's value at its
-     * level (40 / 60 / 80), not a percent; 0 is "this summon has no fireball" ({@link SummonFireball#click}). Zero is "not
-     * enchanted", the neutral value of every one.
+     * level (40 / 60 / 80), not a percent; 0 is "this summon has no fireball" ({@link SummonFireball#click}). {@code train}
+     * is Blaze Train's ({@code summon_train}, 2026-12-22, X3): a touch's damage at score 100. {@code manaBurn} is Mana
+     * Burn's ({@code scorch_boost}, 2026-12-22, Y3): the PERCENT every fire hit of the summon stamps its scorch with
+     * ({@link #scorchStamp}), 10 / 20 / 30. Zero is "not enchanted", the neutral value of every one.
      */
     public record AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball,
-                         double train) {
+                         double train, double manaBurn) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
@@ -52,12 +54,21 @@ public final class SummonEnchants {
             if (!Double.isFinite(train) || train < 0.0) {
                 throw new IllegalArgumentException("train must be a finite 0 or more, was " + train);
             }
+            if (!Double.isFinite(manaBurn) || manaBurn < 0.0) {   // Y3 (2026-12-22)
+                throw new IllegalArgumentException("mana burn must be a finite 0 or more, was " + manaBurn);
+            }
             if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
         }
 
         /** Every enchant before the Fireball enchant (2026-12-22): no ride ability carried. */
         public AtCast(double empower, double thickSkin, double bond, double mark, double battery) {
             this(empower, thickSkin, bond, mark, battery, 0.0);
+        }
+
+        /** Every enchant before Mana Burn reached a summon (2026-12-22, Y3): no scorch stamp. */
+        public AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball,
+                      double train) {
+            this(empower, thickSkin, bond, mark, battery, fireball, train, 0.0);
         }
 
         /** Every enchant before Blaze Train (2026-12-22, X3): Fireball at most. */
@@ -67,7 +78,7 @@ public final class SummonEnchants {
 
         /** This cast with the Fireball enchant's damage at score 100 ({@code fireball}) in place of its own. */
         public AtCast withFireball(double fireball) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn);
         }
 
         /** Empower, Thick Skin, Soul Bond and Mark, no Arcane Battery (every summon before 2026-12-21's battery). */
@@ -87,7 +98,12 @@ public final class SummonEnchants {
 
         /** X3: this cast with Blaze Train's damage at score 100 ({@code train}) in place of its own. */
         public AtCast withTrain(double train) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn);
+        }
+
+        /** Y3: this cast with Mana Burn's percent ({@code manaBurn}) in place of its own. */
+        public AtCast withManaBurn(double manaBurn) {
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn);
         }
 
         /** X3: was this summon cast with Blaze Train active at level 1 or more? */
@@ -117,6 +133,31 @@ public final class SummonEnchants {
     /** T2: the summon's max health from its score-scaled health: {@code 1 + percent / 100} (BEN: "Increases Summon HP"). */
     public static double health(double scaledHealth, double thickSkinPercent) {
         return scaledHealth * (1.0 + thickSkinPercent / 100.0);
+    }
+
+    /**
+     * Y3 (the seat's brief of 2026-12-22): MANA BURN'S PERCENT AT THE CAST, off the weapon's ACTIVE behaviours: the sum of
+     * every {@code ScorchBoost}'s percent at its level, as {@code BehaviourHits.scorchStamp} sums a caster's. Two would add;
+     * one ships.
+     */
+    public static double manaBurn(java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> active) {
+        double percent = 0;
+        for (io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour a : active) {
+            if (a.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ScorchBoost boost) {
+                percent += boost.percentFor(a.level());
+            }
+        }
+        return percent;
+    }
+
+    /**
+     * Y3: THE SCORCH STAMP ONE HIT OF A SUMMON CARRIES ({@code HitAccrual.withScorchStamp}): its cast's Mana Burn percent
+     * on a hit that counts as a mob hit, as {@code BehaviourHits.scorchStamp} gives a Mage's hit (never on a player, B4);
+     * 0 otherwise. The pool's boost ({@code BurnPool.added}) and the Ignite minimum's ({@code Ignite.price}) are read from
+     * the stamp by the same functions a Mage's hit reaches; nothing here prices them.
+     */
+    public static double scorchStamp(AtCast enchants, io.github.butterflysmp.rpg.core.mob.MobHostility.Side target) {
+        return io.github.butterflysmp.rpg.core.mob.MobHostility.countsAsAMobHit(target) ? enchants.manaBurn() : 0.0;
     }
 
     /**
