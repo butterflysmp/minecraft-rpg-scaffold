@@ -8858,3 +8858,21 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   dropping until the next bundle. #685's checks read build COMPLETED SUCCESS twice on 1c3ab7d0.
 - Local clean-up after the merge: 27 clean helper worktrees removed without force, 80 local branches deleted, each
   commit recorded first in merge7/local-branches-before-cleanup.txt (backed up).
+
+### 2026-12-23, 00:42 (clock read). u8 piece a BUILT: PR #686 (1022bc21), read by the seat; a boot and Ben's words owed
+
+- **PR #686** u8/a-eye-drop-off, head 1022bc21dbe239953d27603ea2f0c22f4474a3a6 (wire), one commit on 1c3ab7d0, base
+  docs/seventh-update-notes, OPEN, Tier: LIGHT. Checks on that head: build COMPLETED SUCCESS twice.
+- **Read by the seat from origin:** 8 files (2 content, PLAYTEST.md, 5 tests); 0 frozen files, 0 main Java, 0 flavor
+  lines. drops.yml: the five lines of the Enderman rule removed, the rule kept in a comment where it stood, a dated
+  SEVENTEEN RULES note with Ben's words exact. eye_of_enderman.yml: three comment lines. The never-lands test takes no
+  draw for a plain Enderman and lands nothing at 0.0, 0.0039, 0.004, 0.5 and under EVERY_RULE_LANDS.
+- **The builder's departures, each accepted by the seat:** (1) GateSeventhUpdateNumbersTest's R0 line: the live line
+  is asserted first and whole at 17 for 17 with no enderman, then read back at 18 for the frozen document, as
+  beforeTheEye already does for the older gates; the frozen gate file is untouched and no assertion is dropped, so
+  this is not the brief's STOP case. (2) beforeTheEye restated the same way. (3) a second dated note in PLAYTEST.md
+  (the Drops line). (4) the commit's Co-Authored-By names the builder's own model, as its harness told it.
+- **On the builder's word, not run by the seat:** core 4576 (0 failures, 1 skipped), storage 175, paper 4946, 0
+  failures; check-crlf 0 MIXED.
+- **Owed:** one boot with nobody logged in (Ben's "ready"), read for the Build line, "17 rules for 17 sources" and no
+  Skipping malformed; the seat's one review after it; Ben's "good to merge"; then the live bundle again.
