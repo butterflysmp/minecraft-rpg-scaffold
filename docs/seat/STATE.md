@@ -8808,3 +8808,35 @@ TWO WORDINGS CHANGED BY THE SEAT (the drafts as drafted are kept in `merge7\draf
 BEFORE THE CHAIN (READ, 22:47): wire heads 39, master d29350c1; all 35 table heads EQUAL to the wire; main checkout clean, 0 untracked, HEAD ef3b9bb9; 0 java.exe; `scripts/check-absorbed.sh` pre-flight on `origin/docs/sixth-update-notes`: `control: PASS`, `NOT ABSORBED`, exit 1 (as it must be before any squash); `delete_branch_on_merge=false`.
 
 No STATE entry is appended while the chain runs (it rebases in the same repository).
+
+### 2026-12-23, 00:04 (clock read). UPDATE 7 IS MERGED: 35 squashes, master 6dd9a77c; bundle built; notes PR #685 open
+
+- **Ben's word:** "yes go ahead and merge" (entry 367). The chain (merge7/chain.sh, update 6's script with four lines
+  changed) started 2026-12-22 22:48:32 and printed "STOP: chain complete" at 23:56:26, exit 0. It ran once, with no
+  other STOP, 0 CI re-runs, gh.err 0 bytes.
+- **Read from the wire by the seat afterwards:** master 6dd9a77c2d59461dc487ae9a1dbcd64245469b7f, tree
+  073716d041acd5d9249ce3462b3c14c553aed932, EQUAL to the required final tree; 35 commits on d29350c1, 0 merges; the 35
+  subjects EQUAL to subjects.txt (diff, 35 lines); 35 of 35 PRs read MERGED; master's push run on 6dd9a77c completed
+  success (the push run on 1d3df5dd reads cancelled, superseded by the next squash). 866 commits on master.
+- **CI:** carried for 22; #650 on its own head's checks; awaited on the rebased head for 12 (#669, #672, #666, #662,
+  #671, #667, #674, #675, #677, #681, #682, #683), each build COMPLETED SUCCESS twice.
+- **check-absorbed:** 35 control: PASS and 35 ABSORBED in the chain's log (the pattern's control: 490 absorbed> lines),
+  35 POSTED lines.
+- **Clean-up:** #564 pointed at master first (read back OPEN, base master); the 35 branches deleted on origin in one
+  push (35 deleted lines; wire 39 heads before, 4 after). Main checkout moved to 6dd9a77c, detached, clean.
+- **Live bundle** on 6dd9a77c (23:57:56 to 00:00:34, exit 0): plugin jar sha256 8f65a9bd...b60eb0, 4899196 bytes,
+  CHANGED (update 6: 8cdcbde4, 4531171 bytes). Pack sha1 66ad5c7350423898a116248d98333e78a4ff758a, 32864 bytes,
+  UNCHANGED. custom.jar and PacketEvents byte-identical. SERVER-SETTINGS.txt differs in its first line only.
+- **Notes PR #685** (docs/seventh-update-notes, 1c3ab7d0, base master, OPEN): 188 lines appended to
+  GATE-seventh-update.md, first 151299 bytes identical (cmp), blob 0 CR. **A step that did not go as written:** the
+  first draft named a class that never existed (TargetSeamTest) in code marks, and
+  GateSeventhUpdateCommandTest.everyTestTheGateNamesExists failed (9 run, 1 failure). Nothing had been committed or
+  pushed. The sentence was reworded, the file rebuilt from the saved original, and both tests re-run: 9 and 17, 0
+  failures. Only then was it committed and pushed.
+- **The seat's three PRs re-homed** onto docs/seventh-update-notes by merge7/rehome-seat.sh (update 6's script, one
+  line changed): docs/seat-handoff 3be5b6b7 to b533f09e (367 of 367 "="), docs/merge-ci-carried 70caeaac to f33ec52b,
+  docs/seat-helpers 89247a76 to dadd5134; each wire EQUAL; 5 heads on the wire.
+- **The seat's error, told to Ben** while the chain ran: "five enchants" in the Summoner's Common pool is true of the
+  Mini Golem Seeds only; the Whistle and the Lantern have six.
+- **Owed:** Ben is told what to swap (the jar only); local helper worktrees and branches of update 7 are still on
+  disk; the tidy queue and the open placeholders are in #685's section C. Next base: #685.
