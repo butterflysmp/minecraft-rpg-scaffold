@@ -136,4 +136,17 @@ class ToolKindTest {
         assertNull(ToolKind.fromName(""));
         // Mutation: throw instead of returning null -> the loader's message loses the entry name.
     }
+
+    /**
+     * MINING LOOT (the seat's ruling on F1, 2026-12-21): every kind but shears digs blocks whose loot vanilla's Fortune
+     * multiplies. Asserted over EVERY constant, so a new kind is a red row here until it is answered.
+     */
+    @Test
+    void everyKindButShearsHasMiningLoot() {
+        assertTrue(ToolKind.values().length > 0, "the walk has something to walk");
+        for (ToolKind kind : ToolKind.values()) {
+            assertEquals(kind != ToolKind.SHEARS, kind.hasMiningLoot(), kind.name());
+        }
+        assertEquals(5, ToolKind.values().length, "five kinds today: a sixth must be answered above");
+    }
 }

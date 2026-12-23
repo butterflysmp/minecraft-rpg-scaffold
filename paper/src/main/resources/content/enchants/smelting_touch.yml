@@ -1,0 +1,21 @@
+# SMELTING TOUCH -- a pickaxe's Unique-column enchant (the seat's brief of 2026-12-21, T1 to T4). Ben, verbatim: "A new unique
+# enchant for Pickaxes - Smelting Touch, blocks mined come out in their smelted form (This should only work on pickaxe
+# related blocks". His answers: "Everything a furnace smelts"; our ore patches, "Yes, smelt it (Recommended)"; pickaxes
+# already held, "Yes, add it (Recommended)" (they gain it locked at the owner's next login: conversion step 4).
+#
+# WHAT IT DOES (core SmeltingTouch, wired in RpgListeners' onSmeltingTouchDrops and MiningService's payout): when a player
+# breaks a block in vanilla's mineable/pickaxe tag with a pickaxe whose Smelting Touch is ACTIVE, each item the block's own
+# loot dropped that has a furnace smelting recipe drops as that recipe's result, the same count; anything else drops
+# unchanged. Never smelted: one of OUR items, and a broken container's contents. An ore patch mined with it pays its payout
+# smelted. It carries no vanilla enchantment. Silk Touch shares this column, so the two are never active together.
+#
+# NAME THE QUANTITY: none. It has no curve and no number: one level, on or off. ELIGIBILITY: it can roll only on the seven
+# pickaxes (weapon:), and every one of them breaks the mineable/pickaxe blocks it acts on.
+display_name: "Smelting Touch"         # BEN: "Smelting Touch"
+icon: blast_furnace                    # SEAT PLACEHOLDER 2026-12-21
+max_level: 1                           # SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN (he gave no level; Silk Touch has one)
+effect: smelting_touch                 # the effect's content token
+class: tool                            # BEN: "for Pickaxes"
+# BEN: "for Pickaxes": the seven pickaxes, by id. SmeltingTouchContentTest holds this list against ToolKind over the shipped
+# tools.
+weapon: [wooden_pickaxe, stone_pickaxe, copper_pickaxe, iron_pickaxe, golden_pickaxe, diamond_pickaxe, netherite_pickaxe]

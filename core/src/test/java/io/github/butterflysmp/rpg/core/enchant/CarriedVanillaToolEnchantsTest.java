@@ -84,6 +84,35 @@ class CarriedVanillaToolEnchantsTest {
         assertFalse(CarriedVanillaToolEnchants.appliesTo(List.of("iron_pickaxe", "iron_axe"), "shears"));
     }
 
+    /**
+     * F1b (the seat's ruling on F1, 2026-12-21): the carry asks the requirement the roll asks. Fortune names no tool and
+     * requires mining_loot: carried on every digging kind, never on shears. Efficiency (no list, no requirement) still
+     * reaches shears exactly as before. Silk Touch keeps its list: only the tools it names.
+     */
+    @Test
+    void theCarryAsksTheSameRequirementTheRollAsks() {
+        EnchantRoll.Requires mining = EnchantRoll.Requires.MINING_LOOT;
+        EnchantRoll.Requires none = EnchantRoll.Requires.NONE;
+        for (io.github.butterflysmp.rpg.core.weapon.ToolKind kind : io.github.butterflysmp.rpg.core.weapon.ToolKind.values()) {
+            EnchantRoll.Has tool = EnchantRoll.Has.ofTool(kind, true);
+            boolean digs = kind != io.github.butterflysmp.rpg.core.weapon.ToolKind.SHEARS;
+            String id = "iron_" + kind.materialToken();
+            assertEquals(digs, CarriedVanillaToolEnchants.appliesTo(List.of(), mining, tool, id), "fortune on " + kind);
+            assertEquals(digs, mining.metBy(tool), "the roll's answer on " + kind + " is the carry's");
+            assertTrue(CarriedVanillaToolEnchants.appliesTo(List.of(), none, tool, id), "efficiency on " + kind);
+        }
+        EnchantRoll.Has shears = EnchantRoll.Has.ofTool(io.github.butterflysmp.rpg.core.weapon.ToolKind.SHEARS, true);
+        EnchantRoll.Has pickaxe = EnchantRoll.Has.ofTool(io.github.butterflysmp.rpg.core.weapon.ToolKind.PICKAXE, true);
+        assertTrue(CarriedVanillaToolEnchants.appliesTo(List.of("iron_pickaxe"), none, pickaxe, "iron_pickaxe"), "silk touch");
+        assertFalse(CarriedVanillaToolEnchants.appliesTo(List.of("iron_pickaxe"), none, shears, "shears"), "silk touch");
+        // CAUSED: a hand-built state that names Fortune ACTIVE at III on shears (only /rpg enchant could write one). The
+        // carried level is 0: the sources' "applies" is the carry's answer, false on shears.
+        boolean onShears = CarriedVanillaToolEnchants.appliesTo(List.of(), mining, shears, "shears");
+        assertEquals(0, CarriedVanillaToolEnchants.level(Carried.FORTUNE, List.of(new Source(3, onShears, FORTUNE))));
+        boolean onPick = CarriedVanillaToolEnchants.appliesTo(List.of(), mining, pickaxe, "iron_pickaxe");
+        assertEquals(3, CarriedVanillaToolEnchants.level(Carried.FORTUNE, List.of(new Source(3, onPick, FORTUNE))));
+    }
+
     @Test
     void eachCarriedKindIsItsEffectsAndNoOtherEffectIsOne() {
         assertEquals(Optional.of(Carried.SILK_TOUCH), Carried.of(EnchantEffect.SILK_TOUCH));

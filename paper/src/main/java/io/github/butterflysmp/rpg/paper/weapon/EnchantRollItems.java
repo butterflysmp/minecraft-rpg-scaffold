@@ -298,6 +298,11 @@ public final class EnchantRollItems {
             return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
                     rides.test(weapon.id()), durability);
         }
+        // MINING LOOT (the seat's ruling on F1, 2026-12-21): a tool's quantities come from core's one decision, so the
+        // Common columns of a digging tool offer Fortune and shears' do not. Every other gear has none (the five-value form).
+        if (definition instanceof io.github.butterflysmp.rpg.core.weapon.ToolDefinition tool) {
+            return EnchantRoll.Has.ofTool(tool.kind(), durability);
+        }
         return new EnchantRoll.Has(false, false, false, false, durability);
     }
 

@@ -330,6 +330,17 @@ public final class RpgListeners implements Listener {
         this.strength = java.util.Objects.requireNonNull(strength);
     }
 
+    /**
+     * SMELTING TOUCH (the seat's brief of 2026-12-21, T2): the server's furnace smelting recipes, read ONCE at enable on the
+     * main thread into an immutable book and published here once. Until bound, the book is empty and nothing is smelted.
+     */
+    private volatile io.github.butterflysmp.rpg.core.enchant.SmeltingTouch.Recipes smeltingRecipes =
+            io.github.butterflysmp.rpg.core.enchant.SmeltingTouch.Recipes.NONE;
+
+    public void bindSmeltingRecipes(io.github.butterflysmp.rpg.core.enchant.SmeltingTouch.Recipes recipes) {
+        this.smeltingRecipes = java.util.Objects.requireNonNull(recipes);
+    }
+
     /** The parties (the seat's P-5): a quit starts a member's offline clock, a join stops it. Until bound, nothing. */
     private io.github.butterflysmp.rpg.paper.party.PartyService parties;
 
@@ -4786,6 +4797,25 @@ public final class RpgListeners implements Listener {
                 event.getPlayer().getInventory().getItemInMainHand(), adapters.keys())) {
             event.setCancelled(true);
             io.github.butterflysmp.rpg.paper.weapon.ToolBrokenNotice.notify(event.getPlayer(), cooldowns);
+        }
+    }
+
+    /**
+     * SMELTING TOUCH (the seat's brief of 2026-12-21, T2): a pickaxe block broken with an active Smelting Touch drops its
+     * loot smelted ({@link io.github.butterflysmp.rpg.paper.weapon.SmeltingTouchItems#onDrops}, core {@code SmeltingTouch}).
+     * The event carries the block's captured drops and its pre-break snapshot, on the breaking player's own thread. A
+     * cancelled drop event is left alone. Logs one {@code SMELTING-TOUCH} line per break that changed a stack, ONLY while the
+     * breaker's own {@code /rpg mining trace} is on (off by default), as every per-action MINING line is (C1, 2026-12-21).
+     * Only the mined block's own drops are smelted: a neighbour that lost its support (a sea pickle) drops inside this same
+     * event, READ in the 26.3 jar (core {@code SmeltingTouch.fromMinedBlock} has the reading; C2, 2026-12-21).
+     */
+    @EventHandler(ignoreCancelled = true)
+    public void onSmeltingTouchDrops(org.bukkit.event.block.BlockDropItemEvent event) {
+        int changed = io.github.butterflysmp.rpg.paper.weapon.SmeltingTouchItems.onDrops(event, smeltingRecipes, tools,
+                adapters.enchants().all(), adapters.keys());
+        if (changed > 0 && mining.isTracing(event.getPlayer())) {
+            adapters.log().info("SMELTING-TOUCH player=" + event.getPlayer().getName() + " block="
+                    + event.getBlockState().getType().getKey().getKey() + " smelted=" + changed);
         }
     }
 

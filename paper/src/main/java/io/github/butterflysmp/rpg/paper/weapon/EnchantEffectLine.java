@@ -177,6 +177,9 @@ public final class EnchantEffectLine {
                     + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(vanillaLevel(definition, level));
             case EFFICIENCY -> "digs faster with the right tool, as vanilla's Efficiency "
                     + io.github.butterflysmp.rpg.core.enchant.EnchantLoreLines.romanNumeral(vanillaLevel(definition, level));
+            // SMELTING TOUCH (the seat's brief of 2026-12-21, B1): Ben's own words rearranged. WORDING: SEAT PLACEHOLDER
+            // 2026-12-21, OPEN FOR BEN.
+            case SMELTING_TOUCH -> "Blocks mined come out in their smelted form";
             // LOOTING (the seat's brief of 2026-12-20, L6): Fortune's pattern, with its own name and the vanilla level our
             // level writes (CarriedVanillaLooting). WORDING: SEAT PLACEHOLDER 2026-12-20, OPEN FOR BEN. Inert off the classes
             // it names, which only /rpg enchant can reach (the roll offers it only to them).

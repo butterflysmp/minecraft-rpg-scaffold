@@ -56,7 +56,8 @@ class EnchantConversionTest {
         // RESTATED 2026-12-20 (unbreakable gear, update 6): 1 -> 2. Step 2 joined the ladder; an armour piece passed through
         // this boolean form is one step 2 leaves alone, so the columns below are step 1's alone.
         // RESTATED 2026-12-21 (Fragmentation, update 7): 2 -> 3. Step 3 leaves it alone too (this form has no pools).
-        assertEquals(3, r.toStep());
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): 3 -> 4, CURRENT_STEP being 4 (step 4 leaves this piece alone).
+        assertEquals(4, r.toStep());
         assertEquals(FRESH.slots().get(0), r.state().slots().get(0), "column 0 is the fresh roll's");
         assertEquals(FRESH.slots().get(1), r.state().slots().get(1), "column 1 is the fresh roll's");
         assertEquals(CHRONOS_CHEST.slots().get(2), r.state().slots().get(2), "column 2 untouched, Protection II active");
@@ -151,11 +152,12 @@ class EnchantConversionTest {
         assertEquals("Enchants changed on your Iron Chestplate. Refunded 4182 XP.",
                 EnchantConversion.chatLine("Iron Chestplate", r.refundPoints()));
         // RESTATED 2026-12-20 (unbreakable gear, update 6): step=0->1 -> step=0->2 in both lines, CURRENT_STEP being 2.
+        // RESTATED 2026-12-21 (Smelting Touch, update 7): ->3 -> ->4 below, CURRENT_STEP being 4.
         // RESTATED 2026-12-21 (Fragmentation, update 7): step=0->2 -> step=0->3 in both lines, CURRENT_STEP being 3.
-        assertEquals("ENCHANT-CONVERT player=Ben item=iron_chestplate step=0->3 removed=[chronos=3@col0] refunded=4182",
+        assertEquals("ENCHANT-CONVERT player=Ben item=iron_chestplate step=0->4 removed=[chronos=3@col0] refunded=4182",
                 EnchantConversion.logLine("Ben", "iron_chestplate", r));
         Result none = EnchantConversion.convert(0, CHRONOS_CHEST, false, () -> FRESH);
-        assertEquals("ENCHANT-CONVERT player=Ben item=iron_sword step=0->3 removed=[] refunded=0",
+        assertEquals("ENCHANT-CONVERT player=Ben item=iron_sword step=0->4 removed=[] refunded=0",
                 EnchantConversion.logLine("Ben", "iron_sword", none));
     }
 

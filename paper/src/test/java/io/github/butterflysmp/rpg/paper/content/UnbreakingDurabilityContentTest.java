@@ -93,7 +93,10 @@ class UnbreakingDurabilityContentTest {
         for (GearDefinition g : l.gear()) {
             boolean durable = ShippedDurability.of(g);
             EnchantRoll.Has has = ShippedDurability.has(g, l.rides());
-            EnchantRoll.Has ignoringDurability = new EnchantRoll.Has(has.reload(), has.quiver(), has.wielderHit(), has.ride(), true);
+            // RESTATED 2026-12-21 (Smelting Touch, update 7): the sixth quantity, mining loot, is carried across as it is (a
+            // digging tool offers Fortune either way); only durability is ignored.
+            EnchantRoll.Has ignoringDurability = new EnchantRoll.Has(has.reload(), has.quiver(), has.wielderHit(), has.ride(), true,
+                    has.miningLoot());
             List<String> now = normal(g, ignoringDurability, l.roster());
             List<String> after = normal(g, has, l.roster());
             System.out.println("E3 " + g.id() + " " + g.material() + " " + ShippedDurability.maxOf(g) + " " + durable

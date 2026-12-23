@@ -235,7 +235,15 @@ public final class EnchantRoll {
          * SEAT'S U1: the rule is his reason, so this is met by ANY gear whose material has a maximum durability above 0
          * ({@code Durability.isDurable}), whatever its kind or class ({@code unbreaking}). Declared beside the enchant.
          */
-        DURABILITY;
+        DURABILITY,
+        /**
+         * THE SEAT'S RULING ON F1 (2026-12-21, option B; Ben: Fortune "rolls in the Common columns on the same tools as
+         * today"): a tool that digs blocks whose loot vanilla's Fortune multiplies, {@code ToolKind.hasMiningLoot}: every
+         * pickaxe, axe, shovel and hoe, never shears, and nothing that is not a tool ({@code fortune}). Declared beside the
+         * enchant. The roll ({@link #normalPoolFor}) and the vanilla carry ({@code CarriedVanillaToolEnchants.appliesTo})
+         * both ask it, so a tool that cannot roll Fortune can never carry it.
+         */
+        MINING_LOOT;
 
         public boolean metBy(Has held) {
             return switch (this) {
@@ -245,6 +253,7 @@ public final class EnchantRoll {
                 case WIELDER_HIT -> held.wielderHit();
                 case RIDE -> held.ride();
                 case DURABILITY -> held.durability();
+                case MINING_LOOT -> held.miningLoot();
             };
         }
     }
@@ -253,16 +262,36 @@ public final class EnchantRoll {
      * The quantities the held gear has, as {@link Requires} reads them. ({@code wielderHit} joined on 2026-12-01, ruling K:
      * every whole-value comparison of a {@code Has} now names it.) {@code durability} joined on 2026-12-11 (U1), and it is
      * the first quantity gear that is not a weapon can have: armour, shields and tools on a durable material have it.
+     * {@code miningLoot} joined on 2026-12-21 (F1): only a digging tool has it ({@link #ofTool}).
      */
     public record Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride,   // ride: S2, 2026-12-08
-                      boolean durability) {                                                  // durability: U1, 2026-12-11
+                      boolean durability, boolean miningLoot) {                              // durability: U1, 2026-12-11
         /** Every quantity: the pool is the class filter alone (how every pool was built before ruling H). */
-        public static final Has EVERY = new Has(true, true, true, true, true);
+        public static final Has EVERY = new Has(true, true, true, true, true, true);
         /**
          * No quantity. Since 2026-12-11 it is NOT what armour, shields and tools have: a durable piece has durability
          * ({@code EnchantRollItems.has}). It remains the all-false value a test compares against.
          */
-        public static final Has NOTHING = new Has(false, false, false, false, false);
+        public static final Has NOTHING = new Has(false, false, false, false, false, false);
+
+        /**
+         * The five quantities before 2026-12-21, with NO mining loot: what every weapon, armour piece, shield, accessory
+         * and the elytra has, so every caller that is not a tool keeps its one line. (A record may have extra constructors;
+         * this one hands the full one false for the sixth.)
+         */
+        public Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride, boolean durability) {
+            this(reload, quiver, wielderHit, ride, durability, false);
+        }
+
+        /**
+         * WHAT A TOOL HAS (F1, 2026-12-21): its durability, and mining loot exactly when its kind digs
+         * ({@code ToolKind.hasMiningLoot}). The ONE place a tool's quantities are decided: the roll's {@code has} and the
+         * carry both come here.
+         */
+        public static Has ofTool(io.github.butterflysmp.rpg.core.weapon.ToolKind kind, boolean durable) {
+            if (kind == null) throw new IllegalArgumentException("a tool's kind is required");
+            return new Has(false, false, false, false, durable, kind.hasMiningLoot());
+        }
     }
 
     /**

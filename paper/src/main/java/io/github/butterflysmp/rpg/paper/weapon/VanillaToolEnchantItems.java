@@ -44,10 +44,15 @@ public final class VanillaToolEnchantItems {
     static List<CarriedVanillaToolEnchants.Source> sources(Carried kind, ToolDefinition tool, EnchantState state,
             Collection<EnchantDefinition> enchants) {
         List<CarriedVanillaToolEnchants.Source> out = new ArrayList<>();
+        // THE CARRY ASKS WHAT THE ROLL ASKS (the seat's ruling on F1, 2026-12-21): the enchant's requires: on the tool's
+        // quantities, built where every Has is built (EnchantRollItems.has, core's EnchantRoll.Has.ofTool for a tool). Durable:
+        // true, because no carried kind requires durability (Silk Touch and Efficiency require nothing, Fortune mining_loot)
+        // and every shipped tool's material has a maximum. No tool rides: nothing is asked of it.
+        io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Has has = EnchantRollItems.has(tool, id -> false, true);
         for (EnchantDefinition d : enchants) {
             if (d.effect() != kind.effect()) continue;
             out.add(new CarriedVanillaToolEnchants.Source(state.activeLevel(d.id()),
-                    CarriedVanillaToolEnchants.appliesTo(d.weapons(), tool.id()), d.valueByLevel()));
+                    CarriedVanillaToolEnchants.appliesTo(d.weapons(), d.requires(), has, tool.id()), d.valueByLevel()));
         }
         return out;
     }

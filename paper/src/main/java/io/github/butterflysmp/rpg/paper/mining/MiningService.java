@@ -108,6 +108,16 @@ public final class MiningService {
         }
     }
 
+    /**
+     * SMELTING TOUCH ON A PATCH (the seat's brief of 2026-12-21, T3): the payout item id a break pays this player, given
+     * the ore's own. Identity until bound at enable ({@code RpgPlugin}).
+     */
+    private volatile java.util.function.BiFunction<Player, String, String> payoutSmelt = (player, item) -> item;
+
+    public void bindPayoutSmelt(java.util.function.BiFunction<Player, String, String> smelt) {
+        this.payoutSmelt = java.util.Objects.requireNonNull(smelt);
+    }
+
     public MiningService(Logger log, Scheduler scheduler, OreRegistry ores, VeinSizeRegistry sizes,
                          SlotRegistry slots, MiningBook book, MiningPack pack, PopupEntityIds ids,
                          boolean packOnJoin, ActionBarNotices notices) {
@@ -492,7 +502,10 @@ public final class MiningService {
         // does (the seat's ruling, 2026-11-13). Raw iron stacks to 64 and a break pays at most 17.
         int total = broke.payout().total();
         int dropped = 0;
-        Material item = Material.matchMaterial(ore.payoutItem());
+        // SMELTING TOUCH (the seat's brief of 2026-12-21, T3; Ben: "Yes, smelt it"): the payout item through the same pure
+        // swap a broken block's drops take, when the held pickaxe's Smelting Touch is active. Identity until bound.
+        String paid = payoutSmelt.apply(player, ore.payoutItem());
+        Material item = Material.matchMaterial(paid);
         if (item != null && total > 0) {
             Map<Integer, ItemStack> left = player.getInventory().addItem(new ItemStack(item, total));
             for (ItemStack rest : left.values()) {
@@ -501,7 +514,8 @@ public final class MiningService {
             }
         }
         long regrowAt = book.regrowAt(player.getUniqueId(), slot.id()).orElse(Bukkit.getCurrentTick());
-        trace(player, MiningTraceLine.breakLine(player.getName(), slot.id(), patch.size().id(), ore.payoutItem(),
+        // The item ACTUALLY paid (2026-12-21): iron_ingot under Smelting Touch, the ore's own item otherwise.
+        trace(player, MiningTraceLine.breakLine(player.getName(), slot.id(), patch.size().id(), paid,
                 broke.payout(), total - dropped, dropped, regrowAt));
         ensureRegrowthTask(player, slot);
     }

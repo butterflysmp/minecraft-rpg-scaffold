@@ -73,6 +73,14 @@ public enum EnchantEffect {
     EFFICIENCY,
 
     /**
+     * SMELTING TOUCH (the seat's brief of 2026-12-21; Ben: "blocks mined come out in their smelted form"): a pickaxe it
+     * names, with it ACTIVE, swaps each drop of a {@code mineable/pickaxe} block for its furnace smelting result
+     * ({@link SmeltingTouch}). Ours alone: no vanilla enchantment is carried. Content token {@code smelting_touch}. Unique
+     * column of the tools it names; it must name them. No curve: one level.
+     */
+    SMELTING_TOUCH,
+
+    /**
      * A bonus ADDED to the block fraction of the shield it sits on. The mechanism is
      * {@link Bulwark}, and it is read off the blocking stack in the mob-&gt;player rider, so
      * {@code EnchantDefinition} refuses one that is not {@code class: shield}.
