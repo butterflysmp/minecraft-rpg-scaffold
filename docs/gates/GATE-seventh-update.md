@@ -1474,3 +1474,43 @@ has no executed test; the stale selftest and PLAYTEST lines each body names. Eac
 - A bee is immune to fall damage (the jar's tag); a staged kill of one uses a world hit with no attacker (`starve`).
 - A row that needs a second player is not a row: the Eye's pull, party glow and friends stay on the by-hand list until
   the driver can stand in for one.
+
+## NOTES AFTER THE MERGE OF #685 AND #686 (THE EYE OF ENDERMAN STOPS DROPPING)
+
+*Appended 2026-12-23 by the seat (the lead session). Nothing above this heading is edited.*
+
+**Why.** Within the hour of update 7's merge Ben wrote: "one issue i just thought of, I do not want the dragon fight
+accessable yet. Set the Eye of Enderman drop chance to 0%". A chance of 0 is refused by the drop rule's own check, so
+#686 removes the Enderman rule from `loot/world/drops.yml` and keeps it, as it stood, in a comment there, to be put
+back on his word. The Eye, its screens, the ready check and the fight are unchanged. The only doors left are op-only:
+`/rpg give eye_of_enderman`, and `/rpg fight rift` on a dev server.
+
+**The boot (LIGHT, nobody logged in, on Ben's "ready").** On `1022bc21`: `[Rpg] Build: 1022bc21`; `Loaded world drops
+'drops': 17 rules for 17 sources`, its mob sources bee, blaze, piglin_brute and skeleton; `Loaded 1 key item(s)
+[eye_of_enderman]`; 0 `Skipping malformed`; 0 warnings in 129 lines; 0 joins. Two steps did not go as written, both
+the seat's: "BOOTING NOW" went out in the same turn as the boot command, and the line-ending sweep was cut off twice
+by the seat's own time limits before a third run read `control: PASS` and `CLEAN` (11 minutes; why it was slow was not
+traced). **No boot has killed an Enderman:** that it drops nothing is read from the loaded rules and the unit tests.
+
+**The merge (Ben: "good to merge", 2026-12-23).** Two squashes on `6dd9a77c`, each with one parent:
+
+| PR | squash | tree |
+|---|---|---|
+| #685 | `4b78b461` | `76b12a03` |
+| #686 | `c109fe74` | `cce59ca2` |
+
+`master` is `c109fe74b7ed1121685b75dbdf26fd6973097253`; its tree `cce59ca2169a608c7ae8a59bb081f68387166a4a` equals
+`u8/a-eye-drop-off`'s at `1022bc21`, the required final tree. #685 was squashed on its own head's checks; #686's CI
+was carried (both runs on its original head `completed success`, the rebased tree EQUAL). The chain ran once with no
+stop; both PR conversations carry `control: PASS` and `ABSORBED`; master's push run on `c109fe74` read `completed
+success`. #564 was pointed at `master` before the two branches were deleted (wire: 6 heads before, 4 after).
+
+**The live bundle was rebuilt on `c109fe74`** (2026-12-23, 02:04:59 to 02:08:39, exit 0): plugin jar SHA-256
+`dc9b2722ae698189549c5a427b4a625ef6a8ec7d0e052df73616bfbdcc796460` (4899689 bytes), CHANGED from the bundle of
+`6dd9a77c` (`8f65a9bd`, never put on the live server). Pack sha1 `66ad5c7350423898a116248d98333e78a4ff758a`, UNCHANGED.
+Read in the jar itself: `drops.yml` has 17 rules and none names an Enderman (control: the same search finds the bee).
+**This jar replaces the one section B above describes; everything else section C says about the live server stands.**
+
+**Open for Ben:** the patch notes drafted for update 7 still announce the Eye of Enderman as an Enderman drop; and
+when he wants the fight open, the rule goes back from its comment (a content change with a count restated in five
+tests, not a number change).
