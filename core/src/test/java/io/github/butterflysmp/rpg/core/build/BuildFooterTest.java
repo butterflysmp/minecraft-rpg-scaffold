@@ -68,6 +68,27 @@ class BuildFooterTest {
                 BuildFooter.of(BuildFooter.Kind.ASPECT, "second_step", "kinetic", more));
     }
 
+    /**
+     * Ben, of Time Bomb, 2026-12-22: "It is fire". An aspect's bottom line takes its OWN element when its file declares one,
+     * else the element of the ability it changes (SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN).
+     */
+    @Test
+    void anAspectsOwnElementWinsAndItsTargetsIsTheFallback() {
+        AspectDefinition own = new AspectDefinition("time_bomb", "Time Bomb", List.of(), "levitate", List.of(), List.of(),
+                List.of(), null, null, List.of(), List.of(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Visual(
+                        "solar_detonation")), "fire");
+        assertEquals("fire", own.footerElement("kinetic"), "the aspect's own element, over its target's");
+        assertEquals("fire", own.footerElement(null), "its own, with no target element known");
+        AspectDefinition none = new AspectDefinition("thrash", "Thrash", List.of(), "sunder", List.of(), List.of(), List.of(),
+                null, null, List.of(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Visual("x")), List.of());
+        assertEquals(null, none.element(), "CONTROL: the old constructor declares none");
+        assertEquals("kinetic", none.footerElement("kinetic"), "no element of its own: its target's, as before");
+        assertEquals(null, none.footerElement(null), "neither known: none");
+        AspectDefinition blank = new AspectDefinition("b", "B", List.of(), "sunder", List.of(), List.of(), List.of(),
+                null, null, List.of(new io.github.butterflysmp.rpg.core.ability.effect.EffectSpec.Visual("x")), List.of(), " ");
+        assertEquals("kinetic", blank.footerElement("kinetic"), "a blank element is none");
+    }
+
     @Test
     void theRoleDecidesWhichListIsRead() {
         // smolder is listed only as an ultimate: as an ACTIVE no pool lists it, so no class is true of it.

@@ -314,13 +314,16 @@ public final class BuildMenu extends Menu {
                 io.github.butterflysmp.rpg.core.build.BuildFooter.Kind.FRAGMENT, id, null, pools.all());
     }
 
-    /** An aspect's footer: its TARGET ability's own element (SEAT PLACEHOLDER 2026-12-21), the pools' one class, "Aspect". */
+    /**
+     * An aspect's footer: its OWN element when its file declares one, else its TARGET ability's own element (SEAT PLACEHOLDER
+     * 2026-12-22, OPEN FOR BEN; Ben, of Time Bomb: "It is fire"), the pools' one class, "Aspect".
+     */
     static io.github.butterflysmp.rpg.core.build.BuildFooter aspectFooter(io.github.butterflysmp.rpg.core.build.AspectDefinition aspect,
                                                                          io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities,
                                                                          io.github.butterflysmp.rpg.core.build.PoolRegistry pools) {
         return io.github.butterflysmp.rpg.core.build.BuildFooter.of(
                 io.github.butterflysmp.rpg.core.build.BuildFooter.Kind.ASPECT, aspect.id(),
-                abilities.find(aspect.target()).map(AbilityDefinition::element).orElse(null), pools.all());
+                aspect.footerElement(abilities.find(aspect.target()).map(AbilityDefinition::element).orElse(null)), pools.all());
     }
 
     /** The fragment's authored icon; the loader refused any icon that names no item, so this cannot miss. */

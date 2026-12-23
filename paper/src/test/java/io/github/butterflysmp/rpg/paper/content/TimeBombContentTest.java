@@ -106,6 +106,33 @@ class TimeBombContentTest {
         assertTrue(String.join("\n", warnings).contains("element"), warnings.toString());
     }
 
+    // --- Time Bomb's bottom line (Ben, 2026-12-22: "It is fire"): an aspect's OWN `element:`, optional, a loaded one ---------
+
+    @Test
+    void ownElement_theShippedFileDeclaresFireAndTheShippedElementsAcceptIt() {
+        var elements = new ElementLoader(log).loadAll(new File("src/main/resources/content/elements"));
+        var loaded = new AspectLoader(log, id -> elements.find(id).isPresent()).loadAll(ASPECTS);
+        assertEquals("fire", loaded.find("time_bomb").orElseThrow(() -> new AssertionError(warnings)).element());
+        // No other shipped aspect declares one in this piece: each keeps its target's element on the bottom line.
+        assertEquals(List.of("time_bomb"), loaded.all().stream().filter(a -> a.element() != null)
+                .map(AspectDefinition::id).sorted().toList());
+        assertTrue(warnings.isEmpty(), warnings.toString());
+    }
+
+    @Test
+    void ownElement_acceptedAbsentAndRefusedUnknown() throws IOException {
+        String body = "display_name: x\ntarget: levitate\n%sadd_on_end:\n  - { type: visual, visual_id: solar_detonation }\n";
+        Files.writeString(dir.resolve("declared.yml"), body.formatted("element: fire\n"), StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("absent.yml"), body.formatted(""), StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve("unknown.yml"), body.formatted("element: plasma\n"), StandardCharsets.UTF_8);
+        var parsed = new AspectLoader(log, id -> id.equals("fire") || id.equals("kinetic")).loadAll(dir.toFile());
+        assertEquals("fire", parsed.find("declared").orElseThrow(() -> new AssertionError(warnings)).element());
+        assertEquals(null, parsed.find("absent").orElseThrow(() -> new AssertionError(warnings)).element(), "absent: none");
+        assertFalse(parsed.find("unknown").isPresent(), warnings.toString());
+        assertEquals(List.of("Skipping aspect 'unknown.yml': element 'plasma' is no loaded element"),
+                warnings.stream().filter(w -> w.startsWith("Skipping")).toList());
+    }
+
     // --- B2 (AMENDMENT 1, the seat, 2026-12-22): recorded_damage loads only directly inside a burst in an add_on_end ------
 
     @Test

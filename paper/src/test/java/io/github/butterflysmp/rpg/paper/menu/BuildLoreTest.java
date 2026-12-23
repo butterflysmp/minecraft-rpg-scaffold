@@ -66,7 +66,7 @@ class BuildLoreTest {
         AbilityRegistry abilities = new AbilityLoader(log).loadAll(new File(CONTENT, "abilities"));
         ElementRegistry elements = new ElementLoader(log).loadAll(new File(CONTENT, "elements"));
         FragmentRegistry fragments = new FragmentLoader(log, name -> true).loadAll(new File(CONTENT, "fragments"));
-        AspectRegistry aspects = new AspectLoader(log).loadAll(new File(CONTENT, "aspects"));
+        AspectRegistry aspects = new AspectLoader(log, id -> elements.find(id).isPresent()).loadAll(new File(CONTENT, "aspects"));
         PoolRegistry pools = new PoolLoader(log).loadAll(new File(CONTENT, "builds"),
                 id -> abilities.find(id).isPresent(), id -> fragments.find(id).isPresent(),
                 id -> aspects.find(id).map(AspectDefinition::target),
@@ -397,7 +397,9 @@ class BuildLoreTest {
                 "second_step | #FFAA00 | (target shatter_step) kinetic | Kinetic Mage Aspect #FFFFFF",
                 "thrash | #00AA00 | (target sunder) kinetic | Kinetic Melee Aspect #FFFFFF",
                 // Joined 2026-12-22: + time_bomb (the Time Bomb piece, p), READ off this run's BUILD-FOOTER line: an aspect takes its target's element.
-                "time_bomb | #FFAA00 | (target levitate) kinetic | Kinetic Summoner Aspect #FFFFFF",
+                // RESTATED 2026-12-22, Ben: "It is fire". Its file declares its OWN element, fire, and that wins over its target's
+                // (SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN); was "Kinetic Summoner Aspect #FFFFFF".
+                "time_bomb | #FFAA00 | (target levitate) kinetic | Fire Summoner Aspect #FF5555",
                 "updraft | #FFAA00 | (target recall) kinetic | Kinetic Ranger Aspect #FFFFFF",
                 "fragment_ember_cache | #FFAA00 | - | Ranger Fragment #FFFFFF",
                 "fragment_ember_step | #FFAA00 | - | Mage Fragment #FFFFFF",
