@@ -1374,12 +1374,20 @@ public final class FightInstance {
      * {@code AreaEffectCloudApplyEvent} at each application, every 5 ticks of its age past its wait). For THIS fight's
      * dragon's cloud only: its age, whom it applied to, and every entrant in this world with his distance from it, so a
      * miss can be read.
+     *
+     * <p><b>THE BREATH TOUCHES PLAYERS ONLY</b> (update 7, 2026-12-21; Ben: "Players only"). Every entry that is not a
+     * player ({@code BreathTargets.dropped}) is taken out of {@code affected}, the event's live list, before vanilla
+     * applies the cloud: its Instant Damage HEALS an undead mob, and the Mage is a wither skeleton. {@code affected=}
+     * prints what is left; {@code removed=} the kinds taken out.
      */
     public void onCloudApply(org.bukkit.entity.AreaEffectCloud cloud, java.util.List<LivingEntity> affected) {
         if (dragon == null || !(cloud.getSource() instanceof org.bukkit.entity.EnderDragon d)
                 || !d.getUniqueId().equals(dragon.getUniqueId())) {
             return;
         }
+        java.util.List<LivingEntity> dropped = io.github.butterflysmp.rpg.core.fight.BreathTargets.dropped(affected,
+                e -> e instanceof Player);
+        affected.removeAll(dropped);
         StringBuilder near = new StringBuilder();
         for (Player p : world.getPlayers()) {
             Location c = cloud.getLocation();
@@ -1388,9 +1396,10 @@ public final class FightInstance {
                     Math.hypot(at.getX() - c.getX(), at.getZ() - c.getZ()), at.getY() - c.getY()));
         }
         adapters.log().info(String.format(Locale.ROOT, "DRAGONBREATH apply t=%d cloud=%s age=%d radius=%.2f"
-                        + " affected=%s players=[%s]", fixture.fightTick(), cloud.getUniqueId(), cloud.getTicksLived(),
-                cloud.getRadius(), affected.stream().map(e -> e instanceof Player pl ? pl.getName() : e.getType().name())
-                        .toList(), near));
+                        + " affected=%s removed=%s players=[%s]", fixture.fightTick(), cloud.getUniqueId(),
+                cloud.getTicksLived(), cloud.getRadius(),
+                affected.stream().map(e -> e instanceof Player pl ? pl.getName() : e.getType().name()).toList(),
+                dropped.stream().map(e -> e.getType().name()).toList(), near));
     }
 
     private static DragonAttacks.Box box(org.bukkit.util.BoundingBox b) {

@@ -47,13 +47,28 @@ public final class DamageGate {
         if (rules.containsKey(mob)) allowOnce.add(mob);
     }
 
+    /**
+     * Whether a hit on this mob WOULD be refused now, asked without a hit (update 7, 2026-12-21: the homing pick passes
+     * over a body that cannot be hurt). The same decision {@link #refuses} makes, from {@link #closed}; it reports
+     * nothing and spends no {@link #allowNext}.
+     */
+    public boolean refusesNow(UUID mob) {
+        return closed(mob, rules.get(mob));
+    }
+
     /** Whether this hit is refused; a refused hit is reported to the rule. */
     public boolean refuses(UUID mob, double amount, String source) {
         Rule rule = rules.get(mob);
         if (rule == null) return false;
-        if (allowOnce.remove(mob)) return false;
-        if (rule.damageable()) return false;
+        boolean refused = closed(mob, rule);
+        allowOnce.remove(mob);   // an allowance is spent by the next hit, whatever the rule says
+        if (!refused) return false;
         rule.refused(amount, source);
         return true;
+    }
+
+    /** THE ONE DECISION: guarded, no allowance waiting, and its rule says not damageable. */
+    private boolean closed(UUID mob, Rule rule) {
+        return rule != null && !allowOnce.contains(mob) && !rule.damageable();
     }
 }

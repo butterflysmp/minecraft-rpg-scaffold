@@ -393,6 +393,19 @@ public final class PaperCombatWorld implements CombatWorld {
         return ctx.allegiance();
     }
 
+    /**
+     * The server's one damage gate, asked without a hit (update 7). Its rules read the fight's ring and crossings, which
+     * the fight's loop writes on C's region thread. The homing pick asks from the bolt's region thread, about a body
+     * {@link #combatantsNear} just returned from that thread: the same thread kind the gate's own {@code refuses} is
+     * asked on, at {@code BukkitCombatant}'s choke point, for the same body. On Paper every region and entity task is the
+     * main thread (READ, {@code PaperScheduler.ownsChunk}), so all three are one thread. On Folia it carries exactly the
+     * gate's existing exposure and no new one; see {@link #combatantsNear}'s Folia note.
+     */
+    @Override
+    public boolean hitRefusedNow(UUID combatantId) {
+        return ctx.gate().refusesNow(combatantId);
+    }
+
     /** Purify's heal chains (Update 6): the one store per server, held by the adapter context. */
     @Override
     public io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens() {
