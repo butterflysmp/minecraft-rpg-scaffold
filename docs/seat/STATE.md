@@ -8876,3 +8876,26 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   failures; check-crlf 0 MIXED.
 - **Owed:** one boot with nobody logged in (Ben's "ready"), read for the Build line, "17 rules for 17 sources" and no
   Skipping malformed; the seat's one review after it; Ben's "good to merge"; then the live bundle again.
+
+### 2026-12-23, 01:40 (clock read). #686 BOOTED with nobody logged in (1022bc21): its three lines read; the seat's review: no defect
+
+- **Ben's word:** asked 'Type "ready" when you want me to boot the test server, with nobody logged in, for pull
+  request #686.', he typed "ready".
+- **Checklist (booting.md), as ticked:** (2) wire u8/a-eye-drop-off = 1022bc21dbe239953d27603ea2f0c22f4474a3a6, the
+  head the seat read. (2a) check-crlf: "control: PASS" and "CLEAN -- no file in the sweep is mixed.", exit 0. **Not as
+  written:** the sweep was killed twice by the seat's own time limits (400 s, 570 s) with no verdict before a third
+  run with no limit finished it in 11 min 24 s (01:24:42 to 01:36:06); it usually takes over 2 minutes; why it was
+  slow was not traced. (3) status 0 lines, HEAD = wire, 0 java, 0 tail; no new backup was taken (no gate, nobody
+  logs in, no save format moves; the last is 2026-12-22-pre-seventh-update). (4) **NOT AS WRITTEN, the seat's miss:**
+  "BOOTING NOW" was sent in the same turn as the boot command, not in a message of its own before it. Nothing was
+  read after a join: joined=0 for the whole log. (5) start mark 01:36:18.683, jar 01:40:04.510, log first line
+  01:40:06, Done 01:40:14: each later than the one before. No parse check: no gate, no command sent but "stop".
+- **Read on this boot's log:** "[Rpg] Build: 1022bc21" once; "Loaded world drops 'drops': 17 rules for 17 sources",
+  its mob sources bee, blaze, piglin_brute, skeleton and no enderman (control: the same grep finds bee);
+  "Loaded 1 key item(s) [eye_of_enderman]"; 0 "Skipping malformed"; 0 WARN, Refusing, SEVERE or ERROR lines in all
+  129 lines (control: the search finds a loader's Refusing line); 0 exceptions.
+- **After:** the seat sent "stop" through the feed file; 0 java at 01:40:35; the feeder tail (the seat's own, pid
+  576) stopped, 0 tails; dev-server exit 0; tree still clean on 1022bc21.
+- **The seat's one review after the boot (gate-tiers 2):** the diff read from origin in entry 371, the three lines
+  above: no defect. CI on 1022bc21: build COMPLETED SUCCESS twice.
+- **Owed:** Ben's "good to merge". #686 sits on the notes PR #685, so the merge is #685 then #686.
