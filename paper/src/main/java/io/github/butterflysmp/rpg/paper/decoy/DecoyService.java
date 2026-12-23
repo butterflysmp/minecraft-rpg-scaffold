@@ -511,6 +511,7 @@ public final class DecoyService implements TargetGuard {
                     if (speed != null) speed.removeModifier(adapters.keys().decoySpeed);
                 }),
                 new Decoys.Step("tasks", () -> cancelTasks(id)),
+                new Decoys.Step("burst", () -> detonate(player, s, why)),   // Time Bomb (B1: BROKEN's runs next tick)
                 new Decoys.Step("body", () -> removeHitBox(s.body(), s.spec().endVisual())),
                 new Decoys.Step("look", () -> removeLook(id)),
                 new Decoys.Step("line", () -> adapters.log().info(Decoys.endLine(player.getName(), why, s.tally().hits(),
@@ -523,6 +524,53 @@ public final class DecoyService implements TargetGuard {
         if (lure != null) lure.cancel();
         TaskHandle anchor = anchors.remove(id);
         if (anchor != null) anchor.cancel();
+    }
+
+    /**
+     * TIME BOMB (update 7, P2 to P6, 2026-12-21): at an end {@link Decoys#firesOnEnd} admits (the timer, an early end),
+     * the decoy's {@code on_end} effects (an aspect's {@code add_on_end}) fire AT THE BODY, each {@code recorded_damage}
+     * carrying the body's sum. A body already gone (its chunk unloaded) fires nothing.
+     *
+     * <p>AMENDMENT 1's B1 (the seat, 2026-12-22): <b>P4's "before the body is removed" is WITHDRAWN for BROKEN.</b> At a
+     * BROKEN end the place, the sum, his snapshot and his own score are captured here, on his thread, the body is removed
+     * at once (the next step of {@code end}), and the burst runs on the NEXT tick through the {@code Scheduler}, on the
+     * captured place's region ({@link Decoys#burstDelayTicks}). EXPIRED still bursts here, before the body is removed. It
+     * fires once: {@code end} runs once per decoy, and this is one of its guarded steps (A1); a burst that throws is
+     * logged once at WARNING. Never at death, quit, world change or disable ({@code Decoys.firesOnEnd}).
+     */
+    private void detonate(Player player, DecoyStates.State s, Decoys.EndReason why) {
+        java.util.List<io.github.butterflysmp.rpg.core.ability.effect.EffectSpec> onEnd = s.spec().onEnd();
+        if (onEnd.isEmpty() || !Decoys.firesOnEnd(why)) return;
+        Optional<Entity> body = bodyOf(s);
+        if (body.isEmpty()) return;
+        Location at = body.get().getLocation();
+        double recorded = s.tally().sum();
+        var filled = io.github.butterflysmp.rpg.core.ability.effect.RecordedDamages.filled(onEnd, recorded);
+        var snapshot = io.github.butterflysmp.rpg.paper.adapter.BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys());
+        var world = new PaperCombatWorld(at.getWorld(), adapters);
+        int own = world.ownScoreOf(player.getUniqueId());
+        String name = player.getName();
+        Runnable burst = () -> {
+            try {
+                // "decoy": the trace label of the hit
+                int victims = new io.github.butterflysmp.rpg.core.ability.CastExecutor(world)
+                        .detonateAt("decoy", snapshot, filled, vec(at));
+                io.github.butterflysmp.rpg.core.ability.effect.RecordedDamages.first(onEnd).ifPresent(r -> {
+                    double floor = io.github.butterflysmp.rpg.core.weapon.GearScore.scaledDamage(r.floor(), own);
+                    adapters.log().info(Decoys.timeBombLine(name, recorded, floor,
+                            io.github.butterflysmp.rpg.core.ability.effect.RecordedDamages.dealt(r.floor(), own, recorded),
+                            victims));
+                });
+            } catch (RuntimeException e) {
+                adapters.log().warning(Decoys.failureLine(name, new Decoys.Failure("burst", e)));
+            }
+        };
+        int delay = Decoys.burstDelayTicks(why);
+        if (delay <= 0) {
+            burst.run();
+        } else {
+            adapters.scheduler().onRegionLater(at, burst, delay);
+        }
     }
 
     /** The hit box, if it is still there (its chunk may have unloaded it: then nothing), removed and presented at (C2). */

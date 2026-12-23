@@ -380,8 +380,28 @@ public sealed interface CastSpec {
      * ({@code StoneCaster}), as a window is; the engine's arm throws. Every number is the file's: none is in Java.
      */
     record Decoy(int durationTicks, double speedBonus, int jumpBoostLevel, double lureRadius, int lurePeriodTicks,
-                 double groundDrop, String castVisual, String endVisual) implements CastSpec {
+                 double groundDrop, String castVisual, String endVisual, List<EffectSpec> onEnd) implements CastSpec {
+
+        /** A decoy whose end fires nothing: Levitate as authored. Its effects come only from an aspect's add_on_end. */
+        public Decoy(int durationTicks, double speedBonus, int jumpBoostLevel, double lureRadius, int lurePeriodTicks,
+                     double groundDrop, String castVisual, String endVisual) {
+            this(durationTicks, speedBonus, jumpBoostLevel, lureRadius, lurePeriodTicks, groundDrop, castVisual, endVisual,
+                    List.of());
+        }
+
+        /**
+         * The same decoy with {@code effects} fired AT THE BODY when it ends, after its own (update 7's Time Bomb, P2; the
+         * add_on_land family). {@code AspectApplication} builds it; which ends fire them is {@code Decoys.firesOnEnd}.
+         */
+        public Decoy withOnEnd(List<EffectSpec> effects) {
+            List<EffectSpec> all = new java.util.ArrayList<>(onEnd);
+            all.addAll(effects);
+            return new Decoy(durationTicks, speedBonus, jumpBoostLevel, lureRadius, lurePeriodTicks, groundDrop, castVisual,
+                    endVisual, all);
+        }
+
         public Decoy {
+            onEnd = onEnd == null ? List.of() : List.copyOf(onEnd);
             if (!(groundDrop >= 0) || Double.isInfinite(groundDrop)) {
                 throw new IllegalArgumentException("a decoy's ground_drop must be 0 or more, was " + groundDrop);
             }

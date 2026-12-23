@@ -274,6 +274,9 @@ class BuildLoreTest {
                 "thrash " + line("Changes Sunder", GOLD),
                 "thrash " + line("Cost becomes 20 souls", GREEN),
                 "thrash " + line("Adds 2 effect(s) on landing", GREEN),
+                // Joined 2026-12-22: + time_bomb (the Time Bomb piece, p, lands after this table was written), READ off this run.
+                "time_bomb " + line("Changes Levitate", GOLD),
+                "time_bomb " + line("Adds 2 effect(s) at the end", GREEN),
                 "updraft " + line("Changes Recall", GOLD),
                 "updraft " + line("Recast within 2.5s: Updraft Leap", GREEN)
         ), got);
@@ -393,6 +396,8 @@ class BuildLoreTest {
                 // RESTATED 2026-12-21: its TARGET, Shatter Step, is kinetic now; was "fire | Fire Mage Aspect #FF5555".
                 "second_step | #FFAA00 | (target shatter_step) kinetic | Kinetic Mage Aspect #FFFFFF",
                 "thrash | #00AA00 | (target sunder) kinetic | Kinetic Melee Aspect #FFFFFF",
+                // Joined 2026-12-22: + time_bomb (the Time Bomb piece, p), READ off this run's BUILD-FOOTER line: an aspect takes its target's element.
+                "time_bomb | #FFAA00 | (target levitate) kinetic | Kinetic Summoner Aspect #FFFFFF",
                 "updraft | #FFAA00 | (target recall) kinetic | Kinetic Ranger Aspect #FFFFFF",
                 "fragment_ember_cache | #FFAA00 | - | Ranger Fragment #FFFFFF",
                 "fragment_ember_step | #FFAA00 | - | Mage Fragment #FFFFFF",

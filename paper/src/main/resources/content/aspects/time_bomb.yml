@@ -1,0 +1,25 @@
+# TIME BOMB -- the Fire Summoner's aspect, on Levitate (update 7, 2026-12-21). BEN, verbatim: "I also want to make an
+# Aspect for Fire Summoner called Time Bomb. When Levitate's timer runs out, your body explodes dealing damage based on how
+# much damage it recieved. Minimum 100 and scales with gearscore." His answer: "Only the minimum scales (Recommended)".
+#
+# THE END: `add_on_end` fires AT LEVITATE'S BODY when the levitation ends, before the body is removed: at the timer, and
+# at an early end (SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN: his words name only the timer). Never at his death, his
+# quit, a world change or a stop, and never when the body is already gone.
+#
+# THE AMOUNT: `recorded_damage` deals the larger of `floor` x his OWN gear score / 100 (clamped, as every score is) and
+# the sum the body recorded (what each mob's hit would have sent a player there, before defence), NOT scaled again. No
+# enchant, class, level, charge or crit term: SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN. The victim's defence applies.
+#   radius 3.0            -- SEAT PLACEHOLDER 2026-12-21: Sunder's and Thrash's burst radius
+#   solar_detonation      -- SEAT PLACEHOLDER 2026-12-21: a visual that already ships
+#
+# No description: the aspect schema does not require one. Offered ONLY by builds/summoner_fire.yml.
+# The id of this aspect is its filename: time_bomb.
+
+display_name: "<gold>Time Bomb</gold>"   # coloured as the shipped fire aspects' names are
+target: levitate
+add_on_end:
+  - type: burst
+    radius: 3.0
+    effects:
+      - { type: recorded_damage, floor: 100, element: fire }
+  - { type: visual, visual_id: solar_detonation }

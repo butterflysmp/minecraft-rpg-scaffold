@@ -171,4 +171,35 @@ class DecoyWiringTest {
                 .contains("return mob instanceof EnderDragon || mob.getPersistentDataContainer().has(adapters.keys().fightMage);"),
                 "O5: the dragon and the Mage");
     }
+
+    // --- Time Bomb (update 7 piece p, P2 to P6) -----------------------------------------------------------------------
+
+    /**
+     * RESTATED 2026-12-22 (AMENDMENT 1's B1): the burst is a guarded end step, captured before the body step; for BROKEN
+     * it runs on the next tick through the Scheduler at the captured place, for EXPIRED at once (core decides which).
+     */
+    @Test
+    void p4_theEndFiresTheBodysEffectsCapturedBeforeTheBodyIsRemoved() throws IOException {
+        String svc = source("decoy/DecoyService.java");
+        // RESTATED 2026-12-22 (AMENDMENT 2's C2): the steps live in endSteps, and the body's removal is the hit box's.
+        String end = body(svc, "private java.util.List<Decoys.Step> endSteps(Player player, DecoyStates.State s, Decoys.EndReason why) {");
+        int fire = end.indexOf("new Decoys.Step(\"burst\", () -> detonate(player, s, why)),");
+        int remove = end.indexOf("new Decoys.Step(\"body\", () -> removeHitBox(s.body(), s.spec().endVisual())),");
+        assertTrue(fire >= 0, "P4: the end fires them, as a guarded step (A1)");
+        assertTrue(remove > fire, "B1: captured while the body still stands");
+        assertEquals(1, count(end, "detonate("), "fires once per end");
+        String det = body(svc, "private void detonate(Player player, DecoyStates.State s, Decoys.EndReason why) {");
+        assertFalse(det.contains("private void removeHitBox("), "CONTROL: the bound stops before the next member");
+        assertTrue(det.contains("if (onEnd.isEmpty() || !Decoys.firesOnEnd(why)) return;"), "P4: only at the ends core admits");
+        assertTrue(det.contains("if (body.isEmpty()) return;"), "P4: never when the body is already gone");
+        assertTrue(det.contains("RecordedDamages.filled(onEnd, recorded)"), "P2: the body's sum, filled in");
+        assertTrue(det.indexOf("Location at = body.get().getLocation();") < det.indexOf("Runnable burst = () -> {"),
+                "B1: the place is captured at the end");
+        assertTrue(det.contains(".detonateAt(\"decoy\", snapshot, filled, vec(at));"), "P3: centred on the captured place");
+        assertTrue(det.contains("adapters.log().info(Decoys.timeBombLine("), "P6: the line, always on");
+        assertTrue(det.contains("int delay = Decoys.burstDelayTicks(why);"), "B1: core decides when");
+        assertTrue(det.contains("adapters.scheduler().onRegionLater(at, burst, delay);"), "B1: next tick, at the captured place");
+        assertTrue(det.contains("adapters.log().warning(Decoys.failureLine(name, new Decoys.Failure(\"burst\", e)));"),
+                "A1: a burst that throws is logged");
+    }
 }

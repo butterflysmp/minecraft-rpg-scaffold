@@ -23,7 +23,8 @@ fragments:
   - fragment_keen
   - fragment_mending
   - fragment_ward
-aspects: []
+aspects:
+  - time_bomb      # Update 7 (2026-12-21): on Levitate; offered by this cell only
 
 default:
   ultimate: placeholder_ultimate_fire

@@ -704,9 +704,33 @@ final class AbilitySchema {
      * compiler enforces in core has to be checked here at load time.
      */
     private static List<EffectSpec.Targeted> parseNestedEffects(Map<?, ?> parent, String parentType) {
+        return parseNestedEffects(parent, parentType, false);
+    }
+
+    /**
+     * AMENDMENT 1's B2 (the seat, 2026-12-22): an aspect's {@code add_on_end} list. The one grammar of {@link #parseEffects},
+     * except that a {@code type: burst} DIRECTLY in it may nest a {@code recorded_damage} (Time Bomb's). Anywhere else, a
+     * {@code recorded_damage} is a load error ({@link #parseEffect}), because only a decoy's end fills it.
+     */
+    static List<EffectSpec> parseEndEffects(List<Map<?, ?>> raw) {
+        List<EffectSpec> out = new ArrayList<>();
+        for (Map<?, ?> m : raw) {
+            Object rawType = m.get("type");
+            if (rawType != null && "burst".equals(String.valueOf(rawType).toLowerCase(Locale.ROOT))) {
+                out.add(new EffectSpec.Burst(num(m, "burst", "radius"), parseNestedEffects(m, "burst", true),
+                        boolOr(m, "burst", "needs_sight", EffectSpec.Burst.DEFAULT_NEEDS_SIGHT)));
+            } else {
+                out.add(parseEffect(m));
+            }
+        }
+        return out;
+    }
+
+    private static List<EffectSpec.Targeted> parseNestedEffects(Map<?, ?> parent, String parentType, boolean endBurst) {
         List<EffectSpec.Targeted> out = new ArrayList<>();
         for (Map<?, ?> m : mapList(parent, parentType, "effects")) {
-            EffectSpec spec = parseEffect(m);
+            EffectSpec spec = endBurst && "recorded_damage".equals(String.valueOf(m.get("type")).toLowerCase(Locale.ROOT))
+                    ? recordedDamage(m) : parseEffect(m);
             if (!(spec instanceof EffectSpec.Targeted t)) {
                 throw new IllegalArgumentException(
                         "Effect '" + m.get("type") + "' cannot be nested inside " + parentType + "; "
@@ -720,6 +744,11 @@ final class AbilitySchema {
             out.add(t);
         }
         return out;
+    }
+
+    /** Time Bomb's damage: both keys required (P2). Reached only through {@link #parseEndEffects}. */
+    private static EffectSpec.RecordedDamage recordedDamage(Map<?, ?> m) {
+        return new EffectSpec.RecordedDamage(num(m, "recorded_damage", "floor"), str(m, "recorded_damage", "element"));
     }
 
     private static EffectSpec parseEffect(Map<?, ?> m) {
@@ -737,6 +766,12 @@ final class AbilitySchema {
             // weapon's declared attack_damage, as a MAIN_HAND modifier). element is identity, as for damage.
             case "weapon_damage" -> new EffectSpec.WeaponDamage(str(m, type, "element"),   // FR2: optional, 1.0 absent
                     numOr(m, type, "multiplier", EffectSpec.WeaponDamage.NONE));
+            // TIME BOMB (update 7, P2, 2026-12-21): a damage priced by what a decoy's body recorded. `floor` is scaled by the
+            // caster's own gear score; both keys required. It deals nothing outside a decoy's end (EffectApplier).
+            // AMENDMENT 1's B2 (2026-12-22): read only directly inside a burst in an aspect's add_on_end (parseEndEffects);
+            // here, anywhere else, it is refused by name.
+            case "recorded_damage" -> throw new IllegalArgumentException("Effect 'recorded_damage' is read only directly"
+                    + " inside a burst in an aspect's add_on_end, where a decoy's end fills it");
             case "heal" -> new EffectSpec.Heal(num(m, type, "amount"));
             case "knockback" -> new EffectSpec.Knockback(num(m, type, "strength"));
             case "status" -> new EffectSpec.Status(

@@ -223,7 +223,8 @@ class AspectLoaderTest {
         File shipped = new File("src/main/resources/content/aspects");
         File[] files = shipped.listFiles((d, n) -> n.endsWith(".yml"));
         // RESTATED 2026-12-20 (Purify, update 6 piece three): - lingering_sun, so six.
-        assertTrue(files != null && files.length == 6, "six shipped aspects (U5, 2026-11-29: + thrash; 2026-12-20: - lingering_sun)");
+        // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): seven.
+        assertTrue(files != null && files.length == 7, "seven shipped aspects (U5, 2026-11-29: + thrash; 2026-12-20: - lingering_sun; 2026-12-21: + time_bomb)");
         AspectRegistry parsed = new AspectLoader(log).loadAll(shipped);
         PoolRegistry pools = new PoolRegistry();
         pools.register(new PoolDefinition(new CellKey("ranger", "fire"), "Fire Ranger",
@@ -244,8 +245,12 @@ class AspectLoaderTest {
         // U6: the Undead Melee, Sunder (class-wide) merged in, offering Thrash.
         pools.register(new PoolDefinition(new CellKey("melee", "undead"), "Undead Melee", List.of("harvester"),
                 List.of("hunger", "sunder"), new Loadout("harvester", "sunder", "hunger"), List.of(), List.of("thrash")));
+        // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): the Fire Summoner, Levitate (class-wide) merged in, offering Time Bomb.
+        pools.register(new PoolDefinition(new CellKey("summoner", "fire"), "Fire Summoner", List.of("placeholder_ultimate_fire"),
+                List.of("placeholder_active_a_fire", "placeholder_active_b_fire", "levitate"),
+                new Loadout("placeholder_ultimate_fire", "levitate", "placeholder_active_a_fire"), List.of(), List.of("time_bomb")));
         AspectRegistry kept = checked(parsed, pools);
-        assertEquals(6, kept.size(), "every shipped aspect passes: " + warningText());
+        assertEquals(7, kept.size(), "every shipped aspect passes: " + warningText());   // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): was 6
         assertFalse(warningText().contains("Refusing"), warningText());
         // Every shipped aspect is a placeholder EXCEPT updraft, which is RULED (rulings 28-30) and says so.
         for (File f : files) {
@@ -256,6 +261,9 @@ class AspectLoaderTest {
                 // U5: the name, the cost and the 200 are BEN'S; the radius is the seat's placeholder, marked on one line.
                 assertTrue(text.contains("SEAT PLACEHOLDER 2026-11-29, OPEN FOR BEN") && text.contains("\"8. Thrash\""),
                         f.getName());
+            } else if (f.getName().equals("time_bomb.yml")) {
+                // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): the name, the rule and the 100 are BEN'S; the radius, the visual and the early end are the seat's.
+                assertTrue(text.contains("SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN") && text.contains("floor: 100"), f.getName());
             } else if (f.getName().equals("second_step.yml")) {
                 // Update 6 (2026-12-20): the rule and its 3 seconds are BEN'S; the name and the description are the seat's.
                 assertTrue(text.contains("SEAT PLACEHOLDER 2026-12-20") && text.contains("window_ticks: 60"), f.getName());

@@ -209,6 +209,20 @@ public final class EffectApplier {
                     world.primaryHit(caster, target);   // B2-B4: a HIT a behavioural enchant may count; the port decides
                 }
             }
+            // TIME BOMB (update 7, P2, 2026-12-21): RecordedDamages owns the amount, the floor by his OWN score and the body's
+            // sum as recorded. None of the Damage arm's further terms (enchant, class, charge, crit, chain) apply: SEAT
+            // PLACEHOLDER 2026-12-21. The victim's defence does (DefenseRule.APPLIES), and the element travels as any hit's.
+            case EffectSpec.RecordedDamage rd -> {
+                // Outside a decoy's end its sum was never filled (NaN): it deals nothing, so no other list can fire one.
+                if (Double.isNaN(rd.recorded())) break;
+                double amount = RecordedDamages.dealt(rd.floor(), caster.ownScore(), rd.recorded());
+                if (amount > 0 && target.state().alive()) {
+                    target.handle().applyDamage(amount, caster.id(), CritState.of(1.0), DefenseRule.APPLIES, rd.element(),
+                            HitAccrual.weapon());
+                    onDirectDamage.accept(amount, rd.element());
+                    trace(caster, target, amount, rd.element());
+                }
+            }
             case EffectSpec.WeaponDamage wd -> {
                 // The basic attack: the caster's attack damage, FROZEN AT CAST TIME. Melee and
                 // projectile read the identical value here. For melee, cast is effectively hit --

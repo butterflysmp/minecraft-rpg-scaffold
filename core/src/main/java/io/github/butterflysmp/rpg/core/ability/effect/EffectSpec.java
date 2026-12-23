@@ -21,7 +21,32 @@ public sealed interface EffectSpec permits EffectSpec.Targeted, EffectSpec.Untar
 
     /** Needs a victim. Skipped entirely when the cast resolved no target. */
     sealed interface Targeted extends EffectSpec
-            permits Damage, Heal, Knockback, Status, WeaponDamage, ShotPull {}
+            permits Damage, Heal, Knockback, Status, WeaponDamage, ShotPull, RecordedDamage {}
+
+    /**
+     * A DAMAGE PRICED BY WHAT A DECOY'S BODY RECORDED (update 7's Time Bomb, P2, 2026-12-21; content {@code type:
+     * recorded_damage}, keys {@code floor} and {@code element}). It deals {@link RecordedDamages#dealt}: the larger of
+     * {@code floor} scaled by the caster's OWN gear score and {@code recorded}, the sum the body recorded. No other term of
+     * a player's damage sum applies (SEAT PLACEHOLDER 2026-12-21). Legal only where a decoy ends ({@code add_on_end}):
+     * {@code recorded} is {@code NaN} as loaded, and the decoy's end fills it ({@link #withRecorded}) before the effect runs.
+     */
+    record RecordedDamage(double floor, String element, double recorded) implements Targeted {
+
+        public RecordedDamage {
+            if (!(floor > 0)) throw new IllegalArgumentException("Effect 'recorded_damage' floor must be > 0, got: " + floor);
+            if (element == null) throw new IllegalArgumentException("Effect 'recorded_damage' needs an element");
+        }
+
+        /** As loaded: no sum yet. */
+        public RecordedDamage(double floor, String element) {
+            this(floor, element, Double.NaN);
+        }
+
+        /** The same effect carrying the body's sum, built at the decoy's end. */
+        public RecordedDamage withRecorded(double sum) {
+            return new RecordedDamage(floor, element, sum);
+        }
+    }
 
     /**
      * A VOID PULL CARRIED BY EVERY NTH ARROW ({@code type: void_pull}; the Whisper of the Void, the seat's brief R1,

@@ -29,6 +29,7 @@ public final class OwnScoreUse {
     public static boolean uses(EffectSpec effect) {
         return switch (effect) {
             case EffectSpec.Damage d -> d.scoredBy() == EffectSpec.ScoredBy.OWN;
+            case EffectSpec.RecordedDamage r -> true;   // Time Bomb (update 7): its floor is scaled by his OWN score
             case EffectSpec.WeaponDamage w -> false;
             case EffectSpec.Heal h -> false;
             case EffectSpec.Knockback k -> false;

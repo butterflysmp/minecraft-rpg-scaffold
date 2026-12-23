@@ -128,6 +128,11 @@ public final class AspectApplication {
             cast = new CastSpec.Dash(dash.distance(), dash.speed(), dash.lift(), dash.direction(), dash.safeLanding(),
                     onLand);
         }
+        // TIME BOMB (update 7, P2, 2026-12-21): effects appended to a decoy's END, after its own, as add_on_land appends to
+        // a dash's landing. An add_on_end on a cast that is not a decoy is refused at load (refusals); here it is left alone.
+        List<EffectSpec> endAppends = new ArrayList<>();
+        for (AspectDefinition aspect : mine) endAppends.addAll(aspect.addOnEnd());
+        if (!endAppends.isEmpty() && cast instanceof CastSpec.Decoy decoy) cast = decoy.withOnEnd(endAppends);
         return new AbilityDefinition(base.id(), base.displayName(), base.element(), cooldown, cost, cast,
                 onHit, base.description(), onCast, base.wears());
     }
@@ -183,6 +188,19 @@ public final class AspectApplication {
         }
         if (mine.stream().anyMatch(a -> !a.addOnLand().isEmpty()) && !(base.cast() instanceof CastSpec.Dash)) {
             refusals.add(who + "add_on_land matches nothing -- the target is not a dash, so it never lands");
+        }
+        if (mine.stream().anyMatch(a -> !a.addOnEnd().isEmpty()) && !(base.cast() instanceof CastSpec.Decoy)) {
+            refusals.add(who + "add_on_end matches nothing -- the target is not a decoy, so it leaves no body");
+        }
+        // AMENDMENT 1's B2 (the seat, 2026-12-22): a decoy is never executed by the engine (CastSpec.Decoy), so nothing it
+        // appends to the on_hit or the on_cast would ever run. Refused as every other append that matches nothing.
+        if (base.cast() instanceof CastSpec.Decoy) {
+            if (mine.stream().anyMatch(a -> !a.addOnHit().isEmpty())) {
+                refusals.add(who + "add_on_hit matches nothing -- the target is a decoy, so it never hits");
+            }
+            if (mine.stream().anyMatch(a -> !a.addOnCast().isEmpty())) {
+                refusals.add(who + "add_on_cast matches nothing -- the target is a decoy, so the engine never casts it");
+            }
         }
         return refusals;
     }
@@ -289,6 +307,8 @@ public final class AspectApplication {
                 case EffectSpec.WeaponDamage w -> w;
                 // R1 (2026-12-18): a weapon's own pull (the Whisper of the Void's); no aspect field reaches it, passed through.
                 case EffectSpec.ShotPull p -> p;
+                // Update 7 (2026-12-21): Time Bomb's; no aspect field reaches it, passed through.
+                case EffectSpec.RecordedDamage r -> r;
             };
         }
     }
