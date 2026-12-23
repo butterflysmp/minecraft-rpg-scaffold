@@ -337,6 +337,13 @@ public final class RpgListeners implements Listener {
         this.parties = java.util.Objects.requireNonNull(parties);
     }
 
+    /** FRIENDS (the seat's brief K4 and K5, 2026-12-21): a join records his name and reminds him of waiting requests. */
+    private io.github.butterflysmp.rpg.paper.friend.FriendService friends;
+
+    public void bindFriends(io.github.butterflysmp.rpg.paper.friend.FriendService friends) {
+        this.friends = java.util.Objects.requireNonNull(friends);
+    }
+
     /** THE WORLD DROPS (the seat's loot brief, 2026-12-15). Until bound, no death, chest or barter adds anything of ours. */
     private io.github.butterflysmp.rpg.paper.loot.WorldDropService worldDrops;
 
@@ -1193,6 +1200,7 @@ public final class RpgListeners implements Listener {
         GearRefresher.refresh(event.getPlayer(), weapons, shields, armor, tools, adapters);
         // THE SIDEBAR (S3): the objective is made now; its lines arrive once his profile has loaded (refresh skips until).
         if (parties != null) parties.joined(event.getPlayer());   // P-5: back before 6000, so not removed
+        if (friends != null) friends.joined(event.getPlayer());   // K4, K5: his name recorded; waiting requests, one line
         if (sidebar != null) sidebar.join(event.getPlayer());
         // CONVERT ON ARRIVAL'S BACKSTOP (the seat's brief, part h): a plain claimed item already held converts here (a sword, and since 2026-12-17 any claimed weapon, armour piece, tool or shield). After
         // the refresh, which leaves untagged items alone, so the two never touch one item.

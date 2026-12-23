@@ -92,3 +92,6 @@ permissions:
   rpg.command.pylon:
     description: Place and remove your Pylon with /pylon place|remove. Everyone (the seat's W6, 2026-12-03).
     default: true
+  rpg.command.friend:
+    description: Add, list, remove, accept and deny friends with /friend or /f. Everyone (the seat's K2, 2026-12-21).
+    default: true
