@@ -497,7 +497,17 @@ public enum EnchantEffect {
      * Soul Siphon's does. The rule is {@link io.github.butterflysmp.rpg.core.combat.ManaSiphon}, read off the MAIN HAND at
      * the kill, on the kill {@code SoulKillRule} counts.
      */
-    MANA_SIPHON;
+    MANA_SIPHON,
+
+    /**
+     * FIREBALL (the seat's brief of 2026-12-22, W1 to W11; Ben: <i>"The left click while riding Fireball attack becomes this
+     * enchant: Fireball - Fire a large fireball dealing 40/60/80 damage"</i>, <i>"This enchant is the guarenteed one"</i>).
+     * Content token {@code summon_fireball}. The RIDDEN FIREBALL's damage at score 100, read once at the cast
+     * ({@link io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast#fireball}); a cast without it throws no
+     * fireball ({@link io.github.butterflysmp.rpg.core.summon.SummonFireball#click}). Weapon-specific: the loader refuses it
+     * on a weapon whose summon's ride authors no {@code fireball:}.
+     */
+    SUMMON_FIREBALL;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

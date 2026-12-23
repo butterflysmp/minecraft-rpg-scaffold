@@ -97,11 +97,11 @@ final class SummonBolt {
         PaperCombatWorld world = new PaperCombatWorld(body.getWorld(), ctx);
         Caster caster = Caster.of(BukkitCombatant.of(body, ctx).state());
         UUID bodyId = body.getUniqueId();
-        double amount = SummonFireball.damage(summon, fireball);
+        double amount = SummonFireball.damage(summon);   // W4 (2026-12-22): the Fireball enchant's value, read at the cast
         return SummonFireball.fly(world, caster, from, aim, fireball, () -> ctx.summons().owns(bodyId),
                 (point, struck, victims) -> {
                     ctx.log().info(SummonTrace.fireballBurst(summon, point, victims.size(), amount, Bukkit.getCurrentTick()));
-                    for (Combatant victim : victims) hit(ctx, summon, bodyId, victim, amount, fireball.damage());
+                    for (Combatant victim : victims) hit(ctx, summon, bodyId, victim, amount, summon.enchants().fireball());
                 });
     }
 

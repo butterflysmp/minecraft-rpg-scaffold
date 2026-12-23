@@ -187,7 +187,7 @@ public final class EnchantLoader {
         // A behaviour names one weapon (the record refuses more); the behaviour block reads that one, or none.
         String weapon = weapons.size() == 1 ? weapons.get(0) : null;
         // Both element: and weapon: is refused by the RECORD (EnchantDefinition), by name: one place owns that rule.
-        return new EnchantDefinition(id, s.getString("display_name", id), s.getInt("max_level", 1),
+        EnchantDefinition def = new EnchantDefinition(id, s.getString("display_name", id), s.getInt("max_level", 1),
                 effect(s.getString("effect"), id),
                 gearClass,
                 // getIntegerList returns an EMPTY list for an absent key, never null. A durability
@@ -203,6 +203,35 @@ public final class EnchantLoader {
                 requires(s.getString("requires"), id),
                 element, weapons, behaviour(s, id, weapon), guaranteed(s, id),
                 armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id), rollable(s, id), classList);
+        if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_FIREBALL) {
+            summonFireballWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
+        }
+        return def;
+    }
+
+    /**
+     * FIREBALL'S WEAPON, refused by name (the seat's brief of 2026-12-22, W9; NAME THE QUANTITY): the quantity is the ridden
+     * fireball's damage, and only a summon whose ride authors {@code fireball:} has one. So the weapon must be one this
+     * loader can see, must cast a summon, and, when the summon is resolved (the server's load always resolves it:
+     * {@code WeaponLoader.resolving}, which refuses a weapon naming a summon no file defines), that summon's ride must
+     * author a fireball. A weapon loaded by a form that does not resolve summons (tests only) cannot be asked about its
+     * ride, and is accepted on its cast alone. Only {@code FireballEnchantContentTest} reaches the refusing arms.
+     */
+    private void summonFireballWeapon(String id, String weaponId) {
+        io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon = weaponDefinition.apply(weaponId).orElseThrow(() ->
+                new IllegalArgumentException("enchant '" + id + "' summon_fireball: weapon '" + weaponId
+                        + "' is not a weapon this loader can see, so its summon cannot be checked"));
+        if (weapon.summonId().isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_fireball: weapon '" + weaponId
+                    + "' casts no summon, so there is no ridden fireball to deal its damage");
+        }
+        boolean throwsOne = weapon.summon().map(s -> s.ride().flatMap(
+                io.github.butterflysmp.rpg.core.summon.SummonDefinition.Ride::fireball).isPresent()).orElse(true);
+        if (!throwsOne) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_fireball: weapon '" + weaponId + "''s summon '"
+                    + weapon.summonId().get() + "' authors no ride.fireball, so there is no ridden fireball to deal its"
+                    + " damage");
+        }
     }
 
     /**

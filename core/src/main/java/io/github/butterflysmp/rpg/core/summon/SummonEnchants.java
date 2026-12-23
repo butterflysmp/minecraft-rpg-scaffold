@@ -27,12 +27,15 @@ public final class SummonEnchants {
      * The percents a summon was cast with. {@code empower} is Empower's (effect {@code summon_damage}), {@code thickSkin}
      * Thick Skin's ({@code summon_health}), {@code bond} Soul Bond's ({@code soul_bond}, 2026-12-08, S1), {@code mark}
      * Mark's ({@code summon_mark}, 2026-12-21, M1). {@code battery} is Arcane Battery's ({@code summon_battery},
-     * 2026-12-21, A1): HP per mana at score 100, not a percent. Zero is "not enchanted", the neutral value of every one.
+     * 2026-12-21, A1): HP per mana at score 100, not a percent. {@code fireball} is the Fireball enchant's
+     * ({@code summon_fireball}, 2026-12-22, W3): the ridden fireball's DAMAGE at score 100, the enchant's value at its
+     * level (40 / 60 / 80), not a percent; 0 is "this summon has no fireball" ({@link SummonFireball#click}). Zero is "not
+     * enchanted", the neutral value of every one.
      */
-    public record AtCast(double empower, double thickSkin, double bond, double mark, double battery) {
+    public record AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
@@ -42,7 +45,20 @@ public final class SummonEnchants {
             if (!Double.isFinite(battery) || battery < 0.0) {
                 throw new IllegalArgumentException("arcane battery must be a finite 0 or more, was " + battery);
             }
+            if (!Double.isFinite(fireball) || fireball < 0.0) {
+                throw new IllegalArgumentException("fireball must be a finite 0 or more, was " + fireball);
+            }
             if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
+        }
+
+        /** Every enchant before the Fireball enchant (2026-12-22): no ride ability carried. */
+        public AtCast(double empower, double thickSkin, double bond, double mark, double battery) {
+            this(empower, thickSkin, bond, mark, battery, 0.0);
+        }
+
+        /** This cast with the Fireball enchant's damage at score 100 ({@code fireball}) in place of its own. */
+        public AtCast withFireball(double fireball) {
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball);
         }
 
         /** Empower, Thick Skin, Soul Bond and Mark, no Arcane Battery (every summon before 2026-12-21's battery). */
@@ -58,6 +74,11 @@ public final class SummonEnchants {
         /** Empower and Thick Skin, no Soul Bond. */
         public AtCast(double empower, double thickSkin) {
             this(empower, thickSkin, 0.0);
+        }
+
+        /** W3: was this summon cast with the Fireball enchant active at level 1 or more? */
+        public boolean carriesFireball() {
+            return fireball > 0.0;
         }
 
         /** S4: was this summon cast with Soul Bond at any level? */

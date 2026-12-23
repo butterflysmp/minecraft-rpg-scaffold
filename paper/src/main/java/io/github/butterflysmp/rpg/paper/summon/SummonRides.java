@@ -293,8 +293,13 @@ public final class SummonRides {
                 .flatMap(SummonDefinition::ride).flatMap(SummonDefinition.Ride::fireball);
         long now = Bukkit.getCurrentTick();
         long remaining = fireball.map(f -> ctx.summons().fireballRemaining(id, now, f.cooldownTicks())).orElse(0L);
-        return switch (SummonFireball.click(ridesThis, fireball, remaining)) {
+        return switch (SummonFireball.click(ridesThis, fireball, summon.get().enchants().carriesFireball(), remaining)) {
             case PASS -> false;   // a ridden summon with no fireball: the click is what it is unridden
+            // W5 (2026-12-22): the cast carried no Fireball enchant: consumed, one line, nothing thrown and no order.
+            case NOT_CARRIED -> {
+                ctx.log().info(SummonTrace.rideClickNone(summon.get(), vec(body.getLocation()), now));
+                yield true;
+            }
             case REFUSED -> {
                 ctx.log().info(SummonTrace.fireballRefused(summon.get(), vec(body.getLocation()), remaining, now));
                 yield true;   // consumed: no Mark, and nothing shown to him

@@ -311,6 +311,13 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     + requires.name().toLowerCase(java.util.Locale.ROOT) + "; its mark is the summon's order, so it must"
                     + " declare requires: direct_summon");
         }
+        // FIREBALL (the seat's W9, 2026-12-22): the ridden fireball of ONE summoner weapon's summon, so it names exactly one
+        // weapon (the loader then refuses one whose summon's ride authors no fireball: EnchantLoader.summonFireballWeapon).
+        if (effect == EnchantEffect.SUMMON_FIREBALL && weapons.size() != 1) {
+            throw new IllegalArgumentException("enchant '" + id + "' has effect: summon_fireball and names "
+                    + weapons.size() + " weapons " + weapons + "; it is one summoner weapon's ridden fireball, so it names"
+                    + " exactly one");
+        }
         // LUNGE (N1, 2026-12-14): carried only by the weapons it names (CarriedVanillaLunge), so one naming none does nothing.
         if (effect == EnchantEffect.LUNGE && weapons.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' has effect: lunge and names no weapon:; the weapons it"
@@ -461,7 +468,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> Gate.ACCESSORY_ONLY;
             // THE SUMMONER ENCHANTS (the seat's brief of 2026-12-08, C1): read off the weapon in his hand AT THE CAST of a summon, and
             // only a summoner weapon casts one. Universal would put them in every weapon's pool, inert.
-            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY -> Gate.SUMMONER_ONLY;   // SUMMON_MARK: Mark, SUMMON_BATTERY: Arcane Battery, 2026-12-21 (C2)
+            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY, SUMMON_FIREBALL -> Gate.SUMMONER_ONLY;   // SUMMON_MARK: Mark, SUMMON_BATTERY: Arcane Battery, 2026-12-21 (C2)   // SUMMON_FIREBALL: Fireball, 2026-12-22 (W1)
             // SOUL SIPHON (the seat's brief of 2026-12-20): read off the MAIN HAND, the weapon whose harvesting the kill reads,
             // so a fighting class or universal (it ships universal, narrowed to the undead weapons by its element).
             case SOUL_SIPHON -> Gate.MAIN_HAND_ONLY;
@@ -485,7 +492,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> true;
             // MENDING (2026-12-20): its value_by_level is the durability restored per XP point, [2, 3, 4].
             case MENDING -> true;
-            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK, SUMMON_BATTERY, MANA_SIPHON -> true;
+            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK, SUMMON_BATTERY, MANA_SIPHON, SUMMON_FIREBALL -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
             case FRAGMENTATION -> false;   // 2026-12-21: its fragmentation: block owns its numbers
             case SMELTING_TOUCH -> false;  // 2026-12-21: one level, no number to curve (NAME THE QUANTITY: smelting_touch.yml)
@@ -816,7 +823,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     ? maxLevel : -1;
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
             case SMELTING_TOUCH -> null;   // 2026-12-21: no behaviour block
-            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY -> null;
+            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY, SUMMON_FIREBALL -> null;
         };
         if (levels == null) {
             if (behaviour != null) {

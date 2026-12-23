@@ -92,7 +92,17 @@ public final class SummonLoreLines {
                                                 SummonEnchants.AtCast enchants) {
         if (ability != RideAbility.FIREBALL) return Optional.empty();
         return def.ride().flatMap(SummonDefinition.Ride::fireball)
-                .map(f -> WeaponLoreLines.damageNumber(SummonFireball.damage(asCast(def, score, enchants), f)));
+                .map(f -> WeaponLoreLines.damageNumber(SummonFireball.damage(asCast(def, score, enchants))));
+    }
+
+    /**
+     * W7 (the seat's brief of 2026-12-22): IS THIS RIDING ABILITY'S BLOCK PRINTED for an item carrying {@code enchants}?
+     * The fireball's only when the item's Fireball enchant is ACTIVE at level 1 or more
+     * ({@link SummonEnchants.AtCast#carriesFireball}, read by the cast's own read, so a locked or inactive Fireball shows no
+     * block: SEAT PLACEHOLDER 2026-12-22). The bite and the leap are the summon's own, and always print.
+     */
+    public static boolean shows(RideAbility ability, SummonEnchants.AtCast enchants) {
+        return ability != RideAbility.FIREBALL || enchants.carriesFireball();
     }
 
     /**

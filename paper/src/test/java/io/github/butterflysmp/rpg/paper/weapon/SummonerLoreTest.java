@@ -40,6 +40,8 @@ class SummonerLoreTest {
                 OptionalInt.empty(), OptionalInt.of(score), state, c.enchants()));
     }
 
+    // RESTATED 2026-12-22 (the Fireball enchant, W7): the bare Lantern prints no Fireball block (it needs the enchant active,
+    // SummonLoreLines.shows); the block, at the enchant's level II, is BLAZE_100_FIREBALL below. BLAZE_100 carried it.
     static final List<String> BLAZE_100 = List.of(
             "Gear Score: 100",
             "Fire",
@@ -55,14 +57,19 @@ class SummonerLoreTest {
             "Mark Left-Click",
             "Your blaze attacks the mob you point at.",
             "",
-            "Fireball Left Click (Riding)",
-            "Hurls a fireball where you look.",
-            "Summoner Damage: 60",
-            "Cooldown: 5.0s",
-            "",
             "Something small and bright keeps watch inside.",
             "",
             "Uncommon Summoner Weapon");
+
+    /** The Lantern at 100 with Fireball II active (its enchant line taken out): the riding block, the level's 60. */
+    static final List<String> BLAZE_100_FIREBALL = withFireballBlock(BLAZE_100, "Summoner Damage: 60", "Cooldown: 5.0s");
+
+    static List<String> withFireballBlock(List<String> base, String damage, String cooldown) {
+        List<String> out = new ArrayList<>(base);
+        out.addAll(out.indexOf("Something small and bright keeps watch inside."),
+                List.of("Fireball Left Click (Riding)", "Hurls a fireball where you look.", damage, cooldown, ""));
+        return out;
+    }
 
     static final List<String> WHISTLE_100 = List.of(
             "Gear Score: 100",
@@ -115,6 +122,14 @@ class SummonerLoreTest {
     void theThreeTooltipsAtScore100() {
         var c = content();
         assertEquals(BLAZE_100, tooltip(c, "blaze_lantern", 100, EnchantState.empty()));
+        assertEquals(BLAZE_100_FIREBALL, withoutEnchantLines(tooltip(c, "blaze_lantern", 100,
+                TrueTooltipsConsistencyTest.activeAt("fireball", 2))), "W7: Fireball II active, the block at 60");
+        assertEquals(withFireballBlock(BLAZE_100, "Summoner Damage: 40", "Cooldown: 5.0s"), withoutEnchantLines(tooltip(c,
+                "blaze_lantern", 100, TrueTooltipsConsistencyTest.activeAt("fireball", 1))), "W7: Fireball I, 40");
+        assertEquals(withFireballBlock(BLAZE_100, "Summoner Damage: 80", "Cooldown: 5.0s"), withoutEnchantLines(tooltip(c,
+                "blaze_lantern", 100, TrueTooltipsConsistencyTest.activeAt("fireball", 3))), "W7: Fireball III, 80");
+        assertEquals(BLAZE_100, withoutEnchantLines(tooltip(c, "blaze_lantern", 100,
+                EnchantState.empty().addCandidate(0, "fireball"))), "W7: offered and locked (level 0, not active): no block");
         assertEquals(WHISTLE_100, tooltip(c, "bone_whistle", 100, EnchantState.empty()));
         assertEquals(GOLEM_100, tooltip(c, "mini_golem_seeds", 100, EnchantState.empty()));
     }
@@ -123,9 +138,12 @@ class SummonerLoreTest {
     @Test
     void theThreeTooltipsAtScore150() {
         var c = content();
-        assertEquals(swap(BLAZE_100, "Gear Score: 150", "Summon Health: 240", "Summon Damage: 45 x 3",
-                        "Summoner Damage: 90"),
+        // RESTATED 2026-12-22 (W7): the bare Lantern has no fireball row; with Fireball II it reads 60 x 1.5 = 90.
+        assertEquals(swap(BLAZE_100, "Gear Score: 150", "Summon Health: 240", "Summon Damage: 45 x 3"),
                 tooltip(c, "blaze_lantern", 150, EnchantState.empty()));
+        assertEquals(swap(BLAZE_100_FIREBALL, "Gear Score: 150", "Summon Health: 240", "Summon Damage: 45 x 3",
+                        "Summoner Damage: 90"),
+                withoutEnchantLines(tooltip(c, "blaze_lantern", 150, TrueTooltipsConsistencyTest.activeAt("fireball", 2))));
         assertEquals(swap(WHISTLE_100, "Gear Score: 150", "Summon Health: 240", "Summon Damage: 34.5"),
                 tooltip(c, "bone_whistle", 150, EnchantState.empty()));
         assertEquals(swap(GOLEM_100, "Gear Score: 150", "Summon Health: 480", "Summon Damage: 75", "Bolt Damage: 37.5"),
@@ -139,8 +157,16 @@ class SummonerLoreTest {
     @Test
     void empowerAndThickSkinAreInTheStatLines() {
         var c = content();
-        // 30 x 1.15 = 34.5; the fireball's 60 x 1.15 = 69 (SummonFireball.damage).
-        assertEquals(swap(BLAZE_100, "Summon Damage: 34.5 x 3", "Summoner Damage: 69"),
+        // 30 x 1.15 = 34.5. RESTATED 2026-12-22 (W7): Empower alone shows no fireball row (no Fireball enchant); it read
+        // swap(BLAZE_100, "Summon Damage: 34.5 x 3", "Summoner Damage: 69"). Fireball II with Empower III, 60 x 1.15 = 69:
+        EnchantState both = new EnchantState(List.of(io.github.butterflysmp.rpg.core.enchant.EnchantSlot.empty(),
+                io.github.butterflysmp.rpg.core.enchant.EnchantSlot.empty(), io.github.butterflysmp.rpg.core.enchant.EnchantSlot.empty()))
+                .addCandidate(0, "fireball").withLevel(0, 0, 2).withActive(0, 0)
+                .addCandidate(2, "empower").withLevel(2, 0, 3).withActive(2, 0);
+        List<String> bothLore = tooltip(c, "blaze_lantern", 100, both);
+        assertTrue(bothLore.contains("Summoner Damage: 69"), "W4/W7: Fireball II x Empower III: " + bothLore);
+        assertTrue(bothLore.contains("Summon Damage: 34.5 x 3"), bothLore.toString());
+        assertEquals(swap(BLAZE_100, "Summon Damage: 34.5 x 3"),
                 withoutEnchantLines(tooltip(c, "blaze_lantern", 100, TrueTooltipsConsistencyTest.activeAt("empower", 3))));
         // 320 x 1.6 = 512.
         assertEquals(swap(GOLEM_100, "Summon Health: 512"),
@@ -158,18 +184,19 @@ class SummonerLoreTest {
         String edited = yml.replaceFirst("(?m)^health: 160 ", "health: 200 ").replaceFirst("(?m)^damage: 30 ", "damage: 40 ")
                 .replaceFirst("(?m)^burst_shots: 3 ", "burst_shots: 2 ")
                 .replaceFirst("(?m)^burst_every_ticks: 50 ", "burst_every_ticks: 60 ")
-                .replaceFirst("(?m)^    damage: 60 ", "    damage: 70 ")
                 .replaceFirst("(?m)^    cooldown_ticks: 100 ", "    cooldown_ticks: 120 ");
-        assertEquals(6, countDiffering(yml, edited), "CONTROL: all six edits landed");
+        // RESTATED 2026-12-22 (W2): five edits; the fireball's damage left the file (the enchant's level prices it). It was six,
+        // with "    damage: 60 " -> "    damage: 70 " and "Summoner Damage: 70" below.
+        assertEquals(5, countDiffering(yml, edited), "CONTROL: all five edits landed");
         Files.writeString(dir.resolve("blaze_lantern_blaze.yml"), edited, StandardCharsets.UTF_8);
         var summons = new SummonLoader(LOG, key -> true).loadAll(dir.toFile());
         var weapons = WeaponLoader.resolving(LOG, summons::find).loadAll(new File(CONTENT, "weapons"));
         WeaponDefinition w = weapons.find("blaze_lantern").orElseThrow();
         var c = content();
         List<String> lore = TrueTooltipsConsistencyTest.plain(WeaponItems.tooltip(w, c.elements(), OptionalInt.empty(),
-                OptionalInt.empty(), OptionalInt.of(100), EnchantState.empty(), c.enchants()));
-        assertEquals(swap(BLAZE_100, "Summon Health: 200", "Summon Damage: 40 x 2", "Attack Speed: 3.0s",
-                "Summoner Damage: 70", "Cooldown: 5.0s=>Cooldown: 6.0s"), lore);
+                OptionalInt.empty(), OptionalInt.of(100), TrueTooltipsConsistencyTest.activeAt("fireball", 2), c.enchants()));
+        assertEquals(swap(BLAZE_100_FIREBALL, "Summon Health: 200", "Summon Damage: 40 x 2", "Attack Speed: 3.0s",
+                "Cooldown: 5.0s=>Cooldown: 6.0s"), withoutEnchantLines(lore));
     }
 
     /** L1: every weapon that is not a summoner's casts no summon and carries no riding block, so nothing here reaches it. */

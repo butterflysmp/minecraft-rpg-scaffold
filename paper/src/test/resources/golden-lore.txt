@@ -35,11 +35,6 @@
    "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
-   "Fireball" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Hurls a fireball where you look." color=#AAAAAA O=. B=. S=. U=. I=F
-   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["60" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Cooldown: 5.0s" color=#555555 O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
    "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
@@ -1117,9 +1112,26 @@ armor.slotNoun(FEET) = Boots
    "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- blaze_lantern + fireball 3
+   "Fire" color=#FF5555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["160" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["30 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Kindle the Blaze" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a blaze that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
    "Fireball" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Hurls a fireball where you look." color=#AAAAAA O=. B=. S=. U=. I=F
-   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["69" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["80" color=#FF5555 O=. B=. S=. U=. I=F ]
    "Cooldown: 5.0s" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
@@ -1138,11 +1150,6 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
-   "" color=- O=. B=. S=. U=. I=F
-   "Fireball" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Hurls a fireball where you look." color=#AAAAAA O=. B=. S=. U=. I=F
-   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["60" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Cooldown: 5.0s" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
@@ -1841,4 +1848,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 223 renderings ===
+=== 224 renderings ===

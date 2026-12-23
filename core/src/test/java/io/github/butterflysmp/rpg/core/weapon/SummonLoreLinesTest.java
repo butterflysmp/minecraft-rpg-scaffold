@@ -9,6 +9,8 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * THE SUMMONER WEAPON'S STAT LINES (the Summoner lore piece, 2026-12-21, L2 to L5), on fixtures whose numbers differ from
@@ -28,7 +30,7 @@ class SummonLoreLinesTest {
 
     /** A blaze-shaped sentry: 4 shots every 60 ticks, a fireball of 50 every 120. */
     static SummonDefinition sentry() {
-        SummonDefinition.Fireball fb = new SummonDefinition.Fireball(50, 3, 120, 1.8, 24, "fire_charge", 2.0, "t", "c", "b");
+        SummonDefinition.Fireball fb = new SummonDefinition.Fireball(3, 120, 1.8, 24, "fire_charge", 2.0, "t", "c", "b");
         SummonDefinition.Ride ride = new SummonDefinition.Ride(7.0, 1.0, 60, false,
                 Optional.of(new SummonDefinition.Fly(0.11, 0.19)), Optional.of(fb));
         return new SummonDefinition("b", "blaze", "{owner}'s Blaze", 140, 20, OptionalDouble.empty(),
@@ -93,15 +95,28 @@ class SummonLoreLinesTest {
 
     @Test
     void theFireballShowsItsOwnScaledDamageAndCooldownTheBiteAndLeapShowNone() {
-        assertEquals(Optional.of("50"), SummonLoreLines.ridingDamage(RideAbility.FIREBALL, sentry(), 100, SummonEnchants.AtCast.NONE));
+        // RESTATED 2026-12-22 (the Fireball enchant, W2): the fireball's 50 is the cast's Fireball value now, not the summon's.
+        assertEquals(Optional.of("50"), SummonLoreLines.ridingDamage(RideAbility.FIREBALL, sentry(), 100,
+                SummonEnchants.AtCast.NONE.withFireball(50)));
         assertEquals(Optional.of("90"), SummonLoreLines.ridingDamage(RideAbility.FIREBALL, sentry(), 150,
-                new SummonEnchants.AtCast(20, 0)));   // 50 x 1.5 x 1.2, SummonFireball.damage's arithmetic
+                new SummonEnchants.AtCast(20, 0).withFireball(50)));   // 50 x 1.5 x 1.2, SummonFireball.damage's arithmetic
+        assertEquals(Optional.of("0"), SummonLoreLines.ridingDamage(RideAbility.FIREBALL, sentry(), 100,
+                SummonEnchants.AtCast.NONE), "none carried prices 0; the tooltip never asks (shows is false)");
         assertEquals("Cooldown: 6.0s", SummonLoreLines.ridingCadence(RideAbility.FIREBALL, sentry()));
         SummonDefinition wolf = guard(200, 30, Optional.of(RIDE));
         assertEquals(Optional.empty(), SummonLoreLines.ridingDamage(RideAbility.BITE, wolf, 100, SummonEnchants.AtCast.NONE));
         assertEquals(Optional.empty(), SummonLoreLines.ridingDamage(RideAbility.LEAP, wolf, 100, SummonEnchants.AtCast.NONE));
         assertEquals("", SummonLoreLines.ridingCadence(RideAbility.BITE, wolf));
         assertEquals("", SummonLoreLines.ridingCadence(RideAbility.LEAP, wolf), "the ridden leap has no cooldown (W1)");
+    }
+
+    /** W7 (2026-12-22): the fireball's block prints only with the Fireball enchant active; the bite and leap always. */
+    @Test
+    void w7_theFireballBlockShowsOnlyWithTheEnchantCarried() {
+        assertFalse(SummonLoreLines.shows(RideAbility.FIREBALL, SummonEnchants.AtCast.NONE), "locked or inactive: absent");
+        assertTrue(SummonLoreLines.shows(RideAbility.FIREBALL, SummonEnchants.AtCast.NONE.withFireball(40)));
+        assertTrue(SummonLoreLines.shows(RideAbility.BITE, SummonEnchants.AtCast.NONE));
+        assertTrue(SummonLoreLines.shows(RideAbility.LEAP, SummonEnchants.AtCast.NONE));
     }
 
     @Test

@@ -77,13 +77,16 @@ public final class SummonLoader {
 
     /**
      * B5 (2026-12-19): a SENTRY's ride's optional {@code ride.fireball} block and its keys, EVERY ONE REQUIRED when the block
-     * is present (no default is invented): five numbers ({@code cooldown_ticks} a whole number of ticks, at least 1; the
+     * is present (no default is invented): four numbers (five until 2026-12-22, when damage left for the Fireball enchant, W2) ({@code cooldown_ticks} a whole number of ticks, at least 1; the
      * rest more than 0), the item id, and three visual ids. A guard's ride refuses the block by name.
      */
     static final String FIREBALL_KEY = "fireball";
 
-    static final List<String> FIREBALL_NUMBERS = List.of("damage", "radius", "cooldown_ticks", "speed", "range",
+    static final List<String> FIREBALL_NUMBERS = List.of("radius", "cooldown_ticks", "speed", "range",
             "body_scale");
+
+    /** W2 (2026-12-22): the key that LEFT the block; refused by name, since it is no longer read (fireball.yml prices it). */
+    static final String FIREBALL_DAMAGE_GONE = "damage";
 
     static final List<String> FIREBALL_NAMES = List.of("item", "trail", "cast_visual", "burst_visual");
 
@@ -442,6 +445,10 @@ public final class SummonLoader {
                     + " and " + FIREBALL_NAMES);
         }
         for (String key : f.getKeys(false)) {
+            if (FIREBALL_DAMAGE_GONE.equals(key)) {
+                throw new IllegalArgumentException("'ride.fireball.damage' is no longer read: since 2026-12-22 the fireball's"
+                        + " damage is the Fireball enchant's value at its level (content/enchants/fireball.yml); remove the key");
+            }
             if (!FIREBALL_NUMBERS.contains(key) && !FIREBALL_NAMES.contains(key)) {
                 throw new IllegalArgumentException("'ride.fireball." + key + "' is not a fireball key; the fireball declares"
                         + " only " + FIREBALL_NUMBERS + " and " + FIREBALL_NAMES);
@@ -462,7 +469,7 @@ public final class SummonLoader {
                         + (key.equals("item") ? "an item" : "a visual"));
             }
         }
-        return java.util.Optional.of(new SummonDefinition.Fireball(f.getDouble("damage"), f.getDouble("radius"),
+        return java.util.Optional.of(new SummonDefinition.Fireball(f.getDouble("radius"),
                 f.getInt("cooldown_ticks"), f.getDouble("speed"), f.getDouble("range"), f.getString("item"),
                 f.getDouble("body_scale"), f.getString("trail"), f.getString("cast_visual"), f.getString("burst_visual")));
     }

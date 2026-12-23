@@ -355,6 +355,8 @@ public final class WeaponLore {
                         .append(GearLore.plain(row.value(), NamedTextColor.RED)));
             }
             for (io.github.butterflysmp.rpg.core.weapon.RidingBlock riding : weapon.riding()) {
+                // W7 (2026-12-22): the fireball's block only with this item's Fireball enchant ACTIVE (SummonLoreLines.shows).
+                if (!io.github.butterflysmp.rpg.core.weapon.SummonLoreLines.shows(riding.ability(), terms.summon())) continue;
                 List<Component> block = new ArrayList<>();
                 abilities.add(block);
                 block.add(GearLore.plain(riding.name(), NamedTextColor.GOLD)

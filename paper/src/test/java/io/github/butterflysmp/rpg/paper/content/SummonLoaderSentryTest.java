@@ -68,9 +68,9 @@ class SummonLoaderSentryTest {
                         java.util.Optional.of(new SummonDefinition.BoltBody("fire_charge", 0.6))));
     }
 
-    /** B5 (2026-12-19): the shipped ride.fireball, every value. */
+    /** B5 (2026-12-19): the shipped ride.fireball, every value. RESTATED 2026-12-22 (the Fireball enchant, W2): no damage, which left the file. */
     static SummonDefinition.Fireball shippedFireball() {
-        return new SummonDefinition.Fireball(60, 3, 100, 1.8, 24, "fire_charge", 2.0, "blaze_lantern_fireball_trail",
+        return new SummonDefinition.Fireball(3, 100, 1.8, 24, "fire_charge", 2.0, "blaze_lantern_fireball_trail",
                 "blaze_lantern_fireball_cast", "blaze_lantern_fireball_burst");
     }
 
