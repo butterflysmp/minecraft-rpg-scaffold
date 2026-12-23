@@ -348,6 +348,35 @@ public final class RpgListeners implements Listener {
         this.parties = java.util.Objects.requireNonNull(parties);
     }
 
+    /** The party glow (update 7, 2026-12-21): a teammate coming into a member's view. Until bound, nothing. */
+    private io.github.butterflysmp.rpg.paper.party.PartyGlowService partyGlow;
+
+    public void bindPartyGlow(io.github.butterflysmp.rpg.paper.party.PartyGlowService partyGlow) {
+        this.partyGlow = java.util.Objects.requireNonNull(partyGlow);
+    }
+
+    /**
+     * G5 (d): a viewer begins to track a player (he comes into view, respawns or changes world). The server leaves the
+     * flags byte out of a spawn whose flags are all at their default, so a glowing teammate's lit byte is sent a tick
+     * later by the service. At MONITOR, after any cancel (a cancelled track shows nothing to light).
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPartyGlowTrack(io.papermc.paper.event.player.PlayerTrackEntityEvent event) {
+        if (partyGlow != null && event.getEntity() instanceof Player target) partyGlow.tracked(event.getPlayer(), target);
+    }
+
+    /** R1 (the seat's amendment, 2026-12-21): a respawn reconciles, AFTER his new body is in the world (see the service). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPartyGlowRespawn(com.destroystokyo.paper.event.player.PlayerPostRespawnEvent event) {
+        if (partyGlow != null) partyGlow.respawned(event.getPlayer());
+    }
+
+    /** R1: a world change reconciles, after he is added to the new world (see the service). */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPartyGlowWorldChange(org.bukkit.event.player.PlayerChangedWorldEvent event) {
+        if (partyGlow != null) partyGlow.changedWorld(event.getPlayer());
+    }
+
     /** FRIENDS (the seat's brief K4 and K5, 2026-12-21): a join records his name and reminds him of waiting requests. */
     private io.github.butterflysmp.rpg.paper.friend.FriendService friends;
 

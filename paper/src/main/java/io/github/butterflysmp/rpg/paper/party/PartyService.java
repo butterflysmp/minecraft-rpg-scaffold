@@ -55,12 +55,26 @@ public final class PartyService {
         book.tick();
     }
 
+    /**
+     * The party glow (update 7, 2026-12-21): the book's SECOND consumer, after the sidebar's call, which is unchanged
+     * ({@link #changed}); and the login and quit it needs beside the book's own changes. Until bound, nothing.
+     */
+    private volatile PartyGlowService glow;
+
+    public void bindGlow(PartyGlowService glow) {
+        this.glow = java.util.Objects.requireNonNull(glow);
+    }
+
     public void joined(Player player) {
         book.rejoin(player.getUniqueId());
+        PartyGlowService g = glow;
+        if (g != null) g.join(player);   // after the rejoin: his CAME_BACK has already lit his party
     }
 
     public void quit(Player player) {
         book.quit(player.getUniqueId());
+        PartyGlowService g = glow;
+        if (g != null) g.quit(player.getUniqueId());   // after the quit: his WENT_OFFLINE has already ended his pairs
     }
 
     /** A name for a member, online or not; his id when the server has never seen him named. */
@@ -112,6 +126,8 @@ public final class PartyService {
             for (UUID m : after) tell(m, PartyWords.promoted(name(p)));
         });
         if (tracing.getAsBoolean()) ctx.log().info(traceLine(c, Bukkit.getCurrentTick(), PartyService::name));
+        PartyGlowService g = glow;
+        if (g != null) g.partyChanged(c);   // the second consumer: who glows for whom, at once
     }
 
     /** One line per change, by named fields: {@code PARTY <kind> party= subject= leader= members=[..] promoted= tick=}. */

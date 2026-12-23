@@ -264,6 +264,10 @@ public final class RpgPlugin extends JavaPlugin {
     private MobNameplateManager nameplates;
     private io.github.butterflysmp.rpg.paper.hud.SidebarService sidebar;
     private io.github.butterflysmp.rpg.paper.party.PartyService parties;
+    /** The party glow (update 7): built with the parties, below the store, so the store's listener reaches it late. */
+    private volatile io.github.butterflysmp.rpg.paper.party.PartyGlowService partyGlow;
+    private final io.github.butterflysmp.rpg.paper.packet.PartyGlowHolder partyGlows =
+            new io.github.butterflysmp.rpg.paper.packet.PartyGlowHolder();
     /** FRIENDS (the seat's brief K6, 2026-12-21): the one live book, loaded once at enable, saved after each change. */
     private io.github.butterflysmp.rpg.paper.friend.FriendService friends;
 
@@ -786,7 +790,12 @@ public final class RpgPlugin extends JavaPlugin {
                 healthSystem, nameplates, popups, new MobVanillaMirror(), selfTestDamage, fightHits, mobDeath, summonFeeds,
                 playerHits,
                 // D2' (PLAN-armor-sets.md, 2026-11-25): armor wears on every hit Defense prices; the tracker is read late.
-                new io.github.butterflysmp.rpg.paper.health.ArmorWearListener(scheduler, keys, armor, () -> cooldowns)));
+                new io.github.butterflysmp.rpg.paper.health.ArmorWearListener(scheduler, keys, armor, () -> cooldowns),
+                // THE PARTY GLOW (update 7): a member's bucket moving recolours his glow. Bound below, with the parties.
+                change -> {
+                    var glow = partyGlow;
+                    if (glow != null) glow.onHealth(change);
+                }));
         this.healthSystem.bind(stats);
         this.nameplates.bind(stats);
 
@@ -1188,6 +1197,11 @@ public final class RpgPlugin extends JavaPlugin {
         // Ticked EVERY tick, so an offline removal lands at exactly 6000 (P-5); invites expire as they are read.
         this.parties = new io.github.butterflysmp.rpg.paper.party.PartyService(adapters, sidebar, nameplates::tracing);
         sidebar.bindParty(parties::sidebarView);
+        // PARTY GLOW (update 7, 2026-12-21; Ben: "party members had glowing for teammates and the color of the glow changed
+        // based on how much health they had. I want that"): the book's second consumer, traced on mobtrace as the party is.
+        this.partyGlow = new io.github.butterflysmp.rpg.paper.party.PartyGlowService(adapters, parties.book(), partyGlows,
+                nameplates::tracing);
+        parties.bindGlow(partyGlow);
         // ALLEGIANCE (the seat's A1): ONE port, over the one book and the summon store (a summon is its owner). Every engine
         // harms caller, the vanilla ally guard, Radiant Pulse and the summons' defence all read it through this Late.
         adapters.allegiance().bind(io.github.butterflysmp.rpg.core.party.Allegiance.of(parties.book(),
@@ -1248,6 +1262,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindAnger(abilityAnger, oneOfUs);   // P3: the unload, world-unload and load paths; One of Us's forgets
         listeners.bindSidebar(sidebar);   // the seat's S3: created at join, dropped at quit
         listeners.bindParties(parties);   // P-5: a quit starts his offline clock, a join stops it
+        listeners.bindPartyGlow(partyGlow);   // update 7: a teammate coming into view gets his lit flags byte a tick later
         listeners.bindFriends(friends);   // K4, K5: a join records his name and reminds him of waiting requests
         listeners.bindWaypoints(waypoints);   // W3 and W5: a quit or a death ends his channel; a chunk load brings a marker back
         // THE EYE OF ENDERMAN (the seat's Eye brief, piece 2, 2026-12-21): its prompt, the party ready check and the pull; the
@@ -1361,6 +1376,10 @@ public final class RpgPlugin extends JavaPlugin {
         PacketEvents.getAPI().getEventManager()
                 .registerListener(new io.github.butterflysmp.rpg.paper.packet.AmmoTooltipListener(scheduler, ammoTooltips,
                         adapters.keys().namespace(), adapters.mobTrace(), getLogger()::info));
+        // PARTY GLOW (update 7): the glowing bit ADDED to a teammate's flags byte in one viewer's copy, on the Netty thread,
+        // from the one volatile snapshot PartyGlowService publishes on the main thread. Calls nothing on Bukkit.
+        PacketEvents.getAPI().getEventManager()
+                .registerListener(new io.github.butterflysmp.rpg.paper.packet.PartyGlowListener(scheduler, partyGlows));
 
         // ONE handler, two nodes. A second registerEventHandler would be the sprawl the
         // banned-patterns table names; a second node inside this one is not.
@@ -1789,6 +1808,8 @@ OLD
         // Mining: destroy every player's fake displays and STOP the 127.0.0.1 pack server (the
         // standing rule: the dev HTTP server stops on disable). Touches no player data.
         if (mining != null) mining.shutdown();
+        // PARTY GLOW (R3 b): every pair shown is stopped, so a client kept across a disable and enable holds no stale team.
+        if (partyGlow != null) partyGlow.onDisable();
         // Every live Phalanx shot ends now (step R7a): none is saved anyway (setPersistent(false)), and this says so.
         if (shooter != null) shooter.shutdown();
 
