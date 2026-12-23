@@ -579,13 +579,35 @@ class GateSixthUpdateNumbersTest {
 
     // ---- R0 ----
 
-    /** R0: the dev boot's content lines at this head, each in the gate's words. */
+    /**
+     * Update 7 (2026-12-21): the clause the fight's loaded line gained after the sixth, fifth and fourth updates' gates
+     * were frozen. Ben, 2026-12-21: "They hunt the nearest player" and "Phages should spawn at their largest size".
+     */
+    static final String UPDATE_7_FIGHT_CLAUSE =
+            "; hunt every 20 ticks holding 88.0 blocks, staged members at their last stage";
+
+    /**
+     * A loaded line as a gate frozen before update 7 read it: the fight's line without {@link #UPDATE_7_FIGHT_CLAUSE}
+     * (asserted present exactly once first, so a line that never had it cannot pass), any other line unchanged.
+     */
+    static String atGateHead(String line) {
+        if (!line.startsWith("Loaded fight 'dragon': ")) return line;
+        assertEquals(line.indexOf(UPDATE_7_FIGHT_CLAUSE), line.lastIndexOf(UPDATE_7_FIGHT_CLAUSE), line);
+        assertTrue(line.contains(UPDATE_7_FIGHT_CLAUSE), "the fight line carries update 7's clause: " + line);
+        return line.replace(UPDATE_7_FIGHT_CLAUSE, "");
+    }
+
+    /**
+     * R0: the dev boot's content lines at this head, each in the gate's words. SPLIT 2026-12-21 (update 7, the fight's
+     * waves: the hunt and the spawn stage): the fight's line gained {@link #UPDATE_7_FIGHT_CLAUSE}; the gate's document
+     * keeps its own head's line, and {@link #atGateHead} checks that the clause is the only thing that moved.
+     */
     @Test
     void r0_theDevLoadedLines_atThisHead() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         dev.forEach(l -> System.out.println("G6DEV " + l));
         assertEquals(GateSolarDivergenceNumbersTest.MAIN_DEV, dev.getLast());
-        for (String l : dev) inDoc("`" + l + "`");
+        for (String l : dev) inDoc("`" + atGateHead(l) + "`");
     }
 
     @Test

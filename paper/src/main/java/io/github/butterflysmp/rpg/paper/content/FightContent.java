@@ -51,9 +51,17 @@ public record FightContent(String id, FightSettings settings, RingLook look, Str
      * @param gearScore every wave and fodder body's gear score ({@code gear_score}; SEAT PLACEHOLDER 100), 1 to 500
      * @param settings  the table, the fraction, the wave cap, the gap, the radius and the fodder mob
      * @param fodder    the trickle and the one fodder cap
+     * @param huntRecheckTicks  update 7 (W3): how often a group body with no target is given one
+     *                          ({@code hunt_recheck_ticks}; SEAT PLACEHOLDER 2026-12-21, 20), 1 or more
+     * @param stageAtSpawn      update 7 (W5): the stage a staged member spawns at ({@code stage_at_spawn}; Ben's
+     *                          "Phages should spawn at their largest size": {@code last})
+     * @param followRangeBlocks update 7 (the seat's R2): the FOLLOW_RANGE a group body is given, NOT a key: derived at load
+     *                          as {@code spawn_radius_blocks + settings.border_radius_blocks}
+     *                          ({@link io.github.butterflysmp.rpg.core.fight.WaveHunt#followRangeBlocks})
      */
     public record Waves(WavesStart start, int gearScore, io.github.butterflysmp.rpg.core.fight.WaveSettings settings,
-                        io.github.butterflysmp.rpg.core.fight.FodderSettings fodder) {}
+                        io.github.butterflysmp.rpg.core.fight.FodderSettings fodder, int huntRecheckTicks,
+                        io.github.butterflysmp.rpg.core.fight.SpawnStage stageAtSpawn, double followRangeBlocks) {}
 
     /** When the first group is rolled: {@code first_slow_close} or {@code fight_start} in the file. */
     public enum WavesStart {

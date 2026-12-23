@@ -67,6 +67,9 @@ class WaveLinesTest {
                     WaveLines.channelAgain(1220, 1, 7, 2));
             assertEquals("FIGHT wave-channel-end t=1800 fodder_alive=5 on_participant=4",
                     WaveLines.channelEnd(1800, 5, 4));
+            // Update 7 (the seat's brief W4, 2026-12-21): the hunt's line.
+            assertEquals("FIGHT wave-hunt t=1240 alive=6 targeted=2 none_eligible=1",
+                    WaveLines.hunt(1240, 6, 2, 1));
             assertEquals(" waves=off", WaveLines.probeOff());
         } finally {
             Locale.setDefault(before);

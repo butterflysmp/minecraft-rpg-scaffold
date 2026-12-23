@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.fight.RingFixture;
 import io.github.butterflysmp.rpg.core.fight.WaveDirector;
 import io.github.butterflysmp.rpg.core.fight.WaveGround;
 import io.github.butterflysmp.rpg.core.fight.WaveGroup;
+import io.github.butterflysmp.rpg.core.fight.WaveHunt;
 import io.github.butterflysmp.rpg.core.fight.WaveLines;
 import io.github.butterflysmp.rpg.core.fight.WaveRoster;
 import io.github.butterflysmp.rpg.core.fight.WaveSettings;
@@ -16,6 +17,7 @@ import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
 import io.github.butterflysmp.rpg.paper.adapter.MobTargets;
 import io.github.butterflysmp.rpg.paper.content.FightContent;
+import io.github.butterflysmp.rpg.paper.health.MobPouncer;
 import io.github.butterflysmp.rpg.paper.health.MobSpawner;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -53,6 +55,17 @@ import java.util.UUID;
  * {@code aiStep} turns any target it holds into its vanilla persistent anger at that player, renewed every tick it holds
  * him, and {@code org.bukkit.entity.Enderman} offers no call that ends it; so an Enderman a channel angers stays angry
  * the game's own way after the channel ends.
+ *
+ * <p><b>UPDATE 7 (the seat's brief W1 to W5 and its rulings R1 to R5, 2026-12-21): THE HUNT.</b> Ben, 2026-12-21: "the
+ * wave mobs spawn too far away to agro the player when they're in the mage's storm circle"; he chose "They hunt the
+ * nearest player". Every GROUP body (a group's counting member, an adopted split child; never the fodder, never a mount)
+ * is given the nearest living participant ({@link WaveHunt#choose}) the tick it spawns or is adopted, and again on each
+ * {@code hunt_recheck_ticks} beat while it is alive and has no living target ({@link #hasLivingTarget}); a target it
+ * already has is never taken. Each such body is also given a FOLLOW_RANGE of {@code followRangeBlocks} ({@link #hold}),
+ * or vanilla would drop the target beyond 16 blocks (READ, javap, 26.3: {@code TargetGoal.canContinueToUse}). A SKREEL
+ * still riding its mount never gets a vanilla target (step R8): its rider's hunt target goes to the pouncer
+ * ({@link MobPouncer#hunt}), which walks the pair toward it only while its own choice finds nobody. A wave member whose
+ * mob file has stages spawns at {@code stage_at_spawn} (Ben, 2026-12-21: "Phages should spawn at their largest size").
  *
  * <p><b>THREADING (CLAUDE.md, THREADING).</b> Every call arrives on the thread that owns the fight's centre: the
  * fight's loop runs there ({@code FightInstance.RegionTarget}, {@code Scheduler.onRegionLater}), and so does the death
@@ -113,8 +126,14 @@ final class FightWaves {
     /** The phase left SLOW_CLOSE since the last tick: the channel's end line is due. */
     private boolean channelEnded;
 
+    /** Update 7: the Skreel pairs' pouncer, which keeps a pair's hunt target (the seat's R1). */
+    private final MobPouncer pouncer;
+    /** Update 7: group bodies spawned or adopted since the last hunt, hunted on this loop tick whatever the beat. */
+    private final java.util.Set<UUID> fresh = new java.util.LinkedHashSet<>();
+
     FightWaves(AdapterContext adapters, FightContent.Waves content, MobRegistry mobs, FightSite site, UUID fightId,
-               Random random) {
+               Random random, MobPouncer pouncer) {
+        this.pouncer = java.util.Objects.requireNonNull(pouncer, "a fight with waves needs the pouncer (update 7, R1)");
         this.adapters = adapters;
         this.content = content;
         this.mobs = mobs;
@@ -190,7 +209,107 @@ final class FightWaves {
         for (WaveDirector.SpawnOrder o : orders) spawn(o, t, players);
         noteStall(director.snapshot(), t);
         channel(t, participants, ring);
+        hunt(t, participants);
         if (t % SWEEP_PERIOD_TICKS == 0) sweep(t);
+    }
+
+    /**
+     * UPDATE 7: THE HUNT (the seat's brief W1 to W4, rulings R1 to R4, 2026-12-21). On each {@code hunt_recheck_ticks}
+     * beat every group body; between beats only the fresh ones. A body with a living target keeps it; one without is given
+     * the nearest living participant through the seam ({@link MobTargets#set}, which asks the target guard). A body
+     * riding a Skreel pair hands its choice to the pouncer instead, and only when the pair chose nobody itself; with
+     * nobody eligible its hunt is cleared. The line is {@link WaveLines#hunt}, when {@link WaveHunt#logs} says.
+     */
+    private void hunt(long t, List<RingFixture.Participant> participants) {
+        boolean beat = WaveHunt.beat(t, content.huntRecheckTicks());
+        if (!beat && fresh.isEmpty()) return;
+        String fodderMob = content.settings().fodderMobId();
+        java.util.function.Predicate<UUID> living = this::eligible;
+        int alive = 0;
+        int targeted = 0;
+        int noneEligible = 0;
+        for (WaveRoster.Entry e : roster.entries()) {
+            if (!WaveHunt.hunts(e, fodderMob)) continue;
+            LivingEntity ent = entities.get(e.body());
+            if (!(ent instanceof Mob mob) || !mob.isValid()) continue;
+            alive++;
+            if (!beat && !fresh.contains(e.body())) continue;
+            Location at = mob.getLocation();
+            boolean riding = ridesOurMount(mob);
+            // A pair's "no target" is "the cycle chose nobody" (R1); any other body's is "no living target" (R4).
+            boolean has = riding ? pouncer.choseSomeone(mob) : hasLivingTarget(mob);
+            if (!WaveHunt.wants(e, fodderMob, has)) continue;
+            Optional<UUID> who = WaveHunt.choose(at.getX(), at.getY(), at.getZ(), participants, living);
+            if (who.isEmpty()) {
+                noneEligible++;
+                if (riding) pouncer.hunt(mob, null);   // nobody: the pair stands, as it did before update 7
+                continue;
+            }
+            Player p = org.bukkit.Bukkit.getPlayer(who.get());
+            if (p == null) continue;
+            if (riding) {
+                // The guard is asked as the seam would ask it; a refused (blinked) player is no hunt target this beat.
+                if (adapters.targetGuard().refuses(mob, p)) continue;
+                if (pouncer.hunt(mob, p)) targeted++;
+            } else if (MobTargets.set(mob, p, adapters.targetGuard()) && p.equals(mob.getTarget())) {
+                targeted++;
+            }
+        }
+        fresh.clear();
+        if (WaveHunt.logs(targeted, alive, WaveHunt.eligibleCount(participants, living))) {
+            log(WaveLines.hunt(t, alive, targeted, noneEligible));
+        }
+    }
+
+    /**
+     * Update 7 (W5): the stage a wave member is spawned at: {@code stage_at_spawn} for a mob whose file has stages, and
+     * {@code null} (no stage, as before) for any other, the fodder included.
+     */
+    Integer stageAtSpawn(String mobId) {
+        io.github.butterflysmp.rpg.core.mob.MobDefinition def = mobs.find(mobId).orElse(null);
+        return content.stageAtSpawn().stageFor(def == null || def.stages() == null ? null : def.stages().count());
+    }
+
+    /** Update 7: a body this fight no longer owns hunts no more: not fresh, and no hunt target held for it. */
+    private void forgetHunt(UUID body) {
+        fresh.remove(body);
+        pouncer.forgetHunt(body);
+    }
+
+    /** A participant the hunt may choose: online, alive, in play, in the fight's world (the list is already the living). */
+    private boolean eligible(UUID id) {
+        Player p = org.bukkit.Bukkit.getPlayer(id);
+        if (p == null || p.isDead() || !p.getWorld().equals(centre.getWorld())) return false;
+        return p.getGameMode() == org.bukkit.GameMode.SURVIVAL || p.getGameMode() == org.bukkit.GameMode.ADVENTURE;
+    }
+
+    /** R4: a valid target, and if it is a player, alive and in survival or adventure. */
+    static boolean hasLivingTarget(Mob mob) {
+        LivingEntity t = mob.getTarget();
+        if (t == null || !t.isValid()) return false;
+        if (!(t instanceof Player p)) return true;
+        return !p.isDead() && (p.getGameMode() == org.bukkit.GameMode.SURVIVAL
+                || p.getGameMode() == org.bukkit.GameMode.ADVENTURE);
+    }
+
+    /** Whether this body rides a mount this fight owns: a Skreel still paired (its mount is in the roster as a mount). */
+    private boolean ridesOurMount(Mob mob) {
+        org.bukkit.entity.Entity v = mob.getVehicle();
+        return v != null && roster.entry(v.getUniqueId()).map(WaveRoster.Entry::mount).orElse(false);
+    }
+
+    /**
+     * UPDATE 7 (the seat's R2): a group body's FOLLOW_RANGE, raised to {@code followRangeBlocks} (the spawn radius plus the
+     * border, derived at load), so a target across the arena is neither dropped by a running target goal nor out of its
+     * path's reach (READ, javap, 26.3: {@code PathNavigation.getMaxPathLength} reads it, and {@code
+     * Mob.onAttributeUpdated(FOLLOW_RANGE)} re-sizes the path search). Only ever raised. Never the fodder, never a mob
+     * outside a fight: its only callers are {@link #spawn} for a group body and its mount, and {@link #adopt}.
+     */
+    private void hold(LivingEntity e) {
+        var range = e.getAttribute(org.bukkit.attribute.Attribute.FOLLOW_RANGE);
+        if (range != null && range.getBaseValue() < content.followRangeBlocks()) {
+            range.setBaseValue(content.followRangeBlocks());
+        }
     }
 
     /** Each participant's feet as {dx, dz} from the centre: nothing of the waves spawns near one (F10 part 3). */
@@ -276,8 +395,9 @@ final class FightWaves {
 
     /**
      * ONE ORDER. Its ground by the site's own finder ({@link WaveGround#find}, {@code FightSite.mageFloorAt}); then the
-     * seam at the waves' gear score, with no stage (a Phage is stage 1), marked as this fight's before its add event.
-     * A Skreel's mount is owned with no token.
+     * seam at the waves' gear score, at {@code stage_at_spawn} for a mob with stages (update 7, W5: a Phage at its last)
+     * and no stage for any other, marked as this fight's before its add event. A Skreel's mount is owned with no token.
+     * A group body (not the fodder) and its mount are given the held follow range and hunted this tick (update 7).
      */
     private void spawn(WaveDirector.SpawnOrder o, long t, List<double[]> players) {
         WaveDirector.Token token = o.token();
@@ -291,7 +411,8 @@ final class FightWaves {
         }
         Location at = new Location(centre.getWorld(), centre.getX() + pick.dxBlocks(), pick.floorY() + 1,
                 centre.getZ() + pick.dzBlocks());
-        MobSpawner.Outcome out = MobSpawner.spawn(at, o.mobId(), mobs, keys(), content.gearScore(), null, this::mark);
+        MobSpawner.Outcome out = MobSpawner.spawn(at, o.mobId(), mobs, keys(), content.gearScore(),
+                stageAtSpawn(o.mobId()), this::mark);
         // "instanceof X name" tests the type and, when it matches, names the value already cast.
         if (out instanceof MobSpawner.Refused r) {
             director.failed(token);
@@ -319,6 +440,13 @@ final class FightWaves {
                     : s.mount().get().def().id());
             entities.put(m.getUniqueId(), m);
             mount = m.getUniqueId().toString();
+        }
+        if (!o.mobId().equals(content.settings().fodderMobId())) {
+            // Update 7: a group body hunts from its spawn, and holds its target across the arena. Its mount too: a
+            // rider's paths run on its mount's navigation (MobPouncer's javadoc, READ).
+            hold(body);
+            s.mount().ifPresent(m -> hold(m.entity()));
+            fresh.add(body.getUniqueId());
         }
         log(WaveLines.spawn(t, o.kind(), o.groupId(), o.mobId(), token.value(), pick.dxBlocks(),
                 at.getY() - centre.getY(), pick.dzBlocks(), pick.fraction(), mount));
@@ -351,6 +479,7 @@ final class FightWaves {
         Optional<WaveRoster.Entry> gone = roster.gone(dead.getUniqueId());
         if (gone.isEmpty()) return false;
         entities.remove(dead.getUniqueId());
+        forgetHunt(dead.getUniqueId());
         event.getDrops().clear();
         event.setDroppedExp(0);
         Player killer = dead.getKiller();
@@ -388,6 +517,12 @@ final class FightWaves {
         child.getPersistentDataContainer().set(keys().fightWaveToken, PersistentDataType.LONG, token.get().value());
         roster.owned(child.getUniqueId(), token.get(), mob, null);
         entities.put(child.getUniqueId(), child);
+        // Update 7: a split child is a group body: it holds its target across the arena, and hunts on the next loop
+        // tick (it is still inside its pre-spawn consumer here, not yet in the world).
+        if (mob == null || !mob.equals(content.settings().fodderMobId())) {
+            hold(child);
+            fresh.add(child.getUniqueId());
+        }
         log(WaveLines.adopted(t, parentToken, token.get().value(), mob, child.getUniqueId().toString()));
         return Adoption.ADOPTED;
     }
@@ -404,6 +539,7 @@ final class FightWaves {
             if (ent != null && ent.isValid()) continue;
             roster.gone(e.body());
             entities.remove(e.body());
+            forgetHunt(e.body());
             if (e.mount()) {
                 log(WaveLines.mountGone(t, "removed", e.body().toString(), e.mobId(), "invalid"));
             } else {
@@ -433,6 +569,7 @@ final class FightWaves {
         }
         int removed = 0;
         for (UUID id : roster.removeAll()) {
+            forgetHunt(id);
             LivingEntity ent = entities.remove(id);
             if (ent != null && ent.isValid()) {
                 ent.remove();
