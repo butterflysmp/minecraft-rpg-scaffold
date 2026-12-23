@@ -127,8 +127,16 @@ public record UltimateWindow(int durationTicks, int charges, int elapsed, int ch
      * UP to the tenth, so 0.0 shows only when no time is left (an overrun) and never while a tick remains.
      */
     public String barText() {
-        int tenths = (ticksLeft() + 1) / 2;   // 2 ticks a tenth of a second; ceiling
-        return chargesLeft + "/" + charges + " Charges   " + (tenths / 10) + "." + (tenths % 10) + "s";
+        return chargesLeft + "/" + charges + " Charges   " + secondsText(ticksLeft());
+    }
+
+    /**
+     * {@code ticksLeft} as {@code "<t>s"}, t the seconds to one decimal, rounded UP to the tenth (W5's arithmetic). Shared
+     * with Inferno's bar ({@code core.combat.OrbitRing.barText}, the seat's I8, 2026-12-22), so the two count down alike.
+     */
+    public static String secondsText(int ticksLeft) {
+        int tenths = (Math.max(0, ticksLeft) + 1) / 2;   // 2 ticks a tenth of a second; ceiling
+        return (tenths / 10) + "." + (tenths % 10) + "s";
     }
 
     /** W5's fill: the time left over the duration, so it empties as the clock runs; 0 in an overrun. */

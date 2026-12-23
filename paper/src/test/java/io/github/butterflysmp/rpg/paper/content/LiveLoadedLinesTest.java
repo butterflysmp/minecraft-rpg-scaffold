@@ -176,7 +176,7 @@ class LiveLoadedLinesTest {
             System.out.println("A6 dev=" + dev + " " + main);
             // 2026-12-15 (Solar Divergence part 3, S4): +1, solar_divergence. Was "Loaded 34 abilities, ".
             // RESTATED 2026-12-20 (Kinetic removed as a class element, update 6 piece one: - 3 placeholder_*_kinetic abilities, - 4 *_kinetic pools): 35 abilities became 32, 28 pools 24.
-            assertTrue(main.startsWith("Loaded 32 abilities, "), main);
+            assertTrue(main.startsWith("Loaded 33 abilities, "), main);   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
             assertTrue(main.contains(", 24 pools, "), main);
         }
     }
@@ -216,8 +216,9 @@ class LiveLoadedLinesTest {
             // RESTATED 2026-12-20 (Mending, update 6: + mending): 53 enchants became 54.
             // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation): 54 enchants became 55.
             // RESTATED 2026-12-21 (Smelting Touch, update 7: + smelting_touch): 55 enchants became 56.
+            // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
             // RESTATED 2026-12-21 (Mark, update 7: + mark): 56 enchants became 57.
             // RESTATED 2026-12-21 (Arcane Battery, update 7: + arcane_battery): 57 enchants became 58.
-            "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 58 enchants, 24 pools, 9 fragments, 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");
+            "Loaded 33 abilities, 78 visuals, 5 statuses, 7 elements, 58 enchants, 24 pools, 9 fragments, 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

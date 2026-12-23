@@ -457,6 +457,8 @@ public final class CastExecutor {
             // wiring defect, named.
             case CastSpec.Pounce p -> throw new IllegalStateException("a pounce cast reached the engine; the held-Shift"
                     + " charge launches it after the trigger is charged");
+            // A RING (Inferno, I4): reads no aim, only where the caster stands, at the cast and on every tick of its life.
+            case CastSpec.Orbit orbit -> beginOrbit(ability, source, caster, orbit);
         }
     }
 
@@ -669,10 +671,10 @@ public final class CastExecutor {
         record Reached(Combatant body, double dist) {}
         java.util.List<Reached> reached = new java.util.ArrayList<>();
         for (Combatant c : world.combatantsNear(origin, spec.radius())) {
-            if (c.id().equals(caster.id()) || struck.contains(c.id())) continue;
+            if (struck.contains(c.id())) continue;
             double d = io.github.butterflysmp.rpg.core.combat.PulseFront.horizontal(origin, c.state().position());
             if (io.github.butterflysmp.rpg.core.combat.PulseFront.reachTick(d, spec.radius(), spec.travelTicks()) != t) continue;
-            if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), world.friendship().friends(caster.id(), c.id()), MobHostility.PvpPath.PULSE)) continue;
+            if (!pulseAdmits(caster, c)) continue;
             reached.add(new Reached(c, d));
         }
         reached.sort(java.util.Comparator.comparingDouble(Reached::dist));
@@ -680,21 +682,192 @@ public final class CastExecutor {
         Set<UUID> struckNow = new HashSet<>(struck);
         for (Reached hit : reached) {
             struckNow.add(hit.body().id());
-            // The hit's own applier, reporting the amount it deals to this executor's listener AND to the line's sent=:
-            // the one place the number is built (EffectApplier), never recomputed here.
-            double[] sent = {0.0};
-            new EffectApplier(world, (amount, element) -> {
-                sent[0] += amount;
-                onDirectDamage.accept(amount, element);
-            }).applyAll(ability.onHit(), caster, hit.body(), hit.body().state().position());
-            world.tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine.hit(label, caster.id(), n,
-                    hit.body().id(), hit.dist(), sent[0]));
-            if (pulseHitReport != null) pulseHitReport.struck(hit.body(), origin);   // K2: the pounce's push, after the hit
+            pulseStrike(ability, caster, label, n, hit.body(), hit.dist(), origin);
         }
 
         if (t >= spec.travelTicks()) return;
         Set<UUID> carried = Set.copyOf(struckNow);
         world.schedule(origin, 1, () -> ringPass(ability, caster, spec, label, n, origin, t + 1, carried));
+    }
+
+    /**
+     * WHO A PULSE MAY STRIKE, THE ONE RULE (Z4; shared with Inferno's ring since the seat's I6, 2026-12-22, so the ring
+     * writes no second filter): never the caster (his id), and only whom the sides table admits on
+     * {@link MobHostility.PvpPath#PULSE} (no player, no summon, no ally, no friend, no passive animal).
+     */
+    private boolean pulseAdmits(Caster caster, Combatant c) {
+        if (c.id().equals(caster.id())) return false;
+        return MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
+                world.allegiance().allied(caster.id(), c.id()), world.friendship().friends(caster.id(), c.id()),
+                MobHostility.PvpPath.PULSE);
+    }
+
+    /**
+     * ONE PULSE STRIKE ON {@code body} (Z1, Z10; shared with Inferno's ring, I6): the ability's {@code on_hit} at the body's
+     * feet through its own applier, which reports the amount it deals to this executor's listener AND to the line's
+     * {@code sent=}: the one place the number is built ({@link EffectApplier}), never recomputed here. Then the hit line,
+     * and the pulse-hit report if one is set (K2: the pounce's push, after the hit).
+     */
+    private void pulseStrike(AbilityDefinition ability, Caster caster, String label, int n, Combatant body, double dist,
+                             Vec3 origin) {
+        double[] sent = {0.0};
+        new EffectApplier(world, (amount, element) -> {
+            sent[0] += amount;
+            onDirectDamage.accept(amount, element);
+        }).applyAll(ability.onHit(), caster, body, body.state().position());
+        world.tracePulse(io.github.butterflysmp.rpg.core.combat.PulseLine.hit(label, caster.id(), n, body.id(), dist, sent[0]));
+        if (pulseHitReport != null) pulseHitReport.struck(body, origin);
+    }
+
+    // ===================================================================================== THE RING (Inferno, I4 to I12)
+
+    /**
+     * START A RING (Inferno, the seat's I5 to I9, 2026-12-22). Read no aim: only where the caster stands. In order, on the
+     * cast's own frame: his ring run is started in the server's one {@link io.github.butterflysmp.rpg.core.combat.OrbitRuns}
+     * (a ring of his still live is ENDED first, cause {@code replaced}: no road reaches that today but a cooldown reset,
+     * and the cooldown's floor is the ring's life); the {@code count} bodies are spawned at their tick-0 points about his
+     * feet, each with its trail (and the flash, tick 0 being a flash tick); his bar is shown; the cast line is written;
+     * then tick 1 is booked on him.
+     *
+     * <p><b>THE CASTER IS FROZEN AT THE CAST</b>, as a pulse run's is ({@link #beginPulses}): one {@code Caster} for all
+     * ten damage ticks, so the crit rolled at the cast crits every hit of the ring, and the held score, his enchant percent
+     * and his class bonus are the cast's. Only his POSITION is read again, each tick, on his own thread.
+     */
+    private void beginOrbit(AbilityDefinition ability, Caster caster, CombatantSnapshot snapshot, CastSpec.Orbit spec) {
+        String label = ability.id().toUpperCase(java.util.Locale.ROOT);
+        var started = world.orbitRuns().start(caster.id(), label);
+        started.replaced().ifPresent(old -> clearOrbit(old, "replaced"));
+        var run = started.run();
+
+        long castTick = world.currentTick();
+        Vec3 feet = snapshot.position();
+        List<UUID> bodies = new java.util.ArrayList<>(spec.count());
+        for (Vec3 at : io.github.butterflysmp.rpg.core.combat.OrbitRing.positions(feet, 0, spec)) {
+            bodies.add(world.spawnOrbitBody(at, spec.block(), spec.bodySize()));
+        }
+        world.orbitRuns().bodies(run, bodies);
+        drawOrbit(spec, io.github.butterflysmp.rpg.core.combat.OrbitRing.positions(feet, 0, spec), 0);
+        world.showTimer(caster.id(), ability.displayName(), spec.durationTicks(), spec.durationTicks(), ability.element(),
+                spec.barColor());
+        world.traceNamed(caster.id(), (name, tick) -> io.github.butterflysmp.rpg.core.combat.OrbitRing.castLine(label, name,
+                spec.count(), spec.startRadius(), tick));
+        bookOrbitTick(ability, caster, spec, run, castTick, 1, feet);
+    }
+
+    /**
+     * BOOK TICK {@code t} OF THE RING ON THE CASTER, for server tick {@code castTick + t} (I5: the ring follows him, so
+     * each tick must run on HIS thread, the only one that may read where he stands). The link is a cancellable
+     * {@code PendingWork} link held by the run, so every removal ends it. He is not here ({@code -1}): the ring ends,
+     * cause {@code gone}.
+     */
+    private void bookOrbitTick(AbilityDefinition ability, Caster caster, CastSpec.Orbit spec,
+                               io.github.butterflysmp.rpg.core.combat.OrbitRuns.Run run, long castTick, int t,
+                               Vec3 lastKnown) {
+        int delay = (int) Math.max(1, castTick + t - world.currentTick());
+        long handle = world.scheduleOnCancellable(caster.id(), lastKnown, delay,
+                () -> orbitTick(ability, caster, spec, run, castTick, t, lastKnown));
+        if (handle < 0) {
+            world.orbitRuns().finish(run).ifPresent(ended -> clearOrbit(ended, "gone"));
+            return;
+        }
+        world.orbitRuns().pending(run, handle);
+    }
+
+    /**
+     * ONE TICK OF THE RING, on his thread. EARLY IS RE-BOOKED, NOT RUN: a link booked from the cast's global phase on
+     * Paper lands one tick short ({@link #bookOnCaster}'s account, READ there), so a tick that finds the server clock
+     * before its due tick books itself again for the rest, from his entity phase, where a delay counts exactly. Then: the
+     * bodies are placed at their tick-{@code t} points about his feet NOW, with their trail (and the flash on its ticks);
+     * the bar is refreshed every second tick, as Solar Divergence's is; on a damage tick every body inside is struck
+     * ({@link #orbitStrike}); at the duration the ring ends, cause {@code duration}; otherwise the next tick is booked.
+     */
+    private void orbitTick(AbilityDefinition ability, Caster caster, CastSpec.Orbit spec,
+                           io.github.butterflysmp.rpg.core.combat.OrbitRuns.Run run, long castTick, int t,
+                           Vec3 lastKnown) {
+        var runs = world.orbitRuns();
+        // No "is the run current" check is needed for correctness (every end cancels the pending link first, as a pulse
+        // run's does), but a stale link must never move or strike: the check is cheap, so it is kept.
+        if (!runs.isCurrent(run)) return;
+        if (world.currentTick() < castTick + t) {
+            bookOrbitTick(ability, caster, spec, run, castTick, t, lastKnown);
+            return;
+        }
+        runs.ticked(run, t);
+        Optional<Combatant> me = world.combatant(caster.id());
+        // DEFENSIVE, AND INFERRED UNREACHABLE: a link runs on his entity scheduler, which does not run it once he is gone
+        // (the fake drops it the same way), and a world change ends the ring by its event before his next tick. Kept so
+        // a link that ever runs for a caster this world cannot find clears the ring rather than leaving it.
+        if (me.isEmpty()) {
+            runs.finish(run).ifPresent(ended -> clearOrbit(ended, "gone"));
+            return;
+        }
+        Vec3 feet = me.get().state().position();
+        List<Vec3> points = io.github.butterflysmp.rpg.core.combat.OrbitRing.positions(feet, t, spec);
+        List<UUID> bodies = runs.bodiesOf(run);
+        for (int i = 0; i < bodies.size() && i < points.size(); i++) world.placeOrbBody(bodies.get(i), points.get(i));
+        drawOrbit(spec, points, t);
+        if (t % 2 == 0 && t < spec.durationTicks()) {   // the last tick hides it instead
+            world.updateTimer(caster.id(), ability.displayName(), spec.durationTicks() - t, spec.durationTicks());
+        }
+        if (io.github.butterflysmp.rpg.core.combat.OrbitRing.isDamageTick(t, spec)) {
+            orbitStrike(ability, caster, spec, run.label(), t, feet);
+        }
+        if (t >= spec.durationTicks()) {
+            runs.finish(run).ifPresent(ended -> clearOrbit(ended, "duration"));
+            return;
+        }
+        bookOrbitTick(ability, caster, spec, run, castTick, t + 1, feet);
+    }
+
+    /** The trail at every body, and the flash on its ticks (I7). */
+    private void drawOrbit(CastSpec.Orbit spec, List<Vec3> points, int t) {
+        boolean flash = io.github.butterflysmp.rpg.core.combat.OrbitRing.flashes(t, spec);
+        for (Vec3 p : points) {
+            if (spec.trail() != null) world.present(p, spec.trail());
+            if (flash) world.present(p, spec.flash());
+        }
+    }
+
+    /**
+     * ONE DAMAGE TICK (I6): every body INSIDE the ring now, struck ONCE, nearest first. "In range" is a pulse's own measure
+     * ({@link #ringPass}): the candidates are {@code world.combatantsNear(feet, r)} (in production a BOX of half-extent
+     * {@code r} about his feet, so the vertical reach is the box's), AND the body's HORIZONTAL distance from his feet is
+     * within {@code r}, the ring's radius on this tick, the edge included. Who: {@link #pulseAdmits}, the pulse's one rule.
+     * The hit: {@link #pulseStrike}, the pulse's one strike. Numbered {@code n} 1 to 10 in its hit lines.
+     */
+    private void orbitStrike(AbilityDefinition ability, Caster caster, CastSpec.Orbit spec, String label, int t,
+                             Vec3 feet) {
+        double r = io.github.butterflysmp.rpg.core.combat.OrbitRing.radiusAt(t, spec);
+        int n = t / spec.intervalTicks();
+        record Inside(Combatant body, double dist) {}
+        List<Inside> inside = new java.util.ArrayList<>();
+        Set<UUID> seen = new HashSet<>();
+        for (Combatant c : world.combatantsNear(feet, r)) {
+            double d = io.github.butterflysmp.rpg.core.combat.PulseFront.horizontal(feet, c.state().position());
+            if (!io.github.butterflysmp.rpg.core.combat.OrbitRing.inside(d, r)) continue;
+            if (!pulseAdmits(caster, c)) continue;
+            if (!seen.add(c.id())) continue;   // at most once a damage tick, whatever the query hands back
+            inside.add(new Inside(c, d));
+        }
+        inside.sort(java.util.Comparator.comparingDouble(Inside::dist));
+        for (Inside hit : inside) pulseStrike(ability, caster, label, n, hit.body(), hit.dist(), feet);
+        int struck = inside.size();
+        world.traceNamed(caster.id(), (name, tick) -> io.github.butterflysmp.rpg.core.combat.OrbitRing.tickLine(label, name,
+                t, r, struck, tick));
+    }
+
+    /**
+     * A RING ENDED BY THE ENGINE (its duration, its caster gone, or a newer ring of his): its pending link cancelled, its
+     * bodies removed, his bar hidden, the end line written. Every other end (death, quit, world change, the disable, the
+     * selftest's clear) is paper's {@code OrbitRemovals}, which does the same four things.
+     */
+    private void clearOrbit(io.github.butterflysmp.rpg.core.combat.OrbitRuns.Ended ended, String cause) {
+        if (ended.pendingHandle() >= 0) world.cancelScheduled(ended.pendingHandle());
+        for (UUID body : ended.bodies()) world.removeMarker(body);
+        UUID who = ended.run().caster();
+        world.hideTimer(who);
+        world.traceNamed(who, (name, tick) -> io.github.butterflysmp.rpg.core.combat.OrbitRing.endLine(ended.run().label(),
+                name, ended.tick(), cause, tick));
     }
 
     /**
@@ -2158,6 +2331,7 @@ public final class CastExecutor {
             case CastSpec.Devour ignored -> throw new IllegalStateException(notRepeatable("devour"));
             case CastSpec.Window ignored -> throw new IllegalStateException(notRepeatable("window"));
             case CastSpec.Pounce ignored -> throw new IllegalStateException(notRepeatable("pounce"));
+            case CastSpec.Orbit ignored -> throw new IllegalStateException(notRepeatable("orbit"));
         }
     }
 

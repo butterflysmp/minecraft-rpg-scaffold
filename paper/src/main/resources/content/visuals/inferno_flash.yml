@@ -1,0 +1,12 @@
+# INFERNO'S FLASH (the seat's I7, 2026-12-22): the Phalanx shot's flash (MobShooter.draw: three DUST of size 2.0, spread
+# 0.1, drawn long-distance, every 4 ticks) in [255, 200, 60] for its pink. Drawn at every fireball on its ticks (the
+# cast's flash_every_ticks). NO SOUND STEP, the trail's reason. SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN.
+steps:
+  - type: particle
+    particle: DUST
+    color: [255, 200, 60]
+    size: 2.0
+    count: 3
+    spread: 0.1
+    speed: 0.0          # inert for DUST
+    long_distance: true

@@ -353,6 +353,8 @@ class BuildLoreTest {
                 "active_placeholder_melee | #FFAA00 | fire | Fire Melee Active #FF5555",
                 "harvester | #00AA00 | undead | Undead Melee Ultimate #00AA00",
                 "hunger | #00AA00 | undead | Undead Melee Active #00AA00",
+                // Joined 2026-12-22: + inferno (the Inferno piece, v, lands after this table was written), READ off this run's BUILD-FOOTER line.
+                "inferno | #FFAA00 | fire | Fire Mage Ultimate #FF5555",
                 "placeholder_active_a_fire | #FF5555 | fire | Fire Summoner Active #FF5555",
                 "placeholder_active_a_nature | #55FF55 | nature | Nature Active #55FF55",
                 "placeholder_active_a_undead | #00AA00 | undead | Undead Active #00AA00",

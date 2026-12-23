@@ -237,6 +237,12 @@ public final class Keys {
     public final NamespacedKey orb;
 
     /**
+     * INFERNO'S RING (I7, 2026-12-22): a BYTE on a ring body. A body carrying it that no live ring owns
+     * ({@code OrbitRuns.ownsBody}) is an orphan and is removed where it appears, as an orb's body is.
+     */
+    public final NamespacedKey orbitBody;
+
+    /**
      * A FUSED CHUNK'S BODY (the seat's F2, 2026-11-26, the Blast Fungus): a BYTE. A body carrying it that no live chunk
      * owns ({@code FusedChunks.ownsMarker}) is an orphan, swept where it appears ({@code FusedRemovals}).
      */
@@ -595,6 +601,7 @@ public final class Keys {
         this.beamRoot = new NamespacedKey(plugin, "beam_root");
         this.mobShot = new NamespacedKey(plugin, "mob_shot");
         this.orb = new NamespacedKey(plugin, "orb");
+        this.orbitBody = new NamespacedKey(plugin, "orbit_body");
         this.fused = new NamespacedKey(plugin, "fused_chunk");
         this.blinkReadyAt = new NamespacedKey(plugin, "blink_ready_at");
         this.mobShield = new NamespacedKey(plugin, "mob_shield");

@@ -1,0 +1,73 @@
+# INFERNO, THE FIRE MAGE'S SECOND ULTIMATE (Ben, 2026-12-21; the seat's Inferno brief I1 to I16, 2026-12-22). Offered in
+# mage_fire.yml's ultimates after smolder; the Fire Mage's DEFAULT ultimate stays smolder.
+#
+# BEN'S WORDS, VERBATIM: "A new Fire Mage Ultimate: Inferno - Casts 8 Fire balls (they should look similar to the
+# projectile the phalanx fires minus the glow with orange particles instead of purple) these fire balls rotate around the
+# caster at about 1 rotation per 1.5s they last for 10 seconds and slowly come closer to the player. Any mob inside of the
+# ring takes massive Scorch damage each second they are inside. This should have a timer similar to Solar Divergence on
+# the top of the screen. 6 starting radius."
+# His answers (2026-12-22): "80 Scales with Gear Score"; "Fire hits that scorch"; "2 blocks" (the ring's end); "Magma
+# block" (the body).
+#
+# THE RING (core.combat.OrbitRing): 8 bodies on a level circle about his CURRENT feet, so the ring follows him (SEAT
+# PLACEHOLDER 2026-12-22), height_blocks above them (SEAT PLACEHOLDER). Its radius runs steadily from 6 to 2 over the 200
+# ticks; body i of 8 is at angle 2 pi (i / 8 + t / 30), growing from east toward south: CLOCKWISE seen from above, as
+# Smolder's arms wind (SEAT PLACEHOLDER 2026-12-22; a negative turn_ticks turns it the other way).
+#
+# THE DAMAGE: every 20 ticks from the cast, the first at tick 20 and the last at 200 (ten; SEAT PLACEHOLDER for where the
+# first falls), every mob INSIDE the ring then (its horizontal distance from his feet at most the radius at that tick, in
+# a box of that radius: a Smolder pulse's own measure) takes the on_hit below, once. 80 FIRE, x the held score / 100, as
+# every ability hit: Scorch builds by the element (content/elements/fire.yml), as Smolder's and Solar Flare's do. DO NOT
+# add a `type: status, status_id: scorch` step: that is a second route. The bodies themselves do nothing on touch (SEAT
+# PLACEHOLDER 2026-12-22).
+#
+# WHO IT HITS: a Smolder pulse's side rule, MobHostility.PvpPath.PULSE: hostile mobs; never a player, a summon, a passive
+# animal, an ally or a friend; never the caster.
+#
+# THE TIMER: a bar at the top of his screen for the 10 seconds, Solar Divergence's boss-bar sink (ten notches, the bar in
+# bar_color, the text in Fire's colour), reading "Inferno   10.0s" down to 0.0 in tenths (SEAT PLACEHOLDER 2026-12-22). It
+# is NOT a window: no damage reduction, no click taken over, no charges, no launch.
+#
+# IT ENDS at 200 ticks, at his death, his quit, a world change and the plugin's disable (a teleport within his world does
+# not end it); every end removes the eight bodies and hides the bar.
+
+id: inferno
+display_name: "<gold>Inferno</gold>"   # Ben's name; the gold is Smolder's and the other Fire ultimates'
+element: fire
+cooldown_ticks: 6000   # SEAT PLACEHOLDER 2026-12-22, copied from Smolder (300 s), OPEN FOR BEN
+
+# THE BUILD MENU'S PROSE (I10): SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN, in the style of Smolder's. Every number in it is
+# this file's own, and InfernoContentTest holds each sentence to the number it states.
+description:
+  - "Eight fireballs circle you for 10s, closing in."
+  - "Mobs inside the ring take 80 fire damage each second and scorch."
+
+cost:
+  resource: mana
+  amount: 80   # SEAT PLACEHOLDER 2026-12-22, copied from Smolder, OPEN FOR BEN
+
+on_cast:
+  - type: visual
+    visual_id: solar_flare_cast   # the cast's one sound, Solar Flare's (I7); nothing loops
+
+cast:
+  type: orbit
+  count: 8                  # Ben: "Casts 8 Fire balls"
+  start_radius: 6.0         # Ben: "6 starting radius"
+  end_radius: 2.0           # Ben: "2 blocks"
+  duration_ticks: 200       # Ben: "they last for 10 seconds"
+  turn_ticks: 30            # Ben: "about 1 rotation per 1.5s"; positive is clockwise from above (SEAT PLACEHOLDER)
+  interval_ticks: 20        # Ben: "each second"
+  height_blocks: 1.2        # above his feet: SEAT PLACEHOLDER 2026-12-22, OPEN FOR BEN
+  body:
+    block: magma_block      # Ben: "Magma block"
+    size: 0.4               # the Phalanx shot's size (I7)
+  trail: inferno_trail      # the Phalanx's trail, orange (I7): SEAT PLACEHOLDER 2026-12-22
+  flash: inferno_flash      # the Phalanx's flash, orange-gold (I7): SEAT PLACEHOLDER 2026-12-22
+  flash_every_ticks: 4      # the Phalanx's every_ticks
+  bar_color: red            # Solar Divergence's bar colour (I8)
+
+on_hit:
+  - type: damage
+    amount: 80              # Ben: "80 Scales with Gear Score"
+    element: fire

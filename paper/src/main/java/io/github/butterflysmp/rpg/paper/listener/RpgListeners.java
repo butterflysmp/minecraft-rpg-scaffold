@@ -1629,6 +1629,7 @@ public final class RpgListeners implements Listener {
     public void onOrbBodyAppear(EntityAddToWorldEvent event) {
         io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.sweepAppeared(adapters, event.getEntity());
         io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.sweepAppeared(adapters, event.getEntity());   // F2: and a fused chunk's orphan body
+        io.github.butterflysmp.rpg.paper.weapon.OrbitRemovals.sweepAppeared(adapters, event.getEntity());   // Inferno, I7: and a ring's
     }
 
     /** His orb goes when he dies (Lapis Crystal's D2, B6). Its own handler, beside the death handling below. */
@@ -1637,6 +1638,7 @@ public final class RpgListeners implements Listener {
         io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.remove(adapters, event.getPlayer().getUniqueId(), "death");
         io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAllOf(adapters, event.getPlayer().getUniqueId(), "death");   // F2
         io.github.butterflysmp.rpg.paper.weapon.PulseRemovals.end(adapters, event.getPlayer().getUniqueId(), "death");   // Smolder, Z5: his pending pulses
+        io.github.butterflysmp.rpg.paper.weapon.OrbitRemovals.end(adapters, event.getPlayer().getUniqueId(), "death");   // Inferno, I9: his ring
     }
 
     /** And when he changes world (D2, B6): an orb never outlives his presence in its world. */
@@ -1645,6 +1647,7 @@ public final class RpgListeners implements Listener {
         io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.remove(adapters, event.getPlayer().getUniqueId(), "world_change");
         io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAllOf(adapters, event.getPlayer().getUniqueId(), "world_change");   // F2
         io.github.butterflysmp.rpg.paper.weapon.PulseRemovals.end(adapters, event.getPlayer().getUniqueId(), "world_change");   // Smolder, Z5: his pending pulses
+        io.github.butterflysmp.rpg.paper.weapon.OrbitRemovals.end(adapters, event.getPlayer().getUniqueId(), "world_change");   // Inferno, I9: his ring
     }
 
     // ============================================================== THE SUMMON'S LIFECYCLE (3b, D7; the seat's Q4)
@@ -3556,6 +3559,7 @@ public final class RpgListeners implements Listener {
         // And his fused chunks (the seat's F2, 2026-11-26: removed on his quit; none goes off after he leaves).
         io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAllOf(adapters, event.getPlayer().getUniqueId(), "quit");
         io.github.butterflysmp.rpg.paper.weapon.PulseRemovals.end(adapters, event.getPlayer().getUniqueId(), "quit");   // Smolder, Z5: his pending pulses
+        io.github.butterflysmp.rpg.paper.weapon.OrbitRemovals.end(adapters, event.getPlayer().getUniqueId(), "quit");   // Inferno, I9: his ring
         // And his summons (3b, D7: removed on his quit).
         io.github.butterflysmp.rpg.paper.summon.SummonRemovals.removeAllOf(adapters, event.getPlayer().getUniqueId(),
                 io.github.butterflysmp.rpg.core.summon.SummonRemoval.QUIT);

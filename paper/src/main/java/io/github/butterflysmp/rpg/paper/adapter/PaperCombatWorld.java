@@ -387,6 +387,70 @@ public final class PaperCombatWorld implements CombatWorld {
         return ctx.pulseRuns();
     }
 
+    /** Inferno (I9): the server's one ring store. */
+    @Override
+    public io.github.butterflysmp.rpg.core.combat.OrbitRuns orbitRuns() {
+        return ctx.orbitRuns();
+    }
+
+    /**
+     * A RING BODY (Inferno, I7, 2026-12-22): the Phalanx shot's body ({@code MobShooter}, READ there) without its glow and
+     * without its carrier, made as the Lapis orb's block body is ({@link #spawnOrbBlock}, READ there, whose settings this
+     * repeats): a {@code BlockDisplay} of the block, its transformation scaled to {@code size} and translated by
+     * {@code -size/2} on each axis so it is centred on its point, {@code setTeleportDuration(1)} so each tick's placement
+     * ({@link #placeOrbBody}) is eased over the tick, full brightness ({@code Display.Brightness(15, 15)}, the Phalanx's),
+     * NOT glowing, and NEVER SAVED ({@code setPersistent(false)}: a save, a stop or a crash writes it nowhere, so no
+     * restart can load one). Tagged {@code markerEntity} AFTER the add (so {@link #markerOf} moves and removes it, and the
+     * selftest's clean finds a leaked one) and {@code orbitBody} (so {@code OrbitRemovals.sweepAppeared} removes one that
+     * appears with no live ring to own it). A block id that names no block (named at load) spawns nothing.
+     */
+    @Override
+    public UUID spawnOrbitBody(io.github.butterflysmp.rpg.core.Vec3 at, String block, double size) {
+        Material material = orbBlockMaterial(block);
+        if (material == null) {
+            ctx.warnOnce("Ring body block '" + block + "' is not a block; the ring has no bodies");
+            return UUID.randomUUID();
+        }
+        float s = (float) size;
+        org.bukkit.entity.BlockDisplay body = world.spawn(toLocation(at), org.bukkit.entity.BlockDisplay.class, d -> {
+            d.setBlock(material.createBlockData());
+            d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(-s / 2, -s / 2, -s / 2),
+                    new org.joml.AxisAngle4f(), new org.joml.Vector3f(s, s, s), new org.joml.AxisAngle4f()));
+            d.setTeleportDuration(1);
+            d.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
+            d.setGlowing(false);
+            d.setPersistent(false);
+        });
+        // NO TAG INSIDE THE SPAWN (the orb's lesson, #265): the add runs the sweep before spawn returns.
+        body.getPersistentDataContainer().set(ctx.keys().markerEntity, PersistentDataType.BYTE, (byte) 1);
+        body.getPersistentDataContainer().set(ctx.keys().orbitBody, PersistentDataType.BYTE, (byte) 1);
+        return body.getUniqueId();
+    }
+
+    /** Inferno's bar (I8): through {@code ctx.orbitBars()}, Solar Divergence's sink, a second instance. */
+    @Override
+    public void showTimer(UUID who, String title, int ticksLeft, int durationTicks, String element, String barColor) {
+        ctx.orbitBars().show(who, io.github.butterflysmp.rpg.core.combat.OrbitRing.barText(plain(title), ticksLeft),
+                io.github.butterflysmp.rpg.core.combat.OrbitRing.barProgress(ticksLeft, durationTicks), element, barColor);
+    }
+
+    @Override
+    public void updateTimer(UUID who, String title, int ticksLeft, int durationTicks) {
+        ctx.orbitBars().update(who, io.github.butterflysmp.rpg.core.combat.OrbitRing.barText(plain(title), ticksLeft),
+                io.github.butterflysmp.rpg.core.combat.OrbitRing.barProgress(ticksLeft, durationTicks));
+    }
+
+    @Override
+    public void hideTimer(UUID who) {
+        ctx.orbitBars().hide(who);
+    }
+
+    /** A display name's words, its MiniMessage tags dropped: {@code <gold>Inferno</gold>} is {@code Inferno}. */
+    public static String plain(String miniMessage) {
+        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(miniMessage));
+    }
+
     /** A1: the one port, bound at enable over the party book and the summon store ({@code RpgPlugin}). */
     @Override
     public io.github.butterflysmp.rpg.core.party.Allegiance allegiance() {

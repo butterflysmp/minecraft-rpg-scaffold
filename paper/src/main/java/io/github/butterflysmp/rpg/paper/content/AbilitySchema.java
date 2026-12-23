@@ -224,8 +224,46 @@ final class AbilitySchema {
             // nobody ruled); the visuals optional, resolved by ContentValidator. CastSpec.Pounce judges the values, by name,
             // and WeaponDefinition refuses it anywhere but a melee weapon's sneak_charge trigger.
             case "pounce" -> parsePounce(s);
+            // A RING CIRCLING THE CASTER (Inferno, the seat's I3 and I4, 2026-12-22): every number REQUIRED (a default
+            // would be a number nobody ruled), and the body's block and size inside a REQUIRED `body:`. `trail` and `flash`
+            // are OPTIONAL visual ids, resolved by ContentValidator; `flash_every_ticks` is required with a flash. bar_color
+            // is checked as a window's is. CastSpec.Orbit judges the values, by name.
+            case "orbit" -> parseOrbit(s);
             default -> throw new IllegalArgumentException("Unknown cast type: " + type);
         };
+    }
+
+    /**
+     * A {@code type: orbit} cast (Inferno, I4):
+     *
+     * <pre>
+     * cast:
+     *   type: orbit
+     *   count: 8
+     *   start_radius: 6.0
+     *   end_radius: 2.0
+     *   duration_ticks: 200
+     *   turn_ticks: 30            # negative turns the other way
+     *   interval_ticks: 20
+     *   height_blocks: 1.2
+     *   body:
+     *     block: magma_block
+     *     size: 0.4
+     *   trail: inferno_trail      # optional
+     *   flash: inferno_flash      # optional
+     *   flash_every_ticks: 4      # required with a flash
+     *   bar_color: red
+     * </pre>
+     */
+    static CastSpec.Orbit parseOrbit(ConfigurationSection s) {
+        ConfigurationSection body = s.getConfigurationSection("body");
+        if (body == null) throw new IllegalArgumentException("an orbit needs its 'body:' section (block and size)");
+        String flash = s.getString("flash");
+        int flashEvery = flash == null || flash.isBlank() ? 0 : reqInt(s, "flash_every_ticks");
+        return new CastSpec.Orbit(reqInt(s, "count"), reqDouble(s, "start_radius"), reqDouble(s, "end_radius"),
+                reqInt(s, "duration_ticks"), reqInt(s, "turn_ticks"), reqInt(s, "interval_ticks"),
+                reqDouble(s, "height_blocks"), req(body, "block"), reqDouble(body, "size"), s.getString("trail"), flash,
+                flashEvery, barColor(s));
     }
 
     /**
@@ -412,6 +450,8 @@ final class AbilitySchema {
                     "it is one timed window of the Ability Stone; a volley of windows is nothing anyone has ruled");
             case CastSpec.Pounce ignored -> throw notRepeatable("pounce",
                     "it is launched by a held Shift, one charge per player; a volley of pounces is nothing anyone has ruled");
+            case CastSpec.Orbit ignored -> throw notRepeatable("orbit",
+                    "it is one ring per caster, living ten seconds of its own; a volley of rings replaces itself");
         }
         return inner;
     }

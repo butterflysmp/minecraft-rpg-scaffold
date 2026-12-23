@@ -325,7 +325,9 @@ class WhisperVoidPullShotTest {
         // 2026-12-20, ON THE JOINED LINE (Update 6 tidy, T11): 47, FakeWorld's 48 such fields, less `entities`. The two
         // notes above were each counted on its own branch; joined, the line has both `elsewhere` (Purify) and
         // `continuedAt` (the beams), so neither note's figure is the one asserted below.
-        assertEquals(47, compared, "every collection and map the fake world declares");
+        // 2026-12-22, INFERNO (the seat's I5 to I8): 50, for `orbitBodies`, `timerCalls` and `timersShown` (the ring's
+        // bodies and its bar). Empty in both runs here, so each compares equal.
+        assertEquals(50, compared, "every collection and map the fake world declares");
         assertEquals(List.of("void_implosion"), carrying.presented, "the pull's visual, and nothing else drawn");
         assertEquals(List.of(), plain.presented);
         assertEquals(List.of(4.0), carrying.presentedRadius);

@@ -117,9 +117,14 @@ class UltimateWindowWiringTest {
     /** W5: ten notches, the content's bar colour, the element's own text colour. */
     @Test
     void w5_theBarsLook() throws IOException {
-        String show = body(flat("ultimate", "UltimateWindowService.java"), "public void show(UUID who, String text, float progress, WindowContext ctx)");
-        assertTrue(show.contains("TextColor colour = elements.find(ctx.element()).map(ElementColour::of).orElse(null);"), show);
-        assertTrue(show.contains("BossBar.Color.NAMES.value(ctx.spec().barColor())"), show);
+        // RESTATED 2026-12-22 (Inferno, I8): the window's show now hands its context's element and bar colour to the
+        // sink's show from parts, which Inferno's ring also calls; the look is read in that body, and the hand-off here.
+        String service = flat("ultimate", "UltimateWindowService.java");
+        String window = body(service, "public void show(UUID who, String text, float progress, WindowContext ctx)");
+        assertTrue(window.contains("show(who, text, progress, ctx.element(), ctx.spec().barColor());"), window);
+        String show = body(service, "public void show(UUID who, String text, float progress, String element, String barColor)");
+        assertTrue(show.contains("TextColor colour = elements.find(element).map(ElementColour::of).orElse(null);"), show);
+        assertTrue(show.contains("BossBar.Color.NAMES.value(barColor)"), show);
         assertTrue(show.contains("BossBar.Overlay.NOTCHED_10"), show);
     }
 

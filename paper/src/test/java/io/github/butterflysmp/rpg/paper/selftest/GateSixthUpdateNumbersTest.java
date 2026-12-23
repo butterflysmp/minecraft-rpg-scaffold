@@ -638,8 +638,9 @@ class GateSixthUpdateNumbersTest {
         // keeps its own head's main line, so that one line is read with the enchant count put back, after atGateHead.
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + atGateHead(l) + "`");
         String last = atGateHead(dev.getLast());
+        // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
         assertTrue(last.contains(" 58 enchants, "), "the main line at this head carries 58 enchants: " + last);
-        inDoc("`" + last.replace(" 58 enchants, ", " 54 enchants, ") + "`");
+        inDoc("`" + last.replace(" 58 enchants, ", " 54 enchants, ").replace("Loaded 33 abilities, ", "Loaded 32 abilities, ").replace(" 78 visuals, ", " 76 visuals, ") + "`");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     }
 
     @Test

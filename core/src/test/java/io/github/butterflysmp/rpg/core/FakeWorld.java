@@ -544,6 +544,48 @@ public final class FakeWorld implements CombatWorld {
         return pulseRuns;
     }
 
+    /** This world's one ring registry, as paper keeps one per server (Inferno, I9). */
+    public final io.github.butterflysmp.rpg.core.combat.OrbitRuns orbitRuns = new io.github.butterflysmp.rpg.core.combat.OrbitRuns();
+
+    @Override public io.github.butterflysmp.rpg.core.combat.OrbitRuns orbitRuns() {
+        return orbitRuns;
+    }
+
+    /** Every ring body spawned, id -> its block and size, in spawn order (I7). Its position lives in markerPositions. */
+    public record OrbitBody(String block, double size, Vec3 spawnedAt, long tick) {}
+    public final Map<UUID, OrbitBody> orbitBodies = new java.util.LinkedHashMap<>();
+
+    @Override public UUID spawnOrbitBody(Vec3 at, String block, double size) {
+        UUID id = UUID.randomUUID();
+        orbitBodies.put(id, new OrbitBody(block, size, at, now));
+        markers.put(id, block);
+        markerPositions.put(id, at);
+        return id;
+    }
+
+    /** One timer bar call (I8): show, update or hide, with what it carried and the tick. */
+    public record TimerCall(String kind, UUID who, String title, int ticksLeft, int duration, String element,
+                            String barColor, long tick) {}
+    public final List<TimerCall> timerCalls = new ArrayList<>();
+    /** Who has a bar showing now. */
+    public final java.util.Set<UUID> timersShown = new java.util.HashSet<>();
+
+    @Override public void showTimer(UUID who, String title, int ticksLeft, int durationTicks, String element,
+                                    String barColor) {
+        timerCalls.add(new TimerCall("show", who, title, ticksLeft, durationTicks, element, barColor, now));
+        timersShown.add(who);
+    }
+
+    @Override public void updateTimer(UUID who, String title, int ticksLeft, int durationTicks) {
+        if (!timersShown.contains(who)) return;
+        timerCalls.add(new TimerCall("update", who, title, ticksLeft, durationTicks, null, null, now));
+    }
+
+    @Override public void hideTimer(UUID who) {
+        if (!timersShown.remove(who)) return;
+        timerCalls.add(new TimerCall("hide", who, null, 0, 0, null, null, now));
+    }
+
     /** The allegiance port (A1): SELF_ONLY, as before any party exists, unless a test sets it. */
     public io.github.butterflysmp.rpg.core.party.Allegiance allegiance =
             io.github.butterflysmp.rpg.core.party.Allegiance.SELF_ONLY;

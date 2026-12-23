@@ -165,7 +165,7 @@ class ScorchContentInvariantTest {
      * Mage remove Solar Lance and Solar Grenade"), with its three fire sites: its direct {@code damage 8}, its burst's
      * {@code damage 6} and its field's {@code damage 2}. Purify deals nothing. Predicted 19 before the run.
      */
-    private static final int KNOWN_FIRE_DAMAGE_SITES = 19;
+    private static final int KNOWN_FIRE_DAMAGE_SITES = 20;   // RESTATED 2026-12-22 (Inferno, update 7): + inferno.yml's damage 80 fire, 19 -> 20
 
     /**
      * An EFFECT-LEVEL `element: fire`, block or inline-map. INDENTED on purpose: a bare
