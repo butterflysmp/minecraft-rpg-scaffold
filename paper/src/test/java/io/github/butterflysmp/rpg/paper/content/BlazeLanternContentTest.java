@@ -93,7 +93,9 @@ class BlazeLanternContentTest {
         // Addendum 2: the cap REFUSES with another weapon's summon alive (D6); the text must not say it replaces one.
         String file = Files.readString(new File(CONTENT, "weapons/blaze_lantern.yml").toPath(), StandardCharsets.UTF_8);
         List<String> description = file.lines().filter(l -> l.trim().startsWith("- \"")).toList();
-        assertTrue(description.size() >= 5, "control: the quoted lines were read, " + description);
+        // RESTATED 2026-12-21 (the Summoner lore piece): 4 quoted lines now (the flair line, two descriptions, the Fireball's),
+        // was ">= 5" while the descriptions carried the numbers.
+        assertTrue(description.size() >= 4, "control: the quoted lines were read, " + description);
         for (String l : description) {
             assertFalse(l.toLowerCase().contains("replace"), l);
             assertFalse(l.toLowerCase().contains("wolf"), l);

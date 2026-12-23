@@ -128,7 +128,9 @@ class GoldenLoreTest {
                 .loadAll(new File("src/main/resources/content/elements"));
 
         List<WeaponDefinition> weapons =
-                new ArrayList<>(new WeaponLoader(LOG)
+                new ArrayList<>(WeaponLoader.resolving(LOG,   // 2026-12-21: the server's resolving form (was new WeaponLoader(LOG))
+                                new io.github.butterflysmp.rpg.paper.content.SummonLoader(LOG, key -> true)
+                                        .loadAll(new File("src/main/resources/content/summons"))::find)
                         .loadAll(new File("src/main/resources/content/weapons")).all());
         List<ShieldDefinition> shields =
                 new ArrayList<>(new ShieldLoader(LOG)

@@ -47,7 +47,33 @@ public final class WeaponLoader {
     public WeaponLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon) {
         this.log = log;
         this.isLoadedSummon = isLoadedSummon;
+        this.summons = java.util.Optional.empty();
     }
+
+    /**
+     * THE RESOLVING FORM (the Summoner lore piece, 2026-12-21), the plugin's: a weapon's summon is looked up here, refused
+     * as X10 refuses it when no file defines it, and attached ({@link WeaponDefinition#withSummon}), so its tooltip's stat
+     * lines are the summon file's; and its {@code riding:} keys are checked against the riding abilities that summon
+     * authors ({@link #resolveSummon}). The two forms above attach nothing and check no {@code riding:} key against a summon.
+     * A factory, not a third constructor, because a lambda handed to an overloaded constructor would be ambiguous between a
+     * Predicate and a Function.
+     */
+    public static WeaponLoader resolving(Logger log, java.util.function.Function<String,
+            java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonDefinition>> summons) {
+        return new WeaponLoader(log, id -> summons.apply(id).isPresent(), java.util.Optional.of(summons));
+    }
+
+    private WeaponLoader(Logger log, java.util.function.Predicate<String> isLoadedSummon,
+                         java.util.Optional<java.util.function.Function<String,
+                                 java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonDefinition>>> summons) {
+        this.log = log;
+        this.isLoadedSummon = isLoadedSummon;
+        this.summons = summons;
+    }
+
+    /** The resolving form's lookup, or empty for the two forms that do not resolve. */
+    private final java.util.Optional<java.util.function.Function<String,
+            java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonDefinition>>> summons;
 
     public WeaponRegistry loadAll(File weaponsDir) {
         WeaponRegistry registry = new WeaponRegistry();
@@ -59,7 +85,8 @@ public final class WeaponLoader {
         for (File f : files) {
             try {
                 YamlConfiguration yaml = YamlConfiguration.loadConfiguration(f);
-                registry.register(requireLoadedSummons(parse(idOf(f), yaml), isLoadedSummon));
+                WeaponDefinition weapon = requireLoadedSummons(parse(idOf(f), yaml), isLoadedSummon);
+                registry.register(summons.isPresent() ? resolveSummon(weapon, summons.get()) : weapon);
             } catch (RuntimeException ex) {
                 skipped++;
                 log.warning("Skipping malformed weapon '" + f.getName() + "': " + ex.getMessage());
@@ -86,6 +113,100 @@ public final class WeaponLoader {
         }
         return weapon;
     }
+
+    /**
+     * THE SUMMONER LORE PIECE (2026-12-21): the weapon with its summon attached, its {@code riding:} keys checked against
+     * the riding abilities that summon authors ({@link io.github.butterflysmp.rpg.core.weapon.RideAbility#authoredBy}),
+     * in both directions: a key the summon does not author would show an ability the saddle does not have, and a riding
+     * ability with no key would be a press the tooltip never names. Thrown, so {@link #loadAll} skips the file by name. A
+     * summon no file defines is refused in X10's words. Only {@code WeaponLoaderRidingTest} reaches the refusing arms.
+     */
+    static WeaponDefinition resolveSummon(WeaponDefinition weapon, java.util.function.Function<String,
+            java.util.Optional<io.github.butterflysmp.rpg.core.summon.SummonDefinition>> summons) {
+        java.util.Optional<String> summonId = weapon.summonId();
+        if (summonId.isEmpty()) return weapon;   // a weapon with no summon cast: riding: was refused at parse
+        io.github.butterflysmp.rpg.core.summon.SummonDefinition summon = summons.apply(summonId.get())
+                .orElseThrow(() -> new IllegalArgumentException("weapon '" + weapon.id() + "' names summon '"
+                        + summonId.get() + "', which no file in content/summons defines"));
+        List<io.github.butterflysmp.rpg.core.weapon.RideAbility> authored =
+                io.github.butterflysmp.rpg.core.weapon.RideAbility.authoredBy(summon);
+        List<io.github.butterflysmp.rpg.core.weapon.RideAbility> written = weapon.riding().stream()
+                .map(io.github.butterflysmp.rpg.core.weapon.RidingBlock::ability).toList();
+        for (io.github.butterflysmp.rpg.core.weapon.RideAbility a : written) {
+            if (!authored.contains(a)) {
+                throw new IllegalArgumentException("weapon '" + weapon.id() + "' riding: names '" + a.key()
+                        + "', which its summon '" + summon.id() + "' does not author while ridden");
+            }
+        }
+        for (io.github.butterflysmp.rpg.core.weapon.RideAbility a : authored) {
+            if (!written.contains(a)) {
+                throw new IllegalArgumentException("weapon '" + weapon.id() + "' gives no riding: block to '" + a.key()
+                        + "', which its summon '" + summon.id() + "' authors while ridden");
+            }
+        }
+        return weapon.withSummon(summon);
+    }
+
+    /**
+     * {@code riding:} (the Summoner lore piece, 2026-12-21): one block per riding ability, keyed by the summon file's own
+     * key for it ({@code fireball}, {@code bite}, {@code leap}), each a {@code name:} and a {@code description:} list, in
+     * {@link io.github.butterflysmp.rpg.core.weapon.RideAbility}'s order whatever order the file writes. Refused by name: a
+     * key that names no riding ability, a block that is not a section, and {@code riding:} on a weapon with no summon cast.
+     * An unknown key inside a block is warned about, as a trigger's is.
+     */
+    private List<io.github.butterflysmp.rpg.core.weapon.RidingBlock> riding(String id, ConfigurationSection s,
+                                                                         List<TriggerBinding> bindings) {
+        if (!s.contains("riding")) return List.of();
+        ConfigurationSection section = s.getConfigurationSection("riding");
+        if (section == null) throw new IllegalArgumentException("weapon '" + id + "' riding: must be a section");
+        boolean castsSummon = bindings.stream()
+                .anyMatch(b -> b.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon);
+        if (!castsSummon) {
+            throw new IllegalArgumentException("weapon '" + id + "' declares riding: but casts no summon");
+        }
+        java.util.EnumMap<io.github.butterflysmp.rpg.core.weapon.RideAbility,
+                io.github.butterflysmp.rpg.core.weapon.RidingBlock> blocks =
+                new java.util.EnumMap<>(io.github.butterflysmp.rpg.core.weapon.RideAbility.class);
+        for (String key : section.getKeys(false)) {
+            io.github.butterflysmp.rpg.core.weapon.RideAbility ability =
+                    io.github.butterflysmp.rpg.core.weapon.RideAbility.ofKey(key).orElseThrow(() ->
+                            new IllegalArgumentException("weapon '" + id + "' riding: key '" + key
+                                    + "' names no riding ability (one of fireball, bite, leap)"));
+            // R3 (a), the seat's amendment 1 (2026-12-21): two keys naming one ability (fireball: and Fireball:) are refused
+            // by name; the second used to overwrite the first in silence.
+            if (blocks.containsKey(ability)) {
+                String first = section.getKeys(false).stream()
+                        .filter(k -> io.github.butterflysmp.rpg.core.weapon.RideAbility.ofKey(k).equals(Optional.of(ability)))
+                        .findFirst().orElse(ability.key());
+                throw new IllegalArgumentException("weapon '" + id + "' riding: keys '" + first + "' and '" + key
+                        + "' both name the riding ability '" + ability.key() + "'");
+            }
+            ConfigurationSection r = section.getConfigurationSection(key);
+            if (r == null) {
+                throw new IllegalArgumentException("weapon '" + id + "' riding: '" + key + "' must be a section");
+            }
+            // R3 (c): an unknown key inside a block is WARNED about and the block loads, as an unknown key inside a
+            // trigger block is (TRIGGER_KEYS above: "Warn, never skip").
+            for (String inner : r.getKeys(false)) {
+                if (!RIDING_KEYS.contains(inner)) {
+                    log.warning("weapon '" + id + "' riding '" + key + "' has unknown key '" + inner
+                            + "'; it is read by nothing and will be ignored.");
+                }
+            }
+            // R3 (b): a description: that is not a list is refused (it used to be warned about and ignored). None at all
+            // is legal: the block shows its name alone.
+            if (r.contains("description") && !r.isList("description")) {
+                throw new IllegalArgumentException("weapon '" + id + "' riding '" + key + "' has a description: that is"
+                        + " not a YAML list (one '- ' item per line)");
+            }
+            blocks.put(ability, new io.github.butterflysmp.rpg.core.weapon.RidingBlock(ability,
+                    r.getString("name"), r.getStringList("description")));
+        }
+        return List.copyOf(blocks.values());
+    }
+
+    /** Every key one {@code riding:} block may author. */
+    static final java.util.Set<String> RIDING_KEYS = java.util.Set.of("name", "description");
 
     /** The id is the filename: iron_sword.yml -> iron_sword. */
     private static String idOf(File f) {
@@ -163,7 +284,9 @@ public final class WeaponLoader {
             "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks", "dev_item",
             // B3 (2026-12-12): a slingshot's BORROWED pack model (RangerSpec.model). Since 2026-12-20 also, on a weapon
             // with no ranger_type, its own pack model (WeaponDefinition.model).
-            "model");
+            "model",
+            // The Summoner lore piece (2026-12-21): a summoner weapon's riding abilities' names and descriptions.
+            "riding");
 
     /**
      * Every key a single {@code triggers:} entry may author -- a SEPARATE namespace from
@@ -493,7 +616,8 @@ public final class WeaponLoader {
 
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material,
                 attackDamage, attackSpeed, sweep, quiverSize, reloadTicks, bindings, flavor,
-                craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem, model);
+                craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem, model, riding(id, s, bindings),
+                Optional.empty());
     }
 
     /**

@@ -48,8 +48,46 @@ public record WeaponDefinition(
         // THE BLAST FUNGUS ITEM PIECE (2026-12-20; Ben: "I also have a texture for it so it doesn't look odd"): the pack
         // model a weapon that is NOT a Ranger weapon wears, authored model:, minted as rpg:weapon/<model>
         // (paper's WeaponModel). Empty wears its material's own look. A Ranger weapon names its model in its RangerSpec.
-        Optional<String> model
+        Optional<String> model,
+        // THE SUMMONER LORE PIECE (2026-12-21; Ben: "Also get the Ridable ability names"): a summoner weapon's riding
+        // abilities' NAMES and DESCRIPTIONS, authored riding: in its file, in RideAbility's order. Empty on every other
+        // weapon. Their numbers are never here: they are the summon's (SummonLoreLines).
+        List<RidingBlock> riding,
+        // AND THE SUMMON ITS CAST NAMES, RESOLVED AT LOAD (WeaponLoader's resolving form; summons load first), so the
+        // tooltip's stat lines are worked out from the summon's own file (SummonLoreLines). Empty on a weapon that casts
+        // none, and on a weapon loaded by a form that does not resolve summons (tests only).
+        Optional<io.github.butterflysmp.rpg.core.summon.SummonDefinition> summon
 ) implements GearDefinition {
+
+    /** The shape before {@code riding} and {@code summon} (2026-12-21): every caller written before them. */
+    public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
+                            WeaponClass weaponClass, String material, double attackDamage,
+                            double attackSpeed, double sweep, int quiverSize, int reloadTicks,
+                            List<TriggerBinding> triggers, List<String> flavor,
+                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            double soulHarvesting, Optional<RangerSpec> ranger, boolean devItem,
+                            Optional<String> model) {
+        this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed, sweep, quiverSize,
+                reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem,
+                model, List.of(), Optional.empty());
+    }
+
+    /** This weapon with the summon its cast names resolved (WeaponLoader, at load). */
+    public WeaponDefinition withSummon(io.github.butterflysmp.rpg.core.summon.SummonDefinition resolved) {
+        return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting,
+                ranger, devItem, model, riding, Optional.of(resolved));
+    }
+
+    /** The id of the summon this weapon's first summon cast names, or empty for a weapon that casts none. */
+    public Optional<String> summonId() {
+        for (TriggerBinding binding : triggers) {
+            if (binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon s) {
+                return Optional.of(s.summonId());
+            }
+        }
+        return Optional.empty();
+    }
 
     /** The pattern a {@link #model} must match: a file name in the pack, lower case, digits and underscores. */
     public static final java.util.regex.Pattern MODEL_NAME = java.util.regex.Pattern.compile("[a-z0-9_]+");
@@ -129,6 +167,9 @@ public record WeaponDefinition(
     public static final double NO_SOUL_HARVESTING = 0.0;
 
     public WeaponDefinition {
+        // 2026-12-21 (the Summoner lore piece): none is "none", never null.
+        riding = riding == null ? List.of() : List.copyOf(riding);
+        summon = summon == null ? Optional.empty() : summon;
         if (id == null || id.isBlank()) throw new IllegalArgumentException("weapon id required");
         if (element == null || element.isBlank()) throw new IllegalArgumentException("weapon element required (use kinetic, never absent)");
         if (rarity == null) throw new IllegalArgumentException("weapon rarity required");

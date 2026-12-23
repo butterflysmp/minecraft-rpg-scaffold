@@ -189,18 +189,21 @@ class SaddleFireballWiringTest {
 
     // ---- B6: the weapon's words ----
 
-    /** B6: the tooltip's 60, 3 and 5s are the summon file's numbers, and the old saddle line is gone. */
+    /**
+     * B6: the old saddle line is gone. RESTATED 2026-12-21 (the Summoner lore piece): the fireball is its own named riding
+     * block now, and its 60 and 5s are no longer typed into the weapon's words at all: the tooltip works them out from the
+     * summon file (SummonLoreLines; the whole tooltip in SummonerLoreTest). Until then this read B6's two lines,
+     * "While riding it: hurls a fireball where you look," and "60 fire damage within 3 blocks, every 5s.", and matched
+     * their 60, 3 and 5 against the file; and "Summons a blaze beside you: 160 health." as the right click's first line.
+     */
     @Test
     void b6_theLanternsWordsHoldTheFireballsNumbers() throws IOException {
         String yml = Files.readString(LANTERN);
-        assertTrue(yml.contains("      - \"Summons a blaze beside you: 160 health.\""), "B6: no longer small");
-        assertTrue(yml.contains("      - \"While riding it: hurls a fireball where you look,\""), "B6");
+        assertTrue(yml.contains("      - \"Summons a blaze that fights beside you.\""), "no longer small, and no number");
+        assertTrue(yml.contains("      - \"Hurls a fireball where you look.\""), "the Fireball riding block");
         Matcher m = Pattern.compile("      - \"(\\d+) fire damage within (\\d+) blocks, every (\\d+)s\\.\"").matcher(yml);
-        assertTrue(m.find(), "B6: the numbers line");
-        SummonDefinition.Fireball f = shippedBlaze().ride().orElseThrow().fireball().orElseThrow();
-        assertEquals((int) f.damage(), Integer.parseInt(m.group(1)), "the 60 is the file's damage at score 100");
-        assertEquals((int) f.radius(), Integer.parseInt(m.group(2)), "the 3 is the file's radius");
-        assertEquals(f.cooldownTicks(), Integer.parseInt(m.group(3)) * 20, "the 5s is the file's cooldown_ticks");
+        assertTrue(!m.find(), "the numbers line is gone: the numbers are the summon file's, shown as rows");
+        assertTrue(!yml.contains("- \"While riding it:"), "no \"While riding it:\" line is left");
         assertTrue(!yml.contains("      - \"While riding it: your blaze fires its burst where you look.\""), "K9's line is gone");
         assertTrue(!yml.contains("      - \"Summons a small blaze beside you: 160 health.\""), "the old first line is gone");
         assertTrue(yml.contains("  - \"Something small and bright keeps watch inside.\"   # SEAT PLACEHOLDER 2026-12-01"),

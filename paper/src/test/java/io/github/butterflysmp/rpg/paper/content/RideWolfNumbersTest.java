@@ -83,8 +83,11 @@ class RideWolfNumbersTest {
         WeaponDefinition w = whistle();
         assertEquals("kinetic", w.element(), "Ben, 2026-12-08: Kinetic");
         assertFalse(w.hasWielderHit(), "ruling K: both triggers are summon casts, so its hits are its summon's");
-        assertEquals(List.of("Summons a wolf: 160 health, 23 damage", "(x gear score / 100). Recast to replace it."),
-                w.trigger("right_click").orElseThrow().ability().description(), "the right-click's numbers are the wolf's");
+        // RESTATED 2026-12-21 (the Summoner lore piece): the description carries no number now; the wolf's 160 and 23 are
+        // the tooltip's stat lines, worked out from its summon file (SummonerLoreTest). Was ["Summons a wolf: 160 health,
+        // 23 damage", "(x gear score / 100). Recast to replace it."], "the right-click's numbers are the wolf's".
+        assertEquals(List.of("Summons a wolf that fights beside you."),
+                w.trigger("right_click").orElseThrow().ability().description(), "the right-click's words, no numbers");
     }
 
     /** N3's EXECUTED size: at Ben's B the wolf is under one block wide, so the pathfinder still sizes it ONE wide. */

@@ -340,6 +340,36 @@ public final class WeaponLore {
             }
         }
 
+        // THE SUMMONER LORE PIECE (2026-12-21; Ben: "Stat lines at the top (Recommended)" and "Name them as abilities"):
+        // a weapon whose cast names a summon shows that summon's numbers as stat lines, gray label and red value as the
+        // damage line above, worked out by the cast itself (SummonLoreLines) for the score the cast is handed: the item's
+        // own (WeaponFire, GearScoreItems.heldScore: BASELINE for a declared-unscored weapon, else the stamp or ABSENT),
+        // and the summoner enchants this item's terms carry (Empower, Thick Skin: SummonEnchantItems.atCast, the cast's read).
+        // Then one ability block per riding ability, after every trigger's, with the summon's numbers for it.
+        if (weapon.summon().isPresent()) {
+            var summon = weapon.summon().get();
+            int castScore = scored ? GearScore.orAbsent(score) : GearScore.BASELINE;
+            for (io.github.butterflysmp.rpg.core.weapon.SummonLoreLines.Row row
+                    : io.github.butterflysmp.rpg.core.weapon.SummonLoreLines.stats(summon, castScore, terms.summon())) {
+                stats.add(GearLore.plain(row.label(), NamedTextColor.GRAY)
+                        .append(GearLore.plain(row.value(), NamedTextColor.RED)));
+            }
+            for (io.github.butterflysmp.rpg.core.weapon.RidingBlock riding : weapon.riding()) {
+                List<Component> block = new ArrayList<>();
+                abilities.add(block);
+                block.add(GearLore.plain(riding.name(), NamedTextColor.GOLD)
+                        .append(GearLore.plain(" " + riding.ability().inputLabel(), NamedTextColor.YELLOW)));
+                for (String line : riding.description()) block.add(GearLore.plain(line, NamedTextColor.GRAY));
+                io.github.butterflysmp.rpg.core.weapon.SummonLoreLines
+                        .ridingDamage(riding.ability(), summon, castScore, terms.summon())
+                        .ifPresent(d -> block.add(GearLore.plain(WeaponClassLabel.damageLabel(weapon.weaponClass()),
+                                NamedTextColor.GRAY).append(GearLore.plain(d, NamedTextColor.RED))));
+                String ridingCadence = io.github.butterflysmp.rpg.core.weapon.SummonLoreLines
+                        .ridingCadence(riding.ability(), summon);
+                if (!ridingCadence.isBlank()) block.add(GearLore.plain(ridingCadence, NamedTextColor.DARK_GRAY));
+            }
+        }
+
         // Authored weapon-level flavour, italic + gray, the FLAIR block. Coexists with the per-ability descriptions.
         // Rarity + class footer at the very bottom, coloured by tier: "Rare Magic Weapon".
         return new Tooltip(head, stats, abilities, List.of(), GearLore.flavorLines(weapon), List.of(GearLore.footerLine(weapon)));

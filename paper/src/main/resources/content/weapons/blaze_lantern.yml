@@ -36,6 +36,10 @@
 # click's saddle line (K9, "While riding it: your blaze fires its burst where you look.") is replaced by two lines about
 # the fireball. Both are SEAT PLACEHOLDERS 2026-12-19, OPEN FOR BEN; their numbers are the summon file's ride.fireball
 # (60 at score 100, 3 blocks, 100 ticks). No key here changed.
+# 2026-12-21 (the Summoner lore piece; Ben: "make them look cleaner, get some of the numbers out of the ability
+# description ... and shorten the ability descriptions"): the summon's numbers are stat lines at the top now, worked out
+# from its summon file for the item's score (SummonLoreLines); the descriptions carry none. The lines above that say the
+# descriptions hold the numbers are kept as the record. The riding abilities are named in riding: below.
 id: blaze_lantern
 display_name: "Blaze Lantern"
 element: fire
@@ -47,10 +51,8 @@ flavor:
 triggers:
   right_click:
     name: "Kindle the Blaze"                        # SEAT PLACEHOLDER 2026-12-01
-    description:                                    # SEAT PLACEHOLDER 2026-12-01 wording; the numbers are the summon file's
-      - "Summons a blaze beside you: 160 health."   # SEAT PLACEHOLDER 2026-12-19 (B6; was "Summons a small blaze beside you: 160 health.")
-      - "It fires 3 bolts of 30 fire damage every 2.5s"
-      - "(x gear score / 100). Recast to summon it anew."
+    description:                                    # SEAT PLACEHOLDER 2026-12-21 (the Summoner lore piece); the numbers are now stat lines
+      - "Summons a blaze that fights beside you."   # SEAT PLACEHOLDER 2026-12-21 (was the three lines of B6, 2026-12-19, with the numbers)
     cooldown_ticks: 400                             # BEN: "20 second cooldown"
     cost:
       resource: mana
@@ -60,11 +62,16 @@ triggers:
       summon: blaze_lantern_blaze
   left_click:
     name: "Mark"                                    # SEAT PLACEHOLDER 2026-12-01
-    description:                                    # SEAT PLACEHOLDER 2026-12-01
-      - "Turns your blaze's fire on the mob you point at"
-      - "(up to 32 blocks). It does not leave your side."
-      - "While riding it: hurls a fireball where you look,"   # SEAT PLACEHOLDER 2026-12-19 (B6; where K9's line stood)
-      - "60 fire damage within 3 blocks, every 5s."           # SEAT PLACEHOLDER 2026-12-19 (B6): ride.fireball's numbers
+    description:                                    # SEAT PLACEHOLDER 2026-12-21 (the Summoner lore piece)
+      - "Your blaze attacks the mob you point at."  # SEAT PLACEHOLDER 2026-12-21 (was two lines of 2026-12-01 and the two riding lines of B6)
     cast:
       type: direct_summon
       reach: 32                                     # SEAT PLACEHOLDER 2026-12-01 (the whistle's)
+# THE RIDING ABILITIES (the Summoner lore piece, 2026-12-21; Ben: "Name them as abilities"). One block per ability the
+# summon authors while ridden (its ride.fireball), keyed by the summon file's key; the loader refuses a key the summon does
+# not author and a riding ability with no block. Text only: its numbers (damage, cooldown) are the summon file's.
+riding:
+  fireball:
+    name: "Fireball"                                # SEAT PLACEHOLDER 2026-12-21
+    description:
+      - "Hurls a fireball where you look."          # SEAT PLACEHOLDER 2026-12-21

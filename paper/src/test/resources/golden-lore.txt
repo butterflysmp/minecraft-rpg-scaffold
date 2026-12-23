@@ -24,17 +24,21 @@
 -- blaze_lantern
    "Fire" color=#FF5555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["160" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["30 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
    "Kindle the Blaze" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Summons a blaze beside you: 160 health." color=#AAAAAA O=. B=. S=. U=. I=F
-   "It fires 3 bolts of 30 fire damage every 2.5s" color=#AAAAAA O=. B=. S=. U=. I=F
-   "(x gear score / 100). Recast to summon it anew." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summons a blaze that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
    "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Turns your blaze's fire on the mob you point at" color=#AAAAAA O=. B=. S=. U=. I=F
-   "(up to 32 blocks). It does not leave your side." color=#AAAAAA O=. B=. S=. U=. I=F
-   "While riding it: hurls a fireball where you look," color=#AAAAAA O=. B=. S=. U=. I=F
-   "60 fire damage within 3 blocks, every 5s." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Fireball" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Hurls a fireball where you look." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["60" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 5.0s" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
@@ -65,15 +69,22 @@
 -- bone_whistle
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["160" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["23" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
    "Call the Wolf" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Summons a wolf: 160 health, 23 damage" color=#AAAAAA O=. B=. S=. U=. I=F
-   "(x gear score / 100). Recast to replace it." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summons a wolf that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
    "Cooldown: 20.0s | Mana Cost: 40" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Sic" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Sends your wolf at the mob you point at" color=#AAAAAA O=. B=. S=. U=. I=F
-   "(up to 32 blocks)." color=#AAAAAA O=. B=. S=. U=. I=F
-   "While riding it: your wolf bites in front of it." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Your wolf attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Bite" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf bites in front of it." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Leap" color=#FFAA00 O=. B=. S=. U=. I=F [" Jump (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf leaps forward." color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Old bone, older loyalty." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
@@ -294,16 +305,19 @@
 -- mini_golem_seeds
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["320" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["50" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Bolt Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["25" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Bolt Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["3.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
    "Raise the Golem" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Summons a small iron golem: 320 health." color=#AAAAAA O=. B=. S=. U=. I=F
-   "It strikes for 50 and knocks the mob up," color=#AAAAAA O=. B=. S=. U=. I=F
-   "and fires a bolt of 25 every 3s from afar" color=#AAAAAA O=. B=. S=. U=. I=F
-   "(x gear score / 100). Recast to replace it." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summons a small iron golem that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Its strikes knock mobs into the air." color=#AAAAAA O=. B=. S=. U=. I=F
    "Cooldown: 20.0s | Mana Cost: 45" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Charge" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
-   "Sends your golem at the mob you point at" color=#AAAAAA O=. B=. S=. U=. I=F
-   "(up to 32 blocks)." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Sends your golem at the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Plant iron, reap a guardian." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
@@ -1089,6 +1103,50 @@ armor.slotNoun(FEET) = Boots
    "It has not gone out since." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Legendary Magic Weapon" color=#FFAA00 O=. B=. S=. U=. I=F
+-- blaze_lantern + empower 3
+   "Fire" color=#FF5555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["160" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["34.5 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Kindle the Blaze" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a blaze that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Fireball" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Hurls a fireball where you look." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["69" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 5.0s" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- blaze_lantern + thick_skin 3
+   "Fire" color=#FF5555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["256" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["30 x 3" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Kindle the Blaze" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a blaze that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 60" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Mark" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your blaze attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Fireball" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Hurls a fireball where you look." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Summoner Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["60" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 5.0s" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Something small and bright keeps watch inside." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Uncommon Summoner Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- boltor + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1125,6 +1183,52 @@ armor.slotNoun(FEET) = Boots
    "Strength Cost: 10" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- bone_whistle + empower 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["160" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["26.45" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Call the Wolf" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a wolf that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 40" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Sic" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Bite" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf bites in front of it." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Leap" color=#FFAA00 O=. B=. S=. U=. I=F [" Jump (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf leaps forward." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Old bone, older loyalty." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- bone_whistle + thick_skin 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["256" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["23" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["2.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Call the Wolf" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a wolf that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 40" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Sic" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf attacks the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Bite" color=#FFAA00 O=. B=. S=. U=. I=F [" Left Click (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf bites in front of it." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Leap" color=#FFAA00 O=. B=. S=. U=. I=F [" Jump (Riding)" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Your wolf leaps forward." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Old bone, older loyalty." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- bow + power 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1518,6 +1622,46 @@ armor.slotNoun(FEET) = Boots
    "and asks nothing of the season." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Rare Ranged Weapon" color=#5555FF O=. B=. S=. U=. I=F
+-- mini_golem_seeds + empower 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["320" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["57.5" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Bolt Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["28.75" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Bolt Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["3.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Raise the Golem" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a small iron golem that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Its strikes knock mobs into the air." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 45" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Charge" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Sends your golem at the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Plant iron, reap a guardian." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- mini_golem_seeds + thick_skin 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["512" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["50" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Bolt Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["25" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Bolt Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["3.0s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Raise the Golem" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a small iron golem that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Its strikes knock mobs into the air." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 45" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Charge" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Sends your golem at the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Plant iron, reap a guardian." color=#AAAAAA O=. B=. S=. U=. I=T
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- netherite_spear + critical 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1697,4 +1841,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 217 renderings ===
+=== 223 renderings ===
