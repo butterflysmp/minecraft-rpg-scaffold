@@ -1,0 +1,30 @@
+# LEVITATE -- Ben's Kinetic movement ability for every Summoner (update 7, 2026-12-21). Ben, verbatim: "Levitate - This is
+# just a slightly modified version of the old repo's Spirit Step. Goes invisible and untargetable for 8s and gains speed
+# and jump boost. The new part is mobs target "your body" (The armor stand you leave behind) as a sort of taunt. you
+# don't take damage from the armor stand. It acts solely as a lure to mobs."
+# CLASS-WIDE: offered by builds/summoner.yml to every Summoner cell, the way sunder sits in melee.yml.
+#
+# THE CAST, type: decoy (CastSpec.Decoy): at the cast an armour stand with his head is left where he stood, and for
+# duration_ticks he is invisible, faster and jumps higher, no ordinary mob picks him, and every ordinary hostile mob
+# within lure_radius of the body is turned on it every lure_period_ticks. Nothing that hits the body reaches him. A boss
+# (the dragon, a fight's Mage) still sees him (Ben: "Ordinary mobs only"). Any accepted cast or landed hit of his ends it
+# early, unless made with a Summoner weapon (Ben: "Everything except summoner weapons ends it early").
+
+id: levitate
+display_name: "<white>Levitate</white>"   # Kinetic's colour (elements/kinetic.yml)
+element: kinetic
+cooldown_ticks: 400        # BEN 2026-12-21: "20 seconds"; started at the cast
+cost:
+  resource: mana
+  amount: 50               # the old game's Spirit Step's ("a slightly modified version of the old repo's Spirit Step")
+cast:
+  type: decoy
+  duration_ticks: 160      # BEN: "8s"
+  speed_bonus: 1.4         # the old game's: +140% movement speed (a MULTIPLY_SCALAR_1 transient modifier)
+  jump_boost_level: 2      # the old game's Jump Boost II
+  lure_radius: 24          # SEAT PLACEHOLDER 2026-12-21: the old game's radius for clearing targets
+  lure_period_ticks: 10    # SEAT PLACEHOLDER 2026-12-21: how often the body's lure is re-asserted
+  ground_drop: 8           # SEAT PLACEHOLDER 2026-12-22: the body stands on the first ground this far below him, else where he is
+  cast_visual: levitate_cast   # SEAT PLACEHOLDER 2026-12-21 (visuals/levitate_cast.yml)
+  end_visual: levitate_end     # SEAT PLACEHOLDER 2026-12-21 (visuals/levitate_end.yml)
+on_hit: []

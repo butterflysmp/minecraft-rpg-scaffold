@@ -75,7 +75,10 @@ class UltimateWindowWiringTest {
     void w1_aWindowCastOpensTheWindowInsteadOfRunning() throws IOException {
         String caster = flat("build", "StoneCaster.java");
         assertEquals(1, count(caster, "if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window"
-                + " window) { windows.open(player, success.ability(), window); } else { run(player, eye, success); }"), caster);
+                // RESTATED 2026-12-21 (Levitate, update 7 piece o): a decoy arm between the window's and the run; was "...window); } else { run(...); }".
+                + " window) { windows.open(player, success.ability(), window); } else if (success.ability().cast() instanceof"
+                + " io.github.butterflysmp.rpg.core.ability.CastSpec.Decoy decoy) { decoys.start(player, decoy); } else {"
+                + " run(player, eye, success); }"), caster);
         // Two runs: the ordinary cast's else arm, and a recast follow-up's. A follow-up can never be a window: AspectLoader
         // refuses it at load (WindowCastContentTest.w1_aRecastsFollowUpMayNotBeAWindow), and the engine's arm throws.
         assertEquals(2, count(caster, "run(player, eye, success);"), caster);

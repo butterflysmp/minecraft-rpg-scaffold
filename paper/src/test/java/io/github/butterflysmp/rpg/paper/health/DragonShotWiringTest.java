@@ -180,7 +180,9 @@ class DragonShotWiringTest {
         List<String> code = file("RpgPlugin.java");
         int disable = indexOf(code, "public void onDisable() {");
         int shut = indexAfter(code, disable, "if (shooter != null) shooter.shutdown();");
-        assertTrue(disable > 0 && shut > disable && shut < disable + 20, "onDisable: " + disable + " " + shut);
+        // Joined 2026-12-22: the window 20 -> 24 code lines at this position in the line: Levitate's own decoys.onDisable
+        // line (o), after the lines earlier pieces added, puts the shutdown at 20 code lines in (READ: "onDisable: 1098 1118"); the call is unchanged.
+        assertTrue(disable > 0 && shut > disable && shut < disable + 24, "onDisable: " + disable + " " + shut);
         assertTrue(indexOf(code, "for (org.bukkit.entity.Entity e : world.getEntities()) scheduler.onEntity(e, () -> shooter.onAppear(e));") > 0,
                 "the enable sweep meets every entity, displays included");
     }

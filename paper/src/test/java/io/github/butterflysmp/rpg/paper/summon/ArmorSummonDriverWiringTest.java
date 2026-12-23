@@ -114,7 +114,8 @@ class ArmorSummonDriverWiringTest {
         int store = combatant.indexOf("outcome = ctx.stats().damage(entity.getUniqueId(), amount, sourceId,");
         assertTrue(sides > 0 && door > sides && store > door, "after the sides guard, before the store");
         assertTrue(flat("RpgPlugin.java").contains("TargetGuard.all(blinkTomes, oneOfUs, "
-                + "io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons()))"),
+                // RESTATED 2026-12-21 (Levitate, update 7 piece o): a fourth rule, decoys, follows it; was "...summons()))".
+                + "io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons()), decoys)"),
                 "the third named rule of the one target guard");
     }
 

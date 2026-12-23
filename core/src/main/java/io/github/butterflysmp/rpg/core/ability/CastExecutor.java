@@ -452,6 +452,10 @@ public final class CastExecutor {
             // charged (StoneCaster). One arriving here is a wiring defect, named.
             case CastSpec.Window w -> throw new IllegalStateException("a window cast reached the engine; the Ability Stone"
                     + " opens it after the cast is charged");
+            // A DECOY NEVER REACHES THE ENGINE (update 7's Levitate, O1): the stone hands it to the decoy service after the
+            // cast is charged (StoneCaster). One arriving here is a wiring defect, named.
+            case CastSpec.Decoy d -> throw new IllegalStateException("a decoy cast reached the engine; the Ability Stone"
+                    + " hands it to the decoy service after the cast is charged");
             // A POUNCE NEVER REACHES THE ENGINE (the Skreel Spear, K2, 2026-12-18): the held-Shift charge launches it after
             // the trigger is charged (PounceCharges), and only its LANDING comes here, as blastAt. One arriving here is a
             // wiring defect, named.
@@ -2330,6 +2334,7 @@ public final class CastExecutor {
             case CastSpec.ConsumedBurst ignored -> throw new IllegalStateException(notRepeatable("consumed_burst"));
             case CastSpec.Devour ignored -> throw new IllegalStateException(notRepeatable("devour"));
             case CastSpec.Window ignored -> throw new IllegalStateException(notRepeatable("window"));
+            case CastSpec.Decoy ignored -> throw new IllegalStateException(notRepeatable("decoy"));
             case CastSpec.Pounce ignored -> throw new IllegalStateException(notRepeatable("pounce"));
             case CastSpec.Orbit ignored -> throw new IllegalStateException(notRepeatable("orbit"));
         }

@@ -1,0 +1,13 @@
+# LEVITATE'S CAST (update 7, O10, 2026-12-21): where he stood, as the body is left behind. The old game's Spirit Step,
+# as the seat READ its behaviour: a soul-like particle puff and an allay sound at the cast.
+# SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN: every particle, count and sound below.
+steps:
+  - type: particle
+    particle: SOUL
+    count: 12
+    spread: 0.4
+    speed: 0.02
+  - type: sound
+    key: entity.allay.ambient_without_item   # READ in SoundEvents.class on the pinned 26.3 server jar (2026-12-21)
+    volume: 0.8
+    pitch: 1.0

@@ -259,6 +259,8 @@ public final class RpgPlugin extends JavaPlugin {
     private ResourcePool resources;
     /** The Skreel Spear's held-Shift pounce (K2, 2026-12-18): built in onEnable, its holds ended in onDisable. */
     private io.github.butterflysmp.rpg.paper.weapon.PounceService pounces;
+    /** Levitate's decoys (update 7, O3, 2026-12-21): built in onEnable, every one ended in onDisable. */
+    private io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys;
     private CombatantStats stats;
     private PlayerHealthSystem healthSystem;
     private MobNameplateManager nameplates;
@@ -1008,8 +1010,15 @@ public final class RpgPlugin extends JavaPlugin {
                 getLogger(), adapters.mobTrace(), Bukkit::getCurrentTick);
         this.healthSystem.bindOneOfUs(oneOfUs);
         // V5 (the Voidren set, 2026-12-19): a third named rule, a summon that cannot be hurt is hidden from every mob.
+        // LEVITATE (update 7, O5, 2026-12-21): a fourth named rule, a player whose decoy runs is hidden from, and refused to,
+        // every ordinary mob; a boss may still take him.
+        this.decoys = new io.github.butterflysmp.rpg.paper.decoy.DecoyService(adapters,
+                new io.github.butterflysmp.rpg.core.ability.DecoyStates());
         adapters.targetGuard().bind(io.github.butterflysmp.rpg.paper.adapter.TargetGuard.all(blinkTomes, oneOfUs,
-                io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons())));
+                io.github.butterflysmp.rpg.paper.adapter.TargetGuard.unhurtableSummons(adapters.summons()), decoys));
+        // O8: every ACCEPTED cast ends his decoy unless a Summoner weapon's trigger fired it. The second accept listener,
+        // which says whether a weapon fired the cast; the Blink's one above is untouched.
+        this.abilityService.onCastAcceptedBy((caster, ability, weaponTrigger) -> decoys.onAcceptedCast(caster, weaponTrigger));
         adapters.attacks().bind(blinkTomes);
         // B4 (the seat, 2026-12-01): THE ONE PLACE A CAST ENDS THE INVISIBILITY: every cast the ability service ACCEPTS (a
         // weapon trigger or a stone, active or ultimate, a recast's follow-up), unless its cast type declares it does not (the
@@ -1075,7 +1084,7 @@ public final class RpgPlugin extends JavaPlugin {
         // THE TIMED WINDOW (Solar Divergence part 2, W1 to W6, 2026-12-15): the stone opens it and asks it first.
         this.ultimateWindows = new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService(adapters, elements);
         StoneCaster stoneCaster = new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones(),
-                ultimateWindows);
+                ultimateWindows, decoys);
         // Mining slice 1 (PLAN-mining.md 5.4). Slots, patches and regrowth clocks are IN MEMORY and lost
         // on restart (the seat's ruling 4). The join toggle reads config with a false default, because
         // saveDefaultConfig never rewrites an existing run/ config.yml.
@@ -1108,6 +1117,9 @@ public final class RpgPlugin extends JavaPlugin {
         // THE SKREEL AND ITS MOUNT (dragon-mobs step R8): one loop per pair, on the mount; made by the one spawn path.
         io.github.butterflysmp.rpg.paper.health.MobPouncer pouncer = new io.github.butterflysmp.rpg.paper.health.MobPouncer(
                 () -> this.mobs, adapters);
+        // Levitate's lure raises no target event (MobTargets.set), so it asks the two event rules that refuse a mob ANY
+        // target here: a Phalanx's shot and a paired Skreel (onShotTargeted, onPairTargeted).
+        decoys.bindRefusals(e -> shooter.isShot(e) || pouncer.blocksTarget(e));
         ((io.github.butterflysmp.rpg.paper.adapter.ShieldSink.Late) adapters.shields()).bind(
                 new io.github.butterflysmp.rpg.paper.health.MobShielder(() -> this.mobs, keys, getLogger()));
         // THE PHAGE'S OWN FUSE (the void implosion's Part C, the seat's route (b)): one loop per Phage, started and
@@ -1790,6 +1802,7 @@ OLD
         // EVERY OPEN WINDOW, AT STOP (Solar Divergence part 2, W3): its reduction, its bar and its modifier end with it.
         if (ultimateWindows != null) ultimateWindows.onDisable();
         if (pounces != null) pounces.onDisable();   // K2: every held Shift charge ends, silently
+        if (decoys != null) decoys.onDisable();     // Levitate, O9: every decoy ends (why=stopped), every body removed
         // EVERY ORB, AT STOP (Lapis Crystal's D2, B6): removed before the worlds save, each with its ORB removed cause=stop line.
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.removeAll(adapters);
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAll(adapters);   // F2: every fused chunk at stop, cause=stop

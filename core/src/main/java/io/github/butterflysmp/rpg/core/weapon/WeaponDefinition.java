@@ -276,6 +276,11 @@ public record WeaponDefinition(
                 throw new IllegalArgumentException("weapon '" + id + "' binds a 'type: window' cast to '" + binding.input()
                         + "'; a window is opened only by the Ability Stone");
             }
+            // A DECOY likewise (update 7's Levitate, O1): only the stone hands one to the decoy service.
+            if (binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Decoy) {
+                throw new IllegalArgumentException("weapon '" + id + "' binds a 'type: decoy' cast to '" + binding.input()
+                        + "'; a decoy is cast only by the Ability Stone");
+            }
         }
         // THE AMMUNITION: absent (null) is the arrow, as every shipped file had it. Normalised like a material token
         // (lower case, "minecraft:" dropped). An item to load with and NOTHING to load it into is the reload_ticks

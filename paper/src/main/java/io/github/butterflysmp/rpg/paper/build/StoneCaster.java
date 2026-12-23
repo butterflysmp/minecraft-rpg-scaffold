@@ -55,6 +55,8 @@ public final class StoneCaster {
     private final Stones stones;
     /** The timed window (Solar Divergence part 2, W1 to W4): opened by a window cast, and asked first by every input. */
     private final io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService windows;
+    /** Levitate's decoys (update 7, O3): started by a decoy cast, after the cast is charged; ended at his quit and death. */
+    private final io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys;
 
     /** Each player's most recent stone DROP ATTEMPT tick, for the Q-swing guard. */
     private final Map<UUID, Long> lastDropAttempt = new ConcurrentHashMap<>();
@@ -67,8 +69,10 @@ public final class StoneCaster {
 
     public StoneCaster(AbilityService abilityService, AdapterContext adapters, ProfileService profiles,
                        CooldownTracker cooldowns, Stones stones,
-                       io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService windows) {
+                       io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService windows,
+                       io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys) {
         this.windows = windows;
+        this.decoys = decoys;
         this.abilityService = abilityService;
         this.adapters = adapters;
         this.profiles = profiles;
@@ -116,6 +120,11 @@ public final class StoneCaster {
             // The SWING's tick, not this deferred one: the recast window and the hold are measured in input ticks.
             onInput(player, StoneInput.Input.LEFT, true, false, swingTick);
         }, 1);
+    }
+
+    /** Levitate's decoys, for the listeners' ends (O8, O9). */
+    public io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys() {
+        return decoys;
     }
 
     public void forget(UUID playerId) {
@@ -210,6 +219,9 @@ public final class StoneCaster {
                 // W1: a window cast is never run by the engine. Its cost is spent and its cooldown started; the window opens.
                 if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Window window) {
                     windows.open(player, success.ability(), window);
+                } else if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Decoy decoy) {
+                    // Levitate (O3): never run by the engine either. Charged and on cooldown; the body is left behind.
+                    decoys.start(player, decoy);
                 } else {
                     run(player, eye, success);
                 }

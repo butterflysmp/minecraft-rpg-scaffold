@@ -4,9 +4,9 @@
 #
 # SEAT PLACEHOLDER 2026-12-11, OPEN FOR BEN: every ability below (abilities/placeholder_*_undead.yml, copies of Ben's
 # Fire Melee placeholders in undead), the default, and the display name's colour, undead's (dark_green, elements/undead.yml).
-# There is no summoner.yml: the Summoner has no class-wide ability. So both Actives are this cell's own.
+# Both Actives below are this cell's own. builds/summoner.yml adds the class-wide Levitate (update 7, 2026-12-21).
 # FRAGMENTS: the shared five, as the seat's brief names them for the Summoner.
-# ASPECTS: none. No Summoner cell existed before this one, and the Summoner has no class-wide ability.
+# ASPECTS: none. No Summoner cell existed before this one.
 
 class: summoner
 element: undead
@@ -27,4 +27,6 @@ aspects: []
 
 default:
   ultimate: placeholder_ultimate_undead
-  actives: [placeholder_active_a_undead, placeholder_active_b_undead]    # left, right
+  # Update 7, O2 (2026-12-21): Levitate on the left, as Melee's default is [sunder, ...]. The right is the first
+  # placeholder; placeholder_active_b_undead stays offered. SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN.
+  actives: [levitate, placeholder_active_a_undead]    # left, right
