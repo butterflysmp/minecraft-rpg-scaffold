@@ -81,9 +81,13 @@ class KeyItemLoaderTest {
                 WorldDropFixtures.capturing(lines), id -> gear.test(id) || keys.find(id).isPresent(),
                 WorldDropFixtures::dev, WorldDropFixtures.MOBS::contains, WorldDropFixtures.CHESTS::contains)
                 .loadAll(WorldDropFixtures.CONTENT.resolve("loot").resolve("world").toFile());
-        assertEquals(18, rules.size(), lines.toString());   // RESTATED 2026-12-22 (+ mob_death:bee, beehive): 17 -> 18; the name keeps "Seventeen"
+        // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): 18 -> 17, the Enderman
+        // rule removed. The drops file no longer names the Eye; the shipped key item still loads (above), and the name's
+        // "Seventeen" is true again.
+        assertEquals(17, rules.size(), lines.toString());   // RESTATED 2026-12-22 (+ mob_death:bee, beehive): 17 -> 18; the name keeps "Seventeen"
         assertEquals(1, lines.size(), lines.toString());
-        assertTrue(lines.get(0).startsWith("INFO Loaded world drops 'drops': 18 rules for 18 sources ["), lines.toString());   // RESTATED 2026-12-22: 17 -> 18, + mob_death:bee
+        assertTrue(lines.get(0).startsWith("INFO Loaded world drops 'drops': 17 rules for 17 sources ["), lines.toString());   // RESTATED 2026-12-22: 17 -> 18, + mob_death:bee
+        assertTrue(keys.find("eye_of_enderman").isPresent(), "the Eye key item still loads");
     }
 
     private File one(Path dir, String body) throws IOException {

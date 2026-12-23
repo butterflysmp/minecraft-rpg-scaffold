@@ -427,8 +427,21 @@ class GateSeventhUpdateNumbersTest {
                 id -> false, m -> true, c -> true).loadAll(CONTENT.resolve("loot").resolve("world").toFile());
         lines.forEach(l -> System.out.println("G7LOAD " + l));
         assertEquals(3, lines.size(), lines.toString());
-        for (String l : lines) inDoc("`" + l.substring("INFO ".length()) + "`");
-        assertTrue(lines.getLast().contains("18 rules for 18 sources"), lines.getLast());
+        // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): the Enderman rule is
+        // REMOVED, so this head's world drops line is 17 for 17 without mob_death:enderman, asserted FIRST and whole. The
+        // gate's document is frozen at its own head's 18, so the live line is then read back at 18 (the Enderman put back)
+        // for the document, as GateFourthUpdateNumbersTest.beforeTheEye does for the older gates.
+        String live = "INFO Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge,"
+                + " chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure,"
+                + " chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply,"
+                + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:bee, mob_death:blaze,"
+                + " mob_death:piglin_brute, mob_death:skeleton]";
+        assertEquals(live, lines.getLast());
+        for (String l : lines) {
+            String atGate = l.equals(live) ? l.replace("17 rules for 17 sources", "18 rules for 18 sources")
+                    .replace(" mob_death:blaze,", " mob_death:blaze, mob_death:enderman,") : l;
+            inDoc("`" + atGate.substring("INFO ".length()) + "`");
+        }
     }
 
     @Test

@@ -14,6 +14,12 @@
 # (mob_death:enderman, eye_of_enderman, 0.004). The Eye is a KEY ITEM, not gear (content/keys/).
 # 2026-12-22 (u7/bd-beehive): EIGHTEEN RULES. The eighteenth, last below, is Ben's: "This item should be a 1/20 drop from
 # bees for now" (mob_death:bee, beehive, 0.05).
+# 2026-12-23 (u8/a-eye-drop-off): SEVENTEEN RULES FOR SEVENTEEN SOURCES. The Enderman rule is REMOVED on Ben's words: "one
+# issue i just thought of, I do not want the dragon fight accessable yet. Set the Eye of Enderman drop chance to 0%". It is
+# removed and not set to 0 because a chance of 0 is refused by WorldDropRule (above 0 and at most 1). The rule as it
+# stood, to be put back on his word: mob_death / [enderman] / eye_of_enderman / 0.004 /
+# ruled: 'BEN 2026-12-21: "Rare drop from enderman, 1 in 250"'. The "SEVENTEEN" and "EIGHTEEN" notes above are kept as
+# the record.
 #
 # A rule:
 #   source:      mob_death | chest | barter
@@ -131,11 +137,15 @@ rules:
   # THE QUANTITY: a probability per credited Enderman kill, 0.004 (1 in 250), continuous. EVERY Enderman has it: a
   # plain one carries no mob_id. A DRAGON FIGHT'S OWN ENDERMEN roll nothing: every body a fight's waves spawn carries
   # fight_body, and WorldDropService.onDeath returns on it before any draw (F10 part 3).
-  - source: mob_death
-    applies_to: [enderman]
-    item: eye_of_enderman
-    chance: 0.004
-    ruled: 'BEN 2026-12-21: "Rare drop from enderman, 1 in 250"'
+  # 2026-12-23 (u8/a-eye-drop-off): THE RULE THAT STOOD HERE IS REMOVED, on Ben's words: "one issue i just thought of, I do
+  # not want the dragon fight accessable yet. Set the Eye of Enderman drop chance to 0%". A chance of 0 is refused by
+  # WorldDropRule, so the rule is taken out instead. As it stood, to be put back on his word:
+  #   - source: mob_death
+  #     applies_to: [enderman]
+  #     item: eye_of_enderman
+  #     chance: 0.004
+  #     ruled: 'BEN 2026-12-21: "Rare drop from enderman, 1 in 250"'
+  # The Eye has NO source now; /rpg give eye_of_enderman (op only) still mints one.
 
   # THE BEEHIVE (the seat's Beehive brief, D1, 2026-12-22), a summoner weapon. THE QUANTITY: a probability per credited bee
   # kill, 0.05 (1 in 20), continuous. Every vanilla bee has it (a plain one carries no mob_id). A SUMMONED bee (the

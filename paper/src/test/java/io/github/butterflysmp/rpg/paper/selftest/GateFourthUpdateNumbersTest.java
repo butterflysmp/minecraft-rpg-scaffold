@@ -101,13 +101,14 @@ class GateFourthUpdateNumbersTest {
         if (!line.startsWith("Loaded world drops ")) return line;
         // RESTATED 2026-12-22 (u7/bd-beehive): the live line carries the Beehive's rule too, 18 for 18 with mob_death:bee;
         // both are taken back out for the frozen documents.
-        assertEquals("Loaded world drops 'drops': 18 rules for 18 sources [barter, chest:bastion_bridge,"
+        // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): the Enderman rule is
+        // REMOVED, so the live line is 17 for 17 WITHOUT mob_death:enderman; only the Beehive's rule is taken back out.
+        assertEquals("Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge,"
                 + " chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure,"
                 + " chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply,"
                 + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:bee, mob_death:blaze,"
-                + " mob_death:enderman, mob_death:piglin_brute, mob_death:skeleton]", line);
-        return line.replace("18 rules for 18 sources", "16 rules for 16 sources").replace(" mob_death:enderman,", "")
-                .replace(" mob_death:bee,", "");
+                + " mob_death:piglin_brute, mob_death:skeleton]", line);
+        return line.replace("17 rules for 17 sources", "16 rules for 16 sources").replace(" mob_death:bee,", "");
     }
 
     /** Vanilla's POINTS query: floor(experienceProgress * xpNeededForNextLevel), in float (ExperienceCommand$Type, READ). */

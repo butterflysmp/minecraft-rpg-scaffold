@@ -64,7 +64,9 @@ class WorldDropContentTest {
             // RESTATED 2026-12-19 (Ben: "decrease the chance of the blaze lantern to 1 in 100"): was 0.025.
             new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("blaze"), "blaze_lantern", 0.01),
             // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): the seventeenth rule, a key item.
-            new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("enderman"), "eye_of_enderman", 0.004),
+            // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "I do not want the dragon fight accessable yet. Set the Eye of
+            // Enderman drop chance to 0%"): that rule is REMOVED (a chance of 0 is refused by WorldDropRule). It stood here
+            // as (MOB_DEATH, [enderman], eye_of_enderman, 0.004).
             // ADDED 2026-12-22 (u7/bd-beehive; Ben: "This item should be a 1/20 drop from bees for now"): the eighteenth rule.
             new WorldDropRule(WorldDropKind.MOB_DEATH, List.of("bee"), "beehive", 0.05));
 
@@ -97,12 +99,19 @@ class WorldDropContentTest {
         // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): 16 for 16 -> 17 for 17, +
         // mob_death:enderman. GATE-sixth-update.md's R0 quotes the 16; that gate is frozen and is not edited.
         // RESTATED 2026-12-22 (u7/bd-beehive): 17 for 17 -> 18 for 18, + mob_death:bee.
-        assertEquals(List.of("INFO Loaded world drops 'drops': 18 rules for 18 sources [barter, chest:bastion_bridge,"
+        // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): 18 for 18 -> 17 for
+        // 17, - mob_death:enderman. The frozen gates that quote 18 are not edited.
+        assertEquals(List.of("INFO Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge,"
                 + " chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure,"
                 + " chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply,"
                 + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:bee, mob_death:blaze,"
-                + " mob_death:enderman, mob_death:piglin_brute,"
+                + " mob_death:piglin_brute,"
                 + " mob_death:skeleton]"), lines);
+        // ADDED 2026-12-23 (u8/a-eye-drop-off): no shipped rule names the Enderman or the Eye.
+        for (WorldDropRule r : shipped()) {
+            assertFalse(r.on().contains("enderman"), r.toString());
+            assertFalse(r.item().equals("eye_of_enderman"), r.toString());
+        }
     }
 
     /**
@@ -296,9 +305,11 @@ class WorldDropContentTest {
         // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): nine gear items -> nine and the
         // Eye of Enderman, a KEY ITEM (content/keys/), which is not gear.
         // RESTATED 2026-12-22 (u7/bd-beehive): + beehive, a gear item.
+        // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): - eye_of_enderman,
+        // which joins the "none" list below.
         assertEquals(new TreeSet<>(List.of("beehive", "blast_fungus", "blaze_lantern", "blink_tome", "bone_club", "broken_bottle",
-                "clump_of_gold", "eye_of_enderman", "healing_tome", "mana_necklace", "soul_knife")), items);
-        for (String none : List.of("short_bow", "gilded_slingshot", "gilded_bow", "gilded_crossbow",
+                "clump_of_gold", "healing_tome", "mana_necklace", "soul_knife")), items);
+        for (String none : List.of("eye_of_enderman", "short_bow", "gilded_slingshot", "gilded_bow", "gilded_crossbow",
                 "withered_shortbow", "locust", "revenant_repeater", "knell_beam", "blaze_kings_staff", "dragons_breath",
                 "dragons_plume", "chainmail_helmet", "chainmail_chestplate", "chainmail_leggings", "chainmail_boots")) {
             assertFalse(items.contains(none), none);
@@ -309,21 +320,29 @@ class WorldDropContentTest {
      * ADDED 2026-12-21 (u7/j-eye-item, the seat's Eye brief, E3; Ben: "Rare drop from enderman, 1 in 250"). THE QUANTITY:
      * a probability per credited Enderman kill, 0.004, one draw, landing below it. EVERY plain Enderman has it; a mob of
      * ours built on an Enderman, an Endermite and a kill nobody is credited with do not.
+     *
+     * <p>RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "one issue i just thought of, I do not want the dragon fight
+     * accessable yet. Set the Eye of Enderman drop chance to 0%"): was theEyeLandsBelowOneIn250OnAPlainEndermanOnly. The
+     * Enderman rule is removed (a chance of 0 is refused by WorldDropRule), so THE EYE NEVER LANDS: a credited kill of a
+     * plain Enderman rolls nothing at any draw, a draw of 0.0 and every-rule-lands included, and takes no draw at all. The
+     * paragraph above is kept as the record.
      */
     @Test
-    void theEyeLandsBelowOneIn250OnAPlainEndermanOnly() {
+    void theEyeNeverLands_aPlainEndermanRollsNothing() {
         List<WorldDropRule> rules = shipped();
-        assertEquals(List.of("eye_of_enderman"), WorldDrops.decide(rules,
-                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", false, true), one(0.0039))
-                .stream().map(WorldDropRule::item).toList());
+        DoubleSupplier never = () -> { throw new AssertionError("no rule should be rolled"); };
+        WorldDropEvent plain = new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", false, true);
+        assertEquals(List.of(), WorldDrops.decide(rules, plain, never), "no draw is taken");
+        for (double d : new double[] {0.0, 0.0039, 0.004, 0.5}) {
+            assertEquals(List.of(), WorldDrops.decide(rules, plain, () -> d), "a plain Enderman at " + d);
+        }
+        assertEquals(List.of(), WorldDrops.decide(rules, plain, WorldDrops.EVERY_RULE_LANDS), "every rule lands");
         assertEquals(List.of(), WorldDrops.decide(rules,
-                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", false, true), one(0.004)), "at 1 in 250: misses");
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", true, true), never), "a mob of ours");
         assertEquals(List.of(), WorldDrops.decide(rules,
-                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", true, true), one(0.0)), "a mob of ours");
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", false, false), never), "nobody credited");
         assertEquals(List.of(), WorldDrops.decide(rules,
-                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", false, false), one(0.0)), "nobody credited");
-        assertEquals(List.of(), WorldDrops.decide(rules,
-                new WorldDropEvent(WorldDropKind.MOB_DEATH, "endermite", false, true), one(0.0)), "exactly its type");
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "endermite", false, true), never), "an Endermite");
     }
 
     /**
@@ -358,7 +377,7 @@ class WorldDropContentTest {
     void eachRuleCarriesItsRuling() throws Exception {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(new File(DIR, "drops.yml"));
         List<Map<?, ?>> raw = y.getMapList("rules");
-        assertEquals(18, raw.size());   // RESTATED 2026-12-22 (u7/bd-beehive): 17 -> 18, the Beehive. RESTATED 2026-12-21 (u7/j-eye-item): 16 -> 17, the Eye of Enderman
+        assertEquals(17, raw.size());   // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): 18 -> 17, the Enderman rule removed. RESTATED 2026-12-22 (u7/bd-beehive): 17 -> 18, the Beehive. RESTATED 2026-12-21 (u7/j-eye-item): 16 -> 17, the Eye of Enderman
         for (Map<?, ?> m : raw) {
             String ruled = String.valueOf(m.get("ruled"));
             boolean blaze = "blaze_lantern".equals(m.get("item"));

@@ -4,6 +4,9 @@
 #
 # A KEY IS NOT GEAR: no gear score, no enchants, no durability, no class. It never stacks above 1 (the mint sets it). Its
 # only source is the world drop in ../loot/world/drops.yml (an Enderman, 1 in 250).
+# 2026-12-23 (u8/a-eye-drop-off): SINCE THEN IT HAS NO SOURCE. Ben: "one issue i just thought of, I do not want the dragon
+# fight accessable yet. Set the Eye of Enderman drop chance to 0%". The Enderman rule is removed from drops.yml (a chance
+# of 0 is refused); /rpg give eye_of_enderman (op only) is the only way to hold one.
 #
 # THE KEYS (KeyItemLoader reads them; any other key refuses the file by name):
 #   name:         the item's name, Ben's
