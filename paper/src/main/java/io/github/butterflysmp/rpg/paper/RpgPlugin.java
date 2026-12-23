@@ -247,6 +247,9 @@ public final class RpgPlugin extends JavaPlugin {
     /** THE WORLD DROPS' RULES (the seat's loot brief, 2026-12-15), content/loot/world/; published to the service. */
     private java.util.List<io.github.butterflysmp.rpg.core.loot.WorldDropRule> worldDropRules = java.util.List.of();
     private io.github.butterflysmp.rpg.paper.loot.WorldDropService worldDrops;
+    /** THE KEY ITEMS (the seat's Eye brief, E1, 2026-12-21): content/keys/, the Eye of Enderman. Loaded once at enable. */
+    private io.github.butterflysmp.rpg.core.keyitem.KeyItemRegistry keyItems =
+            io.github.butterflysmp.rpg.core.keyitem.KeyItemRegistry.empty();
     private MobRegistry mobs;
     private MobElementResolver mobElements;
     private RecipeRegistry recipes;
@@ -444,15 +447,6 @@ public final class RpgPlugin extends JavaPlugin {
             if (g.isEmpty()) g = accessoryRegistry.find(id);
             return g.map(io.github.butterflysmp.rpg.core.weapon.GearDefinition::rarity);
         }, devServer, accessoryLoader.devItems()::contains).loadAll(new File(contentDir, "loot")); // D3: no table names a dev item
-        // THE WORLD DROPS (the seat's loot brief, W1, 2026-12-15): content/loot/world/, one folder below the cascade's
-        // files, which LootLoader never reads. Every item, mob type and chest table is asked of what is loaded and of the
-        // server; a file naming one it does not know is refused whole, by name.
-        this.worldDropRules = new io.github.butterflysmp.rpg.paper.content.WorldDropLoader(getLogger(),
-                id -> gearDefinition(id).isPresent(),
-                accessoryLoader.devItems()::contains,
-                RpgPlugin::worldDropMobKnown,
-                key -> worldDropChestKnown(key))
-                .loadAll(new File(new File(contentDir, "loot"), "world"));
         // A mob's element must name a loaded element, so elements load first (above) and the mob loader asks.
         this.mobs = new MobLoader(getLogger(), id -> elements.find(id).isPresent(),
                 RpgPlugin::soundKnown, k -> org.bukkit.Material.matchMaterial(k) != null)
@@ -477,6 +471,24 @@ public final class RpgPlugin extends JavaPlugin {
             getLogger().warning("No fights loaded from content/fights -- /rpg fight has nothing to run. "
                     + "Expected 1 (dragon) from dragon.yml.");
         }
+        // THE KEY ITEMS (the seat's Eye brief, E1, 2026-12-21): content/keys/, the Eye of Enderman. AFTER the fights (a key
+        // names the fight it opens; one no fight file loads is WARNED of, and the key still loads, amendment 2's P1-1, so
+        // the world drops that name it still load) and every gear kind (an id a gear item holds
+        // is refused), and BEFORE the world drops, which may name one. The world drops moved down here for that reason.
+        this.keyItems = new io.github.butterflysmp.rpg.paper.content.KeyItemLoader(getLogger(), name -> {
+                    Material material = Material.matchMaterial(name);
+                    return material != null && material.isItem();
+                }, fights::containsKey, id -> gearDefinition(id).isPresent())
+                .loadAll(new File(contentDir, "keys"));
+        // THE WORLD DROPS (the seat's loot brief, W1, 2026-12-15): content/loot/world/, one folder below the cascade's
+        // files, which LootLoader never reads. Every item, mob type and chest table is asked of what is loaded and of the
+        // server; a file naming one it does not know is refused whole, by name.
+        this.worldDropRules = new io.github.butterflysmp.rpg.paper.content.WorldDropLoader(getLogger(),
+                id -> gearDefinition(id).isPresent() || keyItems.find(id).isPresent(),   // E3: a key item ships too
+                accessoryLoader.devItems()::contains,
+                RpgPlugin::worldDropMobKnown,
+                key -> worldDropChestKnown(key))
+                .loadAll(new File(new File(contentDir, "loot"), "world"));
         // The game-wide damage rules (PLAN-world-damage.md): Ben's void share. One Loaded line, or a Refusing line under
         // which the void stays the server's own.
         this.worldDamage = new io.github.butterflysmp.rpg.paper.content.WorldDamageLoader(getLogger())
@@ -1229,7 +1241,7 @@ public final class RpgPlugin extends JavaPlugin {
         listeners.bindArrivals(arrivals);   // the seat's brief, part h: convert on arrival
         // THE WORLD DROPS (the seat's loot brief, 2026-12-15): a death, a chest and a barter, each ADDING ours. The death
         // hook reads the death system's ONE credited killer; the mint is /rpg give's (WorldDropMint).
-        this.worldDrops = new io.github.butterflysmp.rpg.paper.loot.WorldDropService(this::gearDefinition, adapters,
+        this.worldDrops = new io.github.butterflysmp.rpg.paper.loot.WorldDropService(this::gearDefinition, keyItems::find, adapters,
                 mobDeath.credit(), getLogger());
         worldDrops.publish(worldDropRules);
         listeners.bindWorldDrops(worldDrops);
@@ -1347,7 +1359,7 @@ public final class RpgPlugin extends JavaPlugin {
         // ONE handler, two nodes. A second registerEventHandler would be the sprawl the
         // banned-patterns table names; a second node inside this one is not.
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            var rpg = RpgCommand.build(abilities, abilityService, adapters, profiles, weapons, shields, armor, tools, mobs, nameplates, resources, fireCadence, vaults, mining, souls, devServer);
+            var rpg = RpgCommand.build(abilities, abilityService, adapters, profiles, weapons, shields, armor, tools, keyItems, mobs, nameplates, resources, fireCadence, vaults, mining, souls, devServer);
             rpg.addChild(SelfTestCommand.build(selfTest));   // /rpg selftest, without growing build()'s signature
             // /rpg loot roll|odds (PLAN-loot.md, the wiring order's first step): dev only, and it gives nothing.
             // W10: /rpg loot land, the same node and the same dev gate, landing through the hooks' own service.

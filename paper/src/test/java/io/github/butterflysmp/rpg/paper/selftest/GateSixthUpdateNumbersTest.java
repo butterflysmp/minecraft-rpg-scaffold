@@ -654,7 +654,9 @@ class GateSixthUpdateNumbersTest {
         lines.forEach(l -> System.out.println("G6LOAD " + l));
         assertTrue(lines.stream().allMatch(l -> l.startsWith("INFO Loaded ")), lines.toString());
         assertEquals(3, lines.size(), lines.toString());
-        for (String l : lines) inDoc("`" + l.substring("INFO ".length()) + "`");
+        // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): the world drops' line is read back
+        // at the gate's 16 rules through beforeTheEye, which asserts this head's 17 first.
+        for (String l : lines) inDoc("`" + GateFourthUpdateNumbersTest.beforeTheEye(l.substring("INFO ".length())) + "`");
     }
 
     @Test

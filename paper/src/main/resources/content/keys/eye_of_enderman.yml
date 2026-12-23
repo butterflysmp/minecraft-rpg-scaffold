@@ -1,0 +1,18 @@
+# THE EYE OF ENDERMAN, a KEY ITEM (the seat's Eye brief, E1, 2026-12-21). BEN, 2026-12-21: "I want to add a new item: Eye of
+# Enderman. This will be the item used to enter the dragon fight." His rarity: "Rare (Recommended)". Its look is the normal
+# game's Eye of Ender.
+#
+# A KEY IS NOT GEAR: no gear score, no enchants, no durability, no class. It never stacks above 1 (the mint sets it). Its
+# only source is the world drop in ../loot/world/drops.yml (an Enderman, 1 in 250).
+#
+# THE KEYS (KeyItemLoader reads them; any other key refuses the file by name):
+#   name:         the item's name, Ben's
+#   rarity:       the name's colour and the footer's first word ("Rare Key Item")
+#   material:     the vanilla item it is carried on; every use the normal game has for it is refused for ours
+#   opens_fight:  the id of the fight file it opens (content/fights/dragon.yml); if no such fight loads, the item still
+#                 loads and drops, with one WARNING at startup, and opens no fight until one loads
+
+name: "Eye of Enderman"
+rarity: rare
+material: ender_eye
+opens_fight: dragon

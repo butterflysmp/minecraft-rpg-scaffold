@@ -57,7 +57,7 @@ class WorldDropForceTest {
         log.setUseParentHandlers(false);
         lines = new Lines();
         log.addHandler(lines);
-        return new WorldDropService(id -> java.util.Optional.empty(), null, null, log);
+        return new WorldDropService(id -> java.util.Optional.empty(), id -> java.util.Optional.empty(), null, null, log);
     }
 
     /**
@@ -117,7 +117,8 @@ class WorldDropForceTest {
         WorldDropService s = service();
         List<WorldDropRule> shipped = shippedRules();
         // RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): 15 -> 16, + mob_death:blaze.
-        assertEquals(16, shipped.size(), "control: the shipped file's sixteen rules were read");
+        // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): 16 -> 17, + mob_death:enderman.
+        assertEquals(17, shipped.size(), "control: the shipped file's seventeen rules were read");
         s.force(true, true);
         List<WorldDropRule> skeleton = WorldDrops.decide(shipped,
                 new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true), s.draw());

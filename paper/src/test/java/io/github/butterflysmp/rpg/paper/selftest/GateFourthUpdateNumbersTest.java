@@ -91,6 +91,22 @@ class GateFourthUpdateNumbersTest {
         for (String s : phrases) assertTrue(p.contains(s.replaceAll("\\s+", " ")), "the gate predicts: " + s);
     }
 
+    /**
+     * ADDED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): the world drops' Loaded line at THIS head
+     * carries the Eye's rule, 17 rules for 17 sources with {@code mob_death:enderman}. The gates' documents are frozen and
+     * keep their own heads' 16. So the live line is asserted FIRST, whole, and then read back at 16 for the document. Any
+     * other line is returned as it is.
+     */
+    static String beforeTheEye(String line) {
+        if (!line.startsWith("Loaded world drops ")) return line;
+        assertEquals("Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge,"
+                + " chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure,"
+                + " chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply,"
+                + " chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:blaze,"
+                + " mob_death:enderman, mob_death:piglin_brute, mob_death:skeleton]", line);
+        return line.replace("17 rules for 17 sources", "16 rules for 16 sources").replace(" mob_death:enderman,", "");
+    }
+
     /** Vanilla's POINTS query: floor(experienceProgress * xpNeededForNextLevel), in float (ExperienceCommand$Type, READ). */
     static int vanillaPoints(int total) {
         int level = XpCurve.levelFor(total);
@@ -323,8 +339,10 @@ class GateFourthUpdateNumbersTest {
         // SPLIT 2026-12-19 (the elytra, E7: + the row elytra: [phantom_membrane]): this head loads 6 items and 24 materials;
         // the gate's document keeps its own head's 5 and 23, FROZEN here.
         assertTrue(lines.contains("INFO Loaded repair: 9 families, 6 items, 24 materials"), lines.toString());
+        // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): the world drops' line is read back
+        // at the gate's 16 rules through beforeTheEye, which asserts this head's 17 first.
         for (String l : lines) {
-            inDoc("`" + l.substring("INFO ".length()).replace("Loaded repair: 9 families, 6 items, 24 materials",
+            inDoc("`" + beforeTheEye(l.substring("INFO ".length())).replace("Loaded repair: 9 families, 6 items, 24 materials",
                     "Loaded repair: 9 families, 5 items, 23 materials") + "`");
         }
     }

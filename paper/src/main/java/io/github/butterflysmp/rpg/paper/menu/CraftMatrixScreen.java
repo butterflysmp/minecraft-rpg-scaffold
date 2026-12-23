@@ -71,7 +71,7 @@ public final class CraftMatrixScreen {
      * treated as containing nothing, which is the same answer an empty grid gives.
      */
     public static MatrixVerdict verdict(ItemStack[] matrix, Keys keys) {
-        return verdict(matrix, item -> isGear(item, keys));
+        return verdict(matrix, item -> isOurs(item, keys));
     }
 
     /**
@@ -108,13 +108,23 @@ public final class CraftMatrixScreen {
      */
     public static boolean neverAnIngredient(ItemStack item, Keys keys) {
         if (item == null) return false;
-        return refusedAsIngredient(isGear(item, keys),
+        return refusedAsIngredient(isOurs(item, keys),
                 io.github.butterflysmp.rpg.paper.nexus.NexusItems.isNexus(item, keys));
     }
 
     /** The decision, pure: gear or the Nexus item (whatever its material) is never paid as an ingredient. */
     static boolean refusedAsIngredient(boolean gear, boolean nexus) {
         return gear || nexus;
+    }
+
+    /**
+     * GEAR OR A KEY ITEM (the seat's Eye brief, E4, 2026-12-21): what no vanilla recipe, no Crafter and no ingredient walk may
+     * take. {@link #isGear} stays gear-only for its other callers (the quiver's planning pass, the selftest's tally); a key
+     * item is not gear, so it joins HERE, by its own tag ({@code KeyItems.isKeyItem}), never by its material. A plain Eye
+     * of Ender carries no tag and still crafts an Ender Chest.
+     */
+    public static boolean isOurs(ItemStack item, Keys keys) {
+        return isGear(item, keys) || io.github.butterflysmp.rpg.paper.keyitem.KeyItems.isKeyItem(item, keys);
     }
 
     /**

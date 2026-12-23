@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.loot;
 
+import io.github.butterflysmp.rpg.core.keyitem.KeyItemDefinition;
 import io.github.butterflysmp.rpg.core.loot.WorldDropEvent;
 import io.github.butterflysmp.rpg.core.loot.WorldDropKind;
 import io.github.butterflysmp.rpg.core.loot.WorldDropRule;
@@ -62,6 +63,7 @@ public final class WorldDropService {
 
     private volatile List<WorldDropRule> rules = List.of();
     private final Function<String, Optional<? extends GearDefinition>> definitions;
+    private final Function<String, Optional<KeyItemDefinition>> keyItems;
     private final AdapterContext adapters;
     private final DeathCredit<Player> credit;
     private final Logger log;
@@ -69,10 +71,13 @@ public final class WorldDropService {
     /**
      * @param definitions an item id's gear definition, in {@code /rpg give}'s order (weapons, shields, armour, tools,
      *                    accessories)
+     * @param keyItems    an item id's KEY ITEM definition (E3, the Eye brief, 2026-12-21), asked only when no gear has it
      */
-    public WorldDropService(Function<String, Optional<? extends GearDefinition>> definitions, AdapterContext adapters,
+    public WorldDropService(Function<String, Optional<? extends GearDefinition>> definitions,
+                            Function<String, Optional<KeyItemDefinition>> keyItems, AdapterContext adapters,
                             DeathCredit<Player> credit, Logger log) {
         this.definitions = definitions;
+        this.keyItems = keyItems;
         this.adapters = adapters;
         this.credit = credit;
         this.log = log;
@@ -178,11 +183,15 @@ public final class WorldDropService {
         List<ItemStack> out = new ArrayList<>();
         for (WorldDropRule rule : landed) {
             Optional<? extends GearDefinition> def = definitions.apply(rule.item());
-            if (def.isEmpty()) {
+            // E3 (the seat's Eye brief, 2026-12-21): an id that is no gear may be a KEY ITEM (the Eye of Enderman), minted
+            // by its own door with nothing gear-only rolled. Gear is asked first, as /rpg give asks it.
+            Optional<KeyItemDefinition> key = def.isEmpty() ? keyItems.apply(rule.item()) : Optional.empty();
+            if (def.isEmpty() && key.isEmpty()) {
                 log.warning("WORLDDROP item=" + rule.item() + " is no longer loaded; nothing given");
                 continue;
             }
-            out.add(WorldDropMint.mintFor(def.get(), player, adapters));
+            if (key.isPresent()) out.add(WorldDropMint.mintKeyFor(key.get(), player, adapters));
+            else out.add(WorldDropMint.mintFor(def.get(), player, adapters));
             log.info(traceLine(event.kind(), event.key(), rule.item(), player.getName(), found, rule.chance()));
         }
         return out;

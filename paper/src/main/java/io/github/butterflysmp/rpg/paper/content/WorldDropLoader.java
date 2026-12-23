@@ -39,7 +39,9 @@ public final class WorldDropLoader {
     private final Predicate<String> chestTableKnown;
 
     /**
-     * @param itemShips       an id names a loaded weapon, shield, armour piece, tool or accessory
+     * @param itemShips       an id names a loaded weapon, shield, armour piece, tool or accessory, or (E3, the seat's Eye
+     *                        brief, 2026-12-21) a loaded KEY ITEM, the Eye of Enderman; a key item rolls nothing
+     *                        gear-only ({@code WorldDropMint.mintKeyFor})
      * @param devItem         an id is a dev item slated for deletion ({@code AccessoryLoader.devItems})
      * @param mobTypeKnown    a name is a vanilla mob type the server knows (a living type, not a player)
      * @param chestTableKnown a key names a loot table {@code minecraft:chests/<key>} the server knows

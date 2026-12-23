@@ -70,6 +70,13 @@ public final class Keys {
     public final NamespacedKey accessoryId;
 
     /**
+     * A KEY ITEM's id (the seat's Eye brief, E1, 2026-12-21): a STRING, the content file's id ({@code eye_of_enderman}),
+     * on every key item we mint. Its own key, never a gear id key: a key item is not gear, so no gear scanner, roll,
+     * score or re-mint reads it. It holds the id and nothing else.
+     */
+    public final NamespacedKey keyItemId;
+
+    /**
      * An item's gear score (an INTEGER): its power rating, {@code 100..500}, rolled once at
      * acquisition and carried forever after. Per ITEM, like {@link #enchantData} -- the score is on
      * the gear, not on whoever holds it.
@@ -564,6 +571,7 @@ public final class Keys {
         this.armorId = new NamespacedKey(plugin, "armor_id");
         this.toolId = new NamespacedKey(plugin, "tool_id");
         this.accessoryId = new NamespacedKey(plugin, "accessory_id");
+        this.keyItemId = new NamespacedKey(plugin, "key_item_id");
         this.gearScore = new NamespacedKey(plugin, "gear_score");
         this.meleeSuppressor = new NamespacedKey(plugin, "vanilla_melee_suppressor");
         this.soaked = new NamespacedKey(plugin, "soaked_slow");

@@ -51,9 +51,9 @@ final class WorldDropFixtures {
 
     static final Path CONTENT = Path.of("src", "main", "resources", "content");
 
-    /** An id ships when a weapon, shield, tool or accessory file of that name is in the shipped content. */
+    /** An id ships when a weapon, shield, tool, accessory or (2026-12-21, the Eye brief's E3) KEY ITEM file of that name is in the shipped content. */
     static boolean ships(String id) {
-        for (String dir : List.of("weapons", "shields", "tools", "accessories")) {
+        for (String dir : List.of("weapons", "shields", "tools", "accessories", "keys")) {
             if (Files.isRegularFile(CONTENT.resolve(dir).resolve(id + ".yml"))) return true;
         }
         return false;
