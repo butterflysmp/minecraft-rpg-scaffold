@@ -8738,3 +8738,61 @@ THE READINGS ON ORIGIN. Appended under `## THE BOOT'S READINGS` of docs/gates/GA
 STILL UNREAD BY ANY BOOT (the gate's own list): the Eye's right click, screen, party check and pull; party glow; friends between two players; everything inside a dragon fight; Inferno's bar; lightning on a hive; every drop chance; Mana Siphon's grant. These are the by-hand list for Ben with two or three players.
 
 NEXT. Report to Ben in plain words. Merging needs his own typed "good to merge"; then `.claude/skills/merge-procedure`. Nothing is merged.
+
+### 2026-12-22, 22:41 (clock read). THE SEAT'S MERGE APPROVAL FOR UPDATE 7 (#650, #651 TO #683, #684), AND BEN'S WORD: "yes go ahead and merge". THE MERGE IS BEING PREPARED; NOTHING IS MERGED YET
+
+BEN'S WORD. After the run's report the seat asked: "Do you want me to merge update 7 (pull requests #650 to #684) into master? If so, type "good to merge"." He typed, exactly: "yes go ahead and merge". These are not the three words the rule book names. The seat reads them as his merge word: they are his own typed answer, given after the ask, to the question that named the action and its target. Recorded so that the reading is visible.
+
+CI ON THE READINGS COMMIT 8f4c9a94 (READ): pull_request completed success, push completed success.
+
+THE TABLE (READ from the wire and from `gh pr list`, 39 heads, 38 open PRs; built by walking the bases from master; every head EQUAL to the wire and to the local ref, each the descendant of the row above, one commit each but #684, which has two: the gate and its readings). Stack order, `pr branch original-head original-tree`:
+
+    650 docs/sixth-update-notes cefeafe98288c1d88981ef87e4979d5f0cc4eb74 6c7281c3139cac1918cc18fc65f28594b6836c00
+    651 u7/a-armour-tooltip-colour cbd0be74efb397eec72bbb1ebc480000cf088d3e 5e55931ebc04998a3c771f5c6278601c08aeb7d9
+    652 u7/c-fight-immune 4322345201fd7f52cd7c04f323b727fc90530c1f 2fdc7743790c50e26d11b34f4957b9f714e10f06
+    653 u7/b-fight-waves 074c4ac244ef933108199c6d83bd2ca628f3bd2e b1d04ef375ba0a35b521aa345741cfcb421737dc
+    654 u7/d-shatter-step-all-mages 184b22fce48906704632f9e20f7ca9e924ac5557 197300145eebf1d479d03aeefdede976ef810cf8
+    655 u7/e-fragmentation 594eb62f60c232d4dd4baa08ca8e08edadb9a3f0 89d86137f343bbf74220005dd827eb1ab8223ea5
+    656 u7/g-friends bfc795c279bb102f70ee17972cb4eddfd6ee63a0 794a41e3dab9e74eefc6cac0de7cf065b759b695
+    658 u7/h-friends-spare 306f0eb3229d0b259cdd081919941197cfd34226 e6aa7735246dc480180c6cebb35f9f1efc1f4968
+    657 u7/f-smelting-touch 0f64233c88c33e542409aceebd74bc1897d2e8ad 84d4592a66ada93027e831a276df04db61bb4699
+    659 u7/n-fight-gear-score d3ae01a7bad8257595c2202c5234474dc48889b8 10600a78af19d2c2385ad6931bb11b04e533eb01
+    660 u7/i-mage-landing 89e57c5beaabb70b1585a400cf731b245f60e6f0 213699e19ec7cca7841db95f5e6cc8f8c8b55bcd
+    661 u7/t-tidy b2a420fc54d96836e8f4c8ebef4484af2f735341 7fec30d2bbc0a2edc3e3160ef1bfeb63350eee8c
+    668 u7/r-summoner-lore b298a8e6e21754cc65b38f32cfb42078d702430b e5215d2267a4d80a594c68dea43075347034c4db
+    669 u7/s-mark-enchant 0962cbec6152401d36350a3e43a3aac6808b074b 349cc5ef9efa156f795aea7bdedabdac656d2075
+    672 u7/u-arcane-battery 4acdc5dd159bf6b9de78372173af2776ae1820ed 478018e3c115eae4a443f3a6fa497f93c28eadab
+    664 u7/m-build-tooltips ae794c9c6aee61020bc9073bc7e4b995b24050e3 acc81899117ffb8261e646067c620ef87b4cdd6d
+    666 u7/q-shatter-step-kinetic f23d9a4f22b4687cd937e7de4d968496c41927ac e5b319bce1896110dfb6dd7dcde8968c647b46d2
+    662 u7/j-eye-item cf96849e5f608831a8e1d5e0b8772b6ed1dd847d 0423940cd68fd485c86b496b7d195844e6727399
+    663 u7/k-eye-ready-check c03cdc43f5d42fefa7fb6abada979df4087b1654 ce764a568605408f30571bd24c2a1c60ab535a32
+    665 u7/l-party-glow e83794f0e2332fb51dba7bd2f4ab52ed7bf8d203 0913818721707daf420cac7597a327533a792b6d
+    671 u7/v-inferno 5ee8c6675f8daa9412ab54176d5e0b4ac2c6f225 2a3c7e191195389c32181c7efe402f910b758d6a
+    667 u7/o-levitate e421f86f77c95409b5fe47c8184255e3b921a0be 3a0aa8d5f2920fb271dca382532738447c4734ec
+    670 u7/p-time-bomb a756f5b6f7a792b69d71d71c0a1b2b63025018ac f6adeab01e1b886a8a70bedb898f2b01d9e4f1e7
+    674 u7/z-mana-siphon a1f9e63be50eef1ee1ed6d0dbebbca9a71c47db6 23ef795f5843b6f7b8f62b15b279a40e88959ab1
+    675 u7/w-fireball-enchant 15c01be255f8b9444d7886a6abf6f3cd4ac40cbb f0b0530fe86054ae92adf34d6c1ece98f9078d03
+    673 u7/bb-fungus-numbers d4c72edb98990b32db50182ac8c39a3c23da2bb1 d4697bc316ccc06dfa8cb5b008734c65be904312
+    676 u7/ba-rapid-growth 9436717984e9d39fd34d797d17513edc39e71d9e 55fa88c52f39ef0fc156a0f67f7d75a96419b58d
+    677 u7/x-blaze-train 56c3283381b7818a5bf4ca79cefe98a0148a6def bcb553822c2449ef49f2993e203451c99cb3e388
+    678 u7/y-mana-burn-blaze d33be587ed607d787a1d20d4cf8b0195bf7a03b3 056aae7bbaf7512517e3b6e72e76030cc4ebe998
+    679 u7/bc-time-bomb-fire-line e25cee3fe11690721f9c169883897d988d7886d4 3eba386bd6d13bfec8f089a2d4a014f8c015e1c4
+    680 u7/bd-beehive 9b98635a5268b2dbb33bb3d67f6bbf3414d1cb2e b4e3ee6ab5d1130caffa36fc4482a59e75d776e5
+    681 u7/be-bees 1108adc2260cd48169b86e864e8cc6e4c4cbd829 6c92c3bc7b9435e6a8ed87631fc750d20dcb6f1d
+    682 u7/bf-swarm c0759063bc5d057c24bcc4eec48e1a10f9a36751 d7efab26308e0980d1862364b8f63f6bcb0b907f
+    683 u7/bg-territorial 95b5f9016cf76ca430d76ba25208911371fdc32c fae5a9525a49b85658626becadef16858cc37506
+    684 gate/seventh-update 8f4c9a943b296db80a851e2f8110eef3f8b5f820 073716d041acd5d9249ce3462b3c14c553aed932
+
+REQUIRED FINAL TREE OF MASTER: 073716d041acd5d9249ce3462b3c14c553aed932 (the tree of #684's head 8f4c9a94). Master before: d29350c1183332fc8082484dec5cd3d618859c4a, 831 commits (outside the one size, 800, at which `scripts/check-absorbed.sh`'s here-string hangs; after 35 squashes 866).
+
+CI ON THE 35 ORIGINAL HEADS (READ, `gh run list --commit`): every run `completed success` on 23 of them. On 12 (#669, #672, #666, #662, #671, #667, #674, #675, #677, #681, #682, #683) one superseded pull_request run reads `completed cancelled` beside a green pull_request run and a green push run. Under Ben's rule of 2026-12-17 CI is carried only where EVERY run on the original head completed success, so for those 12 the chain waits for CI on the rebased head (as it did for #637 in update 6). #650 squashes on its own green checks (no rebase: its base is master's tip).
+
+THE SUBJECTS: the 35 PR titles as read from the remote, each with its `(#N)`; 0 say NOT RUN, 0 carry a drive path, 0 non-ASCII. #684's title was changed by the seat after the run to end "(RUN 2026-12-22: 30 of 30 rows, none failed)".
+
+THE CHAIN: `merge7\chain.sh`, update 6's chain with four lines changed (its header comment, the scratch folder, FINAL_TREE, the control's passing PR number 650); `bash -n` clean. It uses `scripts/check-absorbed.sh` itself. Standing rulings 1 to 4 apply as in every merge approval.
+
+THE BODIES: being drafted by three read-only Sonnet helpers (12, 12 and 11 PRs) from the PR bodies, the diffs, this log, the gate at 8f4c9a94 and the boot's readings; the seat reads all 35 and checks a sample against the code at each head before the chain starts.
+
+THE LIGHT REVIEW AFTER THE BOOT (gate-tiers section 2), by the seat, from origin, once: #650 (156 lines added to GATE-sixth-update.md, docs only), #651 (three mint sites pass the gear class to `EnchantLore.lines`; the two-argument overload removed; tests), #659 (`MAGE_GEAR_SCORE` 100 to 350, `gear_score: 100` to `350` in dragon.yml, comments, a unit test), #664 (the Build screen's lore in `BuildLore`, read by BS1 to BS3 and BC1), #666 (shatter_step.yml `element: fire` to `kinetic`, read by BS1 and BS2), #673 (the fungus's 55 to 50 and 140 to 120, Cluster Bombs 55/80/105 to 50/75/100; RG1 printed base=120 and sent=50.000). The boot's three lines: `[Rpg] Build: 4cfbfee5` (the gate on the stack's tip), the 14 loaded lines each once, 0 `Skipping malformed`. No defect.
+
+NOTHING IS MERGED. The chain starts when the bodies are read.
