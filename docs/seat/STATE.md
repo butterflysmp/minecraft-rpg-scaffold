@@ -8796,3 +8796,15 @@ THE BODIES: being drafted by three read-only Sonnet helpers (12, 12 and 11 PRs) 
 THE LIGHT REVIEW AFTER THE BOOT (gate-tiers section 2), by the seat, from origin, once: #650 (156 lines added to GATE-sixth-update.md, docs only), #651 (three mint sites pass the gear class to `EnchantLore.lines`; the two-argument overload removed; tests), #659 (`MAGE_GEAR_SCORE` 100 to 350, `gear_score: 100` to `350` in dragon.yml, comments, a unit test), #664 (the Build screen's lore in `BuildLore`, read by BS1 to BS3 and BC1), #666 (shatter_step.yml `element: fire` to `kinetic`, read by BS1 and BS2), #673 (the fungus's 55 to 50 and 140 to 120, Cluster Bombs 55/80/105 to 50/75/100; RG1 printed base=120 and sent=50.000). The boot's three lines: `[Rpg] Build: 4cfbfee5` (the gate on the stack's tip), the 14 loaded lines each once, 0 `Skipping malformed`. No defect.
 
 NOTHING IS MERGED. The chain starts when the bodies are read.
+
+### 2026-12-22, 22:48 (clock read). THE 35 SQUASH BODIES ARE READ; THE CHAIN FOR UPDATE 7 STARTS NOW
+
+THE BODIES. Three read-only Sonnet helpers drafted them (12, 12, 11). The seat READ all 35 in full. Mechanical checks (the seat's `merge7\check-names.sh`): every backticked class and content file named exists at that PR's own head, except `friends.json` (a runtime file, in no tree), `fast_and_fungal.yml` (deleted by #676, as its body says) and `TargetSeamTest` (#667's body says the seat's brief named a test that does not exist; true, the brief's line 34 names it and no tree holds it: the seat's own error). Each body has `Final state:`, `Defects found:`, one `@TIPLINE@`, one `@APPROVAL@`; 0 non-ASCII, 0 CR; 0 hits of his in-game name (control: 631 hits in the boot log), 0 id-shaped strings (control 1188), 0 emails, 0 drive paths. A sample of content figures was checked against the files at the heads (#655, #657, #660, #675, #676, #677, #678, #679, #680 to #683): all as written.
+
+TWO WORDINGS CHANGED BY THE SEAT (the drafts as drafted are kept in `merge7\draft-as-drafted`): #670 a stray ",." ; #669 said the seat "had to correct" to Ben its "five enchants" for the Summoner Common pool. No such correction was made: the seat told Ben "The Summoner's Common pool now has five enchants", which is true of the Mini Golem Seeds only (the Bone Whistle and the Blaze Lantern have six, with Soul Bond). The body now says so, and Ben is told in the merge report.
+
+`bodies.txt`: 35 separators in the table's order, 118120 bytes; the chain's own awk extracts #670 and #684 whole.
+
+BEFORE THE CHAIN (READ, 22:47): wire heads 39, master d29350c1; all 35 table heads EQUAL to the wire; main checkout clean, 0 untracked, HEAD ef3b9bb9; 0 java.exe; `scripts/check-absorbed.sh` pre-flight on `origin/docs/sixth-update-notes`: `control: PASS`, `NOT ABSORBED`, exit 1 (as it must be before any squash); `delete_branch_on_merge=false`.
+
+No STATE entry is appended while the chain runs (it rebases in the same repository).
