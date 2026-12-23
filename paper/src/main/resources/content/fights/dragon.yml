@@ -35,7 +35,9 @@ settings:
   # Ben's, 2026-12-21: "the mage spawned inside of where the dragon perches"; asked how far from the centre the Mage
   # should always land, he chose "At least 16 blocks". The least distance from C, in blocks, at which the fight puts the
   # Mage when it lands him at random (every landing the fight makes, and the dev `land random` and `play`): 16.0, so he
-  # lands 16 to 36 blocks out (36 = border 48 - mage ring 12) and his 12-block circle never covers the perch at C.
+  # lands 16 to 36 blocks out (36 = border 48 - mage ring 12). That is a claim about the Mage himself, never within 16
+  # of C. His 12-block circle's near edge is then at least 16 - 12 = 4 blocks from C: the circle never covers the
+  # centre point, but the perched dragon's body and breath reach further than 4 blocks from it.
   # 0 or more and strictly less than border - mage ring; 0 is the whole disc. The dev `land <dx> <dz>` ignores it.
   mage_min_landing_distance_blocks: 16.0
 

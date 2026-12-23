@@ -53,6 +53,10 @@ public final class WaveHunt {
             double dy = p.feetYBlocks() - y;
             double dz = p.feetZBlocks() - z;
             double sq = dx * dx + dy * dy + dz * dz;
+            // Update 7's tidy (T2): an infinite or NaN distance is skipped. Infinity met "sq == bestSq" while best was
+            // still null, and compareTo(null) threw. No real position reaches it; only WaveHuntTest's
+            // aParticipantAtANonFiniteDistanceIsSkippedNotCompared exercises this line.
+            if (!Double.isFinite(sq)) continue;
             if (sq < bestSq || (sq == bestSq && p.id().compareTo(best) < 0)) {
                 best = p.id();
                 bestSq = sq;

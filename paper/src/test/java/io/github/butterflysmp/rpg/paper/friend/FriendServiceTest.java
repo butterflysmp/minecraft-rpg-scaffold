@@ -135,6 +135,80 @@ class FriendServiceTest {
         assertTrue(repo.saved.isEmpty(), "nothing is written over a file that could not be read or moved");
     }
 
+    /**
+     * Update 7's tidy (T6): the refusal's SEVERE line says outright that every friends change made this session is lost
+     * at restart. Its opening words are kept (the test above pins them).
+     */
+    @Test
+    void aRefusedLoadSaysEveryChangeThisSessionIsLostAtRestart() {
+        FakeRepo repo = new FakeRepo();
+        repo.load = CompletableFuture.failedFuture(new IllegalStateException("could not be moved aside"));
+        service(repo);
+        assertEquals(1, severe().size());
+        assertTrue(severe().get(0).contains("Every friends change made this session is lost when the server restarts."),
+                severe().get(0));
+    }
+
+    /**
+     * Update 7's tidy (T5): when the LAST save failed and no later change wrote the book again, disable writes the live
+     * book once more, the same whole book in the same document, on the same repository (the same ordered queue), and
+     * waits for it. One line says so.
+     */
+    @Test
+    void atDisableTheLiveBookIsWrittenOnceMoreWhenTheLastSaveFailed() {
+        FakeRepo repo = new FakeRepo();
+        FriendService s = service(repo);
+        repo.failSaves = true;
+        s.apply(b -> b.add(A, B));
+        assertEquals(1, repo.saved.size());
+        repo.failSaves = false;
+        s.saveAtDisable(5);
+        assertEquals(List.of(FriendsDocument.from(s.book()), FriendsDocument.from(s.book())), repo.saved,
+                "the same book, written once more");
+        assertTrue(logged.stream().anyMatch(r -> r.getMessage().startsWith(
+                "Friends: the last save of the friends file failed; writing the live book once more")), "said");
+    }
+
+    /** T5: a last save that succeeded writes nothing more at disable (a failed one before it was already written over). */
+    @Test
+    void atDisableNothingMoreIsWrittenWhenTheLastSaveSucceeded() {
+        FakeRepo repo = new FakeRepo();
+        FriendService s = service(repo);
+        repo.failSaves = true;
+        s.apply(b -> b.add(A, B));
+        repo.failSaves = false;
+        s.apply(b -> b.accept(B, A));
+        s.saveAtDisable(5);
+        assertEquals(2, repo.saved.size(), "the second change already wrote the whole book");
+        FakeRepo quietRepo = new FakeRepo();
+        service(quietRepo).saveAtDisable(5);
+        assertTrue(quietRepo.saved.isEmpty(), "no change this session: nothing was saved, and nothing is written now");
+    }
+
+    /** T5: a session that refused to save (its load failed) still writes nothing at disable. */
+    @Test
+    void atDisableARefusedSessionStillWritesNothing() {
+        FakeRepo repo = new FakeRepo();
+        repo.load = CompletableFuture.failedFuture(new IllegalStateException("could not be moved aside"));
+        FriendService s = service(repo);
+        s.apply(b -> b.add(A, B));
+        s.saveAtDisable(5);
+        assertTrue(repo.saved.isEmpty(), "the unreadable file is never written over");
+    }
+
+    /** T5: a last save that fails again at disable is logged SEVERE; disable goes on. */
+    @Test
+    void atDisableASecondFailureIsLogged() {
+        FakeRepo repo = new FakeRepo();
+        FriendService s = service(repo);
+        repo.failSaves = true;
+        s.apply(b -> b.add(A, B));
+        s.saveAtDisable(5);
+        assertEquals(2, repo.saved.size());
+        assertTrue(severe().get(severe().size() - 1).startsWith("Failed to write the friends file at disable"),
+                severe().toString());
+    }
+
     @Test
     void aLoadedBookIsTheOneOnDisk() {
         FakeRepo repo = new FakeRepo();

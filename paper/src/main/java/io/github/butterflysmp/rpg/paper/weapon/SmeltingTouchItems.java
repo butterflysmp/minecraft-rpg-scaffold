@@ -50,6 +50,11 @@ public final class SmeltingTouchItems {
      * {@link FurnaceRecipe} (the smelting type; blasting and smoking are other classes) whose input is a set of materials.
      * An input two recipes name keeps the first one met (CC'S CALL 2026-12-21; the {@code conflicts} count is logged by the
      * caller). An exact-item input is skipped: a dropped block item is a plain material.
+     *
+     * <p><b>READ ONCE, NEVER AGAIN THIS SESSION</b> (update 7's tidy, T11; a note, no behaviour): a datapack reload
+     * ({@code /minecraft:reload}) or a furnace recipe another plugin adds after our enable is NOT seen by Smelting Touch
+     * until the next restart (its one caller is {@code RpgPlugin}'s enable). A block whose smelted form only such a
+     * recipe names drops unsmelted until then, and a recipe removed after enable is still used.
      */
     public static Book readRecipes(Iterator<Recipe> recipes) {
         Map<String, String> byInput = new HashMap<>();

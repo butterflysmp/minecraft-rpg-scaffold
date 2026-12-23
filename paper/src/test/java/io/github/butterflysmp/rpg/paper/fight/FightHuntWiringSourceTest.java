@@ -171,6 +171,42 @@ class FightHuntWiringSourceTest {
         assertTrue(!hunt.contains("getPersistentDataContainer") && !hunt.contains("setTarget("), hunt);
     }
 
+    /**
+     * Update 7's tidy (T1): every way a body leaves this fight forgets its hunt. A body that dies ({@code onDeath}), is
+     * swept as invalid ({@code sweep}) or is removed at the end ({@code end}) is passed to {@code forgetHunt}, which
+     * clears it from {@code fresh} and from the pouncer's hunt map. A missing call would leave the pouncer holding a
+     * live target entity for a body the fight no longer owns, and nothing else would notice. Each method's body is
+     * bounded by its own closing brace (the {@code body} helper), never by a line count.
+     */
+    @Test
+    void everyWayABodyLeavesTheFightForgetsItsHunt() throws IOException {
+        String w = waves();
+        String wrapper = body(w, "private void forgetHunt(UUID body)");
+        assertTrue(wrapper.contains("fresh.remove(body);"), wrapper);
+        assertEquals(1, count(wrapper, "pouncer.forgetHunt(body);"), wrapper);
+        String death = body(w, "boolean onDeath(EntityDeathEvent event, long t)");
+        String sweep = body(w, "private void sweep(long t)");
+        String end = body(w, "int end(String why, long t)");
+        // Control: each bound stops at its own method. The next member's signature is outside it, and the three
+        // bodies are three different spans.
+        assertTrue(!death.contains("Adoption adopt(") && !sweep.contains("int end(")
+                && !end.contains("private Keys keys()"), "each body ends at its own closing brace");
+        int gone = death.indexOf("if (gone.isEmpty()) return false;");
+        int dforget = death.indexOf("forgetHunt(dead.getUniqueId());");
+        assertTrue(gone >= 0 && dforget > gone, "a death of this fight's body forgets it: " + death);
+        assertEquals(1, count(death, "forgetHunt("), death);
+        int sgone = sweep.indexOf("roster.gone(e.body());");
+        int sforget = sweep.indexOf("forgetHunt(e.body());");
+        assertTrue(sgone >= 0 && sforget > sgone, "an invalid body swept is forgotten: " + sweep);
+        assertEquals(1, count(sweep, "forgetHunt("), sweep);
+        int loop = end.indexOf("for (UUID id : roster.removeAll()) {");
+        int eforget = end.indexOf("forgetHunt(id);");
+        assertTrue(loop >= 0 && eforget > loop, "every body removed at the end is forgotten: " + end);
+        assertEquals(1, count(end, "forgetHunt("), end);
+        // The definition, its one pouncer call, and the three callers above: no other site.
+        assertEquals(5, count(w, "forgetHunt("), "the wrapper, its pouncer call and the three leaving paths");
+    }
+
     /** The pouncer reaches the waves through the one constructor chain, from the plugin's one pouncer. */
     @Test
     void thePouncerIsThreadedFromThePlugin() throws IOException {

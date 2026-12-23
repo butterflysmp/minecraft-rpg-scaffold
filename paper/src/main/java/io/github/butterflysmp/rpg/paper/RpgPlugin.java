@@ -1847,6 +1847,10 @@ OLD
             }
         }
 
+        // AND THE FRIEND BOOK (update 7's tidy, T5), for the vault's reason above: if its last save failed and no later
+        // change wrote it again, it is written once more, on the same queue, and awaited before storageIo drains.
+        if (friends != null) friends.saveAtDisable(SHUTDOWN_TIMEOUT_SECONDS);
+
         if (storageIo != null) {
             storageIo.shutdown();
             try {

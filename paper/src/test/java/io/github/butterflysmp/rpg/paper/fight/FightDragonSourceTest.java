@@ -134,6 +134,26 @@ class FightDragonSourceTest {
     }
 
     /**
+     * Update 7's tidy (T12): a minimum past the maximum, or a NaN (only a dev {@code play} can ask either), leaves no band
+     * to land in, so no try is made, and the console line says so instead of claiming 20 tries for want of ground. The
+     * check comes BEFORE the loop; the old "after 20 tries" line is kept for the loop's own refusal, after it. The reply
+     * to the dev's command is unchanged. Bounded by the next member, as {@link #body} bounds every method here.
+     */
+    @Test
+    void noBandToLandInIsSaidAndNoTryIsClaimed() throws IOException {
+        String r = body(instance(), "private String landRandom(double minDistanceBlocks)");
+        // Control: the bound is landRandom's own body, not the file's rest (the next member, mageDie, is outside it).
+        assertFalse(r.contains("public String mageDie()"), r);
+        int guard = r.indexOf("if (!(min <= max)) {");
+        int band = r.indexOf("random result=REFUSED_NO_GROUND no band to land in: min=%.3f max=%.3f, no try made");
+        int loop = r.indexOf("for (int i = 0; i < RANDOM_TRIES; i++) {");
+        int tries = r.indexOf("\" random result=REFUSED_NO_GROUND after \"");
+        assertTrue(guard >= 0 && band > guard && loop > band && tries > loop,
+                "the band is checked before any try, and its own line said: " + r);
+        assertEquals(1, count(r, "REFUSED_NO_GROUND no band to land in"), r);
+    }
+
+    /**
      * VANILLA'S PER-PART SCALING IS NEVER APPLIED TO OUR NUMBER (the seat: our store's number is the number). READ, the
      * pinned jar: a hit on any part but the head is scaled to amount/4 + min(amount, 1) before the damage event (on 26.3,
      * any part but the head AND THE NECK: READ, {@code EnderDragon.hurt}, 2026-12-04). The

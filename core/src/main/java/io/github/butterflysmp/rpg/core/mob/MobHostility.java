@@ -16,6 +16,9 @@ package io.github.butterflysmp.rpg.core.mob;
  *   SUMMON            |  no                          |  yes  |  no
  * </pre>
  *
+ * <p>Before the path is asked, PLAYER -> PLAYER refuses an ALLIED victim (the party) and a FRIEND victim (Friends piece
+ * 2, 2026-12-21), whatever the path: see {@link #harms}. No other cell reads either answer.
+ *
  * <p>Ben: the Phage's blast hurts "Only players and Summons" (G). So MOB -> SUMMON reads the same as MOB -> PLAYER, by
  * the same row {@link #hostileTo} reads; a creative or spectator player is exempt, as in vanilla. The SUMMON cells ignore
  * the path (P4). (An {@code enum} is a fixed set of named values.)
@@ -101,7 +104,10 @@ public final class MobHostility {
         DEVOUR(false, true),
         /**
          * An implosion. Its {@code affects:} setting is the CONTENT's choice of victims and is applied at its site before
-         * this table is asked; for what that setting admits, a player's implosion lands on a player, as today.
+         * this table is asked; for what that setting admits, a player's implosion lands on a player, as today, unless
+         * that player is the caster's ally or friend, whom {@link MobHostility#harms} refuses whatever the path (neither
+         * hurt nor pulled by its one-tick pull). A DRAGGING implosion's drag is not asked here: {@code DragVictims} moves
+         * every player it admits, an ally or a friend included, unhurt.
          */
         IMPLOSION(true, true),
         /** A status a player's direct hit put on another player ticks on him (the tick itself is side-blind). */

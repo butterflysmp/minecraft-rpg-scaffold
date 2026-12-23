@@ -123,6 +123,27 @@ class ArmorStrikesTest {
                 targeting(5, 6)), NOW).orElseThrow().first().id());
     }
 
+    /**
+     * Update 7's tidy (T10): a Body built with {@code friend=true}. MOOT TODAY: ARMOR_STRIKE spares every player
+     * ({@code PvpPath.ARMOR_STRIKE} does not land on a player), so a friend is spared whether or not the friend answer is
+     * read; this row pins that a friend, targeting him and inside the radius, is never struck, beside a stranger who is
+     * spared for the path's own reason. A mob is never anyone's friend: the table reads the answer only in PLAYER ->
+     * PLAYER, so a mob body that somehow carried {@code friend=true} would still be struck.
+     */
+    @Test
+    void aFriendIsNeverStruckAndTodayEveryPlayerIsSparedAnyway() {
+        Body friend = new Body(id(1), Side.PLAYER, new Vec3(1, 64, 0), true, false, false, true, true, OptionalLong.empty());
+        Body stranger = new Body(id(2), Side.PLAYER, new Vec3(2, 64, 0), true, false, false, false, true,
+                OptionalLong.empty());
+        assertTrue(ArmorStrikes.strike(AT, HIM, TWO, List.of(friend), NOW).isEmpty(), "a friend is never struck");
+        assertTrue(ArmorStrikes.strike(AT, HIM, TWO, List.of(stranger), NOW).isEmpty(),
+                "and today neither is a stranger: ARMOR_STRIKE spares every player");
+        Body mobFlagged = new Body(id(3), Side.MOB, new Vec3(3, 64, 0), true, false, false, true, true,
+                OptionalLong.empty());
+        assertEquals(id(3), ArmorStrikes.strike(AT, HIM, TWO, List.of(friend, stranger, mobFlagged), NOW).orElseThrow()
+                .first().id(), "the friend answer is read only for a player");
+    }
+
     // ---- the chain ----
 
     @Test
