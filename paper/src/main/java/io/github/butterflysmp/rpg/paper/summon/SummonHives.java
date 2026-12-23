@@ -104,7 +104,7 @@ final class SummonHives {
      * {@code refused}: does one of our rules refuse this mob ANY target (Levitate's {@code DecoyService.refusesAnyTarget}).
      */
     static void start(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Hive hive, Mob body,
-                      Predicate<Entity> refused, Runnable bee) {
+                      Predicate<Entity> refused, Runnable bee, java.util.function.IntConsumer release) {   // + release, T2 (u7/bg-territorial)
         Location at = body.getLocation().clone();
         BlockDisplay look = spawnLook(ctx, hive, body, at);
         long cast = Bukkit.getCurrentTick();
@@ -112,7 +112,7 @@ final class SummonHives {
         UUID id = body.getUniqueId();
         ctx.summons().clockHive(id, cast, life);   // A6: its clock, for its end (S1: its life as cast, with Swarm)
         // B1 (u7/be-bees): a hive with bees is marked, whatever its first lure does (A3); its first bee comes at the cast.
-        boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks());
+        boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks(), release);
         // A3 (the Beehive's amendment 1, 2026-12-22): the task is made, and the hive clocked, whatever its first lure pass
         // does; a throw in the task's own step ends the hive through the ordinary removal (BACKSTOP), with one warning.
         RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, "summon-hive", SummonEnd.guarded(() -> {

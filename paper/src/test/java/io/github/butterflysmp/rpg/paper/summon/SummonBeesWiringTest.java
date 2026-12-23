@@ -40,7 +40,7 @@ class SummonBeesWiringTest {
         List<String> s = lines("SummonHives.java");
         // RESTATED 2026-12-22 (the Beehive amendment 1, A3): the hive is marked before its task is made, and the first lure
         // and the first bee run as guarded steps after it, in that order; the task's own step is unchanged.
-        int marked = once(s, "boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks());");
+        int marked = once(s, "boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks(), release);");   // RESTATED 2026-12-22 (u7/bg-territorial): + release
         int expired = once(s, "if (SummonHive.expired(elapsed, life)) {");   // RESTATED 2026-12-22 (u7/bf-swarm)
         int due = once(s, "&& SummonHive.beeDue(elapsed, hive.bees().get().everyTicks(), life)) bee.run();   // B1");   // RESTATED 2026-12-22 (u7/bf-swarm): life, with Swarm
         int lure = once(s, "for (SummonEnd.Failure f : SummonEnd.runEach(List.of(new SummonEnd.Step(\"first-lure\", () -> lure(ctx, summon, hive, body, refused, cast))))) {");
@@ -54,7 +54,10 @@ class SummonBeesWiringTest {
     @Test
     void b4_aBeeIsPlacedFree_beforeItIsAdded() throws IOException {
         List<String> s = lines("SummonBees.java");
-        int placed = once(s, "owned[0] = ctx.summons().placeFree(placed[0], hive.body());");
+        // RESTATED 2026-12-22 (u7/bg-territorial): one hatch path, the store's placing handed in (free under a hive, or lingering)
+        int placed = once(s, "owned[0] = own.test(placed[0]);   // THE STORE OWNS IT before it is added");
+        once(s, "bee -> ctx.summons().placeFree(bee, hive.body()));   // THE STORE OWNS IT before it is added (B4: free)");
+        once(s, "for (int i = 0; i < count; i++) hatch(ctx, feeds, mana, hive, bees, at, scan, bee -> ctx.summons().placeLingering(bee, until, order));");   // RESTATED 2026-12-22 (A4, A7): + scan, + the hive's order
         int tag = once(s, "body.getPersistentDataContainer().set(ctx.keys().summonOwner, PersistentDataType.STRING, hive.owner().toString());");
         int goal = once(s, "Bukkit.getMobGoals().addGoal(body, 0, new SummonBeeGoal(ctx, feeds, placed[0], bees, body, scan));");   // RESTATED 2026-12-22 (A7): + its hive's scan
         assertTrue(placed < tag && tag < goal);
@@ -80,6 +83,28 @@ class SummonBeesWiringTest {
         List<String> g = lines("SummonBeeGoal.java");
         int ended = once(g, "if (until.isPresent() && SummonHive.lingerEnded(until.getAsLong(), now)) {");
         assertEquals("SummonRemovals.remove(ctx, id, SummonRemoval.EXPIRED);   // B6: its 30 s are up", g.get(ended + 1));
+    }
+
+    /**
+     * T2 (u7/bg-territorial): the hive's release is read BEFORE the store forgets it, and run with core's count after the
+     * hive's own bees are settled; the cast hands it in, made as a bee is, and the hive's step marks it with the hive.
+     */
+    @Test
+    void t2_aHivesEndReleasesTerritorialsBees() throws IOException {
+        List<String> b = lines("SummonBees.java");
+        int read = once(b, "java.util.function.IntConsumer release = ctx.summons().releaseOf(s.body()).orElse(null);   // T2: before it is forgotten");
+        int ended = once(b, "List<UUID> leave = ctx.summons().hiveEnded(s.body(), linger, Bukkit.getCurrentTick());");
+        int count = once(b, "int released = SummonHive.releases(cause, s.enchants());   // T2: Territorial's bees, on a time-out or destruction only");
+        int run = once(b, "if (release != null && released > 0) release.accept(released);");
+        // A4 (the Beehive amendment 1, 2026-12-22): the hive's order is forgotten after the release, whatever it does.
+        assertEquals("} finally {", b.get(run + 1));
+        assertEquals("ctx.summons().forgetEndedOrder(s.body());   // A4: the release has taken the hive's order, or there was none to take", b.get(run + 2));
+        once(b, ".filter(o -> Bukkit.getEntity(o) instanceof LivingEntity l && LiveTargets.isLive(l)).orElse(null);");
+        assertTrue(read < ended && ended < count && count < run);
+        once(b, "long until = Bukkit.getCurrentTick() + bees.lingerTicks();");
+        List<String> svc = lines("SummonService.java");
+        once(svc, "h.bees().map(b -> (java.util.function.IntConsumer) n -> SummonBees.release(ctx, feeds, mana, placed[0], b, body, n))");
+        once(lines("SummonHives.java"), "boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks(), release);");   // RESTATED 2026-12-22 (A3)
     }
 
     /** L1: a Beehive's left click is asked before the one-body order, and orders every bee only after the charge. */

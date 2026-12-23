@@ -204,12 +204,69 @@ public final class SummonStore {
     private final Map<UUID, UUID> hiveOf = new HashMap<>();
     private final Map<UUID, Long> lingerUntil = new HashMap<>();
     private final Map<UUID, Integer> hives = new HashMap<>();
+    private final Map<UUID, java.util.function.IntConsumer> releases = new HashMap<>();   // T2: a standing hive's release
+    private final Map<UUID, UUID> hiveOrders = new HashMap<>();   // A4: an ended hive's order, until its release took it
 
     /** A hive was placed: it makes bees, which linger {@code lingerTicks} after it ends. Only an owned body. */
     public synchronized boolean markHive(UUID hive, int lingerTicks) {
+        return markHive(hive, lingerTicks, null);
+    }
+
+    /**
+     * T2 (u7/bg-territorial): the same, with what the hive does to RELEASE bees when it ends ({@code release} takes how
+     * many; null releases none). The adapter's closure holds what a bee is made with; the store only keeps it until the
+     * hive ends ({@link #releaseOf}, then {@link #hiveEnded} forgets it). A {@code java.util.function.IntConsumer} is a
+     * plain-Java "take one int, return nothing" function, so core still names no server type.
+     */
+    public synchronized boolean markHive(UUID hive, int lingerTicks, java.util.function.IntConsumer release) {
         if (!byBody.containsKey(hive)) return false;
         hives.put(hive, lingerTicks);
+        if (release != null) releases.put(hive, release);
         return true;
+    }
+
+    /** T2: what this standing hive does to release bees, read by the removal BEFORE {@link #hiveEnded} forgets it. */
+    public synchronized Optional<java.util.function.IntConsumer> releaseOf(UUID hive) {
+        return hives.containsKey(hive) ? Optional.ofNullable(releases.get(hive)) : Optional.empty();
+    }
+
+    /**
+     * T3 (u7/bg-territorial): own a RELEASED bee, free of every slot, already lingering: its hive has ended, so it guards
+     * no hive, follows him, and leaves at {@code until} (B6). False, and nothing owned, for a body already owned.
+     */
+    public synchronized boolean placeLingering(Summon bee, long until) {
+        return placeLingering(bee, until, null);
+    }
+
+    /**
+     * A4 (the seat's Beehive amendment 1, 2026-12-22): the same, and the released bee takes {@code order} (the hive's
+     * left-click order as it ended, {@link #endedOrderOf}; null for none).
+     */
+    public synchronized boolean placeLingering(Summon bee, long until, UUID order) {
+        if (byBody.containsKey(bee.body())) return false;
+        byBody.put(bee.body(), bee);
+        bees.computeIfAbsent(bee.owner(), k -> new LinkedHashSet<>()).add(bee.body());
+        lingerUntil.put(bee.body(), until);
+        if (order != null) directed.put(bee.body(), order);
+        return true;
+    }
+
+    /**
+     * A4: the left-click order that stood on this hive when the store let it go ({@link #remove} forgets every order of
+     * the body), kept for its release; empty while it stands, for a hive with no order, and for any other body.
+     */
+    public synchronized Optional<UUID> endedOrderOf(UUID hive) {
+        return Optional.ofNullable(hiveOrders.get(hive));
+    }
+
+    /** A4: the removal is done with this hive's order (its release, if any, has taken it). */
+    public synchronized void forgetEndedOrder(UUID hive) {
+        hiveOrders.remove(hive);
+    }
+
+    /** A bounded-map read for the tests: ended hives' orders still kept. */
+    public synchronized int hiveOrders() {
+        return hiveOrders.size();
     }
 
     public synchronized boolean isHive(UUID body) {
@@ -280,6 +337,7 @@ public final class SummonStore {
      */
     public synchronized List<UUID> hiveEnded(UUID hive, boolean linger, long now) {
         Integer ticks = hives.remove(hive);
+        releases.remove(hive);   // T2: read already ({@link #releaseOf}), or never wanted
         if (ticks == null) return List.of();
         List<UUID> leave = new ArrayList<>();
         for (java.util.Iterator<Map.Entry<UUID, UUID>> it = hiveOf.entrySet().iterator(); it.hasNext(); ) {
@@ -314,7 +372,8 @@ public final class SummonStore {
     }
 
     private void forget(UUID body) {
-        directed.remove(body);
+        UUID order = directed.remove(body);
+        if (order != null && hives.containsKey(body)) hiveOrders.put(body, order);   // A4: a standing hive's order, kept
         current.remove(body);
         lastBite.remove(body);
         lastLeap.remove(body);
@@ -628,6 +687,8 @@ public final class SummonStore {
         hiveOf.clear();
         lingerUntil.clear();
         hives.clear();
+        releases.clear();
+        hiveOrders.clear();   // A4
         return out;
     }
 

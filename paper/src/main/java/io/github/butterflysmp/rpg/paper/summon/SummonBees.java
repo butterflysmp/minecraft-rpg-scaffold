@@ -8,12 +8,14 @@ import io.github.butterflysmp.rpg.core.summon.SummonRemoval;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
+import io.github.butterflysmp.rpg.paper.adapter.LiveTargets;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Bee;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
@@ -48,10 +50,35 @@ final class SummonBees {
     static void spawn(AdapterContext ctx, SummonFeeds feeds, ResourcePool mana, SummonStore.Summon hive,
                       SummonDefinition.Bees bees, Mob hiveBody, SummonCandidates.HiveScan scan) {
         if (!ctx.summons().isHive(hive.body())) return;
+        hatch(ctx, feeds, mana, hive, bees, hiveBody.getLocation().clone().add(0, HATCH_UP, 0), scan,
+                bee -> ctx.summons().placeFree(bee, hive.body()));   // THE STORE OWNS IT before it is added (B4: free)
+    }
+
+    /**
+     * T2, T3 (u7/bg-territorial): THE HIVE ENDED and releases {@code count} bees ({@link SummonHive#releases}), at its
+     * place, made as {@link #spawn} makes one (B2, B3, B8), but ALREADY LINGERING (B6): they guard no hive, follow him,
+     * and leave when the hive's linger ends, counted from now. Called by the removal through the hive's own closure
+     * ({@code SummonStore.releaseOf}), on the thread that removes the hive; its body is still in the world then.
+     */
+    static void release(AdapterContext ctx, SummonFeeds feeds, ResourcePool mana, SummonStore.Summon hive,
+                        SummonDefinition.Bees bees, Mob hiveBody, int count) {
+        long until = Bukkit.getCurrentTick() + bees.lingerTicks();
+        Location at = hiveBody.getLocation().clone().add(0, HATCH_UP, 0);
+        // A4 (the seat's Beehive amendment 1, 2026-12-22): the order that stood on the hive as it ended, while its mob is
+        // still a live target; the released bees never guard the hive, so their scan is their own and unused.
+        UUID order = ctx.summons().endedOrderOf(hive.body())
+                .filter(o -> Bukkit.getEntity(o) instanceof LivingEntity l && LiveTargets.isLive(l)).orElse(null);
+        SummonCandidates.HiveScan scan = new SummonCandidates.HiveScan();
+        for (int i = 0; i < count; i++) hatch(ctx, feeds, mana, hive, bees, at, scan, bee -> ctx.summons().placeLingering(bee, until, order));
+    }
+
+    /** ONE BEE's body and records: {@code own} places it in the store (free, or lingering); refused, the body goes. */
+    private static void hatch(AdapterContext ctx, SummonFeeds feeds, ResourcePool mana, SummonStore.Summon hive,
+                              SummonDefinition.Bees bees, Location at, SummonCandidates.HiveScan scan,
+                              java.util.function.Predicate<SummonStore.Summon> own) {
         Player owner = Bukkit.getPlayer(hive.owner());
         if (owner == null) return;
         SummonDefinition def = bees.bee();
-        Location at = hiveBody.getLocation().clone().add(0, HATCH_UP, 0);
         SummonStore.Summon[] placed = new SummonStore.Summon[1];
         boolean[] owned = new boolean[1];
         Mob body = at.getWorld().spawn(at, Bee.class, mob -> {
@@ -71,7 +98,7 @@ final class SummonBees {
             mob.setCustomNameVisible(true);
             placed[0] = SummonStore.Summon.cast(hive.owner(), hive.weaponId(), mob.getUniqueId(), def, hive.score(),
                     hive.element(), hive.enchants(), true).withItem(hive.itemId());
-            owned[0] = ctx.summons().placeFree(placed[0], hive.body());   // THE STORE OWNS IT before it is added (B4: free)
+            owned[0] = own.test(placed[0]);   // THE STORE OWNS IT before it is added
             if (owned[0]) ctx.stats().bootstrapIfAbsent(mob.getUniqueId(), placed[0].health(), 0.0, false);
         });
         if (!owned[0]) {   // the hive ended between the check and the add: the bee is not ours, so it does not stay
@@ -103,7 +130,14 @@ final class SummonBees {
      */
     static void hiveEnded(AdapterContext ctx, SummonStore.Summon s, SummonRemoval cause) {
         boolean linger = SummonHive.fate(cause) == SummonHive.BeeFate.LINGER;
+        java.util.function.IntConsumer release = ctx.summons().releaseOf(s.body()).orElse(null);   // T2: before it is forgotten
         List<UUID> leave = ctx.summons().hiveEnded(s.body(), linger, Bukkit.getCurrentTick());
         for (UUID bee : leave) SummonRemovals.remove(ctx, bee, cause);
+        int released = SummonHive.releases(cause, s.enchants());   // T2: Territorial's bees, on a time-out or destruction only
+        try {
+            if (release != null && released > 0) release.accept(released);
+        } finally {
+            ctx.summons().forgetEndedOrder(s.body());   // A4: the release has taken the hive's order, or there was none to take
+        }
     }
 }

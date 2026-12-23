@@ -212,7 +212,31 @@ public final class EnchantLoader {
         if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_SWARM) {   // S1 (u7/bf-swarm)
             summonSwarmWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
         }
+        if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_TERRITORIAL) {   // T1 (u7/bg-territorial)
+            summonTerritorialWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
+        }
         return def;
+    }
+
+    /**
+     * TERRITORIAL'S WEAPON, refused by name (u7/bg-territorial, T1), in {@link #summonSwarmWeapon}'s form. NAME THE
+     * QUANTITY: BEES released when a hive ends, which only a hive that authors {@code bees:} makes. Only
+     * {@code TerritorialContentTest} reaches the refusing arms.
+     */
+    private void summonTerritorialWeapon(String id, String weaponId) {
+        io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon = weaponDefinition.apply(weaponId).orElseThrow(() ->
+                new IllegalArgumentException("enchant '" + id + "' summon_territorial: weapon '" + weaponId
+                        + "' is not a weapon this loader can see, so its summon cannot be checked"));
+        if (weapon.summonId().isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_territorial: weapon '" + weaponId
+                    + "' casts no summon, so there is no hive to release bees from");
+        }
+        boolean bees = weapon.summon().map(s -> s.kind() instanceof io.github.butterflysmp.rpg.core.summon.SummonDefinition.Hive h
+                && h.bees().isPresent()).orElse(true);
+        if (!bees) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_territorial: weapon '" + weaponId + "''s summon '"
+                    + weapon.summonId().get() + "' is no hive that makes bees, so there are no bees to release");
+        }
     }
 
     /**
