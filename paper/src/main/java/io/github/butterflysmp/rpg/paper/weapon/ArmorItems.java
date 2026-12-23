@@ -198,7 +198,7 @@ public final class ArmorItems {
     public static List<Component> tooltip(ArmorDefinition armor, EnchantState state,
                                           io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants,
                                           java.util.OptionalInt score) {
-        return statBlocks(armor, state, enchants, score).withEnchants(EnchantLore.lines(state, enchants)).lines();
+        return statBlocks(armor, state, enchants, score).withEnchants(EnchantLore.lines(state, enchants, GearItems.gearClassOf(armor))).lines();
     }
 
     /** {@link #statLore}'s blocks, before the assembler. */

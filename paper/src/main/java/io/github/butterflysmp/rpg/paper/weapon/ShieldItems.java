@@ -108,7 +108,7 @@ public final class ShieldItems {
                                           io.github.butterflysmp.rpg.paper.content.EnchantRegistry enchants,
                                           java.util.OptionalInt score) {
         return ShieldLore.blocks(shield, EnchantValues.totalFor(state, enchants, EnchantEffect.BLOCK_DR), score)
-                .withEnchants(EnchantLore.lines(state, enchants)).lines();
+                .withEnchants(EnchantLore.lines(state, enchants, GearItems.gearClassOf(shield))).lines();
     }
 
     private static void applyLore(ItemMeta meta, ShieldDefinition shield, AdapterContext adapters) {

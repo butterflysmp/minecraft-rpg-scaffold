@@ -147,7 +147,10 @@ class ToolsGateArithmeticTest {
         EnchantState state = EnchantState.empty().addCandidate(0, "protection").withLevel(0, 0, 1).withActive(0, 0);
         assertEquals("v1;protection=1:0", EnchantCodec.encode(state), "enchant_data and input_enchant_data, the same bytes");
         EnchantRegistry enchants = new EnchantLoader(log, e -> true, true).loadAll(content("enchants"));
-        assertEquals("[\"Protection I\" [yellow]]", lore(EnchantLore.lines(state, enchants)), "the lore's first entry");
+        // RESTATED 2026-12-21 (update 7, piece A, Ben: "the enchants on armor appear Yellow and Blue ... even though we changed
+        // the columns for armor to all common"): an armour piece's tooltip asks its own class, so column 0 is white, not
+        // yellow (yellow since 2026-12-19, gray before; GATE-tools TL5 read gray and is frozen).
+        assertEquals("[\"Protection I\" [white]]", lore(EnchantLore.lines(state, enchants, io.github.butterflysmp.rpg.core.weapon.GearClass.ARMOR)), "the lore's first entry");
         io.github.butterflysmp.rpg.core.weapon.ArmorDefinition chest = armor.find("netherite_chestplate").orElseThrow();
         assertEquals("Netherite Chestplate", chest.displayName());
         assertEquals(io.github.butterflysmp.rpg.core.weapon.Rarity.UNCOMMON, chest.rarity());
