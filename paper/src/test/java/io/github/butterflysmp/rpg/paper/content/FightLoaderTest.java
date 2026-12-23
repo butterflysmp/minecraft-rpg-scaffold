@@ -71,6 +71,7 @@ class FightLoaderTest {
               crystal_interval_ticks: 80
               strike_interval_ticks: 40
               first_strike_damage: 20.0
+              mage_min_landing_distance_blocks: 14.0
             ring_look:
               particle: dust
               color: [170, 0, 255]
@@ -163,6 +164,7 @@ class FightLoaderTest {
         assertTrue(d.look().alternateTurns(), "Ben: \"maybe alternate twists on every other row\"");
         assertEquals(240, d.settings().crystalIntervalTicks(), "Ben: \"no make it 12 seconds each crystal\"");
         assertEquals(10, d.settings().crystalCount());
+        assertEquals(16.0, d.settings().minLandingDistanceBlocks(), 0.0, "Ben, 2026-12-21: \"At least 16 blocks\"");
         assertEquals(new io.github.butterflysmp.rpg.core.fight.ArenaShape(0, 0, 64, 56, 3, 10, 40.0, 3, 12),
                 d.arena().shape(), "the brief's generated stand-in arena (SEAT PLACEHOLDERS)");
         assertEquals(18000L, d.arena().timeOfDayTicks(), "midnight (SEAT PLACEHOLDER: the sky)");
@@ -174,7 +176,10 @@ class FightLoaderTest {
         assertEquals(12.0, d.crystalHeightBlocks(), 0.0);
         assertEquals(new FightContent.Cue("block.beacon.power_select", 1.0f, 1.0f), d.litCue());
         assertEquals(List.of("INFO Loaded fight 'dragon': border 48.0, mage ring 12.0, v_fast 3.80, v_slow 0.60, "
-                + "e_kill 1.00, 10 crystals every 240 ticks, a strike every 40 ticks from 20.0; ring dust (170,0,255) "
+                + "e_kill 1.00, 10 crystals every 240 ticks, a strike every 40 ticks from 20.0"
+                // RESTATED 2026-12-21 (update 7, the Mage's landing): the settings' last clause, the band he lands in.
+                + ", the Mage lands 16.0 to 36.0 blocks from C"
+                + "; ring dust (170,0,255) "
                 + "size 1.60 every 1.00 blocks at [0.2, 1.7, 3.2, 4.7, 6.2, 7.7], row shift 0.25, turn 1.00/s "
                 + "alternating, every 4 ticks; "
                 + "mage 'dark_mage' refused item.shield.block, landing lightning on; crystals at 40.0, 12.0 up, lit block.beacon.power_select;"
@@ -265,6 +270,45 @@ class FightLoaderTest {
     @Test
     void aBadColourIsRefused() throws IOException {
         refusedNaming(GOOD.replace("color: [170, 0, 255]", "color: [170, 0]"), "'color:'");
+    }
+
+    // ---- Update 7 (2026-12-21): the Mage's least landing distance from C (Ben: "At least 16 blocks") ----
+
+    @Test
+    void theMinimumLandingDistanceArrivesAsWritten() throws IOException {
+        assertEquals(14.0, load(GOOD).get("test").settings().minLandingDistanceBlocks(), 0.0, "the fixture's 14, not 16");
+        assertEquals(0.0, load(GOOD.replace("mage_min_landing_distance_blocks: 14.0",
+                "mage_min_landing_distance_blocks: 0.0")).get("test").settings().minLandingDistanceBlocks(), 0.0,
+                "0 is allowed: the whole disc, as before");
+    }
+
+    @Test
+    void aMissingOrNonNumberMinimumLandingDistanceRefusesTheFileByName() throws IOException {
+        refusedNaming(GOOD.replace("  mage_min_landing_distance_blocks: 14.0\n", ""),
+                "'mage_min_landing_distance_blocks:'", "missing");
+        lines.clear();
+        refusedNaming(GOOD.replace("mage_min_landing_distance_blocks: 14.0", "mage_min_landing_distance_blocks: far"),
+                "'mage_min_landing_distance_blocks:'", "'far'");
+    }
+
+    @Test
+    void aNegativeMinimumLandingDistanceIsRefused() throws IOException {
+        refusedNaming(GOOD.replace("mage_min_landing_distance_blocks: 14.0", "mage_min_landing_distance_blocks: -1.0"),
+                "minLandingDistanceBlocks must be 0 or more");
+    }
+
+    /** Not strictly less than the maximum THIS file gives (border - mage ring): nowhere to land. */
+    @Test
+    void aMinimumAtOrPastTheFilesOwnMaximumIsRefused() throws IOException {
+        refusedNaming(GOOD.replace("mage_min_landing_distance_blocks: 14.0", "mage_min_landing_distance_blocks: 36.0"),
+                "minLandingDistanceBlocks 36.0", "maximum landing distance 36.0", "somewhere to land");
+        lines.clear();
+        // A file whose own ring is wider: border 48 - ring 20 = 28. 14 still lands; 28 is refused against 28, not 36.
+        String wide = GOOD.replace("mage_ring_radius_blocks: 12.0", "mage_ring_radius_blocks: 20.0");
+        assertEquals(1, load(wide).size(), "14 is inside 28: " + lines);
+        lines.clear();
+        refusedNaming(wide.replace("mage_min_landing_distance_blocks: 14.0", "mage_min_landing_distance_blocks: 28.0"),
+                "minLandingDistanceBlocks 28.0", "maximum landing distance 28.0");
     }
 
     @Test

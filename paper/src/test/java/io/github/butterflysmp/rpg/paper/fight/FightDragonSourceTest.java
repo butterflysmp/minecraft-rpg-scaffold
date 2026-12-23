@@ -112,6 +112,28 @@ class FightDragonSourceTest {
     }
 
     /**
+     * UPDATE 7 (2026-12-21, Ben: the Mage "spawned inside of where the dragon perches"; "At least 16 blocks"): EVERY random
+     * landing (the queue's release, the dev {@code land random}, the dev {@code play <min>}) goes through the one private
+     * {@code landRandom}, which keeps the content's least distance (the larger of it and a dev minimum) and DRAWS over the
+     * ring: no try is thrown away for distance. {@code land <dx> <dz>} (exact) does not pass through it.
+     */
+    @Test
+    void everyRandomLandingKeepsTheContentsLeastDistanceAndDrawsOverTheRing() throws IOException {
+        String code = instance();
+        String r = body(code, "private String landRandom(double minDistanceBlocks)");
+        assertTrue(r.contains("double min = Math.max(minDistanceBlocks, fight.settings().minLandingDistanceBlocks());"), r);
+        assertTrue(r.contains("RandomLanding.pick(min, max, random)"), "drawn over the ring: " + r);
+        assertFalse(r.contains("RandomLanding.pick(max, random)"), "never the disc: " + r);
+        assertFalse(r.contains("continue;"), "no try is thrown away for distance: " + r);
+        assertTrue(body(code, "public String landRandom()").contains("return landRandom(0.0);"));
+        assertTrue(body(code, "public String play(double minDistanceBlocks, boolean safe)")
+                .contains("String landed = landRandom(minDistanceBlocks);"));
+        assertTrue(body(code, "private void releaseQueuedMage(RingFixture ring)").contains("landRandom(0.0);"));
+        assertFalse(body(code, "public String land(double dxBlocks, double dzBlocks)").contains("landRandom"),
+                "the exact landing is unchanged and may place him anywhere");
+    }
+
+    /**
      * VANILLA'S PER-PART SCALING IS NEVER APPLIED TO OUR NUMBER (the seat: our store's number is the number). READ, the
      * pinned jar: a hit on any part but the head is scaled to amount/4 + min(amount, 1) before the damage event (on 26.3,
      * any part but the head AND THE NECK: READ, {@code EnderDragon.hurt}, 2026-12-04). The

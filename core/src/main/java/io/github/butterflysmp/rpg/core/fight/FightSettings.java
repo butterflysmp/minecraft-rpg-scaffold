@@ -24,6 +24,10 @@ package io.github.butterflysmp.rpg.core.fight;
  * @param crystalIntervalTicks     ticks between crystals, counted from the start of the slow close
  * @param strikeIntervalTicks      ticks between lightning strikes outside the ring
  * @param firstStrikeDamage        the damage of a player's first consecutive strike; each further one doubles
+ * @param minLandingDistanceBlocks the least distance from C at which a RANDOM landing puts the Mage, blocks (update 7,
+ *                                 2026-12-21, Ben's "At least 16 blocks", so he never lands on the dragon's perch at
+ *                                 C). 0 or more and strictly less than {@link #maxLandingDistanceBlocks()}: there must
+ *                                 be somewhere to land. 0 is the whole disc, as before.
  */
 public record FightSettings(
         double borderRadiusBlocks,
@@ -34,7 +38,8 @@ public record FightSettings(
         int crystalCount,
         long crystalIntervalTicks,
         long strikeIntervalTicks,
-        double firstStrikeDamage) {
+        double firstStrikeDamage,
+        double minLandingDistanceBlocks) {
 
     /** Minecraft's tick rate, ticks per second. A fact about the game, not a ruled number. */
     public static final double TICKS_PER_SECOND = 20.0;
@@ -64,6 +69,16 @@ public record FightSettings(
             throw new IllegalArgumentException("strikeIntervalTicks must be >= 1: " + strikeIntervalTicks);
         }
         requirePositive(firstStrikeDamage, "firstStrikeDamage");
+        if (!(minLandingDistanceBlocks >= 0.0)) {
+            throw new IllegalArgumentException("minLandingDistanceBlocks must be 0 or more: " + minLandingDistanceBlocks);
+        }
+        // The ring the Mage lands in runs from this to border - mage ring; it must not be empty.
+        if (!(minLandingDistanceBlocks < borderRadiusBlocks - mageRingRadiusBlocks)) {
+            throw new IllegalArgumentException("minLandingDistanceBlocks " + minLandingDistanceBlocks
+                    + " must be smaller than the maximum landing distance " + (borderRadiusBlocks - mageRingRadiusBlocks)
+                    + " (borderRadiusBlocks " + borderRadiusBlocks + " - mageRingRadiusBlocks " + mageRingRadiusBlocks
+                    + "): there must be somewhere to land");
+        }
     }
 
     /**

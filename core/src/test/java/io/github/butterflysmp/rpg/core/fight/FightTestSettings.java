@@ -16,6 +16,7 @@ final class FightTestSettings {
                 10,     // crystalCount
                 80L,    // crystalIntervalTicks
                 40L,    // strikeIntervalTicks
-                20.0);  // firstStrikeDamage
+                20.0,   // firstStrikeDamage
+                0.0);   // minLandingDistanceBlocks (update 7: 0 is the whole disc, as these tests were written against)
     }
 }
