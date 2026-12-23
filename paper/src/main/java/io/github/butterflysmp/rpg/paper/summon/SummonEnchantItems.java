@@ -33,6 +33,7 @@ public final class SummonEnchantItems {
                 EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_DAMAGE),
                 EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_HEALTH),
                 EnchantValues.totalFor(state, enchants, EnchantEffect.SOUL_BOND),    // S1, 2026-12-08
-                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_MARK)); // Mark, 2026-12-21 (C3)
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_MARK),  // Mark, 2026-12-21 (C3)
+                EnchantValues.totalFor(state, enchants, EnchantEffect.SUMMON_BATTERY)); // Arcane Battery, 2026-12-21 (C3)
     }
 }

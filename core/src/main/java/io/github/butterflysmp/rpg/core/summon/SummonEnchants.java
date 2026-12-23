@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.core.summon;
 
 import io.github.butterflysmp.rpg.core.enchant.DamageEnchants;
+import io.github.butterflysmp.rpg.core.weapon.GearScore;
 
 /**
  * THE SUMMONER WEAPON ENCHANTS, AS A SUMMON CARRIES THEM (the seat's brief of 2026-12-08, "THE FIRST SUMMONER WEAPON
@@ -25,19 +26,28 @@ public final class SummonEnchants {
     /**
      * The percents a summon was cast with. {@code empower} is Empower's (effect {@code summon_damage}), {@code thickSkin}
      * Thick Skin's ({@code summon_health}), {@code bond} Soul Bond's ({@code soul_bond}, 2026-12-08, S1), {@code mark}
-     * Mark's ({@code summon_mark}, 2026-12-21, M1). Zero is "not enchanted", the neutral value of every one.
+     * Mark's ({@code summon_mark}, 2026-12-21, M1). {@code battery} is Arcane Battery's ({@code summon_battery},
+     * 2026-12-21, A1): HP per mana at score 100, not a percent. Zero is "not enchanted", the neutral value of every one.
      */
-    public record AtCast(double empower, double thickSkin, double bond, double mark) {
+    public record AtCast(double empower, double thickSkin, double bond, double mark, double battery) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
             requirePercent("thick skin", thickSkin);
             requirePercent("soul bond", bond);
             requirePercent("mark", mark);
+            if (!Double.isFinite(battery) || battery < 0.0) {
+                throw new IllegalArgumentException("arcane battery must be a finite 0 or more, was " + battery);
+            }
             if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
+        }
+
+        /** Empower, Thick Skin, Soul Bond and Mark, no Arcane Battery (every summon before 2026-12-21's battery). */
+        public AtCast(double empower, double thickSkin, double bond, double mark) {
+            this(empower, thickSkin, bond, mark, 0.0);
         }
 
         /** Empower, Thick Skin and Soul Bond, no Mark (every summon before 2026-12-21). */
@@ -98,6 +108,25 @@ public final class SummonEnchants {
         }
         return new Hit(amount / DamageEnchants.multiplier(enchants.empower())
                 * DamageEnchants.multiplier(enchants.empower() + enchants.mark()), true);
+    }
+
+    /**
+     * ARCANE BATTERY'S STEP (A4): every 20 ticks, a summon cast with it is healed for the mana his pool threw away in the
+     * step just ended. SEAT PLACEHOLDER 2026-12-21.
+     */
+    public static final int BATTERY_STEP_TICKS = 20;
+
+    /**
+     * ARCANE BATTERY (the seat's brief of 2026-12-21, A2; Ben: <i>"Mana you gain while at max mana heals your summons for
+     * 2/4/6 HP/Mana"</i>, and "grows with gear score"). {@code discarded} is the mana his pool's ceiling threw away
+     * ({@code ResourcePool.discardedSince}: today the only mana gained at max is regeneration), {@code perMana} the
+     * enchant's value at score 100, {@code castScore} the score the summon was cast at. The score is applied as a summon's
+     * damage is: {@link GearScore#scaledDamage}{@code (perMana, castScore)}, which clamps the score. Nothing discarded, or
+     * no enchant, heals 0.
+     */
+    public static double battery(double discarded, double perMana, int castScore) {
+        if (!(discarded > 0.0) || !(perMana > 0.0)) return 0.0;
+        return discarded * GearScore.scaledDamage(perMana, castScore);
     }
 
     static void requirePercent(String what, double percent) {

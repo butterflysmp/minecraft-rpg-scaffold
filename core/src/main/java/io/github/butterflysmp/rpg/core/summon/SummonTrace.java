@@ -283,6 +283,19 @@ public final class SummonTrace {
                 where(s, at), victim, s.enchants().mark(), s.enchants().empower(), before, sent, tick) + item(s);
     }
 
+    /**
+     * ARCANE BATTERY (2026-12-21, C10): one step that healed a summon, on its own thread. {@code discarded} is the mana his
+     * pool's ceiling threw away in the step, {@code perMana} the HP per mana at the summon's cast score, {@code heal} what
+     * the step sent (capped at the summon's missing health), then the summon's health before it and its max (the port applies it a tick later, capped there). Always written; a
+     * step that heals nothing writes nothing.
+     */
+    public static String battery(SummonStore.Summon s, Vec3 at, double discarded, double perMana, double heal,
+                                 double before, double max, long tick) {
+        return String.format(Locale.ROOT,
+                "SUMMON battery %s discarded=%.3f per_mana=%.3f heal=%.3f before=%.3f max=%.3f tick=%d",
+                where(s, at), discarded, perMana, heal, before, max, tick) + item(s);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return hit(s, at, victim, authored, s.damage(), element, tick);
     }

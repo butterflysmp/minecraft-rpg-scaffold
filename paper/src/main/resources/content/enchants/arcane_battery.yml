@@ -1,0 +1,30 @@
+# ARCANE BATTERY: the mana the owner's pool throws away at its ceiling heals each summon this weapon cast (the seat's
+# brief of 2026-12-21, A1 to A6).
+#
+# BEN, 2026-12-21: "Arcane Battery - Mana you gain while at max mana heals your summons for 2/4/6 HP/Mana". His answer on
+# the numbers: the heal "Grows with gear score".
+#
+# `effect: summon_battery` names core/summon/SummonEnchants.battery: read ONCE, off the weapon in his hand when he casts,
+# and fixed on that summon for its life, as Empower is. Every 20 ticks (SEAT PLACEHOLDER 2026-12-21) the summon's own
+# step (paper summon/SummonBatteries) heals it for
+#
+#   mana thrown away in the step x value x the summon's cast score / 100     (GearScore.scaledDamage, which clamps)
+#
+# through the heal port, never past its max. Each such summon takes the full amount; it is not split (SEAT PLACEHOLDER
+# 2026-12-21). The owner must be online and alive (SEAT PLACEHOLDER 2026-12-21).
+#
+# NAME THE QUANTITY. The mana his pool discards at its ceiling (ResourcePool.discardedSince). Mana regenerates lazily and
+# ResourcePool.valueAt caps it, so today that is exactly his regeneration while he is at max: 0.05 a tick (1 a second)
+# at base, more with a regen bonus. Continuous, never floored. Nothing else adds mana today (ResourcePool.gain has no
+# mana caller), so a future source does not feed this until it is wired to. EXECUTED (ArcaneBatteryTest), at max for
+# 100 ticks at base regen: 5 mana, so 10 / 20 / 30 HP at score 100, and 3.5 times that at score 350.
+#
+# ELIGIBILITY. `class: summoner` (summon_battery is Gate.SUMMONER_ONLY): every summoner weapon casts a summon from its
+# owner's mana (Bone Whistle 40, Mini Golem Seeds 45, Blaze Lantern 60), so every wielder has the pool it reads. It rolls
+# in the Common columns (slots 2 and 3).
+display_name: "Arcane Battery"     # BEN
+icon: redstone                     # SEAT PLACEHOLDER 2026-12-21. Cosmetic, and it defaults to enchanted_book when absent.
+max_level: 3
+effect: summon_battery
+class: summoner
+value_by_level: [2, 4, 6]          # BEN: "2/4/6 HP/Mana"

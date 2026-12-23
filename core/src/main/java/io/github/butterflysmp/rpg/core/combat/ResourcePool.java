@@ -372,6 +372,44 @@ public final class ResourcePool {
     }
 
     /**
+     * WHAT THE CEILING THREW AWAY (Arcane Battery, the seat's brief of 2026-12-21, A3): the regeneration
+     * {@link #valueAt} capped and discarded between {@code from} and now, for this owner's resource, from the pool's
+     * own figures (the entry, the ceiling, the rate and the idle delay, each resolved once here as the spend does).
+     *
+     * <p>Counted from the entry's own stamp when that is later than {@code from}: a spend, a refill or a
+     * {@code ManaTransition} pin restarts the count, so a stamp inside the stretch loses at most what was discarded
+     * before it in that stretch. An owner with no entry reads his absent value throughout (full mana, empty souls).
+     * Reads only: nothing is written.
+     */
+    public double discardedSince(UUID owner, String resourceId, long from) {
+        double ceiling = max.maxFor(owner, resourceId);
+        double ratePerTick = regen.regenFor(owner, resourceId);
+        long idle = idleTicks.applyAsLong(resourceId);
+        Map<String, Entry> owned = pools.get(owner);
+        Entry entry = owned == null ? null : owned.get(resourceId);
+        if (entry == null) entry = new Entry(absentValue(resourceId, ceiling), from);
+        return discarded(entry.amount(), entry.asOfTick(), from, currentTick.getAsLong(), ceiling, ratePerTick, idle);
+    }
+
+    /**
+     * The pure form of {@link #discardedSince}: the overflow {@link #valueAt} caps away at {@code now}, less the overflow
+     * at the later of {@code from} and the entry's stamp. Never negative; 0 for an empty stretch. An amount stored above
+     * a ceiling that has since fallen is not counted: the clamp is not regeneration, and it is in both terms.
+     */
+    public static double discarded(double amount, long asOfTick, long from, long now, double ceiling, double ratePerTick,
+                                   long idle) {
+        long start = Math.max(from, asOfTick);
+        if (now <= start) return 0.0;
+        return Math.max(0.0, overflow(amount, asOfTick, now, ceiling, ratePerTick, idle)
+                - overflow(amount, asOfTick, start, ceiling, ratePerTick, idle));
+    }
+
+    private static double overflow(double amount, long asOfTick, long at, double ceiling, double ratePerTick, long idle) {
+        long regenerating = Math.max(0, at - asOfTick - idle);
+        return Math.max(0.0, amount + regenerating * ratePerTick - ceiling);
+    }
+
+    /**
      * The amount last WRITTEN for this owner's resource, with no regeneration and NO CEILING applied; empty when there
      * is no entry. For souls (rate 0) it is his souls whatever the ceiling reads this tick, which is what the save reads
      * ({@code SoulsService}): on quit and on respawn the stats can be cleared or fresh for a pass, so {@link #current}

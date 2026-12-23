@@ -196,7 +196,8 @@ class GateSolarDivergenceNumbersTest {
     // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation.yml): 54 enchants became 55.
     // RESTATED 2026-12-21 (Smelting Touch, update 7: + smelting_touch.yml): 55 enchants became 56.
     // RESTATED 2026-12-21 (Mark, update 7: + mark.yml): 56 enchants became 57.
-    static final String MAIN_DEV = "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 57 enchants, 24 pools, 9 fragments,"
+    // RESTATED 2026-12-21 (Arcane Battery, update 7: + arcane_battery.yml): 57 enchants became 58.
+    static final String MAIN_DEV = "Loaded 32 abilities, 76 visuals, 5 statuses, 7 elements, 58 enchants, 24 pools, 9 fragments,"
             + " 6 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
             + " 4 vein sizes";
 

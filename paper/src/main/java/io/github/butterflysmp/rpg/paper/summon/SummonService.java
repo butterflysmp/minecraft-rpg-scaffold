@@ -64,15 +64,19 @@ public final class SummonService {
     private final io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor;
     /** R2 to R15 (PR 4, 2026-12-08): riding a summon. */
     private final SummonRides rides;
+    /** Arcane Battery (2026-12-21, A4): his mana pool, which a battery summon's step reads. */
+    private final io.github.butterflysmp.rpg.core.combat.ResourcePool mana;
 
     public SummonService(AdapterContext ctx, Supplier<SummonRegistry> registry, ProfileService profiles,
                          io.github.butterflysmp.rpg.core.weapon.ArmorRegistry armor,
-                         io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds) {
+                         io.github.butterflysmp.rpg.core.summon.SummonFeeds feeds,
+                         io.github.butterflysmp.rpg.core.combat.ResourcePool mana) {
         this.ctx = ctx;
         this.registry = registry;
         this.profiles = profiles;
         this.armor = armor;
         this.feeds = feeds;
+        this.mana = mana;
         this.rides = new SummonRides(ctx, registry);   // R14: the notice holds the one action bar, through ctx.notices()
     }
 
@@ -331,6 +335,8 @@ public final class SummonService {
             case SummonDefinition.Watcher w -> Bukkit.getMobGoals().addGoal(body, 0,
                     new SummonWatcherGoal(ctx, feeds, placed[0], w, body, scaledEye[0]));
         }
+        // A4 (Arcane Battery, 2026-12-21): its own heal step, only if it was cast with the enchant.
+        SummonBatteries.start(ctx, mana, placed[0], body);
         replaced[0].ifPresent(old -> SummonRemovals.discard(ctx, old, SummonRemoval.REPLACE));
     }
 
