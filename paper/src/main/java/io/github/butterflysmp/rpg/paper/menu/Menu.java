@@ -55,6 +55,24 @@ public abstract class Menu implements InventoryHolder {
     }
 
     /**
+     * SELFTEST NAMES (the seat's amendment 1, ruling 2, 2026-12-21): a slot may answer {@code /rpg selftest}'s
+     * {@code click:} by a name other than the one a player reads, so a frozen scenario written against an icon's old name
+     * keeps clicking it after the name changes. It lives HERE, on the menu object, and never on the icon: nothing a player
+     * can see, keep, or carry out of the screen. A menu that sets none behaves exactly as before.
+     */
+    private final java.util.Map<Integer, String> selftestNames = new java.util.HashMap<>();
+
+    /** Give {@code slot} the selftest name {@code name} (its old visible name, as plain text). */
+    protected final void selftestName(int slot, String name) {
+        selftestNames.put(slot, name);
+    }
+
+    /** The selftest name of {@code slot}, or empty when the menu gave it none. Read by the selftest driver only. */
+    public final java.util.Optional<String> selftestName(int slot) {
+        return java.util.Optional.ofNullable(selftestNames.get(slot));
+    }
+
+    /**
      * Show this menu to its viewer.
      *
      * <h2>NAVIGATING FROM ANOTHER MENU: HOP A TICK ALWAYS; NEVER CLOSE EXPLICITLY; A MENU WITH

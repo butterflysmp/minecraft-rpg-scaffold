@@ -214,43 +214,58 @@ public final class BuildMenu extends Menu {
         }
         Optional<String> id = equipped.get().idFor(slot);
         Optional<AbilityDefinition> ability = id.flatMap(i -> adapters.stones().abilities().find(i));
-        Component name = MenuIcons.line(input + ": ", NamedTextColor.GRAY).append(ability
-                .map(def -> MiniMessage.miniMessage().deserialize(def.displayName()))
-                .orElse(Component.text("(empty)", NamedTextColor.DARK_GRAY))
-                .decoration(TextDecoration.ITALIC, false));
-        List<Component> lore = new ArrayList<>();
-        lore.add(MenuIcons.line(role + (equipped.get().fromDefault() ? " -- the default" : ""),
-                NamedTextColor.DARK_GRAY));
+        Material material = slot == LoadoutSlot.ULTIMATE ? Material.AMETHYST_CLUSTER : Material.PRISMARINE_SHARD;
+        if (ability.isEmpty()) {
+            // AN EMPTY SLOT (T7): its words exactly as before -- "Q: (empty)", the role line, a blank, the click line.
+            // The blank is the assembler's: the role line is a block, the click line the footer.
+            Component name = MenuIcons.line(input + ": ", NamedTextColor.GRAY).append(
+                    Component.text("(empty)", NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, false));
+            return MenuIcons.icon(material, name, new io.github.butterflysmp.rpg.paper.weapon.Tooltip(
+                    List.of(MenuIcons.line(role + (equipped.get().fromDefault() ? " -- the default" : ""),
+                            NamedTextColor.DARK_GRAY)),
+                    List.of(), List.of(), List.of(), List.of(), List.of(clickLine(unusable, true))).lines());
+        }
+        AbilityDefinition def = ability.get();
         // THE NUMBERS COME FROM THE DERIVED DEFINITION -- the same derive the cast uses (section 2.4.1), so the
-        // tooltip and the cast cannot disagree. A changed number shows its base in gray: "Damage: 9  (12)".
-        ability.ifPresent(def -> {
-            for (String line : def.description()) lore.add(MenuIcons.line(line, NamedTextColor.GRAY));
-            AbilityDefinition derived = adapters.stones()
-                    .deriveFor(viewer.getUniqueId(), profiles.profile(viewer.getUniqueId())).apply(def);
-            lore.addAll(numberLines(def, derived));
-        });
-        lore.add(MenuIcons.blank());
-        lore.add(unusable
-                ? MenuIcons.line("Build unavailable -- changes cannot be saved.", NamedTextColor.RED)
-                : MenuIcons.line("Click to change.", NamedTextColor.DARK_GRAY));
-        return MenuIcons.icon(slot == LoadoutSlot.ULTIMATE ? Material.AMETHYST_CLUSTER : Material.PRISMARINE_SHARD,
-                name, lore);
+        // tooltip and the cast cannot disagree. A changed number shows its base in dark gray: "Damage: 9  (12)".
+        AbilityDefinition derived = adapters.stones()
+                .deriveFor(viewer.getUniqueId(), profiles.profile(viewer.getUniqueId())).apply(def);
+        int at = BuildMenuLayout.slotOf(slot);
+        selftestName(at, BuildLore.selftestName(input, def.displayName()));
+        return MenuIcons.icon(material, BuildLore.name(def.displayName(), input),
+                abilityCellLore(def, derived, slot, adapters.stones().pools(), adapters.elements(),
+                        equipped.get().fromDefault(), unusable));
     }
 
     /**
-     * An ability's authored description and its cooldown, shared with the picker. The description is
-     * plain gray text, as {@code WeaponLore} renders it -- the display NAME is MiniMessage, the lines are not.
+     * A FILLED Ultimate or Active cell's lore (Ben's "Full item layout", 2026-12-21): the number block, the description,
+     * the footer ("Fire Mage Ultimate", with " -- the default" when the loadout is the pool's default) and the click line.
+     * The picker's option is built by the same {@link BuildLore#ability}.
      */
-    static List<Component> abilityLore(AbilityDefinition def) {
-        List<Component> lore = new ArrayList<>();
-        for (String line : def.description()) lore.add(MenuIcons.line(line, NamedTextColor.GRAY));
-        lore.add(MenuIcons.line("Cooldown: " + formatSeconds(def.cooldownTicks()), NamedTextColor.DARK_GRAY));
-        return lore;
+    static List<Component> abilityCellLore(AbilityDefinition def, AbilityDefinition derived, LoadoutSlot slot,
+                                           io.github.butterflysmp.rpg.core.build.PoolRegistry pools,
+                                           io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                           boolean fromDefault, boolean unusable) {
+        return BuildLore.ability(def, derived, footerOf(slot, def, pools), elements, fromDefault,
+                List.of(clickLine(unusable, true)));
     }
 
-    private static String formatSeconds(int ticks) {
-        double seconds = ticks / 20.0;
-        return (seconds == Math.floor(seconds) ? String.valueOf((int) seconds) : String.valueOf(seconds)) + "s";
+    /**
+     * The footer of an ability in {@code slot}'s role: the ability's OWN element (Ben, 2026-12-21: "Make it read as
+     * Kinetic"), the pools' one class, "Ultimate" or "Active".
+     */
+    static io.github.butterflysmp.rpg.core.build.BuildFooter footerOf(LoadoutSlot slot, AbilityDefinition def,
+                                                                     io.github.butterflysmp.rpg.core.build.PoolRegistry pools) {
+        return io.github.butterflysmp.rpg.core.build.BuildFooter.of(slot == LoadoutSlot.ULTIMATE
+                ? io.github.butterflysmp.rpg.core.build.BuildFooter.Kind.ULTIMATE
+                : io.github.butterflysmp.rpg.core.build.BuildFooter.Kind.ACTIVE, def.id(), def.element(), pools.all());
+    }
+
+    /** "Click to change." (or "choose." for an empty slot), dark gray; or the red "Build unavailable" line. */
+    static Component clickLine(boolean unusable, boolean filled) {
+        return unusable
+                ? MenuIcons.line("Build unavailable -- changes cannot be saved.", NamedTextColor.RED)
+                : MenuIcons.line("Click to " + (filled ? "change." : "choose."), NamedTextColor.DARK_GRAY);
     }
 
     /**
@@ -264,45 +279,48 @@ public final class BuildMenu extends Menu {
             return MenuIcons.icon(Material.GRAY_STAINED_GLASS_PANE, MenuIcons.line(label, NamedTextColor.DARK_GRAY),
                     List.of(MenuIcons.line("Choose a class and an element first.", NamedTextColor.DARK_GRAY)));
         }
-        Component footer = unusable
-                ? MenuIcons.line("Build unavailable -- changes cannot be saved.", NamedTextColor.RED)
-                : MenuIcons.line("Click to " + (id == null ? "choose." : "change."), NamedTextColor.DARK_GRAY);
         Optional<io.github.butterflysmp.rpg.core.build.FragmentDefinition> fragment =
                 id == null ? Optional.empty() : adapters.stones().fragments().find(id);
         if (fragment.isEmpty()) {
             return MenuIcons.icon(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                    MenuIcons.name(label + ": (empty)"), List.of(footer));
+                    MenuIcons.name(label + ": (empty)"), List.of(clickLine(unusable, id != null)));
         }
-        List<Component> lore = new ArrayList<>();
-        // Section 7.3: a BEHAVIOUR fragment whose target is not equipped stays slotted and reads INACTIVE -- the
-        // aspect cell's rule, and the same line.
-        if (fragment.get().behavioural() && !equippedIds.contains(fragment.get().target())) {
-            lore.add(MenuIcons.line("Inactive -- requires " + plainAbilityName(fragment.get().target()) + " equipped",
-                    NamedTextColor.RED));
-        }
-        lore.addAll(fragmentLore(fragment.get(), adapters.stones().abilities()));
-        lore.add(MenuIcons.blank());
-        lore.add(footer);
-        return MenuIcons.icon(fragmentMaterial(fragment.get()),
-                MenuIcons.name(label + ": ").append(
-                        MiniMessage.miniMessage().deserialize(fragment.get().displayName())
-                                .decoration(TextDecoration.ITALIC, false)), lore);
+        selftestName(BuildMenuLayout.FRAGMENT_SLOTS.get(index), BuildLore.selftestName(label, fragment.get().displayName()));
+        return MenuIcons.icon(fragmentMaterial(fragment.get()), BuildLore.name(fragment.get().displayName(), null),
+                fragmentCellLore(fragment.get(), adapters.stones().abilities(), equippedIds, adapters.stones().pools(),
+                        adapters.elements(), unusable));
     }
 
-    /** A fragment's modifiers -- or, for a behaviour fragment, what it adds to which ability -- and description. */
-    static List<Component> fragmentLore(io.github.butterflysmp.rpg.core.build.FragmentDefinition fragment,
-                                        io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities) {
-        List<Component> lore = new ArrayList<>();
-        if (fragment.behavioural()) {
-            lore.add(MenuIcons.line("Changes " + plainName(abilities, fragment.target()), NamedTextColor.GOLD));
-            lore.add(MenuIcons.line("Adds " + fragment.addOnHit().size() + " effect(s) on hit", NamedTextColor.BLUE));
-        }
-        for (var m : fragment.modifiers().entrySet()) {
-            lore.add(MenuIcons.line(io.github.butterflysmp.rpg.core.accessory.AccessoryLoreLines.modifier(
-                    m.getKey(), m.getValue(), null), NamedTextColor.BLUE));
-        }
-        for (String line : fragment.description()) lore.add(MenuIcons.line(line, NamedTextColor.GRAY));
-        return lore;
+    /**
+     * A FILLED fragment cell's lore: the red INACTIVE line first and alone for a behaviour fragment whose target is not
+     * equipped (section 7.3, the aspect cell's rule), then {@link BuildLore#fragment}'s blocks and the click line.
+     */
+    static List<Component> fragmentCellLore(io.github.butterflysmp.rpg.core.build.FragmentDefinition fragment,
+                                            io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities,
+                                            java.util.Set<String> equippedIds,
+                                            io.github.butterflysmp.rpg.core.build.PoolRegistry pools,
+                                            io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                            boolean unusable) {
+        Component inactive = fragment.behavioural() && !equippedIds.contains(fragment.target())
+                ? BuildLore.inactive(abilities, fragment.target()) : null;
+        return BuildLore.fragment(fragment, abilities, inactive, fragmentFooter(fragment.id(), pools), elements,
+                List.of(clickLine(unusable, true)));
+    }
+
+    /** A fragment's footer: no element (SEAT PLACEHOLDER 2026-12-21), the pools' one class, "Fragment". */
+    static io.github.butterflysmp.rpg.core.build.BuildFooter fragmentFooter(String id,
+                                                                           io.github.butterflysmp.rpg.core.build.PoolRegistry pools) {
+        return io.github.butterflysmp.rpg.core.build.BuildFooter.of(
+                io.github.butterflysmp.rpg.core.build.BuildFooter.Kind.FRAGMENT, id, null, pools.all());
+    }
+
+    /** An aspect's footer: its TARGET ability's own element (SEAT PLACEHOLDER 2026-12-21), the pools' one class, "Aspect". */
+    static io.github.butterflysmp.rpg.core.build.BuildFooter aspectFooter(io.github.butterflysmp.rpg.core.build.AspectDefinition aspect,
+                                                                         io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities,
+                                                                         io.github.butterflysmp.rpg.core.build.PoolRegistry pools) {
+        return io.github.butterflysmp.rpg.core.build.BuildFooter.of(
+                io.github.butterflysmp.rpg.core.build.BuildFooter.Kind.ASPECT, aspect.id(),
+                abilities.find(aspect.target()).map(AbilityDefinition::element).orElse(null), pools.all());
     }
 
     /** The fragment's authored icon; the loader refused any icon that names no item, so this cannot miss. */
@@ -311,18 +329,6 @@ public final class BuildMenu extends Menu {
         // A bad icon name falls back to the fragment picker's own icon, not a BARRIER: a fragment that loaded
         // is usable, and BARRIER now means "can't use / locked" (the seat's N2; PLAN-nexus-polish.md B5).
         return material == null ? Material.AMETHYST_SHARD : material;
-    }
-
-    /** "Damage: 9  (12)": the resolved value, and the base in gray where an aspect changed it. */
-    static List<Component> numberLines(AbilityDefinition base, AbilityDefinition derived) {
-        List<Component> lines = new ArrayList<>();
-        for (io.github.butterflysmp.rpg.core.build.AspectLore.Line line
-                : io.github.butterflysmp.rpg.core.build.AspectLore.lines(base, derived)) {
-            Component text = MenuIcons.line(line.label() + ": " + line.value(), NamedTextColor.GRAY);
-            if (line.base() != null) text = text.append(MenuIcons.line("  (" + line.base() + ")", NamedTextColor.DARK_GRAY));
-            lines.add(text);
-        }
-        return lines;
     }
 
     /**
@@ -335,105 +341,31 @@ public final class BuildMenu extends Menu {
             return MenuIcons.icon(Material.GRAY_STAINED_GLASS_PANE, MenuIcons.line(label, NamedTextColor.DARK_GRAY),
                     List.of(MenuIcons.line("Choose a class and an element first.", NamedTextColor.DARK_GRAY)));
         }
-        Component footer = unusable
-                ? MenuIcons.line("Build unavailable -- changes cannot be saved.", NamedTextColor.RED)
-                : MenuIcons.line("Click to " + (id == null ? "choose." : "change."), NamedTextColor.DARK_GRAY);
         Optional<io.github.butterflysmp.rpg.core.build.AspectDefinition> aspect =
                 id == null ? Optional.empty() : adapters.stones().aspects().find(id);
         if (aspect.isEmpty()) {
             return MenuIcons.icon(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
-                    MenuIcons.name(label + ": (empty)"), List.of(footer));
+                    MenuIcons.name(label + ": (empty)"), List.of(clickLine(unusable, id != null)));
         }
-        boolean active = equippedIds.contains(aspect.get().target());
-        List<Component> lore = new ArrayList<>();
-        if (!active) {
-            lore.add(MenuIcons.line("Inactive -- requires " + plainAbilityName(aspect.get().target()) + " equipped",
-                    NamedTextColor.RED));
-        }
-        lore.addAll(aspectLore(aspect.get(), adapters.stones().abilities()));
-        lore.add(MenuIcons.blank());
-        lore.add(footer);
-        return MenuIcons.icon(Material.FIRE_CHARGE,
-                MenuIcons.name(label + ": ").append(
-                        MiniMessage.miniMessage().deserialize(aspect.get().displayName())
-                                .decoration(TextDecoration.ITALIC, false)), lore);
+        selftestName(BuildMenuLayout.ASPECT_SLOTS.get(index), BuildLore.selftestName(label, aspect.get().displayName()));
+        return MenuIcons.icon(Material.FIRE_CHARGE, BuildLore.name(aspect.get().displayName(), null),
+                aspectCellLore(aspect.get(), adapters.stones().abilities(), equippedIds, adapters.stones().pools(),
+                        adapters.elements(), unusable));
     }
 
     /**
-     * An aspect's own lore: its target, its changes AS AUTHORED ("Damage -25%"), what it adds, and its
-     * description. Shared with the picker.
+     * A FILLED aspect cell's lore: the red INACTIVE line first and alone when its target is not equipped (amendment 2),
+     * then {@link BuildLore#aspect}'s blocks and the click line.
      */
-    static List<Component> aspectLore(io.github.butterflysmp.rpg.core.build.AspectDefinition aspect,
-                                      io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities) {
-        List<Component> lore = new ArrayList<>();
-        String target = abilities.find(aspect.target())
-                .map(def -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                        .serialize(MiniMessage.miniMessage().deserialize(def.displayName())))
-                .orElse(aspect.target());
-        lore.add(MenuIcons.line("Changes " + target, NamedTextColor.GOLD));
-        for (io.github.butterflysmp.rpg.core.build.NumberChange change : aspect.modify()) {
-            lore.add(MenuIcons.line(changeText(change), NamedTextColor.BLUE));
-        }
-        if (!aspect.addOnHit().isEmpty()) {
-            lore.add(MenuIcons.line("Adds " + aspect.addOnHit().size() + " effect(s) on hit", NamedTextColor.BLUE));
-        }
-        if (!aspect.addOnCast().isEmpty()) {
-            lore.add(MenuIcons.line("Adds " + aspect.addOnCast().size() + " cast visual(s)", NamedTextColor.BLUE));
-        }
-        // U5 (Thrash; SEAT PLACEHOLDER wording, the existing lines' form): the replaced cost, and the landing's appends.
-        if (aspect.replaceCost() != null) {
-            lore.add(MenuIcons.line("Cost becomes " + io.github.butterflysmp.rpg.core.build.AspectLore.costText(
-                    aspect.replaceCost()), NamedTextColor.BLUE));
-        }
-        if (!aspect.addOnLand().isEmpty()) {
-            lore.add(MenuIcons.line("Adds " + aspect.addOnLand().size() + " effect(s) on landing", NamedTextColor.BLUE));
-        }
-        if (aspect.recast() != null) {
-            lore.add(MenuIcons.line("Recast within " + formatSeconds(aspect.recast().windowTicks()) + ": "
-                    + plainName(abilities, aspect.recast().ability()), NamedTextColor.BLUE));
-        }
-        for (String line : aspect.description()) lore.add(MenuIcons.line(line, NamedTextColor.GRAY));
-        return lore;
-    }
-
-    /** A change as authored: "Damage -25%", "Cost +10", "Cooldown +40 ticks". */
-    static String changeText(io.github.butterflysmp.rpg.core.build.NumberChange change) {
-        String label = switch (change.field()) {
-            case COOLDOWN_TICKS -> "Cooldown";
-            case COST -> "Cost";
-            case DAMAGE_AMOUNT -> "Damage";
-            case HEAL_AMOUNT -> "Heal";
-            case KNOCKBACK_STRENGTH -> "Knockback";
-            case BURST_RADIUS -> "Burst radius";
-            case AREA_RADIUS -> "Area radius";
-            case AREA_DURATION_TICKS -> "Area duration";
-            case STATUS_DURATION_TICKS -> "Status duration";
-        };
-        String unit = change.field().integer() ? " ticks" : "";
-        StringBuilder text = new StringBuilder(label);
-        if (change.flat() != 0) text.append(' ').append(signed(change.flat())).append(unit);
-        if (change.percent() != 0) text.append(' ').append(signed(change.percent())).append('%');
-        return text.toString();
-    }
-
-    private static String signed(double value) {
-        String plain = io.github.butterflysmp.rpg.core.build.NumberResolution.plain(java.math.BigDecimal.valueOf(value));
-        return value > 0 ? "+" + plain : plain;
-    }
-
-    /** An ability's display name as plain text, or its id if nothing defines it. */
-    private static String plainName(io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities, String id) {
-        return abilities.find(id)
-                .map(def -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                        .serialize(MiniMessage.miniMessage().deserialize(def.displayName())))
-                .orElse(id);
-    }
-
-    private String plainAbilityName(String id) {
-        return adapters.stones().abilities().find(id)
-                .map(def -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                        .serialize(MiniMessage.miniMessage().deserialize(def.displayName())))
-                .orElse(id);
+    static List<Component> aspectCellLore(io.github.butterflysmp.rpg.core.build.AspectDefinition aspect,
+                                          io.github.butterflysmp.rpg.core.ability.AbilityRegistry abilities,
+                                          java.util.Set<String> equippedIds,
+                                          io.github.butterflysmp.rpg.core.build.PoolRegistry pools,
+                                          io.github.butterflysmp.rpg.paper.content.ElementRegistry elements,
+                                          boolean unusable) {
+        Component inactive = equippedIds.contains(aspect.target()) ? null : BuildLore.inactive(abilities, aspect.target());
+        return BuildLore.aspect(aspect, abilities, inactive, aspectFooter(aspect, abilities, pools), elements,
+                List.of(clickLine(unusable, true)));
     }
 
     private String profileUnavailableText() {

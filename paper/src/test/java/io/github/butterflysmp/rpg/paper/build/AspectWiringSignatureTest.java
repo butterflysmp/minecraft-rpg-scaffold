@@ -70,7 +70,10 @@ class AspectWiringSignatureTest {
         String menu = code(MENU, 200);
         assertTrue(menu.contains(".deriveFor(viewer.getUniqueId(), profiles.profile(viewer.getUniqueId())).apply(def);"),
                 "the lore derives the ability for the viewer, as the cast does");
-        assertTrue(menu.contains("lore.addAll(numberLines(def, derived));"),
+        // RESTATED 2026-12-21 (the Build screen's hover text in an item's layout, u7/m-build-tooltips): the cell's lore is
+        // abilityCellLore, whose number block is BuildLore.abilityNumbers(base, derived). Was
+        // "lore.addAll(numberLines(def, derived));".
+        assertTrue(menu.contains("abilityCellLore(def, derived, slot, adapters.stones().pools(), adapters.elements(),"),
                 "and renders its numbers FROM the derived definition, with the base beside them");
     }
 
