@@ -91,6 +91,20 @@ public final class SummonLoader {
     static final List<String> FIREBALL_NAMES = List.of("item", "trail", "cast_visual", "burst_visual");
 
     /**
+     * X2 (2026-12-22): a SENTRY's ride's optional {@code ride.train} block (the Blaze Train), EVERY KEY REQUIRED when the
+     * block is present (no default is invented): five numbers ({@code charge_ticks}, {@code dash_ticks} and
+     * {@code cooldown_ticks} whole ticks, at least 1; {@code speed} and {@code touch_radius} more than 0) and two visual
+     * ids. It authors no damage: Blaze Train's enchant prices it. A guard's ride refuses the block by name.
+     */
+    static final String TRAIN_KEY = "train";
+
+    static final List<String> TRAIN_NUMBERS = List.of("charge_ticks", "dash_ticks", "speed", "cooldown_ticks", "touch_radius");
+
+    static final List<String> TRAIN_TICKS = List.of("charge_ticks", "dash_ticks", "cooldown_ticks");
+
+    static final List<String> TRAIN_NAMES = List.of("charge_visual", "dash_visual");
+
+    /**
      * A GUARD's OPTIONAL BLOCKS (the seat's brief "THE RIDEABLE BONE WHISTLE WOLF", 2026-12-08): each is a section, read only
      * when present. They are a guard's own keys, so a vanguard file that declares one is refused by name ({@link #foreign}),
      * and so is a sentry file, except for {@code ride} (the seat's brief "J", J1, 2026-12-17: a sentry's ride, which must
@@ -402,14 +416,17 @@ public final class SummonLoader {
         if (!flies && r.contains(FIREBALL_KEY)) {   // B5 (2026-12-19)
             throw new IllegalArgumentException("'ride." + FIREBALL_KEY + "' is a sentry's; a guard's ride throws none");
         }
+        if (!flies && r.contains(TRAIN_KEY)) {   // X2 (2026-12-22)
+            throw new IllegalArgumentException("'ride." + TRAIN_KEY + "' is a sentry's; a guard's ride dashes none");
+        }
         for (String key : r.getKeys(false)) {
-            if (flies && (FLY_KEY.equals(key) || FIREBALL_KEY.equals(key))) continue;
+            if (flies && (FLY_KEY.equals(key) || FIREBALL_KEY.equals(key) || TRAIN_KEY.equals(key))) continue;   // + train, X2
             if (!RIDE_KEYS.contains(key) && !KNOCK_OFF_KEY.equals(key)) {
                 // K12 (2026-12-17): a sentry's ride also declares fly, so its refusal names it; a guard's reads as before.
                 // B5 (2026-12-19): and, optionally, a fireball.
                 throw new IllegalArgumentException("'ride." + key + "' is not a ride key; the ride declares only " + RIDE_KEYS
                         + (flies ? ", " + FLY_KEY : "") + " and, optionally, " + KNOCK_OFF_KEY
-                        + (flies ? " and " + FIREBALL_KEY : ""));
+                        + (flies ? " and " + FIREBALL_KEY + " and " + TRAIN_KEY : ""));   // + train, X2 (2026-12-22)
             }
         }
         if (r.contains(KNOCK_OFF_KEY) && !r.isBoolean(KNOCK_OFF_KEY)) {
@@ -426,7 +443,7 @@ public final class SummonLoader {
         }
         return java.util.Optional.of(new SummonDefinition.Ride(r.getDouble("speed"), r.getDouble("step_height"),
                 r.getInt("notice_ticks"), r.getBoolean(KNOCK_OFF_KEY, true),
-                flies ? java.util.Optional.of(fly(r)) : java.util.Optional.empty(), fireball(r)));
+                flies ? java.util.Optional.of(fly(r)) : java.util.Optional.empty(), fireball(r), train(r)));
     }
 
     /**
@@ -472,6 +489,46 @@ public final class SummonLoader {
         return java.util.Optional.of(new SummonDefinition.Fireball(f.getDouble("radius"),
                 f.getInt("cooldown_ticks"), f.getDouble("speed"), f.getDouble("range"), f.getString("item"),
                 f.getDouble("body_scale"), f.getString("trail"), f.getString("cast_visual"), f.getString("burst_visual")));
+    }
+
+    /**
+     * X2 (2026-12-22): a sentry's optional {@code ride.train}, or none, in the fireball's form: a section declaring every one
+     * of {@link #TRAIN_NUMBERS} and {@link #TRAIN_NAMES} and nothing else, each refusal naming its key; a {@code damage:}
+     * key is refused by name (the enchant prices the touch). The range checks are {@link SummonDefinition.Train}'s.
+     */
+    static java.util.Optional<SummonDefinition.Train> train(ConfigurationSection r) {
+        if (!r.contains(TRAIN_KEY)) return java.util.Optional.empty();
+        ConfigurationSection t = r.getConfigurationSection(TRAIN_KEY);
+        if (t == null) {
+            throw new IllegalArgumentException("'ride." + TRAIN_KEY + "' must be a section of " + TRAIN_NUMBERS + " and "
+                    + TRAIN_NAMES);
+        }
+        for (String key : t.getKeys(false)) {
+            if ("damage".equals(key)) {
+                throw new IllegalArgumentException("'ride.train.damage' is not read: a touch deals its summon_train"
+                        + " enchant's value at its level; remove the key");
+            }
+            if (!TRAIN_NUMBERS.contains(key) && !TRAIN_NAMES.contains(key)) {
+                throw new IllegalArgumentException("'ride.train." + key + "' is not a train key; the train declares only "
+                        + TRAIN_NUMBERS + " and " + TRAIN_NAMES);
+            }
+        }
+        for (String key : TRAIN_NUMBERS) {
+            if (!t.isInt(key) && !t.isDouble(key)) {
+                throw new IllegalArgumentException("'ride.train." + key + "' is missing or not a number; it has no default");
+            }
+        }
+        for (String key : TRAIN_TICKS) {
+            if (!t.isInt(key)) {
+                throw new IllegalArgumentException("'ride.train." + key + "' must be a whole number of ticks, was " + t.get(key));
+            }
+        }
+        for (String key : TRAIN_NAMES) {
+            if (!t.isString(key)) throw new IllegalArgumentException("'ride.train." + key + "' is missing; it names a visual");
+        }
+        return java.util.Optional.of(new SummonDefinition.Train(t.getInt("charge_ticks"), t.getInt("dash_ticks"),
+                t.getDouble("speed"), t.getInt("cooldown_ticks"), t.getDouble("touch_radius"), t.getString("charge_visual"),
+                t.getString("dash_visual")));
     }
 
     /**

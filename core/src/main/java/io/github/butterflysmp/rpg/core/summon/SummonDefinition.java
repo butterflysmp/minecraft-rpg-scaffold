@@ -204,9 +204,16 @@ public record SummonDefinition(String id, String entity, String name, double hea
      * @param canBeKnockedOff whether a dismount nobody asked for may take him off (summon/a-no-knock-off, 2026-12-15).
      *                    False: only his Shift, a mount gone, our own ride code, or his death, quit or leaving the world
      *                    may ({@link SummonRide#refusesDismount}). Not authored: true, today's behaviour.
+     * @param train       X2 (2026-12-22): the ridden Blaze Train, or empty ({@link Train})
      */
     public record Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff,
-                       java.util.Optional<Fly> fly, java.util.Optional<Fireball> fireball) {
+                       java.util.Optional<Fly> fly, java.util.Optional<Fireball> fireball, java.util.Optional<Train> train) {
+        /** A ride with no Blaze Train: every ride before 2026-12-22 (X2). */
+        public Ride(double speed, double stepHeight, int noticeTicks, boolean canBeKnockedOff,
+                    java.util.Optional<Fly> fly, java.util.Optional<Fireball> fireball) {
+            this(speed, stepHeight, noticeTicks, canBeKnockedOff, fly, fireball, java.util.Optional.empty());
+        }
+
         /**
          * A ride with no fireball: every ride before 2026-12-19 (the seat's brief for the Blaze Lantern's polish, B5).
          */
@@ -231,6 +238,7 @@ public record SummonDefinition(String id, String entity, String name, double hea
         public Ride {
             if (fly == null) throw new IllegalArgumentException("ride.fly must be present or empty, not null");
             if (fireball == null) throw new IllegalArgumentException("ride.fireball must be present or empty, not null");
+            if (train == null) throw new IllegalArgumentException("ride.train must be present or empty, not null");
             if (!(speed > 0 && Double.isFinite(speed))) {
                 throw new IllegalArgumentException("ride.speed must be more than 0, was " + speed);
             }
@@ -306,6 +314,37 @@ public record SummonDefinition(String id, String entity, String name, double hea
         /** How many ticks it flies before it ends at its range: {@link #flightTicks}, as a bolt's lifetime. */
         public int lifetimeTicks() {
             return flightTicks(range, speed);
+        }
+    }
+
+    /**
+     * THE RIDDEN BLAZE TRAIN (the seat's brief of 2026-12-22, X2; Ben: "Blaze Train - Left Click while riding to Charge up
+     * a dash for 2s and dash the direction you're looking very fast dealing 25/40/55 damage to anything the blaze touches
+     * 16s cooldown", "The dash should last 4 seconds", "10 blocks a second", "Steer freely, each mob once"). Only a SENTRY's
+     * ride may have one (a guard's ride refuses the block, as the fireball's). Its DAMAGE is the Blaze Train ENCHANT's value
+     * at its level, read at the cast ({@link SummonEnchants.AtCast#train}); this block authors none. NAME THE QUANTITY, each:
+     *
+     * @param chargeTicks   TICKS from the click to the dash (BEN: "2s", 40); at least 1
+     * @param dashTicks     TICKS the dash lasts (BEN: "4 seconds", 80); at least 1
+     * @param speed         BLOCKS PER SECOND along his full look during the dash (BEN: "10 blocks a second"); divided by 20
+     * @param cooldownTicks TICKS from the CLICK to the next train (BEN: "16s", 320; from the click: SEAT PLACEHOLDER)
+     * @param touchRadius   BLOCKS from the segment the body moved in a tick within which a mob is touched (SEAT PLACEHOLDER
+     *                      2026-12-22: the player dash's DASH_HIT_RADIUS, 1.5)
+     * @param chargeVisual  a visual id, played once at the body as the charge starts (SEAT PLACEHOLDER)
+     * @param dashVisual    a visual id, played once at the body as the dash starts (SEAT PLACEHOLDER)
+     */
+    public record Train(int chargeTicks, int dashTicks, double speed, int cooldownTicks, double touchRadius,
+                        String chargeVisual, String dashVisual) {
+        public Train {
+            if (chargeTicks < 1) throw new IllegalArgumentException("ride.train.charge_ticks must be at least 1, was " + chargeTicks);
+            if (dashTicks < 1) throw new IllegalArgumentException("ride.train.dash_ticks must be at least 1, was " + dashTicks);
+            positiveKey("ride.train.speed", speed);
+            if (cooldownTicks < 1) {
+                throw new IllegalArgumentException("ride.train.cooldown_ticks must be at least 1, was " + cooldownTicks);
+            }
+            positiveKey("ride.train.touch_radius", touchRadius);
+            named("ride.train.charge_visual", chargeVisual);
+            named("ride.train.dash_visual", dashVisual);
         }
     }
 
@@ -530,6 +569,11 @@ public record SummonDefinition(String id, String entity, String name, double hea
         // B5 (2026-12-19), CC'S CALL: the ridden fireball is a sentry's, as the fly is (a guard's ridden click is its bite).
         if (g.ride().flatMap(Ride::fireball).isPresent()) {
             throw new IllegalArgumentException("summon '" + id + "' ride declares a fireball block, which only a sentry's"
+                    + " ride has; this summon is a guard");
+        }
+        // X2 (2026-12-22): the ridden Blaze Train is a sentry's too, as the fireball is.
+        if (g.ride().flatMap(Ride::train).isPresent()) {
+            throw new IllegalArgumentException("summon '" + id + "' ride declares a train block, which only a sentry's"
                     + " ride has; this summon is a guard");
         }
     }

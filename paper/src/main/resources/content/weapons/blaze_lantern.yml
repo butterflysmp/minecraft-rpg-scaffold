@@ -75,3 +75,7 @@ riding:
     name: "Fireball"                                # SEAT PLACEHOLDER 2026-12-21
     description:
       - "Hurls a fireball where you look."          # SEAT PLACEHOLDER 2026-12-21
+  train:                                            # X11 (2026-12-22): the summon's ride.train
+    name: "Blaze Train"                             # BEN
+    description:
+      - "Charges for 2s, then dashes where you look for 4s."   # SEAT PLACEHOLDER 2026-12-22, from Ben's sentence

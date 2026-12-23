@@ -19,10 +19,12 @@ import java.util.Optional;
  * the summon's. The key labels are the seat's brief's (SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN: the other abilities'
  * keys read "Right-Click" with a hyphen).
  *
- * <p>(An {@code enum} is a class with a fixed list of instances, here three.)
+ * <p>(An {@code enum} is a class with a fixed list of instances, here four since the Blaze Train, 2026-12-22.)
  */
 public enum RideAbility {
     FIREBALL("fireball", "Left Click (Riding)"),
+    /** X11 (2026-12-22): the Blaze Train, his ridden left click when the ride authors {@code ride.train}. */
+    TRAIN("train", "Left Click (Riding)"),
     BITE("bite", "Left Click (Riding)"),
     LEAP("leap", "Jump (Riding)");
 
@@ -63,6 +65,7 @@ public enum RideAbility {
         List<RideAbility> out = new ArrayList<>();
         if (summon.ride().isEmpty()) return out;
         if (summon.ride().get().fireball().isPresent()) out.add(FIREBALL);
+        if (summon.ride().get().train().isPresent()) out.add(TRAIN);   // X11 (2026-12-22)
         if (summon.bite().isPresent()) out.add(BITE);
         if (summon.leap().isPresent()) out.add(LEAP);
         return out;

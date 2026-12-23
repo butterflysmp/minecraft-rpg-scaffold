@@ -206,6 +206,9 @@ public final class EnchantLoader {
         if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_FIREBALL) {
             summonFireballWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
         }
+        if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_TRAIN) {   // X12 (2026-12-22)
+            summonTrainWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
+        }
         return def;
     }
 
@@ -231,6 +234,27 @@ public final class EnchantLoader {
             throw new IllegalArgumentException("enchant '" + id + "' summon_fireball: weapon '" + weaponId + "''s summon '"
                     + weapon.summonId().get() + "' authors no ride.fireball, so there is no ridden fireball to deal its"
                     + " damage");
+        }
+    }
+
+    /**
+     * BLAZE TRAIN'S WEAPON, refused by name (X12, 2026-12-22), in {@link #summonFireballWeapon}'s form: the quantity is the
+     * ridden dash's touch damage, and only a summon whose ride authors {@code train:} dashes. Only
+     * {@code BlazeTrainContentTest} reaches the refusing arms.
+     */
+    private void summonTrainWeapon(String id, String weaponId) {
+        io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon = weaponDefinition.apply(weaponId).orElseThrow(() ->
+                new IllegalArgumentException("enchant '" + id + "' summon_train: weapon '" + weaponId
+                        + "' is not a weapon this loader can see, so its summon cannot be checked"));
+        if (weapon.summonId().isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_train: weapon '" + weaponId
+                    + "' casts no summon, so there is no ridden dash to deal its damage");
+        }
+        boolean dashes = weapon.summon().map(s -> s.ride().flatMap(
+                io.github.butterflysmp.rpg.core.summon.SummonDefinition.Ride::train).isPresent()).orElse(true);
+        if (!dashes) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_train: weapon '" + weaponId + "''s summon '"
+                    + weapon.summonId().get() + "' authors no ride.train, so there is no ridden dash to deal its damage");
         }
     }
 

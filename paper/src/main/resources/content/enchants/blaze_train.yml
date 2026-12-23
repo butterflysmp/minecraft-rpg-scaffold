@@ -1,0 +1,24 @@
+# BLAZE TRAIN -- the Blaze Lantern's second Unique enchant, in its Unique column, NOT guaranteed (the seat's brief of
+# 2026-12-22, X1 to X13). Ben, verbatim: "2. The other Unique enchant, Blaze Train - Left Click while riding to Charge up a
+# dash for 2s and dash the direction you're looking very fast dealing 25/40/55 damage to anything the blaze touches 16s
+# cooldown. (While in the dash, the blaze's main attack gets put on hold) The dash should last 4 seconds"; his answers "10
+# blocks a second" and "Steer freely, each mob once (Recommended)".
+#
+# WHAT IT DOES (core SummonTrain; paper SummonRides and SummonTrains): read ONCE at the cast of the blaze, off the weapon in
+# his hand, while it is the ACTIVE candidate of the Unique column at level 1 or more (SEAT PLACEHOLDER 2026-12-22: as
+# Fireball, a change at the table takes effect at the next summon). One column, one active candidate: a blaze carries
+# Fireball OR Blaze Train, never both. His left click while riding it charges for charge_ticks, then the blaze dashes at
+# speed along his full look for dash_ticks, touching each mob within touch_radius of its path once. Its timings live in
+# blaze_lantern_blaze.yml's ride.train, which authors no damage.
+#
+# NAME THE QUANTITY: the damage of one touch, continuous, non-zero at every level (25 / 40 / 55 at score 100; 87.5 / 140 /
+# 192.5 at 350), x Empower, Mark's percent added on the ordered mob. It exists only on a weapon whose summon's ride authors
+# train:; weapon: blaze_lantern is the gate, and the loader refuses this effect on any weapon whose summon has none
+# (EnchantLoader.summonTrainWeapon).
+display_name: "Blaze Train"                # BEN
+icon: magma_cream                          # SEAT PLACEHOLDER 2026-12-22
+max_level: 3                               # BEN: three values
+effect: summon_train
+class: summoner                            # read at a summon's cast, which only a summoner weapon makes
+weapon: blaze_lantern                      # BEN: the Blaze Lantern's
+value_by_level: [25, 40, 55]               # BEN: "dealing 25/40/55 damage", at score 100

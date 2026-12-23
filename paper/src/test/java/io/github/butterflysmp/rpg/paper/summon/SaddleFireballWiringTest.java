@@ -82,7 +82,11 @@ class SaddleFireballWiringTest {
         int charge = s.subList(ray, s.size()).indexOf("CastResult charged = charge.get();") + ray;   // the direct's own charge
         assertTrue(charge > ray, "present after the ray: the direct's charge");
         int order = at(s, "if (charged instanceof CastResult.Success) store().direct(body.get(), target.getUniqueId());");
-        assertEquals(bite + 1, fireball, "B5: beside the bite's hook, where the burst's was");
+        // RESTATED 2026-12-22 (Blaze Train, X4): the train's hook sits between them, asked first; it read
+        // assertEquals(bite + 1, fireball, "B5: beside the bite's hook, where the burst's was").
+        int train = at(s, "if (rides.train(player, body.get())) return Optional.empty();   // X4 (2026-12-22): a ridden blaze cast with Blaze Train: the click IS the train");
+        assertEquals(bite + 1, train, "X4: beside the bite's hook");
+        assertEquals(train + 1, fireball, "B5: the fireball's next, where the burst's was");
         assertTrue(body < bite && fireball < ray && ray < charge && charge < order, "before the ray, the charge and the order");
         assertEquals(1, code(s, "store().direct("), "the ONE order write, which a saddle click never reaches");
         assertEquals(0, code(s, "rides.burst("), "the saddle burst's hook is gone");

@@ -152,6 +152,17 @@ public final class SummonStore {
      */
     private final Map<UUID, Long> lastFireball = new HashMap<>();
 
+    /**
+     * X4 AND X9 (the seat's brief of 2026-12-22): THE BLAZE TRAIN'S CLOCK, the tick each body's last train was CLICKED
+     * (its cooldown runs from the click: SEAT PLACEHOLDER 2026-12-22), its own beside the fireball's; and each body's
+     * RUNNING train, at most one ({@link SummonTrain.Run}). Both gone with the body ({@link #forget}) and at
+     * {@link #removeAll}; a run also ends through {@link #trainEnded}, the one door every end goes through.
+     */
+    private final Map<UUID, Long> lastTrain = new HashMap<>();
+    private final Map<UUID, SummonTrain.Run> trains = new HashMap<>();
+    /** A1 (2026-12-22): a running train a removal dropped, until that removal takes it ({@link #takeDroppedTrain}). */
+    private final Map<UUID, SummonTrain.Run> trainsDropped = new HashMap<>();
+
     /** L4: the bodies whose leap flight is running now (from the launch to its end). */
     private final Set<UUID> flights = new HashSet<>();
 
@@ -181,6 +192,9 @@ public final class SummonStore {
         lastLeap.remove(body);
         lastBurst.remove(body);
         lastFireball.remove(body);
+        lastTrain.remove(body);   // X9
+        SummonTrain.Run dropped = trains.remove(body);
+        if (dropped != null) trainsDropped.put(body, dropped);   // A1: handed to the removal, which writes its end
         flights.remove(body);
         UUID rider = riderOf.remove(body);
         if (rider != null) rides.remove(rider);
@@ -274,6 +288,60 @@ public final class SummonStore {
         if (!byBody.containsKey(body)) return false;
         lastFireball.put(body, now);
         return true;
+    }
+
+    /** X4: ticks before this body may start a Blaze Train again; 0 when it may. Ready when {@code now - click >= cooldown}. */
+    public synchronized long trainRemaining(UUID body, long now, int cooldownTicks) {
+        Long last = lastTrain.get(body);
+        return last == null ? 0 : Math.max(0, last + cooldownTicks - now);
+    }
+
+    /** X4: a train began on this body at its run's click; its clock starts. Only an owned body keeps either; false for any other. */
+    public synchronized boolean trainStarted(UUID body, SummonTrain.Run run) {
+        if (!byBody.containsKey(body)) return false;
+        lastTrain.put(body, run.clickTick());
+        trains.put(body, run);
+        return true;
+    }
+
+    /** X4: this body's running train, or none. */
+    public synchronized Optional<SummonTrain.Run> train(UUID body) {
+        return Optional.ofNullable(trains.get(body));
+    }
+
+    /** X7: the running train's next state; nothing when none is running (it ended first), so an end is never undone. */
+    public synchronized boolean trainMoved(UUID body, SummonTrain.Run run) {
+        if (!trains.containsKey(body)) return false;
+        trains.put(body, run);
+        return true;
+    }
+
+    /** X9: the running train ends, and is returned; empty when none was running. The clock stands. */
+    public synchronized Optional<SummonTrain.Run> trainEnded(UUID body) {
+        return Optional.ofNullable(trains.remove(body));
+    }
+
+    /**
+     * A1: the run a removal dropped ({@link #forget}, {@link #removeAll}), taken ONCE by the removal that dropped it
+     * ({@code SummonRemovals.discard}), so it writes its one train-end line with the removal's cause. A hand-off like
+     * {@link #takeEjecting}: put by the store's removal, taken by the same call's discard, so nothing outlives the call.
+     */
+    public synchronized Optional<SummonTrain.Run> takeDroppedTrain(UUID body) {
+        return Optional.ofNullable(trainsDropped.remove(body));
+    }
+
+    /** A1's bound, for its test: dropped runs not yet taken. */
+    public synchronized int trainsDropped() {
+        return trainsDropped.size();
+    }
+
+    /** X9's bounds, for its test: running trains, and train clocks. Never more than the owned bodies. */
+    public synchronized int trainsRunning() {
+        return trains.size();
+    }
+
+    public synchronized int trainClocks() {
+        return lastTrain.size();
     }
 
     /** B5's bound, for its test: how many bodies have a fireball clock. Never more than the owned bodies. */
@@ -385,6 +453,9 @@ public final class SummonStore {
         lastLeap.clear();
         lastBurst.clear();
         lastFireball.clear();
+        lastTrain.clear();   // X9
+        trainsDropped.putAll(trains);   // A1: each handed to the stop's discard
+        trains.clear();
         flights.clear();
         rides.clear();
         riderOf.clear();

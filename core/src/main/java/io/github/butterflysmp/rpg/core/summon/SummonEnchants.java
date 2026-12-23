@@ -32,10 +32,11 @@ public final class SummonEnchants {
      * level (40 / 60 / 80), not a percent; 0 is "this summon has no fireball" ({@link SummonFireball#click}). Zero is "not
      * enchanted", the neutral value of every one.
      */
-    public record AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball) {
+    public record AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball,
+                         double train) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
@@ -48,6 +49,9 @@ public final class SummonEnchants {
             if (!Double.isFinite(fireball) || fireball < 0.0) {
                 throw new IllegalArgumentException("fireball must be a finite 0 or more, was " + fireball);
             }
+            if (!Double.isFinite(train) || train < 0.0) {
+                throw new IllegalArgumentException("train must be a finite 0 or more, was " + train);
+            }
             if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
         }
 
@@ -56,9 +60,14 @@ public final class SummonEnchants {
             this(empower, thickSkin, bond, mark, battery, 0.0);
         }
 
+        /** Every enchant before Blaze Train (2026-12-22, X3): Fireball at most. */
+        public AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball) {
+            this(empower, thickSkin, bond, mark, battery, fireball, 0.0);
+        }
+
         /** This cast with the Fireball enchant's damage at score 100 ({@code fireball}) in place of its own. */
         public AtCast withFireball(double fireball) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train);
         }
 
         /** Empower, Thick Skin, Soul Bond and Mark, no Arcane Battery (every summon before 2026-12-21's battery). */
@@ -74,6 +83,16 @@ public final class SummonEnchants {
         /** Empower and Thick Skin, no Soul Bond. */
         public AtCast(double empower, double thickSkin) {
             this(empower, thickSkin, 0.0);
+        }
+
+        /** X3: this cast with Blaze Train's damage at score 100 ({@code train}) in place of its own. */
+        public AtCast withTrain(double train) {
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train);
+        }
+
+        /** X3: was this summon cast with Blaze Train active at level 1 or more? */
+        public boolean carriesTrain() {
+            return train > 0.0;
         }
 
         /** W3: was this summon cast with the Fireball enchant active at level 1 or more? */

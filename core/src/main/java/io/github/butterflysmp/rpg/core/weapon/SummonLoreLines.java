@@ -5,6 +5,7 @@ import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonEnchants;
 import io.github.butterflysmp.rpg.core.summon.SummonFireball;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
+import io.github.butterflysmp.rpg.core.summon.SummonTrain;
 import io.github.butterflysmp.rpg.core.summon.SummonVanguard;
 
 import java.util.ArrayList;
@@ -90,6 +91,11 @@ public final class SummonLoreLines {
      */
     public static Optional<String> ridingDamage(RideAbility ability, SummonDefinition def, int score,
                                                 SummonEnchants.AtCast enchants) {
+        // X11 (2026-12-22): and the Blaze Train's touch, as SummonTrain.damage computes it for this summon.
+        if (ability == RideAbility.TRAIN) {
+            return def.ride().flatMap(SummonDefinition.Ride::train)
+                    .map(t -> WeaponLoreLines.damageNumber(SummonTrain.damage(asCast(def, score, enchants))));
+        }
         if (ability != RideAbility.FIREBALL) return Optional.empty();
         return def.ride().flatMap(SummonDefinition.Ride::fireball)
                 .map(f -> WeaponLoreLines.damageNumber(SummonFireball.damage(asCast(def, score, enchants))));
@@ -102,7 +108,11 @@ public final class SummonLoreLines {
      * block: SEAT PLACEHOLDER 2026-12-22). The bite and the leap are the summon's own, and always print.
      */
     public static boolean shows(RideAbility ability, SummonEnchants.AtCast enchants) {
-        return ability != RideAbility.FIREBALL || enchants.carriesFireball();
+        return switch (ability) {
+            case FIREBALL -> enchants.carriesFireball();
+            case TRAIN -> enchants.carriesTrain();   // X11 (2026-12-22): the Blaze Train's, only with it active
+            case BITE, LEAP -> true;
+        };
     }
 
     /**
@@ -113,6 +123,10 @@ public final class SummonLoreLines {
      * shows none: its {@code cooldown_ticks} is the wolf's own leap's only.
      */
     public static String ridingCadence(RideAbility ability, SummonDefinition def) {
+        if (ability == RideAbility.TRAIN) {   // X11 (2026-12-22): its own clock, ride.train.cooldown_ticks
+            return def.ride().flatMap(SummonDefinition.Ride::train)
+                    .map(t -> WeaponLoreLines.cadenceLine(t.cooldownTicks(), ResourceCost.FREE)).orElse("");
+        }
         if (ability != RideAbility.FIREBALL) return "";
         return def.ride().flatMap(SummonDefinition.Ride::fireball)
                 .map(f -> WeaponLoreLines.cadenceLine(f.cooldownTicks(), ResourceCost.FREE)).orElse("");

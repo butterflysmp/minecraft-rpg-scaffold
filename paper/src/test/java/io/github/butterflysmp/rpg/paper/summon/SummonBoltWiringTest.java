@@ -57,7 +57,7 @@ class SummonBoltWiringTest {
                 assertTrue(!flat(f).contains("body.getEyeLocation()"), f.getFileName() + " reads a body's cached eye");
             }
         }
-        assertEquals(20, read, "control: the summon code was walked (ls paper/.../summon/*.java | wc -l = 20, RESTATED 2026-12-21, Arcane Battery: + SummonBatteries; 19: RESTATED 2026-12-21, Mark: + SummonMarks; 18: RESTATED 2026-12-20, summon copies: + SummonItemIds; 17: RESTATED 2026-12-19, the Voidren set: + ArmorSummonDriver; 16: RESTATED 2026-12-18, R2: + SummonWatcherGoal; 15: 2026-12-08: + RideableWeapons (Soul Bond); 14: 2026-12-08: + SummonEnchantItems; 13 before: 2026-12-08: + SummonBites, SummonLeaps, SummonRides, BiteSweep)");
+        assertEquals(21, read, "control: the summon code was walked (ls paper/.../summon/*.java | wc -l = 21, RESTATED 2026-12-22, Blaze Train: + SummonTrains; 20: RESTATED 2026-12-21, Arcane Battery: + SummonBatteries; 19: RESTATED 2026-12-21, Mark: + SummonMarks; 18: RESTATED 2026-12-20, summon copies: + SummonItemIds; 17: RESTATED 2026-12-19, the Voidren set: + ArmorSummonDriver; 16: RESTATED 2026-12-18, R2: + SummonWatcherGoal; 15: 2026-12-08: + RideableWeapons (Soul Bond); 14: 2026-12-08: + SummonEnchantItems; 13 before: 2026-12-08: + SummonBites, SummonLeaps, SummonRides, BiteSweep)");
         assertTrue(flat(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper", "summon", "SummonService.java"))
                 .contains("player.getEyeLocation()"), "control: the needle's form matches where such a call IS (his ray, direct)");
     }

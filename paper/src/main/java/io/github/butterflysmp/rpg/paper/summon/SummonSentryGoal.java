@@ -154,7 +154,9 @@ public final class SummonSentryGoal implements Goal<Mob> {
         boolean heldInSight = d.target().flatMap(id -> find(id, candidates))
                 .map(SummonSentry.Candidate::inSight).orElse(false);
         long lastStart = ctx.summons().lastBurst(body.getUniqueId());   // K3: the ONE clock, either kind's last start
-        SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now);
+        // X8 (2026-12-22; Ben: "While in the dash, the blaze's main attack gets put on hold"): a Blaze Train's DASH holds it.
+        boolean onHold = io.github.butterflysmp.rpg.core.summon.SummonTrain.burstOnHold(ctx.summons().train(body.getUniqueId()), now);
+        SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now, onHold);
         step.ended().ifPresent(b -> ctx.log().info(SummonTrace.burstEnd(summon, at, b, def.shots(), now)));
         burst = step.burst();
         if (step.lastStart() != lastStart) ctx.summons().burstBegan(body.getUniqueId(), step.lastStart());   // K3: a goal burst began

@@ -89,6 +89,32 @@ class SummonLoaderFireballTest {
         return out.toString();
     }
 
+    /**
+     * 2026-12-22 (Blaze Train, update 7): the shipped blaze with its ride.train block removed, so a fireball key that the
+     * train block also has (cooldown_ticks, speed) is matched once, in the fireball block. The train block's own rows are
+     * SummonLoaderTrainTest's. Exactly its 10 lines are dropped (its header, two comment lines, seven keys).
+     */
+    static String noTrain() throws IOException {
+        StringBuilder out = new StringBuilder();
+        boolean in = false;
+        int dropped = 0;
+        for (String line : Files.readAllLines(BLAZE)) {
+            if (line.startsWith("  train:")) {
+                in = true;
+                dropped++;
+                continue;
+            }
+            if (in && line.startsWith("    ")) {
+                dropped++;
+                continue;
+            }
+            in = false;
+            out.append(line).append('\n');
+        }
+        if (dropped != 10) throw new IllegalStateException("dropped " + dropped + " lines, not the train block's 10");
+        return out.toString();
+    }
+
     /** The file with the whole ride.fireball block removed (its header and every line indented under it). */
     private static String withoutFireball(Path file) throws IOException {
         StringBuilder out = new StringBuilder();
@@ -163,25 +189,25 @@ class SummonLoaderFireballTest {
     @Test
     void theFireball_refusesEachMissingOrWrongKey_byName() throws IOException {
         for (String key : SummonLoader.FIREBALL_NUMBERS) {
-            refuses(with(BLAZE, "    " + key + ":", null), "'ride.fireball." + key + "' is missing or not a number");
+            refuses(with(noTrain(), "    " + key + ":", null), "'ride.fireball." + key + "' is missing or not a number");
         }
         for (String key : SummonLoader.FIREBALL_NAMES) {
-            refuses(with(BLAZE, "    " + key + ":", null), "'ride.fireball." + key + "' is missing; it names");
+            refuses(with(noTrain(), "    " + key + ":", null), "'ride.fireball." + key + "' is missing; it names");
         }
-        refuses(with(BLAZE, "    cooldown_ticks:", "    cooldown_ticks: 99.5"),
+        refuses(with(noTrain(), "    cooldown_ticks:", "    cooldown_ticks: 99.5"),
                 "'ride.fireball.cooldown_ticks' must be a whole number of ticks");
-        refuses(with(BLAZE, "    cooldown_ticks:", "    cooldown_ticks: 0"),
+        refuses(with(noTrain(), "    cooldown_ticks:", "    cooldown_ticks: 0"),
                 "ride.fireball.cooldown_ticks must be at least 1, was 0");
         // RESTATED 2026-12-22 (W2): damage left the block, and the key is refused BY NAME, at any value. It read
         // refuses(with(BLAZE, "    damage:", "    damage: -60"), "ride.fireball.damage must be more than 0").
-        refuses(with(BLAZE, "    radius:", "    radius: 3\n    damage: 60"), "'ride.fireball.damage' is no longer read");
-        refuses(with(BLAZE, "    radius:", "    radius: 3\n    damage: -60"), "'ride.fireball.damage' is no longer read");
+        refuses(with(noTrain(), "    radius:", "    radius: 3\n    damage: 60"), "'ride.fireball.damage' is no longer read");
+        refuses(with(noTrain(), "    radius:", "    radius: 3\n    damage: -60"), "'ride.fireball.damage' is no longer read");
         assertTrue(!SummonLoader.FIREBALL_NUMBERS.contains("damage"), "W2: damage is no fireball number");
-        refuses(with(BLAZE, "    radius:", "    radius: 0"), "ride.fireball.radius must be more than 0");
-        refuses(with(BLAZE, "    speed:", "    speed: 0"), "ride.fireball.speed must be more than 0");
-        refuses(with(BLAZE, "    range:", "    range: 0"), "ride.fireball.range must be more than 0");
-        refuses(with(BLAZE, "    body_scale:", "    body_scale: 0"), "ride.fireball.body_scale must be more than 0");
-        refuses(with(BLAZE, "    radius:", "    radius: 3\n    knockback: 1"),
+        refuses(with(noTrain(), "    radius:", "    radius: 0"), "ride.fireball.radius must be more than 0");
+        refuses(with(noTrain(), "    speed:", "    speed: 0"), "ride.fireball.speed must be more than 0");
+        refuses(with(noTrain(), "    range:", "    range: 0"), "ride.fireball.range must be more than 0");
+        refuses(with(noTrain(), "    body_scale:", "    body_scale: 0"), "ride.fireball.body_scale must be more than 0");
+        refuses(with(noTrain(), "    radius:", "    radius: 3\n    knockback: 1"),
                 "'ride.fireball.knockback' is not a fireball key");
         refuses(with(withoutFireball(BLAZE), "ride:", "ride:\n  fireball: 60"), "'ride.fireball' must be a section");
     }

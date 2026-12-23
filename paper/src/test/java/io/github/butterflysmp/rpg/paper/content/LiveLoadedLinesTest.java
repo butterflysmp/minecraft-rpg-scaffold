@@ -229,6 +229,8 @@ class LiveLoadedLinesTest {
             // RESTATED 2026-12-22 (Mana Siphon, update 7: + mana_siphon): 58 enchants became 59.
             // Joined 2026-12-22: 58 -> 59 enchants (Mana Siphon on Time Bomb: + mana_siphon) at this position in the line
             // RESTATED 2026-12-22 (Fireball, update 7: + fireball): 58 enchants became 59.
-            "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 60 enchants, 24 pools, 9 fragments, 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+            // Joined 2026-12-22: 60 -> 61 enchants (Blaze Train on Rapid Growth: + blaze_train; each side counted one more) at this position in the line
+            // RESTATED 2026-12-22 (Blaze Train, update 7: + blaze_train): 59 enchants became 60.
+            "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 61 enchants, 24 pools, 9 fragments, 7 aspects, 44 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

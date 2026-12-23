@@ -197,7 +197,8 @@ class SummonLoaderRideTest {
         // 0.5 -> 1.0 (B1; Ben: "Increase the blaze Lanterns blaze size to normal"). The ride's own four numbers and its fly
         // are J4's, unchanged.
         assertEquals(new SummonDefinition.Ride(7.0, 1.0, 60, false, Optional.of(new SummonDefinition.Fly(0.11, 0.19)),
-                Optional.of(SummonLoaderSentryTest.shippedFireball())), ride);
+                Optional.of(SummonLoaderSentryTest.shippedFireball()),
+                Optional.of(SummonLoaderSentryTest.shippedTrain())), ride);   // RESTATED 2026-12-22 (Blaze Train, X2): + the ride's train
         assertEquals(0.11, ride.fly().orElseThrow().rise(), 0.0);
         assertEquals(0.19, ride.fly().orElseThrow().sink(), 0.0);
         assertEquals(Optional.of(1.0), blaze.scale().isPresent() ? Optional.of(blaze.scale().getAsDouble()) : Optional.empty(),

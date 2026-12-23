@@ -10,6 +10,7 @@ import io.github.butterflysmp.rpg.core.summon.SummonRide;
 import io.github.butterflysmp.rpg.core.summon.SummonSentry;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.core.summon.SummonTrace;
+import io.github.butterflysmp.rpg.core.summon.SummonTrain;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
 import io.github.butterflysmp.rpg.paper.adapter.EntityTaskTarget;
 import io.github.butterflysmp.rpg.paper.adapter.Keys;
@@ -142,13 +143,30 @@ public final class SummonRides {
                     if (!body.isValid() || !body.getPassengers().contains(him)) return false;
                     float yaw = him.getLocation().getYaw();
                     body.setRotation(yaw, 0f);
+                    // X5 TO X7 (2026-12-22): a Blaze Train running: its CHARGE steers as normal; its DASH writes the dash's
+                    // velocity, through the same headroom guard, and his keys do nothing (SummonTrains.tick).
+                    Optional<Vec3> dash = train(id, him, body, ride);
+                    if (dash.isPresent()) {
+                        Vec3 d = RideHeadroom.applies(ride) ? headroom(him, id, dash.get(), guard) : dash.get();
+                        body.setVelocity(new Vector(d.x(), d.y(), d.z()));
+                        return true;
+                    }
                     SummonRide.rideVelocity(ctx.summons().inFlight(id), yaw, r.get().input(), ride,
                                     body.getVelocity().getY())
                             .map(v -> RideHeadroom.applies(ride) ? headroom(him, id, v, guard) : v)   // L1, L2
                             .ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));
                     return true;
                 },
-                () -> { });
+                () -> SummonTrains.end(ctx, id, "ride-ended", Bukkit.getCurrentTick()));   // X9: the loop's stop ends a run
+    }
+
+    /** X5 to X7: this tick of the body's running Blaze Train, if it has one: the dash's velocity, or empty. */
+    private Optional<Vec3> train(UUID id, Player him, Mob body, SummonDefinition.Ride ride) {
+        if (ride.train().isEmpty()) return Optional.empty();
+        Optional<SummonTrain.Run> run = ctx.summons().train(id);
+        Optional<SummonStore.Summon> summon = ctx.summons().of(id);
+        if (run.isEmpty() || summon.isEmpty()) return Optional.empty();
+        return SummonTrains.tick(ctx, summon.get(), him, body, ride.train().get(), run.get(), Bukkit.getCurrentTick());
     }
 
     /**
@@ -317,6 +335,46 @@ public final class SummonRides {
     }
 
     /**
+     * X4 (the seat's brief of 2026-12-22): his left click with the weapon, asked BEFORE {@link #fireball}. Core decides
+     * ({@link SummonTrain#click}). PASS and NOT_CARRIED answer false, so the fireball's own answer follows (a cast with
+     * neither enchant then gets its {@code ride-click-none} line there, once). BUSY (a charge or dash running) and REFUSED
+     * (on its own clock, {@code SummonStore.trainRemaining}) are consumed with one {@code SUMMON train-refused} line, and
+     * nothing shown to him. START: the clock starts at the click, the run is stored, the charge's visual plays at the body,
+     * one {@code SUMMON train-charge} line; the ride loop runs the rest ({@link SummonTrains#tick}).
+     */
+    public boolean train(Player him, UUID id) {
+        Optional<SummonStore.Riding> r = ctx.summons().riding(him.getUniqueId());
+        boolean ridesThis = r.isPresent() && r.get().body().equals(id);
+        Optional<SummonStore.Summon> summon = ctx.summons().of(id);
+        if (!ridesThis || summon.isEmpty()) return false;
+        if (!(Bukkit.getEntity(id) instanceof Mob body)) return false;
+        Optional<SummonDefinition.Train> train = registry.get().find(summon.get().summonId())
+                .flatMap(SummonDefinition::ride).flatMap(SummonDefinition.Ride::train);
+        long now = Bukkit.getCurrentTick();
+        Optional<SummonTrain.Run> run = ctx.summons().train(id);
+        long remaining = train.map(t -> ctx.summons().trainRemaining(id, now, t.cooldownTicks())).orElse(0L);
+        return switch (SummonTrain.click(ridesThis, train, summon.get().enchants().carriesTrain(), run.isPresent(),
+                remaining)) {
+            case PASS, NOT_CARRIED -> false;
+            case BUSY, REFUSED -> {
+                String phase = run.map(x -> SummonTrain.phase(x, now).name().toLowerCase(java.util.Locale.ROOT)).orElse("idle");
+                ctx.log().info(SummonTrace.trainRefused(summon.get(), vec(body.getLocation()), remaining, phase, now));
+                yield true;   // consumed: no fireball, no Mark, and nothing shown to him
+            }
+            case START -> {
+                SummonTrain.Run started = SummonTrain.start(now, train.get());
+                ctx.summons().trainStarted(id, started);
+                Vec3 at = vec(body.getLocation());
+                new io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld(body.getWorld(), ctx)
+                        .present(at, train.get().chargeVisual());
+                ctx.log().info(SummonTrace.trainCharge(summon.get(), at, train.get().chargeTicks(), train.get().dashTicks(),
+                        now));
+                yield true;
+            }
+        };
+    }
+
+    /**
      * S1, S3: THE BITE SWEEP, RE-DERIVED FROM THE BODY'S ONE BITE CLOCK, never set once and trusted. While he rides
      * {@code id} and its summon bites, the weapon's group sweeps for {@code biteRemaining} (40 at the bite); otherwise
      * nothing is shown. Called at the bite, at the mount, and when he switches to the weapon in the saddle.
@@ -362,11 +420,16 @@ public final class SummonRides {
         if (!vehicle.getPersistentDataContainer().has(ctx.keys().summonOwner, PersistentDataType.STRING)) return;
         UUID rider = him.getUniqueId();
         SummonRide.Dismount reason = ctx.summons().takeEjecting(rider).orElseGet(() -> SummonRide.vanilla(him.isSneaking()));
+        long tick = Bukkit.getCurrentTick();
+        Optional<SummonTrain.Run> ended =
+                SummonTrains.end(ctx, vehicle.getUniqueId(), "dismount:" + reason.token(), tick);   // X9
         ctx.summons().dismounted(rider);
         ctx.summons().of(vehicle.getUniqueId()).ifPresent(s -> BiteSweep.clear(him, s.weaponId(), ctx.keys()));   // S3: cleared
         if (vehicle instanceof LivingEntity body) stepOff(body, ctx.keys());
         Vector v = vehicle.getVelocity();
-        vehicle.setVelocity(new Vector(0, v.getY(), 0));
+        // A2 (the seat's amendment 1, 2026-12-22): a dismount mid-DASH stops the blaze dead, y included; any other keeps its y.
+        boolean dead = SummonTrain.stopsDead(ended, tick);
+        vehicle.setVelocity(new Vector(0, dead ? 0.0 : v.getY(), 0));
         ctx.log().info(SummonTrace.rideDismount(rider, vehicle.getUniqueId(), reason, Bukkit.getCurrentTick()));
     }
 

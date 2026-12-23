@@ -344,6 +344,6 @@ public class GildedWeaponsContentTest {
             assertEquals(List.of(value), def.weapons(), id);
             assertEquals(value, def.weapon(), id);
         }
-        assertEquals(17, scalars, "CONTROL: the seventeen weapon-specific enchants that name one weapon by a scalar (RESTATED 2026-12-22, Fireball, update 7: 16 -> 17, + fireball; RESTATED 2026-12-18, R1: 14 -> 15, + voidpiercer; RESTATED 2026-12-21, Fragmentation, update 7: 15 -> 16, + fragmentation)");
+        assertEquals(18, scalars, "CONTROL: the eighteen weapon-specific enchants that name one weapon by a scalar (RESTATED 2026-12-22, Blaze Train, update 7: 17 -> 18, + blaze_train; RESTATED 2026-12-22, Fireball, update 7: 16 -> 17, + fireball; RESTATED 2026-12-18, R1: 14 -> 15, + voidpiercer; RESTATED 2026-12-21, Fragmentation, update 7: 15 -> 16, + fragmentation)");
     }
 }

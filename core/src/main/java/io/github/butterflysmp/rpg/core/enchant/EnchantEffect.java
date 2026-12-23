@@ -507,7 +507,17 @@ public enum EnchantEffect {
      * fireball ({@link io.github.butterflysmp.rpg.core.summon.SummonFireball#click}). Weapon-specific: the loader refuses it
      * on a weapon whose summon's ride authors no {@code fireball:}.
      */
-    SUMMON_FIREBALL;
+    SUMMON_FIREBALL,
+
+    /**
+     * BLAZE TRAIN (the seat's brief of 2026-12-22, X1 to X13; Ben: <i>"Blaze Train - Left Click while riding to Charge up a
+     * dash for 2s and dash the direction you're looking very fast dealing 25/40/55 damage to anything the blaze touches 16s
+     * cooldown"</i>). Content token {@code summon_train}. The damage of each touch at score 100, read once at the cast
+     * ({@link io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast#train}); the sequence is
+     * {@link io.github.butterflysmp.rpg.core.summon.SummonTrain}. Weapon-specific: the loader refuses it on a weapon whose
+     * summon's ride authors no {@code train:}.
+     */
+    SUMMON_TRAIN;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

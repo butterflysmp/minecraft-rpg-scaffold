@@ -91,7 +91,10 @@ class SummonRideWiringTest {
         int teleport = at(l, "if (d.teleport() && !ridden) {   // B4: never put back while he rides it");
         int held = at(l, "held = d.held();");
         int slot = at(l, "ctx.summons().setCurrent(body.getUniqueId(), held.map(h -> new SummonGuard.Held(h.id(),");
-        int step = at(l, "SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now);");
+        // RESTATED 2026-12-22 (Blaze Train, X8): + the hold, the line before it; it read "... heldInSight, now);".
+        int step = at(l, "SummonSentry.BurstStep step = SummonSentry.burst(def, burst, lastStart, d.target(), heldInSight, now, onHold);");
+        assertEquals("boolean onHold = io.github.butterflysmp.rpg.core.summon.SummonTrain.burstOnHold(ctx.summons().train(body.getUniqueId()), now);",
+                l.get(step - 1), "X8: the hold is the dash's, read from the run this tick");
         int shoot = at(l, "shoot(owner, victim, step.fire().get(), step.lastStart(), now);");
         int stop = at(l, "if (ridden) return;   // B4: ridden, the ride loop alone moves and turns the body: no hover, no look");
         int hover = at(l, "body.setVelocity(new Vector(v.x(), v.y(), v.z()));");
@@ -180,7 +183,8 @@ class SummonRideWiringTest {
         assertEquals(".ifPresent(v -> body.setVelocity(new Vector(v.x(), v.y(), v.z())));", l.get(vel + 3));
         assertTrue(task < ended && ended < gone && gone < turn && turn < vel, "R7's order");
         assertEquals(0, code(l, "moveTo("), "R7: never the pathfinder");
-        assertEquals(2, code(l, ".setVelocity("), "the loop's, and the dismount's zeroing; no other write");
+        // RESTATED 2026-12-22 (Blaze Train, X6): 2 -> 3, + the dash's write in the same loop (RideHeadroomWiringTest pins it).
+        assertEquals(3, code(l, ".setVelocity("), "the loop's two (his steering, the dash) and the dismount's zeroing; no other write");
         assertEquals(0, code(l, "setFlying") + code(l, "setAllowFlight") + code(l, "setFallDistance")
                 + code(l, "setSprinting") + code(l, "setPersistent"), "R16: no flight, fall, sprint or storage");
         assertEquals(0, code(l, "retrooper") + code(l, "PacketEvents"), "R5: never PacketEvents");
@@ -243,7 +247,9 @@ class SummonRideWiringTest {
         int reason = at(l, "SummonRide.Dismount reason = ctx.summons().takeEjecting(rider).orElseGet(() -> SummonRide.vanilla(him.isSneaking()));");
         int drop = at(l, reason, "ctx.summons().dismounted(rider);");
         int off = at(l, "if (vehicle instanceof LivingEntity body) stepOff(body, ctx.keys());");
-        int zero = at(l, "vehicle.setVelocity(new Vector(0, v.getY(), 0));");
+        // RESTATED 2026-12-22 (the seat's amendment 1, A2): y is zeroed too when the dismount ended a dash; it read
+        // "vehicle.setVelocity(new Vector(0, v.getY(), 0));". BlazeTrainEndsTest pins which dismounts.
+        int zero = at(l, "vehicle.setVelocity(new Vector(0, dead ? 0.0 : v.getY(), 0));");
         int line = at(l, "ctx.log().info(SummonTrace.rideDismount(rider, vehicle.getUniqueId(), reason, Bukkit.getCurrentTick()));");
         assertTrue(reason < drop && drop < off && off < zero && zero < line);
         assertEquals(0, code(l, "setCancelled"), "R11: never cancelling");

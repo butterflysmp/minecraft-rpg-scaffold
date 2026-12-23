@@ -146,6 +146,7 @@ public final class SummonService {
                 SummonItemIds.read(player.getInventory().getItemInMainHand(), ctx.keys()).orElse(""));
         if (body.isEmpty()) return Optional.empty();
         if (rides.bite(player, body.get())) return Optional.empty();   // R10: in the saddle the click IS the bite: no ray, order or cost
+        if (rides.train(player, body.get())) return Optional.empty();   // X4 (2026-12-22): a ridden blaze cast with Blaze Train: the click IS the train
         if (rides.fireball(player, body.get())) return Optional.empty();   // B5: a ridden sentry's click IS its fireball: no ray, order or cost
         org.bukkit.Location eye = player.getEyeLocation();
         org.bukkit.util.RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), spec.reach(),
