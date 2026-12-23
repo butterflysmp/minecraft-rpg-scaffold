@@ -44,7 +44,7 @@ class SummonBatteryWiringTest {
                 starts += count(flat(MAIN.relativize(f).toString()), "SummonBatteries.start(");
             }
         }
-        assertEquals(1, starts);
+        assertEquals(2, starts);   // RESTATED 2026-12-22 (u7/be-bees, B8): + SummonBees.spawn, each bee its own step (1 -> 2)
         String plugin = flat("RpgPlugin.java");
         assertTrue(plugin.contains("summonFeeds, resources);"), "the plugin hands the service its mana pool");
     }

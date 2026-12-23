@@ -104,12 +104,14 @@ final class SummonHives {
      * {@code refused}: does one of our rules refuse this mob ANY target (Levitate's {@code DecoyService.refusesAnyTarget}).
      */
     static void start(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Hive hive, Mob body,
-                      Predicate<Entity> refused) {
+                      Predicate<Entity> refused, Runnable bee) {
         Location at = body.getLocation().clone();
         BlockDisplay look = spawnLook(ctx, hive, body, at);
         long cast = Bukkit.getCurrentTick();
         UUID id = body.getUniqueId();
         ctx.summons().clockHive(id, cast, hive.lifeTicks());   // A6: its clock, for its end
+        // B1 (u7/be-bees): a hive with bees is marked, whatever its first lure does (A3); its first bee comes at the cast.
+        boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks());
         // A3 (the Beehive's amendment 1, 2026-12-22): the task is made, and the hive clocked, whatever its first lure pass
         // does; a throw in the task's own step ends the hive through the ordinary removal (BACKSTOP), with one warning.
         RepeatingTask.start(new EntityTaskTarget(body, ctx.scheduler(), ctx.log()), 1, "summon-hive", SummonEnd.guarded(() -> {
@@ -123,10 +125,15 @@ final class SummonHives {
                 return false;
             }
             if (SummonHive.lurePass(elapsed, hive.lurePeriodTicks())) lure(ctx, summon, hive, body, refused, now);
+            if (bee != null && elapsed > 0 && hive.bees().isPresent()
+                    && SummonHive.beeDue(elapsed, hive.bees().get().everyTicks(), hive.lifeTicks())) bee.run();   // B1
             return true;
         }, e -> stepFailed(ctx, id, e)), () -> removeLook(body.getWorld(), at, id));
         // H6: the first pass at the cast, not a period later; A3: a throw in it is logged, and the hive stands.
         for (SummonEnd.Failure f : SummonEnd.runEach(List.of(new SummonEnd.Step("first-lure", () -> lure(ctx, summon, hive, body, refused, cast))))) {
+            ctx.log().warning(SummonEnd.startFailedLine(id, f));
+        }
+        for (SummonEnd.Failure f : SummonEnd.runEach(List.of(new SummonEnd.Step("first-bee", () -> { if (marked) bee.run(); })))) {   // B1, A3
             ctx.log().warning(SummonEnd.startFailedLine(id, f));
         }
     }

@@ -54,6 +54,7 @@ public final class SummonRemovals {
         // had. Every summon but a hive has no clock, so its why is its cause.
         List<SummonEnd.Failure> failed = SummonEnd.runEach(List.of(
                 new SummonEnd.Step("hive", () -> SummonHives.removed(ctx, s, body)),   // the Beehive (2026-12-22): a hive's look goes with it, every cause
+                new SummonEnd.Step("bees", () -> SummonBees.hiveEnded(ctx, s, why)),   // B6, B7 (u7/be-bees): a hive's bees linger or leave, by why it ended
                 new SummonEnd.Step("stats", () -> ctx.stats().clear(s.body())),
                 new SummonEnd.Step("train", () -> SummonTrains.removed(ctx, s, why, Bukkit.getCurrentTick())),   // A1: its running train ends here, once, before the eject
                 new SummonEnd.Step("eject", () -> { if (body != null) SummonRides.eject(ctx, body, SummonRide.of(why), s.weaponId()); }),   // R12: him off first, in this tick

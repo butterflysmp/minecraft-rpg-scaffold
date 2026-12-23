@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -185,6 +186,133 @@ public final class SummonStore {
     private final Map<UUID, SummonRide.Dismount> ejecting = new HashMap<>();
 
     /** Every per-body entry of one body, dropped at once: the ONE place a body is forgotten, so no map can outlive it. */
+    // ------------------------------------------------------------------------------------------------ the hive's bees
+
+    /**
+     * THE BEES ARE FREE (the Beehive's B4, 2026-12-22; Ben: "Hive takes the slot, bees are free"). A bee is OWNED (it is in
+     * {@link #byBody}, so the bite clock, the order, the probe, the death hook and the backstop all work on it as on any
+     * summon) but it is NEVER in {@link #byOwner}, the map {@link #live} and {@link #liveWeapons} read, so no cap counts
+     * one, refuses for one or replaces one. These three maps say whose it is instead:
+     * <ul>
+     *   <li>{@code bees}: his bees, in the order they were placed;</li>
+     *   <li>{@code hiveOf}: a bee to the hive that made it, while that hive stands (dropped at the hive's end);</li>
+     *   <li>{@code lingerUntil}: a bee whose hive has ended, to the tick it leaves (B6).</li>
+     * </ul>
+     * {@code hives} is every hive standing, to its bees' linger in ticks (B6), so the end of a hive knows it.
+     */
+    private final Map<UUID, Set<UUID>> bees = new HashMap<>();
+    private final Map<UUID, UUID> hiveOf = new HashMap<>();
+    private final Map<UUID, Long> lingerUntil = new HashMap<>();
+    private final Map<UUID, Integer> hives = new HashMap<>();
+
+    /** A hive was placed: it makes bees, which linger {@code lingerTicks} after it ends. Only an owned body. */
+    public synchronized boolean markHive(UUID hive, int lingerTicks) {
+        if (!byBody.containsKey(hive)) return false;
+        hives.put(hive, lingerTicks);
+        return true;
+    }
+
+    public synchronized boolean isHive(UUID body) {
+        return hives.containsKey(body);
+    }
+
+    /**
+     * B1, B4: own a bee of this STANDING hive, free of every slot. It inherits the hive's order, if the hive has one (L1:
+     * "bees produced later while the order lasts"). False, and nothing owned, when the hive is not standing.
+     */
+    public synchronized boolean placeFree(Summon bee, UUID hive) {
+        if (!hives.containsKey(hive) || byBody.containsKey(bee.body())) return false;
+        byBody.put(bee.body(), bee);
+        bees.computeIfAbsent(bee.owner(), k -> new LinkedHashSet<>()).add(bee.body());
+        hiveOf.put(bee.body(), hive);
+        UUID order = directed.get(hive);
+        if (order != null) directed.put(bee.body(), order);
+        return true;
+    }
+
+    /** His living bees made by this weapon's copy (its hive standing or ended), oldest first. */
+    public synchronized List<UUID> bees(UUID owner, String weaponId, String itemId) {
+        Set<UUID> his = bees.get(owner);
+        if (his == null) return List.of();
+        List<UUID> out = new ArrayList<>();
+        for (UUID b : his) {
+            Summon s = byBody.get(b);
+            if (s != null && s.weaponId().equals(weaponId) && s.itemId().equals(itemId)) out.add(b);
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * L1 (Ben: "Sends every bee at a mob"): the order goes to EVERY living bee of this copy's hive, and to the hive itself
+     * when it stands ({@code hive} may be null), so a bee made while the order lasts takes it ({@link #placeFree}). Returns
+     * how many bees took it; with none, nobody is ordered (the hive neither), and the click charges nothing.
+     */
+    public synchronized int directBees(UUID owner, String weaponId, String itemId, UUID hive, UUID target) {
+        List<UUID> his = bees(owner, weaponId, itemId);
+        if (his.isEmpty()) return 0;
+        for (UUID b : his) directed.put(b, target);
+        if (hive != null && hives.containsKey(hive)) directed.put(hive, target);
+        return his.size();
+    }
+
+    /** The living bees of this hive, while it stands. */
+    public synchronized List<UUID> beesOf(UUID hive) {
+        List<UUID> out = new ArrayList<>();
+        for (Map.Entry<UUID, UUID> e : hiveOf.entrySet()) if (e.getValue().equals(hive)) out.add(e.getKey());
+        return List.copyOf(out);
+    }
+
+    /** The hive this bee guards, while it stands; empty once it has ended (or for any other body). */
+    public synchronized Optional<UUID> hiveOf(UUID bee) {
+        return Optional.ofNullable(hiveOf.get(bee));
+    }
+
+    /** B6: the tick this bee leaves, once its hive has ended; empty while it stands (or for any other body). */
+    public synchronized java.util.OptionalLong lingerUntil(UUID bee) {
+        Long t = lingerUntil.get(bee);
+        return t == null ? java.util.OptionalLong.empty() : java.util.OptionalLong.of(t);
+    }
+
+    /**
+     * B6, B7: THE HIVE ENDED (called by the removal, after the store let the hive go). Its bees stop guarding it. With
+     * {@code linger} ({@link SummonHive#fate} said LINGER), each starts its timer, {@code now} + the hive's linger, and the
+     * list is empty; without, the list is every bee, which the caller removes. A body that was no hive: empty, nothing done.
+     */
+    public synchronized List<UUID> hiveEnded(UUID hive, boolean linger, long now) {
+        Integer ticks = hives.remove(hive);
+        if (ticks == null) return List.of();
+        List<UUID> leave = new ArrayList<>();
+        for (java.util.Iterator<Map.Entry<UUID, UUID>> it = hiveOf.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, UUID> e = it.next();
+            if (!e.getValue().equals(hive)) continue;
+            it.remove();
+            if (linger) lingerUntil.put(e.getKey(), now + ticks); else leave.add(e.getKey());
+        }
+        return List.copyOf(leave);
+    }
+
+    /** Bounded-map reads for the tests: hives standing, bees owned, bees lingering. */
+    public synchronized int hivesStanding() { return hives.size(); }
+
+    public synchronized int beesOwned() {
+        int n = 0;
+        for (Set<UUID> s : bees.values()) n += s.size();
+        return n;
+    }
+
+    public synchronized int beesLingering() { return lingerUntil.size(); }
+
+    /** A bee left (any cause): every record of it as a bee goes. Its hive's record stays until the hive itself ends. */
+    private void forgetBee(UUID body, UUID owner) {
+        hiveOf.remove(body);
+        lingerUntil.remove(body);
+        Set<UUID> his = bees.get(owner);
+        if (his != null) {
+            his.remove(body);
+            if (his.isEmpty()) bees.remove(owner);
+        }
+    }
+
     private void forget(UUID body) {
         directed.remove(body);
         current.remove(body);
@@ -423,6 +551,7 @@ public final class SummonStore {
         Summon s = byBody.remove(body);
         forget(body);   // R3
         if (s == null) return Optional.empty();
+        forgetBee(body, s.owner());   // B4: a bee was never in byOwner; its bee records go here
         Map<String, UUID> his = byOwner.get(s.owner());
         if (his != null) {
             his.remove(slot(s), body);
@@ -438,6 +567,15 @@ public final class SummonStore {
         if (his != null) for (UUID body : his.values()) {
             Summon s = byBody.remove(body);
             forget(body);   // R3
+            if (s != null) out.add(s);
+        }
+        // B7: his bees go with him (they hold no slot, so they are not in his slot map above).
+        Set<UUID> his2 = bees.remove(owner);
+        if (his2 != null) for (UUID bee : his2) {
+            Summon s = byBody.remove(bee);
+            forget(bee);
+            hiveOf.remove(bee);
+            lingerUntil.remove(bee);
             if (s != null) out.add(s);
         }
         return out;
@@ -486,6 +624,10 @@ public final class SummonStore {
         rides.clear();
         riderOf.clear();
         byOwner.clear();
+        bees.clear();   // the Beehive: every bee is in byBody, so it is in out
+        hiveOf.clear();
+        lingerUntil.clear();
+        hives.clear();
         return out;
     }
 

@@ -34,7 +34,7 @@ class SummonLoaderTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "zombie", "blaze", "iron_golem", "guardian", "pig")::contains);
+        return new SummonLoader(log, Set.of("wolf", "zombie", "blaze", "iron_golem", "guardian", "pig", "bee")::contains);
     }
 
     private static final Path FIXTURE = Path.of("src", "test", "resources", "fixtures", "summons", "test_wolf.yml");

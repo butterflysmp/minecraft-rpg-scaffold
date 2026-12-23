@@ -54,7 +54,7 @@ class RideWolfNumbersTest {
     }
 
     private SummonDefinition wolf() {
-        SummonRegistry shipped = new SummonLoader(log(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains)
+        SummonRegistry shipped = new SummonLoader(log(), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(CONTENT.resolve("summons").toFile());
         assertEquals(List.of(), warnings, "the shipped summons load clean");
         return shipped.find("bone_whistle_wolf").orElseThrow();

@@ -40,7 +40,7 @@ class SummonLoaderTrainTest {
             @Override public void flush() {}
             @Override public void close() {}
         });
-        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian", "pig")::contains);
+        return new SummonLoader(log, Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains);
     }
 
     private static final Path SHIPPED = Path.of("src", "main", "resources", "content", "summons");

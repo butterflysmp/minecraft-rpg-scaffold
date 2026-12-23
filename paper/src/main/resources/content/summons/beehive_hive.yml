@@ -22,3 +22,31 @@ lure_radius: 24                 # SEAT PLACEHOLDER 2026-12-22: Levitate's
 lure_period_ticks: 10           # SEAT PLACEHOLDER 2026-12-22: Levitate's; the first pass at the cast
 ground_drop: 8                  # SEAT PLACEHOLDER 2026-12-22: Levitate's; cast in the air, it stands on the ground at most 8 below him
 look_block: bee_nest            # SEAT PLACEHOLDER 2026-12-22: what a player sees, a block display
+# THE BEES (u7/be-bees, the seat's brief of 2026-12-22, B1 to B9). Ben, verbatim: "Summons a bee every 6 seconds", "The
+# bees have 60 health and deal 8 damage", of how often a bee stings "Every 2 seconds", of where they fight "They guard the
+# hive (Recommended)", and "Bees stay until killed or the hive is destroyed then a 30s timer starts and they disappear".
+# The first bee comes at the cast, then one every 6 s while the hive stands (5 from a 30 s hive; none at its end). Each
+# is a vanilla bee with every vanilla goal gone (no sting of its own, no stinger death, no poison, no anger, no flowers,
+# no hives), our health and our hit, in the WEAPON's element (nature), x gear score / 100, and the hive's summon enchants
+# (Thick Skin, Empower, Mark, Arcane Battery) read once at the hive's cast. The bees hold no summon slot ("Hive takes the
+# slot, bees are free"). While the hive stands they attack hostile mobs, and mobs going for the hive or him, within
+# guard_radius of the HIVE; idle, they hover within hover_radius of it. When the hive times out, is destroyed or is
+# replaced by his recast, each living bee follows and guards HIM, as the wolf does (the bee's own radii below), and
+# leaves linger_ticks later; at any other end (his death, quit, world change, a dismiss) they leave with it (SEAT
+# PLACEHOLDER 2026-12-22, B7).
+bees:
+  every_ticks: 120              # BEN: "every 6 seconds"
+  guard_radius: 12              # SEAT PLACEHOLDER 2026-12-22: blocks from the HIVE
+  hover_radius: 4               # SEAT PLACEHOLDER 2026-12-22: blocks from the hive an idle bee keeps within
+  linger_ticks: 600             # BEN: "a 30s timer starts and they disappear"
+  bee:
+    entity: bee
+    name: "{owner}'s Bee"       # SEAT PLACEHOLDER 2026-12-22
+    health: 60                  # BEN: "The bees have 60 health", x gear score / 100 at the hive's cast
+    damage: 8                   # BEN: "deal 8 damage", x gear score / 100 at the hive's cast
+    attack_cadence_ticks: 40    # BEN: "Every 2 seconds"
+    guard_radius: 8             # SEAT PLACEHOLDER 2026-12-22: the wolf's; once its hive has ended, blocks from HIM
+    trigger_radius: 30          # SEAT PLACEHOLDER 2026-12-22: the wolf's; once its hive has ended
+    give_up_range: 72           # SEAT PLACEHOLDER 2026-12-22: the wolf's; from HIM once the hive has ended, from the HIVE while it stands
+    teleport_back: 48           # SEAT PLACEHOLDER 2026-12-22: the wolf's; from him, or from the hive while it stands
+    damaged_window_ticks: 100   # SEAT PLACEHOLDER 2026-12-22: the wolf's

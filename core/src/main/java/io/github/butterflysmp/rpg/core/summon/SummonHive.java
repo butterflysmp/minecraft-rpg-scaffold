@@ -1,6 +1,8 @@
 package io.github.butterflysmp.rpg.core.summon;
 
+import io.github.butterflysmp.rpg.core.Vec3;
 import io.github.butterflysmp.rpg.core.ability.Decoys;
+import io.github.butterflysmp.rpg.core.mob.MobHostility;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -60,6 +62,71 @@ public final class SummonHive {
         if (target.equals(owner)) return Decoys.Holds.CASTER;
         if (target.equals(hive)) return Decoys.Holds.BODY;
         return Decoys.Holds.OTHER;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the bees (u7/be-bees)
+
+    /**
+     * B1: IS A BEE DUE AT {@code elapsed}? Ben: "Summons a bee every 6 seconds". The first at the cast (0), then every
+     * {@code everyTicks} while the hive STANDS, so never at or after {@code lifeTicks} (the end instant makes none): a 600
+     * tick hive with 120 makes its bees at 0, 120, 240, 360 and 480, five. A negative elapsed is never due.
+     */
+    public static boolean beeDue(long elapsed, int everyTicks, int lifeTicks) {
+        return elapsed >= 0 && elapsed < lifeTicks && elapsed % everyTicks == 0;
+    }
+
+    /** B1: how many bees a hive of {@code lifeTicks} makes in all, if none dies early: the due ticks counted. */
+    public static int beesInAll(int everyTicks, int lifeTicks) {
+        return (lifeTicks - 1) / everyTicks + 1;
+    }
+
+    /** What the bees of a hive do when it ends. */
+    public enum BeeFate {
+        /** B6: they live on, follow and guard HIM, and leave when their timer ends. */
+        LINGER,
+        /** B7: they leave at once, with their hive. */
+        LEAVE
+    }
+
+    /**
+     * B6, B7: WHAT ITS BEES DO WHEN THE HIVE ENDS, by why it ended. Ben: "Bees stay until killed or the hive is destroyed
+     * then a 30s timer starts and they disappear". LINGER when the hive timed out ({@link SummonRemoval#EXPIRED}), was
+     * destroyed ({@link SummonRemoval#DEATH}) or was replaced by his recast ({@link SummonRemoval#REPLACE}); every other
+     * end (his death, quit, world change, a dismiss, the backstop, /kill, the void, a server stop, the selftest's clear)
+     * LEAVE (SEAT PLACEHOLDER 2026-12-22, B7).
+     */
+    public static BeeFate fate(SummonRemoval cause) {
+        return switch (cause) {
+            case EXPIRED, DEATH, REPLACE -> BeeFate.LINGER;
+            default -> BeeFate.LEAVE;
+        };
+    }
+
+    /** B6: has this lingering bee's timer ended? At exactly {@code until}, it has. */
+    public static boolean lingerEnded(long until, long now) {
+        return now >= until;
+    }
+
+    /**
+     * B5: IS THIS MOB A REASON FOR A BEE TO ATTACK IT, WHILE ITS HIVE STANDS? Ben: "They guard the hive". A hostile kind
+     * (its own {@code Enemy}), or any mob whose target is the hive or the hive's owner; within the guard radius of the HIVE,
+     * which {@link SummonGuard#decide} measures (its {@code targetsHim} input). Who may be harmed at all is still the one
+     * table's ({@link MobHostility#summonHarms}, in the decision).
+     */
+    public static boolean beeReason(boolean hostileKind, boolean targetsHiveOrOwner) {
+        return hostileKind || targetsHiveOrOwner;
+    }
+
+    /**
+     * B5: THE BEE'S DECISION WHILE ITS HIVE STANDS: the guard's own decision ({@link SummonGuard#decide}) with the HIVE in
+     * the owner's place and the hive's radii ({@link SummonDefinition.Bees#hiveGuard}): an order first, then a mob that
+     * damaged him, then a mob within the guard radius of the hive that {@link #beeReason} names; idle beyond the hover
+     * radius it flies back; beyond its teleport-back it is put back at the hive.
+     */
+    public static SummonGuard.Decision beeDecide(SummonDefinition.Bees bees, Vec3 hive, Vec3 bee,
+                                                 java.util.Optional<UUID> directed, java.util.Optional<SummonGuard.Held> held,
+                                                 java.util.List<SummonGuard.Candidate> candidates, long now) {
+        return SummonGuard.decide(bees.hiveGuard(), hive, bee, directed, held, candidates, now);
     }
 
     /** The lure pass's line, written only while {@code /rpg mobtrace} is on. */

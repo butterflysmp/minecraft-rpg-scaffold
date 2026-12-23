@@ -79,10 +79,12 @@ class AllegianceWiringTest {
             assertFalse(g.stream().anyMatch(s -> s.contains("feeds.damagedAt(")), goal + " reads no fact of its own");
         }
         List<String> b = src("summon", "SummonCandidates.java");
-        assertTrue(has(b, "feeds.damagedAnyAt(defended, l.getUniqueId()),"), "damaged ANY of the defended");
-        assertTrue(has(b, "l instanceof Mob m && m.getTarget() != null && defended.contains(m.getTarget().getUniqueId())));"),
+        // RESTATED 2026-12-22 (the Beehive amendment 1, A7): the builder is SummonCandidates.around, which guard calls over HIS
+        // surroundings with no guarded body and no extra reason; the three facts are the same, read where they now are.
+        assertTrue(has(b, "feeds.damagedAnyAt(defended, l.getUniqueId()), targets || alsoReason.test(l)));"), "damaged ANY of the defended");
+        assertTrue(has(b, "boolean targets = target != null && (defended.contains(target.getUniqueId())"),
                 "targets ANY of the defended");
-        assertTrue(has(b, "List<Entity> near = new ArrayList<>(owner.getNearbyEntities(range, range, range));"),
+        assertTrue(has(b, "return around(ctx, feeds, body, owner, null, owner.getNearbyEntities(range, range, range), directed, held, l -> false);"),
                 "every radius still measured from the OWNER");
         assertTrue(has(b, "if (ctx.allegiance().allied(owner.getUniqueId(), p.getUniqueId())) out.add(p.getUniqueId());"),
                 "the defended are read through the one port");

@@ -44,7 +44,8 @@ class EnchantQuantityGateTest {
             // so it keeps soul_bond and loses unbreaking alone (was "soul_bond,unbreaking").
             // ADDED 2026-12-22 (the Beehive): its hive has no ride (soul_bond), it has no direct order yet (mark, u7/be-bees adds
             // it), and a bee nest has no durability (unbreaking).
-            Map.entry("beehive", "mark,soul_bond,unbreaking"),
+            // RESTATED 2026-12-22 (u7/be-bees, L2): its left click orders the bees (direct_summon), so it keeps mark.
+            Map.entry("beehive", "soul_bond,unbreaking"),
             Map.entry("blaze_lantern", "unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
             // RESTATED 2026-12-18 (R2): + the Voidren Eye, as the golem's seeds: its eye has no ride, and popped chorus fruit no durability.
             // RESTATED 2026-12-19: - voidren_eye, deleted, and its row ("soul_bond,unbreaking") with it.

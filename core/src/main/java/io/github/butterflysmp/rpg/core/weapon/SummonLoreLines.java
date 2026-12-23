@@ -58,7 +58,7 @@ public final class SummonLoreLines {
     public static List<Row> stats(SummonDefinition def, int score, SummonEnchants.AtCast enchants) {
         SummonStore.Summon s = asCast(def, score, enchants);
         List<Row> rows = new ArrayList<>();
-        if (def.kind() instanceof SummonDefinition.Hive hive) return hiveStats(hive, s);
+        if (def.kind() instanceof SummonDefinition.Hive hive) return hiveStats(hive, s, score, enchants);
         rows.add(new Row(HEALTH, WeaponLoreLines.damageNumber(s.health())));
         String shots = def.kind() instanceof SummonDefinition.Sentry sentry && sentry.shots() > 1
                 ? " x " + sentry.shots() : "";
@@ -74,15 +74,26 @@ public final class SummonLoreLines {
     /** THE BEEHIVE (2026-12-22, H9): the hive's labels. SEAT PLACEHOLDERS 2026-12-22. */
     public static final String HIVE_HEALTH = "Hive Health: ";
     public static final String HIVE_DURATION = "Hive Duration: ";
+    public static final String BEE_HEALTH = "Bee Health: ";
+    public static final String BEE_DAMAGE = "Bee Damage: ";
 
     /**
      * H9: a hive's stat block: its health, as the cast scales it, and how long it stands, in whole seconds when whole
      * ("30s"), else to a tenth.
      */
-    static List<Row> hiveStats(SummonDefinition.Hive hive, SummonStore.Summon s) {
+    static List<Row> hiveStats(SummonDefinition.Hive hive, SummonStore.Summon s, int score,
+                              SummonEnchants.AtCast enchants) {
         List<Row> rows = new ArrayList<>();
         rows.add(new Row(HIVE_HEALTH, WeaponLoreLines.damageNumber(s.health())));
         rows.add(new Row(HIVE_DURATION, seconds(hive.lifeTicks())));
+        // H9, B2 (u7/be-bees): its bee, as the same cast would make it (the hive's score and enchants, B8).
+        if (hive.bees().isPresent()) {
+            SummonDefinition beeDef = hive.bees().get().bee();
+            SummonStore.Summon bee = asCast(beeDef, score, enchants);
+            rows.add(new Row(BEE_HEALTH, WeaponLoreLines.damageNumber(bee.health())));
+            rows.add(new Row(BEE_DAMAGE, WeaponLoreLines.damageNumber(bee.damage())));
+            rows.add(new Row(SPEED, WeaponLoreLines.cooldownLabel(attackTicks(beeDef.kind()))));
+        }
         return rows;
     }
 
