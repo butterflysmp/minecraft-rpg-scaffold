@@ -75,7 +75,7 @@ public final class CrystalSplit {
             CombatantSnapshot s = c.state();
             if (!MobHostility.countsAsAMobHit(s.side())) continue;                  // a mob
             if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, s.side(), false, s.passive(),
-                    world.allegiance().allied(caster.id(), c.id()), MobHostility.PvpPath.BURST)) continue;
+                    world.allegiance().allied(caster.id(), c.id()), world.friendship().friends(caster.id(), c.id()), MobHostility.PvpPath.BURST)) continue;
             if (!s.alive()) continue;
             // A BODY THAT CANNOT BE HURT NOW (the seat's A1, 2026-12-21): the fight's own gate answers, so no fragment, and
             // no visual, is spent on the immortal Mage or the dragon beside a struck mob.

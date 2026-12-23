@@ -378,7 +378,7 @@ public final class Ignite {
                 // player's (a weapon) or the dev command's, never a mob's: the engine's attacker.
                 if (!io.github.butterflysmp.rpg.core.mob.MobHostility.harms(
                         io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
-                        world.allegiance().allied(applierId, c.id()),   // A2: the applier is the attacker
+                        world.allegiance().allied(applierId, c.id()), world.friendship().friends(applierId, c.id()),   // A2: the applier is the attacker
                         io.github.butterflysmp.rpg.core.mob.MobHostility.PvpPath.IGNITE_SPLASH)) continue;
                 // DefenseRule.APPLIES, deliberately, and NOT the burn's BYPASSED (Ben, 2026-12-20: "The blast is still
                 // fire damage: reduced by Defense"). The burn's ticks bypass because Defense was already counted at the

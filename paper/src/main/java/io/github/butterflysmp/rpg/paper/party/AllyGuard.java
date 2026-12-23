@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.party;
 
+import io.github.butterflysmp.rpg.core.friend.Friendship;
 import io.github.butterflysmp.rpg.core.party.Allegiance;
 
 import java.util.UUID;
@@ -25,6 +26,10 @@ import java.util.UUID;
  * <p>NOT SEEN BY THIS OR ANY GUARD, UNCHANGED, OPEN FOR BEN (A3): damage whose source names no causing player (TNT he
  * lit, lava he poured, fire he started, a fall he caused), and a potion's EFFECTS (a splash of poison or slowness on an
  * ally applies; only the potion's instant damage is a damage event).
+ *
+ * <p><b>A FRIEND IS REFUSED THE SAME WAY</b> (Friends piece 2, 2026-12-21; the owner: "Friends can't hurt each other"): a hit
+ * between two different players who are friends is cancelled here as an allies' is, with the same trace line. The same
+ * holes apply to a friend as to an ally, unchanged.
  */
 public final class AllyGuard {
 
@@ -32,9 +37,9 @@ public final class AllyGuard {
 
     /** The rule, on its facts, so it unit-tests without a server. */
     public static boolean refuses(UUID attacker, boolean attackerIsPlayer, UUID victim, boolean victimIsPlayer,
-                                  Allegiance allegiance) {
+                                  Allegiance allegiance, Friendship friendship) {
         if (!attackerIsPlayer || !victimIsPlayer || attacker == null || attacker.equals(victim)) return false;
-        return allegiance.allied(attacker, victim);
+        return allegiance.allied(attacker, victim) || friendship.friends(attacker, victim);
     }
 
     /** One line per refusal, by named fields, while mobtrace is on. */

@@ -160,7 +160,8 @@ class PvpAlliedTwinTest {
         var ally = at(world, new Vec3(2, 0, 0), true);
         var mob = at(world, new Vec3(3, 0, 0), false);
         List<Combatant> hits = SweptLine.enemiesAlong(Vec3.ZERO, new Vec3(1, 0, 0), 5.0, 1.0,
-                world.combatantsNear(Vec3.ZERO, 10), him.id(), Side.PLAYER, pair(him.id(), ally.id()));
+                world.combatantsNear(Vec3.ZERO, 10), him.id(), Side.PLAYER, pair(him.id(), ally.id()),
+                io.github.butterflysmp.rpg.core.friend.Friendship.NOBODY);   // 2026-12-21, Friends piece 2: the port overload also takes the friend port
         assertEquals(List.of(mob.id()), hits.stream().map(Combatant::id).toList());
     }
 

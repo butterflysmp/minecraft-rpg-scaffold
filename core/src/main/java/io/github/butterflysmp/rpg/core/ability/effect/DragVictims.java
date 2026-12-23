@@ -39,8 +39,8 @@ public final class DragVictims {
         if (caster || shotCarrier || immovable) return false;
         return switch (affects) {
             case MOBS -> side == MobHostility.Side.MOB
-                    && MobHostility.harms(MobHostility.ENGINE_ATTACKER, side, exempt, passive, false,
-                    MobHostility.PvpPath.IMPLOSION);
+                    && MobHostility.harms(MobHostility.ENGINE_ATTACKER, side, exempt, passive, false, false,
+                    MobHostility.PvpPath.IMPLOSION);   // MOB side only: no player cell is asked, so no ally or friend
             case PLAYERS -> side == MobHostility.Side.PLAYER && !exempt;
         };
     }

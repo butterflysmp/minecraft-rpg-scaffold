@@ -415,7 +415,7 @@ public final class EffectApplier {
             if (im.affects() == EffectSpec.Affects.MOBS ? side != MobHostility.Side.MOB : side == MobHostility.Side.MOB) {
                 continue;
             }
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, side, false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), MobHostility.PvpPath.IMPLOSION)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, side, false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), world.friendship().friends(caster.id(), c.id()), MobHostility.PvpPath.IMPLOSION)) continue;
             if (!im.shape().inReach(origin, c.state().position())) continue;   // the port may hand back a cube
             if (im.damage() != null) {
                 double share = im.shape().share(Math.sqrt(origin.distanceSquared(c.state().position())));
@@ -521,7 +521,7 @@ public final class EffectApplier {
     private void applyToNearby(List<EffectSpec.Targeted> effects, Caster caster,
                                Vec3 origin, double radius, MobHostility.PvpPath path, boolean needsSight) {
         applyToEach(effects, caster, world.combatantsNear(origin, radius).stream()
-                .filter(c -> MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), path))
+                .filter(c -> MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), world.friendship().friends(caster.id(), c.id()), path))
                 .filter(c -> !needsSight || BurstSight.reaches(world, origin, c.state())).toList(), origin);
     }
 
@@ -567,7 +567,7 @@ public final class EffectApplier {
                                    Vec3 origin, double radius) {
         for (Combatant c : world.combatantsNear(origin, radius)) {
             if (c.id().equals(caster.id())) continue;
-            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), MobHostility.PvpPath.TRAVEL_END_BURST)) continue;
+            if (!MobHostility.harms(io.github.butterflysmp.rpg.core.mob.MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(), world.allegiance().allied(caster.id(), c.id()), world.friendship().friends(caster.id(), c.id()), MobHostility.PvpPath.TRAVEL_END_BURST)) continue;
             for (EffectSpec.Targeted t : effects) {
                 applyTargeted(t, caster, c, origin);
             }
@@ -633,7 +633,7 @@ public final class EffectApplier {
             for (Combatant c : world.combatantsNear(at, trail.width() / 2)) {
                 if (c.id().equals(burn.id())) continue;
                 if (!MobHostility.harms(MobHostility.ENGINE_ATTACKER, c.state().side(), false, c.state().passive(),
-                        world.allegiance().allied(burn.id(), c.id()), MobHostility.PvpPath.DASH_LINE)) continue;
+                        world.allegiance().allied(burn.id(), c.id()), world.friendship().friends(burn.id(), c.id()), MobHostility.PvpPath.DASH_LINE)) continue;
                 if (!guard.claim(c.id(), tick)) continue;
                 for (EffectSpec.Targeted t : trail.effects()) applyTargeted(t, burn, c, at);
             }

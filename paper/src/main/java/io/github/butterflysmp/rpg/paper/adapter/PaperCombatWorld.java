@@ -393,6 +393,12 @@ public final class PaperCombatWorld implements CombatWorld {
         return ctx.allegiance();
     }
 
+    /** Friends piece 2: the one port, bound at enable over the friend service's live book ({@code RpgPlugin}). */
+    @Override
+    public io.github.butterflysmp.rpg.core.friend.Friendship friendship() {
+        return ctx.friendship();
+    }
+
     /**
      * The server's one damage gate, asked without a hit (update 7). Its rules read the fight's ring and crossings, which
      * the fight's loop writes on C's region thread. The homing pick asks from the bolt's region thread, about a body
