@@ -112,6 +112,20 @@ public final class SummonHive {
         };
     }
 
+    /**
+     * T1, T2: HOW MANY BEES A HIVE RELEASES WHEN IT ENDS, by why it ended. Ben: "When the hive is destroyed, release a
+     * swarm of 4/5/6 bees", and asked whether only when destroyed: "Whenever the hive ends". The brief reads "ends" as
+     * TIMING OUT ({@link SummonRemoval#EXPIRED}) or being DESTROYED ({@link SummonRemoval#DEATH}); every other end (his
+     * recast, his death, quit, a dismiss, the backstop, a server stop) releases none. The count is Territorial's at the
+     * hive's cast ({@code enchants.territorial()}), a whole number of bees; 0 without it.
+     */
+    public static int releases(SummonRemoval cause, SummonEnchants.AtCast enchants) {
+        return switch (cause) {
+            case EXPIRED, DEATH -> (int) Math.round(enchants.territorial());
+            default -> 0;
+        };
+    }
+
     /** B6: has this lingering bee's timer ended? At exactly {@code until}, it has. */
     public static boolean lingerEnded(long until, long now) {
         return now >= until;

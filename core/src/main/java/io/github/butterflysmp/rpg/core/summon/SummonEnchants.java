@@ -33,13 +33,15 @@ public final class SummonEnchants {
      * is Blaze Train's ({@code summon_train}, 2026-12-22, X3): a touch's damage at score 100. {@code manaBurn} is Mana
      * Burn's ({@code scorch_boost}, 2026-12-22, Y3): the PERCENT every fire hit of the summon stamps its scorch with
      * ({@link #scorchStamp}), 10 / 20 / 30. {@code swarm} is Swarm's ({@code summon_swarm}, u7/bf-swarm, S1):
-     * the SECONDS a hive's life is lengthened by, 6 / 12 / 18 ({@link SummonHive#lifeTicks}). Zero is "not enchanted", the neutral value of every one.
+     * the SECONDS a hive's life is lengthened by, 6 / 12 / 18 ({@link SummonHive#lifeTicks}). {@code territorial} is
+     * Territorial's ({@code summon_territorial}, u7/bg-territorial, T1): the BEES a hive releases when it times out or is
+     * destroyed, 4 / 5 / 6 ({@link SummonHive#releases}). Zero is "not enchanted", the neutral value of every one.
      */
     public record AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball,
-                         double train, double manaBurn, double swarm) {
+                         double train, double manaBurn, double swarm, double territorial) {
 
         /** A summon cast from a weapon that carries none of them. */
-        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        public static final AtCast NONE = new AtCast(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
         public AtCast {
             requirePercent("empower", empower);
@@ -61,6 +63,9 @@ public final class SummonEnchants {
             if (!Double.isFinite(swarm) || swarm < 0.0) {   // S1 (u7/bf-swarm, 2026-12-22)
                 throw new IllegalArgumentException("swarm must be a finite 0 or more, was " + swarm);
             }
+            if (!Double.isFinite(territorial) || territorial < 0.0) {   // T1 (u7/bg-territorial, 2026-12-22)
+                throw new IllegalArgumentException("territorial must be a finite 0 or more, was " + territorial);
+            }
             if (bond > 100.0) throw new IllegalArgumentException("soul bond must be 100 or less, was " + bond);
         }
 
@@ -75,9 +80,20 @@ public final class SummonEnchants {
             this(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, 0.0);
         }
 
+        /** Every enchant before Territorial (u7/bg-territorial, 2026-12-22, T1): no bees released. */
+        public AtCast(double empower, double thickSkin, double bond, double mark, double battery, double fireball,
+                      double train, double manaBurn, double swarm) {
+            this(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm, 0.0);
+        }
+
+        /** T1: this cast with Territorial's bees ({@code territorial}) in place of its own. */
+        public AtCast withTerritorial(double territorial) {
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm, territorial);
+        }
+
         /** S1: this cast with Swarm's seconds ({@code swarm}) in place of its own. */
         public AtCast withSwarm(double swarm) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm, territorial);
         }
 
         /** Every enchant before Mana Burn reached a summon (2026-12-22, Y3): no scorch stamp. */
@@ -93,7 +109,7 @@ public final class SummonEnchants {
 
         /** This cast with the Fireball enchant's damage at score 100 ({@code fireball}) in place of its own. */
         public AtCast withFireball(double fireball) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm, territorial);
         }
 
         /** Empower, Thick Skin, Soul Bond and Mark, no Arcane Battery (every summon before 2026-12-21's battery). */
@@ -113,12 +129,12 @@ public final class SummonEnchants {
 
         /** X3: this cast with Blaze Train's damage at score 100 ({@code train}) in place of its own. */
         public AtCast withTrain(double train) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm, territorial);
         }
 
         /** Y3: this cast with Mana Burn's percent ({@code manaBurn}) in place of its own. */
         public AtCast withManaBurn(double manaBurn) {
-            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm);
+            return new AtCast(empower, thickSkin, bond, mark, battery, fireball, train, manaBurn, swarm, territorial);
         }
 
         /** X3: was this summon cast with Blaze Train active at level 1 or more? */

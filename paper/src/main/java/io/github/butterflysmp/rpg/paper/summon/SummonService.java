@@ -399,7 +399,10 @@ public final class SummonService {
             // H4 to H8 (the Beehive, 2026-12-22): a hive has NO goal; its one step a tick is SummonHives'.
             // B1 (u7/be-bees): and its bees, each made by SummonBees with this cast's score and enchants (B8).
             case SummonDefinition.Hive h -> SummonHives.start(ctx, placed[0], h, body, lureRefused, h.bees()
-                    .map(b -> SummonBees.maker(ctx, feeds, mana, placed[0], b, body)).orElse(null));   // A7 (b): one shared scan per hive
+                    .map(b -> SummonBees.maker(ctx, feeds, mana, placed[0], b, body)).orElse(null),   // A7 (b): one shared scan per hive
+                    // T2 (u7/bg-territorial): and the bees it releases when it ends, made the same way, at its place.
+                    h.bees().map(b -> (java.util.function.IntConsumer) n -> SummonBees.release(ctx, feeds, mana, placed[0], b, body, n))
+                            .orElse(null));
         }
         // A4 (Arcane Battery, 2026-12-21): its own heal step, only if it was cast with the enchant.
         SummonBatteries.start(ctx, mana, placed[0], body);

@@ -526,7 +526,17 @@ public enum EnchantEffect {
      * io.github.butterflysmp.rpg.core.summon.SummonHive#lifeTicks}). Weapon-specific: the loader refuses it on a weapon
      * whose summon is no hive.
      */
-    SUMMON_SWARM;
+    SUMMON_SWARM,
+
+    /**
+     * TERRITORIAL (u7/bg-territorial, the seat's brief of 2026-12-22, T1; Ben: <i>"When the hive is destroyed, release a
+     * swarm of 4/5/6 bees"</i>, and <i>"Whenever the hive ends"</i>). Content token {@code summon_territorial}. BEES
+     * released at the hive when it times out or is destroyed, read once at the cast ({@link
+     * io.github.butterflysmp.rpg.core.summon.SummonEnchants.AtCast#territorial}, {@link
+     * io.github.butterflysmp.rpg.core.summon.SummonHive#releases}). Weapon-specific: the loader refuses it on a weapon
+     * whose summon is no hive that makes bees.
+     */
+    SUMMON_TERRITORIAL;
 
     /**
      * WHICH EFFECTS MAY SIT ON AN ACCESSORY: the seat's E2, 2026-11-30, a declared property of the EFFECT, never a list

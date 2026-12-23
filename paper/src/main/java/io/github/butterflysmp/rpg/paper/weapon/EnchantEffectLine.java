@@ -427,6 +427,16 @@ public final class EnchantEffectLine {
                 yield "+" + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(
                         EnchantCurve.valueAt(definition.valueByLevel(), level)) + "s Hive Duration";
             }
+            // TERRITORIAL (u7/bg-territorial, T4): the bees released when the hive times out or is destroyed, as authored.
+            // Wording: SEAT PLACEHOLDER 2026-12-22 (the brief's suggestion), OPEN FOR BEN.
+            case SUMMON_TERRITORIAL -> {
+                if (definition.gearClass() != heldClass) {
+                    yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
+                            + " on " + GearClassLabel.describe(heldClass);
+                }
+                yield "Releases " + io.github.butterflysmp.rpg.core.weapon.GearLoreLines.trimNumber(
+                        EnchantCurve.valueAt(definition.valueByLevel(), level)) + " bees when the hive ends";
+            }
             // SOUL BOND (the seat's brief of 2026-12-08, S1 to S6): the percent off every hit the summon takes, and his hits taken
             // by it while he rides it (Ben's answer B). Wording SEAT PLACEHOLDER 2026-12-08.
             case SOUL_BOND -> {

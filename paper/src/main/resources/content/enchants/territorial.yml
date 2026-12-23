@@ -1,0 +1,21 @@
+# TERRITORIAL -- the Beehive's other Unique enchant, NOT guaranteed (u7/bg-territorial, the seat's brief of 2026-12-22,
+# T1 to T4). Ben, verbatim: "The other unique enchant is Territorial - When the hive is destroyed, release a swarm of
+# 4/5/6 bees." Asked whether the swarm comes out only when enemies break the hive: "Whenever the hive ends".
+#
+# WHAT IT DOES (core SummonHive.releases): read ONCE at the hive's cast, off the weapon in his hand, while it is the ACTIVE
+# candidate of the Unique column. When that hive TIMES OUT or is DESTROYED, this many bees come out at its place, at once,
+# made as the hive's own bees are (60 health, 8 damage every 2 s, the cast's score and enchants), already in the state a
+# hive's bees take when it ends: they follow and guard him, answer his left click, and leave after the hive's 30 s linger.
+# Any other end (his recast, his death, a quit, a dismiss) releases none. One column, one active candidate: a hive
+# carries Territorial OR Swarm, never both.
+#
+# NAME THE QUANTITY: BEES, a whole number at every level (4 / 5 / 6), not scaled by gear score. Only a hive that authors
+# bees: makes them; weapon: beehive is the gate, and the loader refuses this effect on any weapon whose summon is no hive
+# that makes bees (EnchantLoader.summonTerritorialWeapon).
+display_name: "Territorial"                # BEN
+icon: bee_nest                             # SEAT PLACEHOLDER 2026-12-22
+max_level: 3                               # BEN: three values
+effect: summon_territorial
+class: summoner                            # read at a summon's cast, which only a summoner weapon makes
+weapon: beehive                            # BEN: the Beehive's
+value_by_level: [4, 5, 6]                  # BEN: "release a swarm of 4/5/6 bees"
