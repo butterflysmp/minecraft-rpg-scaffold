@@ -272,6 +272,17 @@ public final class SummonTrace {
                 s.enchants().bond(), in, out, tick) + item(s);
     }
 
+    /**
+     * MARK (the seat's brief of 2026-12-21, C10): ONE PER HIT THAT MARK ADDED TO, written BEFORE its hit line, which then
+     * reads the marked amount as its {@code sent=}. The identity fields, the victim (the ordered mob), Mark's percent and
+     * Empower's as fixed at the cast, what the hit would have sent unmarked ({@code before}), what it sends, and the tick.
+     * A hit Mark did not touch writes no line.
+     */
+    public static String mark(SummonStore.Summon s, Vec3 at, UUID victim, double before, double sent, long tick) {
+        return String.format(Locale.ROOT, "SUMMON mark %s victim=%s percent=%.0f empower=%.0f before=%.3f sent=%.3f tick=%d",
+                where(s, at), victim, s.enchants().mark(), s.enchants().empower(), before, sent, tick) + item(s);
+    }
+
     public static String hit(SummonStore.Summon s, Vec3 at, UUID victim, double authored, String element, long tick) {
         return hit(s, at, victim, authored, s.damage(), element, tick);
     }

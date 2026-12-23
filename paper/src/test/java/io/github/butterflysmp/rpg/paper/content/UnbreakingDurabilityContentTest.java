@@ -95,8 +95,9 @@ class UnbreakingDurabilityContentTest {
             EnchantRoll.Has has = ShippedDurability.has(g, l.rides());
             // RESTATED 2026-12-21 (Smelting Touch, update 7): the sixth quantity, mining loot, is carried across as it is (a
             // digging tool offers Fortune either way); only durability is ignored.
+            // RESTATED 2026-12-21 (Mark, update 7): the seventh, a directed summon, is carried across the same way.
             EnchantRoll.Has ignoringDurability = new EnchantRoll.Has(has.reload(), has.quiver(), has.wielderHit(), has.ride(), true,
-                    has.miningLoot());
+                    has.miningLoot(), has.directSummon());
             List<String> now = normal(g, ignoringDurability, l.roster());
             List<String> after = normal(g, has, l.roster());
             System.out.println("E3 " + g.id() + " " + g.material() + " " + ShippedDurability.maxOf(g) + " " + durable

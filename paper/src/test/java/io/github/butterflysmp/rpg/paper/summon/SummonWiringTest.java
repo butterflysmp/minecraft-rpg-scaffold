@@ -182,7 +182,7 @@ class SummonWiringTest {
         List<String> g = code(Path.of("summon", "SummonGoal.java"));
         int tick = at(g, "@Override public void tick() {", 0);
         int swing = at(g, "body.swingMainHand();", tick);
-        int hit = at(g, "BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),", swing);
+        int hit = at(g, "BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, sent,", swing);   // RESTATED 2026-12-21 (Mark): sent, Mark's price of summon.damage()
         int terms = at(g, "summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());", hit);
         int trace = at(g, "ctx.log().info(SummonTrace.hit(summon, vec(body), victim.getUniqueId(), summon.authoredDamage(),", terms);
         assertTrue(tick > 0 && swing > tick && hit > swing && terms == hit + 1 && trace > terms && trace < end(g, tick),

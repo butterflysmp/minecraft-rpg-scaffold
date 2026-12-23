@@ -185,10 +185,13 @@ public final class SummonVanguardGoal implements Goal<Mob> {
     private void strike(LivingEntity victim, long now) {
         if (EntityEffect.ENTITY_ATTACK.isApplicableTo(body)) body.playEffect(EntityEffect.ENTITY_ATTACK);
         else body.swingMainHand();
-        BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),
+        // MARK (2026-12-21, M3): priced at the strike; unmarked it is summon.damage() unchanged
+        double sent = SummonMarks.sent(ctx, summon, body.getUniqueId(), victim.getUniqueId(), summon.damage(),
+                vec(body.getLocation()), now);
+        BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, sent,
                 summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
         ctx.log().info(SummonTrace.hit(summon, vec(body.getLocation()), victim.getUniqueId(), summon.authoredDamage(),
-                summon.element(), now));
+                sent, summon.element(), now));
         BukkitCombatant.of(victim, ctx).handle().applyKnockback(UP, v.knockUp());
         ctx.log().info(SummonTrace.knockUp(summon, vec(body.getLocation()), victim.getUniqueId(), v.knockUp(), now));
     }

@@ -67,9 +67,11 @@ final class SummonBites {
         world.present(SummonBite.front(aim, bite), bite.visual());
         ctx.log().info(SummonTrace.bite(summon, at, ridden, yaw, bitten.size(), now));
         for (Combatant victim : bitten) {
-            victim.handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(), summon.owner(), CritState.NORMAL,
+            // MARK (2026-12-21, M3): priced at the bite, the ridden one too; unmarked it is summon.damage() unchanged
+            double sent = SummonMarks.sent(ctx, summon, body.getUniqueId(), victim.id(), summon.damage(), at, now);
+            victim.handle().applyDamageAs(MobHostility.Side.SUMMON, sent, summon.owner(), CritState.NORMAL,
                     DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
-            ctx.log().info(SummonTrace.hit(summon, at, victim.id(), summon.authoredDamage(), summon.element(), now));
+            ctx.log().info(SummonTrace.hit(summon, at, victim.id(), summon.authoredDamage(), sent, summon.element(), now));
         }
         return bitten.size();
     }

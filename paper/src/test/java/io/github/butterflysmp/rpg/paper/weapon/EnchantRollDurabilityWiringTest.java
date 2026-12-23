@@ -122,7 +122,7 @@ class EnchantRollDurabilityWiringTest {
         // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Remove unbreaking from the pool of common enchants for non
         // tools"): the fifth quantity is the fact AND the gear not being unbreakable (UnbreakableGearPoolsContentTest).
         assertEquals(1, count(has, "boolean durability = durable && !GearItems.unbreakable(definition);"), has);
-        assertEquals(1, count(has, "rides.test(weapon.id()), durability);"), "a weapon's fifth quantity is the fact: " + has);
+        assertEquals(1, count(has, "rides.test(weapon.id()), durability, false, weapon.hasDirectedSummon());"), "a weapon's fifth quantity is the fact: " + has);   // RESTATED 2026-12-21 (Mark, update 7): + no mining loot, + the directed summon (M5)
         assertEquals(1, count(has, "return new EnchantRoll.Has(false, false, false, false, durability);"),
                 "armour, shields and tools carry the fact too, never NOTHING: " + has);
     }

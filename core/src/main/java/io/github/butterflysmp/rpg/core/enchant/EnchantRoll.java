@@ -243,7 +243,13 @@ public final class EnchantRoll {
          * enchant. The roll ({@link #normalPoolFor}) and the vanilla carry ({@code CarriedVanillaToolEnchants.appliesTo})
          * both ask it, so a tool that cannot roll Fortune can never carry it.
          */
-        MINING_LOOT;
+        MINING_LOOT,
+        /**
+         * THE SEAT'S M5 (2026-12-21, Mark): a weapon that CASTS a summon AND can ORDER it, a {@code summon} cast and a
+         * {@code direct_summon} trigger ({@code WeaponDefinition.hasDirectedSummon}). Mark's mark is that order, so a
+         * weapon without one could never mark anything. Declared beside the enchant ({@code summon_mark}).
+         */
+        DIRECT_SUMMON;
 
         public boolean metBy(Has held) {
             return switch (this) {
@@ -254,6 +260,7 @@ public final class EnchantRoll {
                 case RIDE -> held.ride();
                 case DURABILITY -> held.durability();
                 case MINING_LOOT -> held.miningLoot();
+                case DIRECT_SUMMON -> held.directSummon();
             };
         }
     }
@@ -262,17 +269,25 @@ public final class EnchantRoll {
      * The quantities the held gear has, as {@link Requires} reads them. ({@code wielderHit} joined on 2026-12-01, ruling K:
      * every whole-value comparison of a {@code Has} now names it.) {@code durability} joined on 2026-12-11 (U1), and it is
      * the first quantity gear that is not a weapon can have: armour, shields and tools on a durable material have it.
-     * {@code miningLoot} joined on 2026-12-21 (F1): only a digging tool has it ({@link #ofTool}).
+     * {@code miningLoot} joined on 2026-12-21 (F1): only a digging tool has it ({@link #ofTool}). {@code directSummon}
+     * joined the same day (M5, Mark): only a weapon that casts a summon and can order it has it.
      */
     public record Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride,   // ride: S2, 2026-12-08
-                      boolean durability, boolean miningLoot) {                              // durability: U1, 2026-12-11
+                      boolean durability, boolean miningLoot,                                // durability: U1, 2026-12-11
+                      boolean directSummon) {                                                // directSummon: M5, 2026-12-21
         /** Every quantity: the pool is the class filter alone (how every pool was built before ruling H). */
-        public static final Has EVERY = new Has(true, true, true, true, true, true);
+        public static final Has EVERY = new Has(true, true, true, true, true, true, true);
         /**
          * No quantity. Since 2026-12-11 it is NOT what armour, shields and tools have: a durable piece has durability
          * ({@code EnchantRollItems.has}). It remains the all-false value a test compares against.
          */
-        public static final Has NOTHING = new Has(false, false, false, false, false, false);
+        public static final Has NOTHING = new Has(false, false, false, false, false, false, false);
+
+        /** The six quantities before Mark (2026-12-21), with NO directed summon: every caller that is not a weapon. */
+        public Has(boolean reload, boolean quiver, boolean wielderHit, boolean ride, boolean durability,
+                   boolean miningLoot) {
+            this(reload, quiver, wielderHit, ride, durability, miningLoot, false);
+        }
 
         /**
          * The five quantities before 2026-12-21, with NO mining loot: what every weapon, armour piece, shield, accessory

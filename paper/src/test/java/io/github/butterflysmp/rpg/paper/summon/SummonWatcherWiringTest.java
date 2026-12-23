@@ -49,7 +49,9 @@ class SummonWatcherWiringTest {
         return String.join(" ", code(file)).replaceAll("\\s+", " ");
     }
 
-    private static final String WOLF_HIT = "applyDamageAs(MobHostility.Side.SUMMON, summon.damage(), summon.owner(),"
+    // RESTATED 2026-12-21 (Mark, update 7): every summon hit sends `sent`, Mark's price of its amount (SummonMarks.sent),
+    // which is that amount itself on every hit Mark does not touch. It was summon.damage() here.
+    private static final String WOLF_HIT = "applyDamageAs(MobHostility.Side.SUMMON, sent, summon.owner(),"
             + " CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon())";
 
     @Test
@@ -70,7 +72,7 @@ class SummonWatcherWiringTest {
         assertTrue(goal.contains(WOLF_HIT), "the wolf's call, verbatim");
         assertEquals(1, goal.split("applyDamageAs\\(", -1).length - 1, "one damage call");
         int hit = goal.indexOf(WOLF_HIT);
-        int line = goal.indexOf("SummonTrace.hit(summon, feet, victim.getUniqueId(), summon.authoredDamage(), summon.element(), now)");
+        int line = goal.indexOf("SummonTrace.hit(summon, feet, victim.getUniqueId(), summon.authoredDamage(), sent, summon.element(), now)");
         int push = goal.indexOf("handle().applyKnockback(p, p.length())");
         int pushLine = goal.indexOf("SummonTrace.push(summon, feet, victim.getUniqueId(), push, now)");
         int beamLine = goal.indexOf("SummonTrace.beam(summon, feet, victim.getUniqueId(), pick.why(), pick.distHim(), now)");
@@ -113,7 +115,7 @@ class SummonWatcherWiringTest {
             if (low.contains("guardian") || low.contains("voidren")) named.add("SummonLoader.java: " + line.trim());
         }
         assertEquals(List.of(), named);
-        assertEquals(42, read, "control: the summon code was walked (42: core summon 24, paper summon 18, RESTATED 2026-12-20, summon copies: + SummonItemIds; 41: core summon 24, paper summon 17, RESTATED 2026-12-19, the Blaze Lantern polish: + SummonFireball; 40, core summon 23, RESTATED 2026-12-19, the Voidren set: + SetSummon, + ArmorSummonDriver; 38, core summon 22, paper summon 16, 2026-12-19; was 37, core 21, 2026-12-18)");
+        assertEquals(43, read, "control: the summon code was walked (RESTATED 2026-12-21, Mark: 43, paper summon 19, + SummonMarks) (42: core summon 24, paper summon 18, RESTATED 2026-12-20, summon copies: + SummonItemIds; 41: core summon 24, paper summon 17, RESTATED 2026-12-19, the Blaze Lantern polish: + SummonFireball; 40, core summon 23, RESTATED 2026-12-19, the Voidren set: + SetSummon, + ArmorSummonDriver; 38, core summon 22, paper summon 16, 2026-12-19; was 37, core 21, 2026-12-18)");
         assertTrue(Files.readString(Path.of("src", "main", "resources", "content", "summons", "voidren_eye_guardian.yml"))
                 .contains("entity: guardian"), "control: the needle matches where the name IS (content)");
     }

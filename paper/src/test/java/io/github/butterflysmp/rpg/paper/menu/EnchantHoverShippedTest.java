@@ -90,7 +90,7 @@ class EnchantHoverShippedTest {
         Shipped s = shipped();
         List<EnchantDefinition> all = new ArrayList<>(s.enchants().all());
         all.sort(Comparator.comparing(EnchantDefinition::id));
-        assertEquals(56, all.size(), "2026-12-21 (Smelting Touch, update 7): + smelting_touch, RESTATED 55 -> 56; 2026-12-21 (Fragmentation, update 7): + fragmentation, RESTATED 54 -> 55; 2026-12-20 (Mending, update 6): + mending, RESTATED 53 -> 54; 2026-12-20 (Looting and Critical, update 6): + looting, + critical, RESTATED 51 -> 53; 2026-12-20 (Soul Siphon, update 6): + soul_siphon, RESTATED 50 -> 51; CONTROL: every shipped enchant loaded (ls content/enchants/*.yml | wc -l)");
+        assertEquals(57, all.size(), "2026-12-21 (Mark, update 7): + mark, RESTATED 56 -> 57; 2026-12-21 (Smelting Touch, update 7): + smelting_touch, RESTATED 55 -> 56; 2026-12-21 (Fragmentation, update 7): + fragmentation, RESTATED 54 -> 55; 2026-12-20 (Mending, update 6): + mending, RESTATED 53 -> 54; 2026-12-20 (Looting and Critical, update 6): + looting, + critical, RESTATED 51 -> 53; 2026-12-20 (Soul Siphon, update 6): + soul_siphon, RESTATED 50 -> 51; CONTROL: every shipped enchant loaded (ls content/enchants/*.yml | wc -l)");
 
         int cells = 0;
         int rungs = 0;

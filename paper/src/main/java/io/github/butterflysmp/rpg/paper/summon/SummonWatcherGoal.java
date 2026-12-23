@@ -142,9 +142,11 @@ public final class SummonWatcherGoal implements Goal<Mob> {
         PaperCombatWorld world = new PaperCombatWorld(body.getWorld(), ctx);
         world.presentAlong(from, to, def.beamVisual());
         world.present(from, def.beamSound());
-        BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, summon.damage(),
+        // MARK (2026-12-21, M3): a set's summon is AtCast.NONE, so this is summon.damage() unchanged; routed so no hit skips it
+        double sent = SummonMarks.sent(ctx, summon, body.getUniqueId(), victim.getUniqueId(), summon.damage(), feet, now);
+        BukkitCombatant.of(victim, ctx).handle().applyDamageAs(MobHostility.Side.SUMMON, sent,
                 summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
-        ctx.log().info(SummonTrace.hit(summon, feet, victim.getUniqueId(), summon.authoredDamage(), summon.element(), now));
+        ctx.log().info(SummonTrace.hit(summon, feet, victim.getUniqueId(), summon.authoredDamage(), sent, summon.element(), now));
         Optional<Vec3> push = SummonWatcher.push(def, him, vec(victim.getLocation()), immovable(victim));
         push.ifPresent(p -> BukkitCombatant.of(victim, ctx).handle().applyKnockback(p, p.length()));
         ctx.log().info(SummonTrace.push(summon, feet, victim.getUniqueId(), push, now));

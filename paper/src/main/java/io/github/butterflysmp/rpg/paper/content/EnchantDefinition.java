@@ -303,6 +303,14 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             throw new IllegalArgumentException("enchant '" + id + "' has effect: pierce and names no weapon:; it lets the"
                     + " bolts of the weapons it names pierce, so it must name them");
         }
+        // MARK (the seat's M5, 2026-12-21): its mark IS the left click's order, so it must roll only where the summon can be
+        // ordered. Refused by name without requires: direct_summon, so the gate cannot be dropped from the file by accident.
+        if (effect == EnchantEffect.SUMMON_MARK
+                && requires != io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires.DIRECT_SUMMON) {
+            throw new IllegalArgumentException("enchant '" + id + "' has effect: summon_mark and requires: "
+                    + requires.name().toLowerCase(java.util.Locale.ROOT) + "; its mark is the summon's order, so it must"
+                    + " declare requires: direct_summon");
+        }
         // LUNGE (N1, 2026-12-14): carried only by the weapons it names (CarriedVanillaLunge), so one naming none does nothing.
         if (effect == EnchantEffect.LUNGE && weapons.isEmpty()) {
             throw new IllegalArgumentException("enchant '" + id + "' has effect: lunge and names no weapon:; the weapons it"
@@ -453,7 +461,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case ONE_OF_US, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE -> Gate.ACCESSORY_ONLY;
             // THE SUMMONER ENCHANTS (the seat's brief of 2026-12-08, C1): read off the weapon in his hand AT THE CAST of a summon, and
             // only a summoner weapon casts one. Universal would put them in every weapon's pool, inert.
-            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> Gate.SUMMONER_ONLY;
+            case SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK -> Gate.SUMMONER_ONLY;   // SUMMON_MARK: Mark, 2026-12-21 (C2)
             // SOUL SIPHON (the seat's brief of 2026-12-20): read off the MAIN HAND, the weapon whose harvesting the kill reads,
             // so a fighting class or universal (it ships universal, narrowed to the undead weapons by its element).
             case SOUL_SIPHON -> Gate.MAIN_HAND_ONLY;
@@ -475,7 +483,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING -> true;
             // MENDING (2026-12-20): its value_by_level is the durability restored per XP point, [2, 3, 4].
             case MENDING -> true;
-            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON -> true;
+            case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
             case FRAGMENTATION -> false;   // 2026-12-21: its fragmentation: block owns its numbers
             case SMELTING_TOUCH -> false;  // 2026-12-21: one level, no number to curve (NAME THE QUANTITY: smelting_touch.yml)
@@ -803,7 +811,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                     ? maxLevel : -1;
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
             case SMELTING_TOUCH -> null;   // 2026-12-21: no behaviour block
-            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND -> null;
+            case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK -> null;
         };
         if (levels == null) {
             if (behaviour != null) {
