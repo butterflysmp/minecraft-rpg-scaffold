@@ -1286,3 +1286,191 @@ release before the removal at C+600, the bees' removal at C+1200) are counted fr
 - **Still UNREAD by this gate, as its own text says:** the Eye's right click, screen, party check and pull; party glow;
   friends between two players; everything inside a dragon fight; Inferno's bar; lightning on a hive; every drop chance
   and Mana Siphon's grant.
+
+## NOTES AFTER THE MERGE OF UPDATE 7 (#650, #651 TO #683, #684)
+
+*Appended 2026-12-23 by the seat (the lead session). Nothing above this heading is edited.*
+
+### A. THE SEAT'S RULING ON THE GATE (2026-12-22)
+
+**GATE-seventh-update: RUN on `4cfbfee5` (readings `8f4c9a94`). R0 passed with nobody online, every line SAME. All 30
+rows ran. No clause FAILED. 0 rows VOID, 0 skipped.** 23 rows read SAME to the letter. 7 rows read SAME in the clause
+that tests and carry a wrong word in the prediction, each the gate's error with the game right, so by the failed-clause
+rule no second boot was owed:
+
+- **BH1**: its written clock ignored the 20-tick settle the driver adds after each `kill` step (Sting landed at C+215,
+  written C+175; the late probes C+651 and C+671, written C+591 and C+611).
+- **BH7**: "the two MANA lines are equal" read 60.300 and 60.600, six ticks of ordinary regeneration.
+- **BC1, BS1, BS2, BS3, EY1**: the dump prints `item.effectiveName()`, so every name reads `[white, <our colours>]
+  italic`, the game's own hover wrapper, where the gate wrote the bare colours. The names are not slanted in the game:
+  they are stored `custom_name.italic = 0b`. BC1's picker line also read "Current" where the gate wrote "Click to
+  choose." (state carried from TB3).
+
+The one ask (BH8: is the hive in front of you a bee nest block with no pig showing) was answered "yes". Planned damage
+to Ben was 0.000 and the run printed 0 `HURT` lines, 0 warnings and 0 errors.
+
+**Ben's word for the boot was typed "reaaedy"; the seat read it as "ready".** His word for the merge, asked "Do you want
+me to merge update 7 (pull requests #650 to #684) into master? If so, type "good to merge".", was "yes go ahead and
+merge"; the seat read it as his merge word. Both readings are the seat's and are recorded so that they are visible.
+
+### B. THE MERGE'S RECORD, AS THE SEAT READ IT FROM ORIGIN AFTER THE MERGE
+
+**Ben's word:** asked "Do you want me to merge update 7 (pull requests #650 to #684) into master? If so, type "good to
+merge".", he typed "yes go ahead and merge" (2026-12-22). No head moved between the ask and the chain: all 35 table
+heads read EQUAL to the wire at 22:47, a minute before the chain started.
+
+**Thirty-five squashes on `d29350c1`, in the line's own order, each with exactly one parent and no merge commit:**
+
+| PR | squash | tree |
+|---|---|---|
+| #650 | `220f75ad` | `6c7281c3` |
+| #651 | `475ebd08` | `5e55931e` |
+| #652 | `7f0f29d0` | `2fdc7743` |
+| #653 | `5e28e128` | `b1d04ef3` |
+| #654 | `e00b5ff7` | `19730014` |
+| #655 | `0c5aff36` | `89d86137` |
+| #656 | `eb64669e` | `794a41e3` |
+| #658 | `a625325f` | `e6aa7735` |
+| #657 | `964471a8` | `84d4592a` |
+| #659 | `e67511e4` | `10600a78` |
+| #660 | `d735dbb3` | `213699e1` |
+| #661 | `14425994` | `7fec30d2` |
+| #668 | `d6b00af9` | `e5215d22` |
+| #669 | `8b721bcf` | `349cc5ef` |
+| #672 | `ed81bbec` | `478018e3` |
+| #664 | `fcea0aa6` | `acc81899` |
+| #666 | `b3af2a79` | `e5b319bc` |
+| #662 | `d4e01762` | `0423940c` |
+| #663 | `ae5f3fe5` | `ce764a56` |
+| #665 | `40cc721a` | `09138187` |
+| #671 | `5444a9cb` | `2a3c7e19` |
+| #667 | `ad4adabf` | `3a0aa8d5` |
+| #670 | `39696d80` | `f6adeab0` |
+| #674 | `9d577e61` | `23ef795f` |
+| #675 | `bdfe5753` | `f0b0530f` |
+| #673 | `95d8468b` | `d4697bc3` |
+| #676 | `794e0a06` | `55fa88c5` |
+| #677 | `5ca243a8` | `bcb55382` |
+| #678 | `6608f60e` | `056aae7b` |
+| #679 | `5ee326b6` | `3eba386b` |
+| #680 | `b40fdf9b` | `b4e3ee6a` |
+| #681 | `4d9af162` | `6c92c3bc` |
+| #682 | `18d12d4e` | `d7efab26` |
+| #683 | `1d3df5dd` | `fae5a952` |
+| #684 | `6dd9a77c` | `073716d0` |
+
+`master` is `6dd9a77c2d59461dc487ae9a1dbcd64245469b7f` (866 commits); its tree
+`073716d041acd5d9249ce3462b3c14c553aed932` equals `gate/seventh-update`'s at `8f4c9a94`, the required final tree of the
+seat's merge approval. #650 needed no rebase (its base was master's tip). Each of the other 34 was rebased onto the
+squash below it (`git range-diff`: every commit `=`; the tree EQUAL before and after), with its base moved to `master`
+before the rebased head was pushed. The 35 subjects on master read EQUAL, line for line, to the 35 the seat had built
+from the titles as read from the remote (`diff`, 35 lines).
+
+**BEN'S CI-CARRIED RULE (2026-12-17) was used for 22 of the 35.** #650 was squashed on green checks read on its own
+head. Twelve original heads carried one cancelled, superseded run beside their green ones (#669, #672, #666, #662,
+#671, #667, #674, #675, #677, #681, #682, #683), so their CI was not carried: the chain waited for each rebased head's
+own checks (`build COMPLETED SUCCESS` twice, on that head, 12 of 12). After the last squash the push run on `6dd9a77c`
+read `completed success` before the bundle was built. (The push run on `1d3df5dd`, #683's squash, reads `cancelled`:
+it was superseded by #684's squash within a minute.)
+
+**THE CHAIN RAN ONCE, WITHOUT A STOP** (started 2026-12-22 22:48:32, complete 23:56:26; 0 `STOP` lines before "chain
+complete" other than the subject check's own control cases, 0 CI re-runs, `gh.err` 0 bytes). The script is update 6's
+with four lines changed (the header, the scratch path, the final tree, the control's PR number).
+`scripts/check-absorbed.sh` itself gave every verdict: master had 831 commits before the first squash and 866 after
+the last, so no step sat at the one size (800 commits) at which its here-string hangs in Git Bash, and the seat
+executed it once on an unmerged branch before the chain (`control: PASS`, `NOT ABSORBED`, exit 1). **All 35 PR
+conversations carry a verdict with its control line: 35 of 35 `control: PASS` and 35 of 35 `ABSORBED` at the PR's own
+squash, counted in the chain's log before the delete** (the same pattern counted 490 `absorbed>` lines, so it can
+match).
+
+**Squash subjects were given explicitly for all 35.** **The bodies** were drafted by three read-only helpers from each
+PR's body, its diff, the seat's log and the readings; the seat read all 35, checked every class and file a body names
+against the tree at that PR's head (a scripted check; three names are not files at the head and each body says why:
+`friends.json` is written at run time, `fast_and_fungal.yml` is deleted by #676, and the third, a test class for the
+targeting seam, was named by the seat's brief for Levitate and never existed, as #667's body says), and checked a sample of content figures against the files. It changed two wordings:
+#669's draft said the seat had corrected its "five enchants" claim to Ben, which it had not, and #670's had a stray
+comma. **The one review a LIGHT PR owes after the boot** was done by the seat from origin for #650, #651, #659, #664,
+#666 and #673: no defect.
+
+**Clean-up:** #564 was pointed at `master` first (read back: `OPEN`, base `master`). Every one of the 35 PRs read
+MERGED and no open PR was stacked on any of their branches (the three open PRs are the seat's own). Then the 35
+branches were deleted on origin in one push (35 "deleted" lines; the wire read 39 heads before and 4 after: `master`,
+`docs/seat-handoff`, `docs/merge-ci-carried`, `docs/seat-helpers`).
+
+**The live bundle was built on `6dd9a77c`** by `./scripts/live-bundle.sh` (the seat ran it, 2026-12-22 23:57:56 to
+2026-12-23 00:00:34, exit 0): plugin jar SHA-256 `8f65a9bd43ddf2057821d41db31b1e88f07231a68179fb91988a095755b60eb0`
+(4899196 bytes), CHANGED from update 6's `8cdcbde4` (4531171 bytes). **Pack sha1
+`66ad5c7350423898a116248d98333e78a4ff758a`, 32864 bytes, UNCHANGED** from update 6's bundle (zip SHA-256
+`20a42082...`, the same): update 7 adds no picture and no model. `custom.jar` and the PacketEvents jar are
+byte-identical to the last bundle's; Paper (`26.3.build.273-stable`) and PacketEvents (`2.14.0`) are its pins.
+`SERVER-SETTINGS.txt` differs in one line (READ, by `diff`): the build id on its first line. So the live server needs
+the plugin jar swapped and nothing else from the bundle: the pack file and `resource-pack-sha1` stay as they are. Ben
+was told.
+
+### C. OPEN FOR BEN, OR OWED (recorded, not acted on)
+
+**What no boot read** (the gate's own list, for Ben to try by hand with two or three players): the Eye of Enderman's
+right click, its confirm screen, the party ready check and the pull; party glow; friends between two players and the
+login reminder; everything inside a dragon fight (the wave hunt, full-size Phages, the Mage's landing, the breath on the
+Mage, gear score 350 on a real mob, a hive or a Levitate body in a fight); Inferno's timer bar and the look of its
+fireballs; lightning on a hive; every drop chance (bee 1 in 20, Enderman 1 in 250); Mana Siphon's roll and grant; Swarm
+and Territorial at levels I and II; a mob walking to a Levitate body and hitting it; the login conversion of a held
+Blaze Lantern, pickaxe or Crystal Shard Staff (his test profile held none); and how anything looks in a client, except
+the one thing BH8 asked.
+
+**Ben's rulings of 2026-12-22, as built:** the Mage lands at least 16 blocks out ("16 is fine for now"); Mark adds to
+Empower ("They add"); Time Bomb has no ceiling ("No ceiling for now"); Time Bomb's line reads Fire ("It is fire");
+Arcane Battery does not count Mana Siphon's mana ("No for now is fine").
+
+**Asked and not answered, so shipped as built:**
+- Other attacks (the melee sweep, cones, summons, the Blaze Lantern's burst, Ignite chains, the void pull) still spend
+  themselves on a boss that cannot be hurt.
+- A player's own Harming potion still heals the undead Mage, and Instant Health or Regeneration still heals the dragon.
+- Inferno's ring keeps its full height as it shrinks.
+- Rapid Growth's polygon grows when he throws from a jump, and aimed steeply down it lands round his feet.
+- A recast before the hive's time is up releases no Territorial swarm (his answer was "Whenever the hive ends").
+- Whether the hive should hold a lured mob more firmly (a visible player can be re-targeted between 10-tick passes).
+
+**The seat's own error, to tell Ben:** it told him "The Summoner's Common pool now has five enchants". That is true of
+the Mini Golem Seeds only; the Bone Whistle and the Blaze Lantern have six (they also carry Soul Bond). He was told on
+2026-12-22, while the merge chain ran.
+
+**Placeholders.** Every name, number, word and look Ben did not give ships as a dated seat placeholder, and each squash
+body lists its own under "Placeholders" or "Open for Ben". The largest groups: the Beehive (rarity, material, mana
+cost, ability names, lure and guard radii, which ends make bees vanish); Levitate (lure radius, right slot, every
+projectile ending it); Inferno (cooldown, mana cost, bar text, height); the Eye's screens and every line they print;
+the friends' 24 lines and the limit's counting; the Build screen's footer words and its green and red rule; every new
+enchant's icon and tooltip line. No flair line was written by anyone but Ben: his Blast Fungus line is on the item
+word for word, and the Beehive ships with none.
+
+**Not traced:** his test profile's `mana` read 125.66 at the save, three seconds after the run restored 230.0; and his
+saved attributes gained a modifier `rpg:armor_bar_override`. Neither was a clause of the gate.
+
+**What the live server needs:**
+- The plugin jar only; the pack is unchanged (section B).
+- No way back: update 7 stamps a player's builds file at schema 5 the first time he saves in the Build screen, and
+  update 6's jar refuses schema 5. Back up `plugins/Rpg` before the swap.
+- Content that does not follow the jar must be replaced by hand: an old `fights/dragon.yml` lacks three required keys
+  (`settings.mage_min_landing_distance_blocks`, `waves.hunt_recheck_ticks`, `waves.stage_at_spawn`) and the whole fight
+  is refused; an old `loot/world/drops.yml` has no Enderman or bee rule, so the Eye and the Beehive exist and never
+  drop; the old `blaze_lantern.yml` and `bone_whistle.yml` are skipped as malformed (no `riding:` block).
+- At each player's first login: a held Blaze Lantern's ridden fireball is locked until its owner unlocks Fireball; a
+  Blast Fungus's Fast and Fungal becomes Rapid Growth at the same level; a pickaxe gains Smelting Touch, locked, and
+  its Fortune moves to a Common column; a Crystal Shard Staff gains Fragmentation, locked; armour enchant names turn
+  white. A new `friends.json` appears in the plugin's data folder.
+- If `friends.json` cannot be read at a startup, nobody is a friend that session and only the server log says so.
+
+**Owed by the next stack (the tidy queue, from the reviews of update 7):** the scan-only wiring pins of the summon
+enchants, the Eye and party glow; `BATTERY_STEP_TICKS` and four Beehive constants that live in Java; `removeAll`
+clearing `hiveOrders` but not `hiveClocks`; `trainsDropped` emptied only by a discard; a stale `heard` entry after a
+quit in party glow; two false comments in `PolygonSpread`; a comment about Fragmentation on the `SCORCH_BOOST` line;
+`NumberChange.better()` on a change of zero; tests built with the one-argument `AspectLoader`; Mana Siphon's hand read
+has no executed test; the stale selftest and PLAYTEST lines each body names. Each is in its PR's squash body.
+
+**Owed by the next gate's writer:**
+- A scenario `cmd: "kill ..."` step adds a 20-tick settle; a row's written clock must count it.
+- The dump prints a name inside `[white, <colours>] italic`; predict that shape, or predict the lore lines only.
+- Two mana readings taken ticks apart are never "equal" while regeneration runs; predict a band or stop regeneration.
+- A bee is immune to fall damage (the jar's tag); a staged kill of one uses a world hit with no attacker (`starve`).
+- A row that needs a second player is not a row: the Eye's pull, party glow and friends stay on the by-hand list until
+  the driver can stand in for one.
