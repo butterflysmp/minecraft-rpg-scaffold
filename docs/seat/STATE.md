@@ -8916,3 +8916,25 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   two attribution lines, which update 7's bodies did not carry.
 - **Pre-flight:** check-absorbed on origin/u8/a-eye-drop-off: control: PASS, NOT ABSORBED, exit 1 (right before any
   squash). Checkout clean on 1022bc21; 0 java. The chain starts now.
+
+### 2026-12-23, 02:10 (clock read). #685 AND #686 MERGED: master c109fe74; the Eye no longer drops; bundle rebuilt; notes PR #687
+
+- **The chain** (merge8/chain.sh) ran once, complete at 02:04:35, exit 0, no other STOP, gh.err 0 bytes. #685 squash
+  4b78b46100131595284be339ea483699edab05d5 (tree 76b12a03, on its own head's checks); #686 squash
+  c109fe74b7ed1121685b75dbdf26fd6973097253 (tree cce59ca2169a608c7ae8a59bb081f68387166a4a, CI carried, rebased head
+  e72b7c4c, tree EQUAL).
+- **Read from the wire by the seat:** master c109fe74, tree EQUAL to the required final tree; 2 commits on 6dd9a77c, 0
+  merges; subjects EQUAL; both PRs MERGED; 2 control: PASS, 2 ABSORBED, 2 POSTED; master's push run completed success.
+- **Clean-up:** #564 pointed at master first; docs/seventh-update-notes and u8/a-eye-drop-off deleted on origin (6
+  heads before, 4 after); main checkout detached on c109fe74, clean.
+- **Live bundle rebuilt on c109fe74** (02:04:59 to 02:08:39, exit 0): plugin jar sha256
+  dc9b2722ae698189549c5a427b4a625ef6a8ec7d0e052df73616bfbdcc796460, 4899689 bytes, CHANGED; pack sha1 66ad5c73,
+  UNCHANGED; SERVER-SETTINGS.txt differs in its first line only. Read in the jar: drops.yml has 17 rules and 0 name
+  an Enderman (control: the same search finds bee, 3 lines).
+- **Notes PR #687** (docs/eye-drop-off-notes, 4360f723, base master, OPEN): 40 lines appended to
+  GATE-seventh-update.md, first 165235 bytes identical, blob 0 CR; the gate's two tests run on the appended file
+  BEFORE the commit: 9 and 17, 0 failures. It is the next base.
+- **The seat's three PRs re-homed** onto it (merge8/rehome-seat.sh): docs/seat-handoff to d951f758 (372 of 372 "="),
+  docs/merge-ci-carried to cc2cda8a, docs/seat-helpers to 34d83856; each wire EQUAL; 5 heads.
+- **Owed:** Ben swaps the jar of c109fe74 on the live server (the pack stays); his patch notes still announce the Eye
+  as a drop; the builder's worktree for #686 is still on disk.
