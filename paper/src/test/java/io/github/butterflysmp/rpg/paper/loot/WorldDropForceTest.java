@@ -119,7 +119,12 @@ class WorldDropForceTest {
         // RESTATED 2026-12-18 (Ben: Blaze Lantern from blazes): 15 -> 16, + mob_death:blaze.
         // RESTATED 2026-12-21 (u7/j-eye-item; Ben: "Rare drop from enderman, 1 in 250"): 16 -> 17, + mob_death:enderman.
         // RESTATED 2026-12-22 (u7/bd-beehive; Ben: "This item should be a 1/20 drop from bees for now"): 17 -> 18, + mob_death:bee.
-        assertEquals(18, shipped.size(), "control: the shipped file's eighteen rules were read");
+        // RESTATED 2026-12-23 (u8/a-eye-drop-off; Ben: "Set the Eye of Enderman drop chance to 0%"): 18 -> 17, - mob_death:enderman.
+        assertEquals(17, shipped.size(), "control: the shipped file's seventeen rules were read");
+        // ADDED 2026-12-23 (u8/a-eye-drop-off): while FORCED (every rule lands), a plain Enderman's death lands nothing.
+        assertEquals(List.of(), WorldDrops.decide(shipped,
+                new WorldDropEvent(WorldDropKind.MOB_DEATH, "enderman", false, true), WorldDrops.EVERY_RULE_LANDS),
+                "the Eye never lands");
         s.force(true, true);
         List<WorldDropRule> skeleton = WorldDrops.decide(shipped,
                 new WorldDropEvent(WorldDropKind.MOB_DEATH, "skeleton", false, true), s.draw());
