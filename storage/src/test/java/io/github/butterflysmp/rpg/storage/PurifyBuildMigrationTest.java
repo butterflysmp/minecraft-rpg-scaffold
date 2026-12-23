@@ -33,7 +33,7 @@ class PurifyBuildMigrationTest {
     @Test
     void theFireMagesSolarAbilitiesAndLingeringSunAreEmptied_theRangerKeepsSolarLance() {
         PlayerBuild migrated = BuildMigrations.migrate(v3());
-        assertEquals(4, migrated.schemaVersion());
+        assertEquals(5, migrated.schemaVersion());   // 2026-12-21 (Update 7, Shatter Step on every Mage): the v4 -> v5 step runs on; was 4
         CellLoadout mage = migrated.loadout("mage", "fire").orElseThrow();
         assertEquals(Arrays.asList("shatter_step", null), mage.actives(), "Solar Grenade's slot is empty");
         assertEquals(Arrays.asList("second_step", null), mage.aspects(), "Lingering Sun's slot is empty");
@@ -55,7 +55,9 @@ class PurifyBuildMigrationTest {
     @Test
     void theStepRunsOnceByTheStamp() {
         PlayerBuild atFour = new PlayerBuild(4, PLAYER, v3().cells());
-        assertEquals(atFour, BuildMigrations.migrate(atFour));
+        // RESTATED 2026-12-21 (Update 7, Shatter Step on every Mage): migrate() now runs the v4 -> v5 step too, which stamps
+        // 5 and touches no Fire cell. So the CELLS are compared; was assertEquals(atFour, migrate(atFour)).
+        assertEquals(atFour.cells(), BuildMigrations.migrate(atFour).cells());
     }
 
     /** A v2 file runs both steps: Ember Step carried to Shatter Step, then the Solar Grenade beside it emptied. */
@@ -77,7 +79,7 @@ class PurifyBuildMigrationTest {
                    "aspects": ["lingering_sun", "second_step"]}
                 ]}""".formatted(PLAYER));
         PlayerBuild loaded = new FileBuildRepository(dir, Runnable::run).load(PLAYER).join().orElseThrow();
-        assertEquals(4, loaded.schemaVersion());
+        assertEquals(5, loaded.schemaVersion());   // 2026-12-21 (Update 7, Shatter Step on every Mage): the v4 -> v5 step runs on; was 4
         assertEquals(Arrays.asList(null, null), loaded.loadout("mage", "fire").orElseThrow().actives());
         assertEquals(Arrays.asList(null, "second_step"), loaded.loadout("mage", "fire").orElseThrow().aspects());
     }

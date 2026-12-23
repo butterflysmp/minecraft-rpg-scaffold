@@ -116,6 +116,6 @@ class FileBuildRepositoryTest {
         // 2 since Update 6 piece one (2026-12-20): the v1 -> v2 step (Kinetic cells dropped) runs on from the stamp.
         // 3 since Update 6 piece two (2026-12-20): the v2 -> v3 step (Ember Step carried to Shatter Step) runs on too.
         // RESTATED 2026-12-20 (Purify, update 6 piece three): the current schema is 4 (the v3 -> v4 step).
-        assertEquals(4, repo().load(PLAYER).join().orElseThrow().schemaVersion());
+        assertEquals(5, repo().load(PLAYER).join().orElseThrow().schemaVersion());   // 2026-12-21 (Update 7, Shatter Step on every Mage): the v4 -> v5 step runs on; was 4
     }
 }

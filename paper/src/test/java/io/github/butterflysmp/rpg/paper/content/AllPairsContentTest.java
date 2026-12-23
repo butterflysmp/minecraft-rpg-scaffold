@@ -186,7 +186,17 @@ class AllPairsContentTest {
                 String where = classId + "/" + e;
                 assertEquals(List.of(ult), pool.ultimates(), where);
                 switch (classId) {
-                    case "mage", "summoner" -> {
+                    // RESTATED 2026-12-21 (Update 7, Shatter Step on every Mage; Ben: "Shatter step should be available on all
+                    // mage elements", "Replaces a placeholder, equipped (Recommended)", "Second Step only (Recommended)"): the
+                    // five Mage cells were the summoner's shape until then. Shatter Step took placeholder_active_a's place, in
+                    // the list and on the left by default, and Second Step joined the aspects. The summoner is unchanged.
+                    case "mage" -> {
+                        assertEquals(List.of("shatter_step", b), pool.actives(), where);
+                        assertEquals(new Loadout(ult, "shatter_step", b), pool.defaultLoadout(), where);
+                        assertEquals(SHARED_FIVE, pool.fragments(), where);
+                        assertEquals(List.of("second_step"), pool.aspects(), where);
+                    }
+                    case "summoner" -> {
                         assertEquals(List.of(a, b), pool.actives(), where);
                         assertEquals(new Loadout(ult, a, b), pool.defaultLoadout(), where);
                         assertEquals(SHARED_FIVE, pool.fragments(), where);
