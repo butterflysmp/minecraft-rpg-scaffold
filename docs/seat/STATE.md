@@ -8840,3 +8840,21 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   Mini Golem Seeds only; the Whistle and the Lantern have six.
 - **Owed:** Ben is told what to swap (the jar only); local helper worktrees and branches of update 7 are still on
   disk; the tidy queue and the open placeholders are in #685's section C. Next base: #685.
+
+### 2026-12-23, 00:10 (clock read). UPDATE 8 OPENS: Ben wants no Eye drops; piece a (u8/a-eye-drop-off) launched
+
+- **Ben, after the merge of update 7:** "one issue i just thought of, I do not want the dragon fight accessable yet.
+  Set the Eye of Enderman drop chance to 0%".
+- **Read by the seat on master 6dd9a77c:** the Eye's only source is the mob_death:enderman rule in
+  loot/world/drops.yml (0.004). WorldDropRule refuses a chance that is not above 0, so a 0 cannot be written. The
+  only other doors are op-only: /rpg give, and /rpg fight rift (dev server).
+- **The seat's ruling (its own, told to Ben):** the Enderman rule is REMOVED from drops.yml, with his 1-in-250 rule
+  kept in a comment to be put back on his word; the validator is not changed; the Eye item and its screens stay.
+- **Tier:** not a pure number change (gate-tiers 1a: a 0 that disables, and the loader refuses it). LIGHT by section
+  1: content and tests only. It owes one boot with nobody logged in (his "ready"), one review, his "good to merge".
+- **Builder launched** (Opus, own worktree) from u8/brief-eye-drop-off.md, base docs/seventh-update-notes 1c3ab7d0
+  (#685). Brief backed up in rpg-seat-scratch-backup/u8.
+- **The live bundle built on 6dd9a77c still drops the Eye.** Ben is told to hold the jar swap, or to accept Eyes
+  dropping until the next bundle. #685's checks read build COMPLETED SUCCESS twice on 1c3ab7d0.
+- Local clean-up after the merge: 27 clean helper worktrees removed without force, 80 local branches deleted, each
+  commit recorded first in merge7/local-branches-before-cleanup.txt (backed up).
