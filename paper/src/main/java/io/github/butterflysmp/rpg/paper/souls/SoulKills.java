@@ -45,11 +45,20 @@ public final class SoulKills implements MobDeathSystem.CreditedKill {
         this.tick = tick;
     }
 
+    /**
+     * THE ONE READ OF A COUNTED KILL'S VICTIM (moved out of {@link #onCreditedKill} unchanged, 2026-12-22, so Mana Siphon's
+     * door asks the same three facts and never a second notion of "a kill that counts"): a player, a summon (its owner
+     * tag), a summon's killing blow (the store's bracket). On the mob's thread, the victim still alive.
+     */
+    public static SoulKillRule.Verdict verdictOf(LivingEntity victim, SummonStore summons, NamespacedKey summonOwner) {
+        return SoulKillRule.judge(victim instanceof Player,
+                victim.getPersistentDataContainer().has(summonOwner), summons.inSummonBlow(victim.getUniqueId()));
+    }
+
     @Override
     public void onCreditedKill(Player killer, LivingEntity victim) {
         String victimName = victim.getType().key().value();
-        SoulKillRule.Verdict verdict = SoulKillRule.judge(victim instanceof Player,
-                victim.getPersistentDataContainer().has(summonOwner), summons.inSummonBlow(victim.getUniqueId()));
+        SoulKillRule.Verdict verdict = verdictOf(victim, summons, summonOwner);
         if (verdict != SoulKillRule.Verdict.COUNTS) {
             // CC'S CALL: a refusal BEFORE the harvesting check gets its own line, so a gate can see the summon rules act.
             if (trace.getAsBoolean()) {

@@ -1001,8 +1001,16 @@ public final class RpgPlugin extends JavaPlugin {
         this.healthSystem.bindSouls(souls);
         // U4 (the seat, 2026-11-29): a cast's souls (Hunger) through the same service, gained, capped and stored as a kill's.
         adapters.souls().bind(souls::grant);
-        this.mobDeath.bindCreditedKill(new io.github.butterflysmp.rpg.paper.souls.SoulKills(stats, adapters.summons(),
-                adapters.keys().summonOwner, souls, getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick));
+        // MANA SIPHON (the seat's brief of 2026-12-22, M4): the ONE credited-kill hook is now the two in a fixed order, the
+        // souls' first exactly as before, then Mana Siphon's, on the same thread; one's exception does not starve the other.
+        this.mobDeath.bindCreditedKill(io.github.butterflysmp.rpg.paper.health.CreditedKills.inOrder(getLogger(),
+                new io.github.butterflysmp.rpg.paper.souls.SoulKills(stats, adapters.summons(),
+                        adapters.keys().summonOwner, souls, getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick),
+                new io.github.butterflysmp.rpg.paper.mana.ManaKills(adapters.summons(), adapters.keys().summonOwner,
+                        io.github.butterflysmp.rpg.paper.mana.ManaKills.mainHand(adapters.keys(), () -> this.weapons,
+                                () -> this.adapters.enchants()),
+                        resources, () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble(), getLogger()::info,
+                        Bukkit::getCurrentTick)));
 
         // ONE OF US (the seat's G2 as amended, G2a to G2f): a named rule of the ONE target guard (asked at the one listener,
         // RpgListeners.onHiddenTarget), and the Fire Resistance pass the reconcile loop runs. Traced under /rpg mobtrace.

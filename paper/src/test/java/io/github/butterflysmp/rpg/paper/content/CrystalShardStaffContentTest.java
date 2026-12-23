@@ -187,9 +187,9 @@ class CrystalShardStaffContentTest {
         assertTrue(roster.size() >= 10, "CONTROL: the whole roster loaded, " + roster.size());
         var staff = staff(new ArrayList<>());
         var gearClass = io.github.butterflysmp.rpg.paper.weapon.GearItems.gearClassOf(staff);
-        assertEquals(List.of("attunement", "looting"),   // RESTATED 2026-12-20 (Looting and Critical, update 6): + looting, in every weapon's Common pool
+        assertEquals(List.of("attunement", "looting", "mana_siphon"),   // RESTATED 2026-12-22 (Mana Siphon, update 7): + mana_siphon, in every mage weapon's Common pool. RESTATED 2026-12-20 (Looting and Critical, update 6): + looting, in every weapon's Common pool
                 EnchantRoll.normalPoolFor(ShippedDurability.has(staff), gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
-        assertEquals(List.of("attunement", "looting", "mending", "unbreaking"),   // the control: the class filter alone still holds them all (+ looting, 2026-12-20; + mending, 2026-12-20, Mending requires durability as Unbreaking does)
+        assertEquals(List.of("attunement", "looting", "mana_siphon", "mending", "unbreaking"),   // the control: the class filter alone still holds them all (+ mana_siphon, 2026-12-22, Mana Siphon, update 7; + looting, 2026-12-20; + mending, 2026-12-20, Mending requires durability as Unbreaking does)
                 EnchantRoll.normalPoolFor(EnchantRoll.Has.EVERY, gearClass, roster).stream().map(EnchantRoll.Rollable::enchantId).sorted().toList());
     }
 }

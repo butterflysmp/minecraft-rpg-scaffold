@@ -634,17 +634,19 @@ class GateSixthUpdateNumbersTest {
         // RESTATED 2026-12-21 (Smelting Touch, update 7): + smelting_touch, 55 -> 56 enchants, read back to the gate's 54 the same way.
         // RESTATED 2026-12-21 (Mark, update 7): + mark, 56 -> 57 enchants, read back to the gate's 54 the same way.
         // RESTATED 2026-12-21 (Arcane Battery, update 7): + arcane_battery, 57 -> 58 enchants, read back to the gate's 54 the same way.
+        // RESTATED 2026-12-22 (Mana Siphon, update 7): + mana_siphon, 58 -> 59 enchants, read back to the gate's 54 the same way.
         // RESTATED 2026-12-21 (Fragmentation, update 7: + fragmentation, 54 -> 55 enchants): the gate's document is frozen and
         // keeps its own head's main line, so that one line is read with the enchant count put back, after atGateHead.
         for (String l : dev.subList(0, dev.size() - 1)) inDoc("`" + atGateHead(l) + "`");
         String last = atGateHead(dev.getLast());
+        // Joined 2026-12-22: 58 -> 59 enchants (Mana Siphon on Time Bomb: + mana_siphon) at this position in the line
         // RESTATED 2026-12-21 (Levitate, update 7 piece o: + levitate, + levitate_cast and levitate_end): 32 abilities became 33 and 76 visuals 78, read back here.
         // RESTATED 2026-12-21 (Time Bomb, update 7 piece p: + time_bomb): 6 aspects became 7, read back to the gate's 6 here.
         // Joined 2026-12-22: 6 -> 7 aspects, read back to the gate\x27s 6 (Time Bomb on Levitate) at this position in the line
         // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
         // Joined 2026-12-22: 56 -> 58 enchants (Mark, Arcane Battery), 32 -> 33 abilities and 76 -> 78 visuals (Inferno) at this position in the line
-        assertTrue(last.contains(" 58 enchants, "), "the main line at this head carries 58 enchants: " + last);
-        inDoc("`" + last.replace(" 58 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 80 visuals, ", " 76 visuals, ")
+        assertTrue(last.contains(" 59 enchants, "), "the main line at this head carries 59 enchants: " + last);
+        inDoc("`" + last.replace(" 59 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 80 visuals, ", " 76 visuals, ")
                 .replace(" 7 aspects, ", " 6 aspects, ") + "`");   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     }
 
