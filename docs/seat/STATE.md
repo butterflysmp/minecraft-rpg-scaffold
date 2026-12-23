@@ -8635,3 +8635,38 @@ READ BY THE REVIEWER AND LEFT AS BUILT BY THE SEAT: world damage (fire, lava, dr
 NOT READ by the reviewer: SummonBatteries, SummonMarks, SummonRides.interact, SummonDismiss, SummonGuard.decide internals, CombatSides.of, MobTargets.set, EntityTaskTarget; javap on Bee, Mob.convertTo, noPhysics, portals; the count-pin and content tests. NOT read by the seat: any Java line of the four pieces.
 
 The builder is running amendment 1. Nothing booted, gated or merged. Stop 4 not given.
+
+### 2026-12-22, 19:22 (clock read). The Beehive's amendment 1 on origin and read; STOP 4 GIVEN; the gate's brief written and its builder launched
+
+BEN, typed, 2026-12-22: "Okay the update is complete, start writing the gates". This is stop 4 for update 7.
+
+THE BEEHIVE, AMENDMENT 1 (A1 to A7), all BUILT by the builder's word, no STOP. New heads, read by the seat from `git ls-remote` after a fetch:
+- bd `u7/bd-beehive` 9b98635a5268b2dbb33bb3d67f6bbf3414d1cb2e (was 7c8fa16c), parent e25cee3f, 83 files against its parent.
+- be `u7/be-bees` 1108adc2260cd48169b86e864e8cc6e4c4cbd829 (was f9f9718e), parent 9b98635a, 56 files.
+- bf `u7/bf-swarm` c0759063bc5d057c24bcc4eec48e1a10f9a36751 (was 65459489), parent 1108adc2, 31 files.
+- bg `u7/bg-territorial` 95b5f9016cf76ca430d76ba25208911371fdc32c (was 645505b2), parent c0759063, 31 files.
+Each has one parent. Frozen paths 0, `flavor:` keys 0, added carriage returns 0 in each (the patterns' controls are in entry 361). No content file differs between the old tip and the new.
+
+THE BUILDER'S WORD (not run by the seat): full verify EXIT 0 at each position: bd 4553 (1 skipped)/175/4896, be 4568/175/4904, bf 4570/175/4911, bg 4576/175/4920; check-crlf control PASS, 3201 files, 0 MIXED; a red-first test and one mutation per fix. READ in the jar by the builder: Pig.thunderHit returns on a cancelled PigZapEvent before the piglin is added and before the pig is discarded; Mob.convertTo returns on a cancelled EntityTransformEvent; PigZapEvent extends EntityZapEvent, which has its own handler list, so both events are heard. INFERRED by the builder: that the cancelled pig stays a valid hive in the game.
+
+READ BY THE SEAT (the main-source delta between the old tip 645505b2 and the new 95b5f901: 11 files, +311/-49; every changed line of SummonEnd, SummonRemovals, RpgListeners, SummonCandidates, SummonHives, SummonStore, SummonHive, SummonService and SummonLoader; NOT read: SummonBees and SummonBeeGoal):
+- A1: two HIGHEST handlers in RpgListeners (EntityTransformEvent, EntityZapEvent) cancel for any entity carrying the summon-owner key and log `SUMMON transform-refused`.
+- A2: `SummonRemovals.discard` runs the same six steps in the same order (hive, bees, stats, train, eject, body) through `SummonEnd.runEach`, which catches each RuntimeException and goes on; each failure is logged as a warning; `SummonTrace.removed` is now written after the steps.
+- A3: the hive's task body is wrapped in `SummonEnd.guarded`; a throw logs `SUMMON step-failed` and removes the hive with BACKSTOP; the clock, the mark and the task are set before the first lure and the first bee.
+- A4: `SummonStore.forget` keeps a standing hive's order in `hiveOrders`; `placeLingering(bee, until, order)` gives it to a released bee.
+- A5: the loader refuses a `bees.bee.entity` other than `bee`.
+- A6: `SummonHive.endCause`: REPLACE with the hive's time already up becomes EXPIRED; the hive's clock lives in `hiveClocks`, taken at discard.
+- A7: `SummonCandidates.guard` now calls `around` with no guarded body and `l -> false`; for the wolf the `targets` term is the same expression as before. `HiveScan` scans once per two ticks per hive at the radius given.
+- Queued as tidy item ao: `removeAll` clears `hiveOrders` but not `hiveClocks`.
+THE SEAT'S RULING: no second review. The delta is small, the seat read all of it but the two bee classes, and the change to existing summons (A2, A7a) is the same statements in the same order.
+
+CI as last read (19:22): #680: build pass, build pass,  #681: build pass, build pass,  #682: build pass, build pass,  #683: build pass, build pass, 
+The two 8 s and 13 s failures on #681 and #683 were the Maven download (`wget: Failed to fetch ... apache-maven-3.9.9-bin.zip`, exit 1, read from each log); the failed job of each was re-run once.
+
+PLAYER-VISIBLE BEYOND THE SEVEN (the builder's word): hive bees now defend his party as a wolf does; a recast at or after the hive's end makes the old bees linger and, with Territorial, releases.
+
+THE GATE. Brief G7 written by the seat (`u7/brief-gate-seventh-update.md` in the seat's scratch, backed up; never committed). One Opus builder launched in its own worktree: branch `gate/seventh-update` from 95b5f901, PR base `u7/bg-territorial`. The brief's shape: one boot, one command (`/rpg selftest seventh-update`), SURVIVAL, planned damage to Ben 0.000, no second player, no relog, no staged death, NO dragon fight started. Row families: BH (the Beehive, first, with the ONE ask: the hive is a bee nest block with no pig), LV and TB (Levitate, Time Bomb, BC1 the Fire line), BS (Build screen text, the Kinetic three, the old cell names still click), SM (Summoner lore, Mark, Arcane Battery, Fireball, Blaze Train, Mana Burn), MG (Fragmentation, Inferno, Mana Siphon), BF (Rapid Growth), ST (Smelting Touch), EY (the Eye up to but not including a confirmed Rift), FR1 (friends, alone). UNREAD by the seat's ruling: every row that needs a second player (party glow, friends, the Eye's check and pull), every row that needs a fight, lightning on the hive, the login conversions (steps 4, 5, 6), every roll. No rows: #651, #659, #661, #664, #666, #673. The builder reports Ben's time per family if the estimate is above 20 minutes; the seat rules any cut.
+
+SEAT NOTE, TOLD TO BEN: earlier the seat told him the Eye's screens, the pull and the party glow "need you and two or three players at the gate". The gate has no second-player row (the rule book), so those go to the playtest block as by-hand lines for two or three players, not gate rows.
+
+Nothing booted or merged.
