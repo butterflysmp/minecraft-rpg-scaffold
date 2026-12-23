@@ -1,0 +1,20 @@
+# SWARM -- the Beehive's GUARANTEED Unique enchant (u7/bf-swarm, the seat's brief of 2026-12-22, S1 and S2). Ben,
+# verbatim: "It's guaranteed unique enchantment is Swarm - Adds 6/12/18 seconds to the bee hive."
+#
+# WHAT IT DOES (core SummonHive.lifeTicks): read ONCE at the hive's cast, off the weapon in his hand, while it is the ACTIVE
+# candidate of the Unique column at level 1 or more (as Fireball is read on the Blaze Lantern). The hive stands its
+# file's 600 ticks plus these seconds x 20: 720 / 840 / 960 ticks (36 / 42 / 48 s), so it makes one / two / three more
+# bees (one every 6 s while it stands). The tooltip's Hive Duration shows the lengthened life. One column, one active
+# candidate: a hive carries Swarm OR the other Unique enchant, never both.
+#
+# NAME THE QUANTITY: SECONDS of the hive's life, a whole number of ticks at every level (120 / 240 / 360), non-zero, not
+# scaled by gear score (a time). It exists only on a weapon whose summon is a hive; weapon: beehive is the gate, and the
+# loader refuses this effect on any weapon whose summon is no hive (EnchantLoader.summonSwarmWeapon).
+display_name: "Swarm"                      # BEN
+icon: honeycomb                            # SEAT PLACEHOLDER 2026-12-22
+max_level: 3                               # BEN: three values
+effect: summon_swarm
+class: summoner                            # read at a summon's cast, which only a summoner weapon makes
+weapon: beehive                            # BEN: the Beehive's
+guaranteed: true                           # BEN: "It's guaranteed unique enchantment is Swarm"
+value_by_level: [6, 12, 18]                # BEN: "Adds 6/12/18 seconds to the bee hive"

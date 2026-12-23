@@ -209,7 +209,31 @@ public final class EnchantLoader {
         if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_TRAIN) {   // X12 (2026-12-22)
             summonTrainWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
         }
+        if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_SWARM) {   // S1 (u7/bf-swarm)
+            summonSwarmWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
+        }
         return def;
+    }
+
+    /**
+     * SWARM'S WEAPON, refused by name (u7/bf-swarm, S1), in {@link #summonTrainWeapon}'s form. NAME THE QUANTITY: the
+     * seconds a hive stands, which only a summon of kind {@code hive} has. Only {@code SwarmContentTest} reaches the
+     * refusing arms.
+     */
+    private void summonSwarmWeapon(String id, String weaponId) {
+        io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon = weaponDefinition.apply(weaponId).orElseThrow(() ->
+                new IllegalArgumentException("enchant '" + id + "' summon_swarm: weapon '" + weaponId
+                        + "' is not a weapon this loader can see, so its summon cannot be checked"));
+        if (weapon.summonId().isEmpty()) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_swarm: weapon '" + weaponId
+                    + "' casts no summon, so there is no hive to lengthen");
+        }
+        boolean hive = weapon.summon().map(s -> s.kind() instanceof io.github.butterflysmp.rpg.core.summon.SummonDefinition.Hive)
+                .orElse(true);
+        if (!hive) {
+            throw new IllegalArgumentException("enchant '" + id + "' summon_swarm: weapon '" + weaponId + "''s summon '"
+                    + weapon.summonId().get() + "' is no hive, so there is no hive to lengthen");
+        }
     }
 
     /**

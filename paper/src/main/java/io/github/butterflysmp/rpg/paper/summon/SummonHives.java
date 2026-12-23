@@ -108,8 +108,9 @@ final class SummonHives {
         Location at = body.getLocation().clone();
         BlockDisplay look = spawnLook(ctx, hive, body, at);
         long cast = Bukkit.getCurrentTick();
+        int life = SummonHive.lifeTicks(hive, summon.enchants());   // S1 (u7/bf-swarm): read once, at the cast
         UUID id = body.getUniqueId();
-        ctx.summons().clockHive(id, cast, hive.lifeTicks());   // A6: its clock, for its end
+        ctx.summons().clockHive(id, cast, life);   // A6: its clock, for its end (S1: its life as cast, with Swarm)
         // B1 (u7/be-bees): a hive with bees is marked, whatever its first lure does (A3); its first bee comes at the cast.
         boolean marked = bee != null && hive.bees().isPresent() && ctx.summons().markHive(id, hive.bees().get().lingerTicks());
         // A3 (the Beehive's amendment 1, 2026-12-22): the task is made, and the hive clocked, whatever its first lure pass
@@ -120,13 +121,13 @@ final class SummonHives {
             if (look != null && look.isValid()) hold(look, at);   // FOLIA DEBT: the look stands at the box's point, in its region
             long now = Bukkit.getCurrentTick();
             long elapsed = now - cast;
-            if (SummonHive.expired(elapsed, hive.lifeTicks())) {
+            if (SummonHive.expired(elapsed, life)) {
                 SummonRemovals.remove(ctx, id, SummonRemoval.EXPIRED);   // H4: its time ran out
                 return false;
             }
             if (SummonHive.lurePass(elapsed, hive.lurePeriodTicks())) lure(ctx, summon, hive, body, refused, now);
             if (bee != null && elapsed > 0 && hive.bees().isPresent()
-                    && SummonHive.beeDue(elapsed, hive.bees().get().everyTicks(), hive.lifeTicks())) bee.run();   // B1
+                    && SummonHive.beeDue(elapsed, hive.bees().get().everyTicks(), life)) bee.run();   // B1
             return true;
         }, e -> stepFailed(ctx, id, e)), () -> removeLook(body.getWorld(), at, id));
         // H6: the first pass at the cast, not a period later; A3: a throw in it is logged, and the hive stands.

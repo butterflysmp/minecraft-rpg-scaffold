@@ -85,7 +85,7 @@ public final class SummonLoreLines {
                               SummonEnchants.AtCast enchants) {
         List<Row> rows = new ArrayList<>();
         rows.add(new Row(HIVE_HEALTH, WeaponLoreLines.damageNumber(s.health())));
-        rows.add(new Row(HIVE_DURATION, seconds(hive.lifeTicks())));
+        rows.add(new Row(HIVE_DURATION, seconds(io.github.butterflysmp.rpg.core.summon.SummonHive.lifeTicks(hive, enchants))));   // S1: with an active Swarm
         // H9, B2 (u7/be-bees): its bee, as the same cast would make it (the hive's score and enchants, B8).
         if (hive.bees().isPresent()) {
             SummonDefinition beeDef = hive.bees().get().bee();
