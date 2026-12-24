@@ -9597,3 +9597,23 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   whether it wears, its durability, its place in the Catalogue (each to be reported as it IS by the builder).
 - **Wire at the launch (ls-remote):** master c109fe74, b 07c1d401, d 6af9e855, c 6e7a2bf1, e 07174fa5, f dca96e2a;
   u8/g-numbers not yet on the wire.
+
+### 2026-12-23, 23:38 (clock read). BEN ADDS A SECOND WEAPON TO UPDATE 8: THE TATTERED BOW. TWO ANSWERS FROM HIM; PIECE i's BRIEF IS WRITTEN AND HELD FOR PIECE h's TIP
+
+- **Ben, typed, exact:** "New Kinetic Ranger Weapon: Tattered Bow, 0.9s Draw Time, 20 Damage". He named no rarity.
+- **His two answers in the seat's dialog (the options he chose):** rarity: "Common (Recommended)"; its source: "No
+  source yet (Recommended)".
+- **The seat's read on the joined tip (dca96e2a):** six bows, all on base item `bow`, one `draw` trigger, projectile
+  speed 3.0, gravity 0.05, knockback 0.1 (the Plume differs); draw_ticks 20 (Bow, 23 damage), 12 (Short Bow, 16), 16
+  (Withered Shortbow). 0.9 s is 18 ticks, the first draw that is not a multiple of 4. BowModels and PackBytes read a
+  bow's draw time, so **THE RESOURCE PACK MAY CHANGE** with a new bow; the builder reads it off a run and says so
+  first. 21 test files and golden-lore.txt name short_bow.
+- **The brief: u8/brief-tattered-bow.md (backed up, identical), HELD.** Content only: weapons/tattered_bow.yml (bow,
+  draw_ticks 18, damage 20, the Short Bow's trigger and knockback; no flavor, no source, not a dev item). T2: full
+  force must arrive at exactly 18 ticks, or STOP. T4: the look is whatever the code derives for a new bow; a pack
+  change is reported with both sha1s. No main Java (a STOP). Tests first; six mutations.
+- **Why held, not run beside piece h:** both weapons restate the same weapon-listing tests and pinned counts; two
+  side-by-side branches would each move a count by one and the join would need a third value. So piece i stacks on
+  u8/h-rusty-sword's accepted tip (its two H_TIP_SHA marks filled then).
+- **Running now:** piece g (the Lapis Staff's cooldown, Sonnet) and piece h (the Rusty Sword, Opus), both from
+  dca96e2a. **The update is still open: Ben has not said its contents are complete.**
