@@ -10184,3 +10184,28 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   inside their OWN row's section (the builder's own warning).
 - **SENT** to the gate's builder (resumed). Wire before: gate/eighth-update 9ff682a0, u8/l-gunslinger 23e60907,
   master c109fe74. The seat reads the amendment commit from origin and accepts it itself (rule book: FULL).
+
+### 2026-12-24, 07:37 (clock read). #699 AMENDMENT 1 READ FROM ORIGIN AND ACCEPTED. THE SEAT APPROVES THE BOOT OF GATE-eighth-update AT 33d99b71: THE GATE'S FILES ARE FROZEN FROM HERE. WAITING FOR BEN'S TYPED "ready"
+
+- **As read from origin by the seat:** `gate/eighth-update` `33d99b7186e3623d98c0ccf992f63548ab320684`, tree
+  `fd453e18`, parent `9ff682a0` (one commit, fast-forward); OPEN, MERGEABLE, CI success x2. 4 files: the gate
+  +101/-55, the scenario +15/-4, its two tests; 0 CR in 33845 added bytes; 0 main Java; 0 flavor. `u8/l-gunslinger`
+  `23e60907` and master `c109fe74` unmoved.
+- **The seat read every changed line of the document and the scenario.** A1.1: BQ7 now reads `reason=plume_no_rounds`
+  from `PlumeNotice.noRounds`. A1.2: `HAZE end` then `HAZE bonus`, in HZ3 and HZ4, with why each order holds (READ).
+  A1.3: the false sentence gone; `time set 18000` right after the ask in TB1; the run's upper bound 4510 ticks, 4225
+  from the reset, ending by 22225, a margin of 775 before 23000 (the builder's execution; a row start's teleport has
+  no cap and is not in the bound, said in the gate). A1.4: `<name>` and `<uuid>`, each line family READ. A1.5: kb's
+  sentence made true, and OG3 gained a read of kb's place BEFORE the cast and five reads through the 10 ticks after it
+  (the builder's call: without them a golem that struck kb before the order left no "before" line; accepted, it adds no
+  row, driver or wait). A1.6: OG7's `RIDE mount` absence dropped; R0i's control stated; three more clauses with no
+  control in this run dropped (GS6's "no exception", TB1's and RS1's "no flair line": the whole-run clause C15 and the
+  content tests still hold them); every other absence names its control. A1.7: 110 phrase checks run inside their own
+  row's section; a stray figure in a row fails; four planted errors failed five tests (the builder's word).
+- **The builder's word (not the seat's run):** verify green (core 4653, storage 175, paper 5085); sweep 0 MIXED of
+  3259. HZ4 gained its breaking shot's `sent=52.000`. Found, not fixed: `RAPIDFIRE end` at a death or a quit prints
+  his id where its other lines print his name (no row reaches it).
+- **BOOT APPROVAL (the seat's, from origin):** the eleven PRs #688 to #698 were each read and accepted (entries above);
+  the gate at `33d99b71` is read whole. **FROZEN from here:** `docs/gates/GATE-eighth-update.md` and
+  `selftest/GATE-eighth-update.yml`. The boot is `./scripts/dev-server.sh --refresh-content` at the gate's head, by
+  `.claude/rules/booting.md`, and needs Ben's own typed "ready". Ben's time about 7 minutes; ONE ask.
