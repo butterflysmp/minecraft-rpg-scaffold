@@ -157,6 +157,7 @@ class GateEighthUpdateCommandTest {
         assertTrue(held > 0 && held < ask, st.toString());
         assertFalse(st.subList(held + 1, ask).stream().anyMatch(s -> s.startsWith("HOLD ")), "nothing else is held between");
         assertEquals("TB1", ROWS.getFirst(), "first, while the pack and he are fresh");
+        assertEquals("CMD time set 18000", st.get(ask + 1), "the night starts again after his answer, however long it took");
     }
 
     /** Each Gunslinger cast is followed, in its own row, by at least its 120 ticks: it is over before the row ends. */
@@ -184,6 +185,15 @@ class GateEighthUpdateCommandTest {
             assertTrue(st.lastIndexOf("CLEAR_STATE ") > st.lastIndexOf("USE "), row);
         }
         assertEquals(List.of("OG1", "OG2", "OG3", "OG4", "OG6", "OG7"), cast);
+    }
+
+    /** OG3 (A1.5): kb's place is read before the cast, so a read always precedes the first hit, ordered or not. */
+    @Test
+    void og3_kbIsReadBeforeTheCast() {
+        List<String> st = steps("OG3");
+        int cast = st.indexOf("USE ");
+        assertTrue(st.indexOf("PROBE_AT kb") > 0 && st.indexOf("PROBE_AT kb") < cast, st.toString());
+        assertEquals(46, st.stream().filter("PROBE_AT kb"::equals).count(), "one before, five in the 10 ticks after, forty round the hits");
     }
 
     /** Each Haze row waits out its last haze (80 ticks) after its last killing shot, or ends it by a shot. */

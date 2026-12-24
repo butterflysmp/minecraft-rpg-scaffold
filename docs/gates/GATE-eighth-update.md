@@ -50,9 +50,12 @@ Every AUTO reading is a reading of the SERVER, never of the client.
 | RC | 219 |
 | WB | 14 |
 
-A non-wait step costs no tick, so the run itself is about 3 minutes; the ask holds it until he answers, for at most 1200
-ticks (60 s) more; with his login and the typing, **about 6 minutes of Ben's time** (the margin is an ESTIMATE; the waits
-are executed). Under the brief's 15 minutes, so no family is offered for cutting.
+**AND THE RUN'S UPPER BOUND, 4510 ticks (225.50 s):** the waits, plus 27 `kill` steps at the settle's cap of 40 ticks
+(1080), plus 35 scenarios at 5 ticks each for the row-start and row-end waits (175) (EXECUTED from the file and from
+`SelfTestStaging`'s own constants, `GateEighthUpdateNumbersTest.a1_theRunsUpperBound_andTheNight`; THE CLOCK says what each
+is). So the run itself is about 3 to 4 minutes; the ask holds it until he answers, for at most 1200 ticks (60 s) more; with
+his login and the typing, **about 7 minutes of Ben's time** (an ESTIMATE; the bound is executed). Under the brief's 15
+minutes, so no family is offered for cutting.
 
 **THE ASK: ONE, TB-ASK, inside TB1,** the first row, while the Tattered Bow is in his main hand and night vision is on (the
 setup's night is dark; the effect is cleared right after the answer). The question, word for word: **"Does the item in your
@@ -187,8 +190,16 @@ not the game.**
 
 ## THE CLOCK (READ)
 
-- Every wait is a real wait on his own scheduler; a row's ticks are the file's own waits
-  (`GateSolarDivergenceNumbersTest.clock`). **A non-wait step costs no server tick** (READ, `SelfTestRun.advance`).
+- Every wait is a real wait on his own scheduler (`GateSolarDivergenceNumbersTest.clock` sums them). **What else costs
+  ticks** (READ, `SelfTestRun`): **every `kill` step is followed by a settle** (`settle(0)`), which polls once a tick until no
+  dying body is within 48 blocks, at most `SETTLE_CAP_TICKS` (40), and logs `SETTLED dying= ticks= first=`; **every row** waits
+  `LEFTOVER_WAIT_TICKS` (2) after its start's clean and `ROW_END_TICKS` (2) and `ROW_END_REDRAIN_TICKS` (1) after its last
+  step; and the ask holds the run until he answers. Every other step this file uses runs in the tick of the step before it,
+  but the setup's `pad`, which waits for its own teleport, before the night is counted.
+  **Not in the bound, and it has no cap:** a row's start teleports him back to the stand and goes on once that teleport has
+  completed, one tick later at the least (`PaperScheduler.onEntity`).
+- **Where a kill's settle falls inside a row, not at its end:** only RC3 (rf, before rx is staged). It lengthens that row's
+  gap and moves no prediction.
 - **THE REFILL PASS** (`QuiverRefillSystem`, one task a tick over every player) counts credit: rate 2 adds an arrow every 10
   ticks. A full quiver banks nothing, so each BQ row sets the quiver to 24 first, waits 2, and sets its figure: the credit
   then starts at 0 (READ, `QuiverRefill.tick`; `QuiverRefillTest.nothingIsBankedWhileFull`). Whether the first pass runs on
@@ -225,9 +236,13 @@ C6. **The backup:** `run\world` and `run\plugins\Rpg` to a NEW folder under `C:\
 C7. **The world's saved difficulty, time and weather, before and after.** The world's own saved difficulty wins over
     `server.properties` (it read PEACEFUL once and voided two runs); read it and, if it is peaceful, set it before the run.
     The setup sets difficulty normal, night and clear, and the snapshot puts each back. **The `fall_damage` gamerule and the
-    overworld's `advance_time`, before and after, READ and recorded.** Every row needs night. With `advance_time` on, the
-    waits (3255) and the longest answer (1200) reach 22455 from 18000, before the sunrise near 23000 (that figure is
-    INFERRED, not read); if it reads on, the booter says so, and any zombie seen burning VOIDS its row.
+    overworld's `advance_time`, before and after, READ and recorded.** Every row needs night. **TB1 sets the
+    time to 18000 again right after the ask,** so his answer's wait takes nothing from the night. With `advance_time` on, the
+    run's upper bound from that step to its end is 4225 ticks (EXECUTED, `a1_theRunsUpperBound_andTheNight`), so it ends by
+    22225, before 23000 (the brief's line for the night): **a margin of 775 ticks**, or 23 ticks for each of the 33 row starts
+    still to come, whose teleport has no cap. The snapshot puts the world's time back (READ, `SelfTestSnapshot`: read at the
+    start, `setTime` at the restore). If `advance_time` reads on, the booter says so, and any zombie seen burning VOIDS its
+    row.
 C8. **THE CONTENT IS MADE THE JAR'S: the boot command is `./scripts/dev-server.sh --refresh-content`.** READ, the script:
     it deletes `run/plugins/Rpg/content` only, so the plugin copies every content file fresh from the jar; players, config
     and the world are kept. **WHAT A BOOT WITHOUT IT WOULD PRINT, from a data folder that still holds update 7's files**
@@ -325,7 +340,10 @@ C15. **THE WHOLE-RUN CLAUSE, read from the log after `/stop`, over every line fr
   `GateEighthUpdateNumbersTest.r0_theSelftestCount`, EXECUTED).
 - **R0g, THE PACK:** `[Rpg] ` then the PACK line above; `[Rpg] PACK server=none required=false hash=absent`.
 - **R0i, NAMED ABSENCES, before his join:** **0** lines matching `WARN]|Refusing|Skipping|SEVERE`; **0** `[Rpg]` WARN; **0**
-  stack traces naming our package; **0** `SUMMON`, `HAZE`, `RAPIDFIRE` or `QUIVER` lines. **Named, with their words (READ), the
+  stack traces naming our package; **0** `SUMMON`, `HAZE`, `RAPIDFIRE` or `QUIVER` lines (**the control: the same
+  search, run over the lines after his join, must find at least one of each**, written by OG1 (`SUMMON spawn`), HZ1 (`HAZE
+  start`), GS1 (`RAPIDFIRE start`) and BQ1 (`QUIVER refill`); if it finds none of one of them, that absence is VOID).
+  **Named, with their words (READ), the
   refusals and warnings this stack adds that a clean boot must not print:**
   - `weapon '<id>' declares ammo: <value>; no weapon reloads from the inventory, so remove the key` (`WeaponLoader`, #692);
     `weapon '<id>' is a bow and declares reload_ticks: <n>…` (`WeaponLoader`, #691);
@@ -550,7 +568,9 @@ every row (BQ5's leggings excepted), and every price below is taken there.
   zombie's own 3.0 is not 0). **Price 0.** Their fates:
   - **lz** stands at (10, 4). Haze makes it lose him; when Haze ends 80 ticks after the kill it is still at (10, 4), 10.8
     blocks away. It may target him again (REPORTED); it can do nothing. Killed at the row's end.
-  - **kb** at (4, 0) targets nobody by the row's staging, is knocked about by the golem, and is killed at the row's end.
+  - **kb** at (4, 0): nothing in the row sets it on him, but it keeps its AI and stands 4 blocks from a survival player, so it
+    MAY target him by itself (REPORTED, not bound). It can do nothing (attack 0, speed 0), and no clause of OG3 depends on
+    whom it targets. It is knocked about by the golem, and is killed at the row's end.
   - **ta** at (18, 0) and **tb** at (0, 4) target him through the row. Both are killed at its end.
   - **tc** at (18, 0) targets him through the row. Killed at its end.
 - **Every other mob is NoAI:** no goals, no swing. **Price 0.** The night's own mobs: `spawn_mobs` false, `spawn_phantoms`
@@ -585,7 +605,13 @@ clear`, and level 1. So **every row begins from a cleared cooldown**, and no row
 percent/100) + class bonus 0, x charge, x crit. Level 1 adds 0; the crit charm (`rpg critchance -1`, in the off hand) holds
 his crit chance at or below 0, so the crit term is 1; a fresh `rpg enchant clear` leaves no enchant but the ones the row
 sets (`GateEighthUpdateNumbersTest.sum`, EXECUTED). `rpg gearscore set` states the score. A zombie summoned with 1000 health
-is seeded at 5000, so no hit kills it. **Lines are read by named fields; a field not named is not bound; `<him>` is his id.**
+is seeded at 5000, so no hit kills it. **Lines are read by named fields; a field not named is not bound.**
+**HOW A LINE NAMES HIM: `<name>` is his player name, `<uuid>` his id.** READ, each line's writer
+(`GateEighthUpdateNumbersTest.a1_eachLineNamesHimAsItsWriterDoes` holds the ones a row quotes): `QUIVER`, `HUD hold-end`,
+`HAZE`, `RAPIDFIRE start` and its `why=expired` end, `BOWRELEASE`, `SLINGRELEASE`, `SLINGSPEND`, `SOULS` and `COOLDOWN start`
+print his NAME; `RELOAD`'s `player=`, `PLAYERHIT`'s `caster=`, every `SUMMON` line's `owner=` and each `START` line's
+`player=` print his ID. `MANA`, `SUMMONPROBE weapon=`, `DRIVE`, `INVIS`, `NEXUS`, `ITEMS`, `CELL`, `HELD` and `AT` name
+nobody; `TARGET` prints him as `self`.
 **WITNESS of every row: the server log** (TB1 adds his one answer).
 
 ### TB1 — THE TATTERED BOW'S TOOLTIP AND MODEL, AND THE ASK (#695)
@@ -595,7 +621,8 @@ Ben, 2026-12-23: *"New Kinetic Ranger Weapon: Tattered Bow, 0.9s Draw Time, 20 D
   night vision; the ask; night vision cleared.
 - **Lines:** `HELD tattered_bow …` whose lore holds "Ranged Damage: 20", "Draw Time: 0.9s" and "Common Ranged Weapon"
   (`WeaponLore.build`, EXECUTED, `tb_theTatteredBow`); the `data get` reply ends `"rpg:bow/tattered_bow"` (`BowModels.modelOf`,
-  EXECUTED). **Named absence:** no flair line: nothing in the lore beyond Gear Score, the element and those three.
+  EXECUTED).
+  That it ships no flair line is the content file's (EXECUTED, the same test), not read here.
 - **TB-ASK:** `ASK 1 question="…" answer="<typed>" ticks=<n>`; "yes" passes.
 - **If the rule is deleted:** without the content file the give is refused; without the pack's model he sees the cube.
 
@@ -603,10 +630,10 @@ Ben, 2026-12-23: *"New Kinetic Ranger Weapon: Tattered Bow, 0.9s Draw Time, 20 D
 
 - **Staging:** the bow at 150, `rpg rounds 10`, NoAI tw at 10 blocks; released at 18 held ticks, then at 17.
 - **Lines** (`PlumeDraw.releaseLine`, then `TracedHit.line`; EXECUTED, `tb_theTatteredBow`):
-  - `BOWRELEASE player=<him> weapon=tattered_bow ticks=18 draw=18 result=shot force=1.000 arrows=1`, then a `PLAYERHIT` with
+  - `BOWRELEASE player=<name> weapon=tattered_bow ticks=18 draw=18 result=shot force=1.000 arrows=1`, then a `PLAYERHIT` with
     `source=tattered_bow/draw element=kinetic sent=30.000 crit=false triggerScore=150`: 20 x 150/100, enchant 0, bonus 0,
     charge 1.000, crit 1;
-  - `BOWRELEASE player=<him> weapon=tattered_bow ticks=17 draw=18 result=shot force=0.927 arrows=1`, then
+  - `BOWRELEASE player=<name> weapon=tattered_bow ticks=17 draw=18 result=shot force=0.927 arrows=1`, then
     `source=tattered_bow/draw element=kinetic sent=27.809 crit=false triggerScore=150`: the same with charge the force at 17.
 - **If the rule is deleted** (the draw read at the Bow's own 20): `draw=20`, and the 18-tick release is below 1.000.
 
@@ -614,7 +641,7 @@ Ben, 2026-12-23: *"New Kinetic Ranger Weapon: Tattered Bow, 0.9s Draw Time, 20 D
 
 Ben, 2026-12-23: *"The quiver refills itself: 2 arrows a second."*; *"Bows do not need arrows in the inventory."*
 - **Staging:** a Bow; `probe_items: arrow`; the quiver set 24, then 10; 45 ticks; set 22; 40 ticks.
-- **Lines** (`PlayerQuivers`, `QUIVER refill player=<him> count= capacity=24 rate= tick=`; EXECUTED,
+- **Lines** (`PlayerQuivers`, `QUIVER refill player=<name> count= capacity=24 rate= tick=`; EXECUTED,
   `bq_theRefill_theRates_theCap`): after the 10, `count=11`, `12`, `13`, `14`, each `tick=` 10 after the one before, each
   `capacity=24 rate=2`, and `NEXUS … material=arrow amount=14`; after the 22, `count=23`, then `24`, and no more, and `NEXUS …
   amount=24`. Both `ITEMS material=arrow` lines read a `count=` equal to their own `nexus=`: the only arrows are the slot's
@@ -649,7 +676,7 @@ Ben, 2026-12-23: *"The quiver never holds more than its size. Taking off Expande
 once."*
 - **Staging:** iron leggings with Expanded Quiver III (+18) worn; a Bow; `rpg rounds 99`; the leggings removed.
 - **Lines:** the reply `Quiver: 42/42 (yours, holding bow)` (24 + 18, asked for 99: the cap; EXECUTED); exactly one `QUIVER
-  clamp player=<him> from=42 to=24 tick=…` after the leggings go (`PlayerQuivers`); the two `NEXUS` lines read `amount=42`, then
+  clamp player=<name> from=42 to=24 tick=…` after the leggings go (`PlayerQuivers`); the two `NEXUS` lines read `amount=42`, then
   `amount=24`.
 - **If the rule is deleted:** no clamp line, and the second reads 42.
 
@@ -659,26 +686,28 @@ Ben, 2026-12-23: *"Bows no longer reload. Left-click does nothing on a bow."*
 - **Staging:** a Bow, the quiver at 10, one driven arm swing, 50 ticks.
 - **Lines:** `DRIVE swing PlayerArmSwingEvent HAND item=bow`. **Named absences:** no line beginning `RELOAD player=`, no `HUD
   hold-end … reason=quiver_reload_started` and no "Reloading..." notice. **The control is BF1:** the same driver, on a
-  Boltor, writes all of them.
+  Boltor, writes all of them (both reach `WeaponLeftClickListener.onSwing`, whose `QuiverNotice.reloadStarted` sends the
+  notice with that reason; READ).
 - **If the rule is deleted:** a `RELOAD … weapon=bow` line.
 
 ### BQ7 — THE EMPTY QUIVER: NO ARROW, THE NOTICE, THEN THE FIRST ARROW (#691)
 
 - **Staging:** a Bow; the quiver 24, then 0, and released at 20 ticks in the same tick; 55 ticks.
-- **Lines:** `BOWRELEASE player=<him> weapon=bow ticks=20 draw=20 result=no_rounds force=1.000 arrows=0`; the notice "Your
-  quiver is empty." (`QuiverNotice.emptyText`, EXECUTED, `bq7_theEmptyRelease`), traced as one `HUD hold-end player=<him>
-  reason=quiver_empty …` (`ActionBarHolds.endLine`); then the first `QUIVER refill` line, `count=1` 10 ticks after the
+- **Lines:** `BOWRELEASE player=<name> weapon=bow ticks=20 draw=20 result=no_rounds force=1.000 arrows=0`; the notice "Your
+  quiver is empty." (`PlumeNotice.QUIVER_EMPTY`, sent by `PlumeNotice.noRounds`, which `PlumeDraw.fire` calls on a release
+  with no arrow; `bq7_theEmptyRelease`), traced as one `HUD hold-end player=<name> reason=plume_no_rounds …`
+  (`ActionBarHolds.endLine`); then the first `QUIVER refill` line, `count=1` 10 ticks after the
   release (the quiver was full until that tick, so no credit was banked; one tick either way is the pass's phase, REPORTED).
-  **Named absence:** no `PLAYERHIT`.
+  **Named absence:** no `PLAYERHIT` (the control: TB2's two).
 - **If the rule is deleted:** `result=shot arrows=1`.
 
 ### BF1 — A BOLTOR RELOADS WITH NO ARROW IN HIS INVENTORY (#692)
 
 Ben, 2026-12-23: *"Crossbows do not need arrows in the inventory. They still reload with left-click."*
 - **Staging:** a Boltor at `rpg rounds 0`; its inventory probed; one driven arm swing; 70 ticks.
-- **Lines:** `RELOAD player=<him> weapon=boltor authored=60 resolved=60 start=… completesAt=…`, its `completesAt=` 60 after
-  `start=` (`ReloadTime.line`, EXECUTED, `bf_theReloads_theSoul_theNugget`); the "Reloading..." notice as `HUD hold-end …
-  reason=quiver_reload_started`; `NEXUS … amount=8` after. The two `ITEMS material=arrow` lines each read `count=` equal to
+- **Lines:** `RELOAD player=<uuid> weapon=boltor authored=60 resolved=60 start=… completesAt=…`, its `completesAt=` 60 after
+  `start=` (`ReloadTime.line`, EXECUTED, `bf_theReloads_theSoul_theNugget`); the "Reloading..." notice (`QuiverNotice.reloadStarted`) as `HUD hold-end
+  player=<name> reason=quiver_reload_started …`; `NEXUS … amount=8` after. The two `ITEMS material=arrow` lines each read `count=` equal to
   `nexus=`: he owned no arrow before and owns none after.
 - **If the rule is deleted:** the press is refused for want of arrows: no `RELOAD` line.
 
@@ -687,7 +716,7 @@ Ben, 2026-12-23: *"Crossbows do not need arrows in the inventory. They still rel
 Ben, 2026-12-23: *"Breacher reloads for free, no cobblestone."*
 - **Staging:** a Breacher at 0 with no cobblestone, one swing, 70 ticks; then 16 cobblestone in his hotbar, 0 again, one
   swing, 70 ticks.
-- **Lines:** each time `RELOAD player=<him> weapon=breacher authored=60 resolved=60 …` and `NEXUS … amount=2`; `ITEMS
+- **Lines:** each time `RELOAD player=<uuid> weapon=breacher authored=60 resolved=60 …` and `NEXUS … amount=2`; `ITEMS
   material=cobblestone count=0` first, then `count=16` before the second reload and `count=16` after it.
 - **If the rule is deleted:** no first reload, and 14 after the second.
 
@@ -696,19 +725,19 @@ Ben, 2026-12-23: *"Breacher reloads for free, no cobblestone."*
 Ben, 2026-12-23: *"Revenant Repeater keeps costing 1 soul per shot."*
 - **Staging:** the Revenant Repeater at 100; souls set 0, one right click at NoAI rr; souls set 1, one more.
 - **Lines:** at 0 souls the refusal is silent (READ), so **named absences**: no `COOLDOWN start … key=revenant_repeater/right_click`
-  and no `PLAYERHIT` before the second press; at 1, `COOLDOWN start player=<him> key=revenant_repeater/right_click base=16
+  and no `PLAYERHIT` before the second press (the control: the second press writes both); at 1, `COOLDOWN start player=<name> key=revenant_repeater/right_click base=16
   reduction=0 ticks=16 kind=weapon …` and one `PLAYERHIT` with `source=revenant_repeater/right_click element=undead
-  sent=38.000 crit=false triggerScore=100` (38 x 100/100, enchant 0, charge 1, crit 1); then `SOULS player=<him> current=0`.
+  sent=38.000 crit=false triggerScore=100` (38 x 100/100, enchant 0, charge 1, crit 1); then `SOULS player=<name> current=0`.
 - **If the rule is deleted:** the first press fires.
 
 ### BF4 — A SLINGSHOT STILL USES ITS ONE NUGGET (#692)
 
 Ben, 2026-12-23: *"Slingshots still use up one ammo item per shot."*
 - **Staging:** a Slingshot, one iron nugget; released at 12 ticks (its wind) at NoAI sl; again with none.
-- **Lines** (`SLINGRELEASE`, READ of its writer): `SLINGRELEASE player=<him> weapon=slingshot ticks=12 wind=12 result=shot
+- **Lines** (`SLINGRELEASE`, READ of its writer): `SLINGRELEASE player=<name> weapon=slingshot ticks=12 wind=12 result=shot
   ammo=iron_nugget …` and `SLINGSPEND … before=1 after=0 creative=false matched=true`; the two `ITEMS material=iron_nugget`
-  lines read `count=1`, then `count=0`; then `SLINGRELEASE player=<him> weapon=slingshot ticks=12 wind=12 result=no_ammo` and
-  no second `SLINGSPEND`.
+  lines read `count=1`, then `count=0`; then `SLINGRELEASE player=<name> weapon=slingshot ticks=12 wind=12 result=no_ammo` and
+  no second `SLINGSPEND` (the control: the first).
 - **If the rule is deleted:** the count stays 1 and the second release fires.
 
 ### HZ1 — THE GRANT: A KILL MAKES HIM INVISIBLE FOR 4 SECONDS (#690)
@@ -719,7 +748,7 @@ while invisibile removes the invisibility. Damage while invisibilty is increased
   (EXECUTED), so one full draw kills it.
 - **Lines** (`TracedHit.line`, `Hazes.startLine`, `Hazes.endLine`; EXECUTED, `hz_theHaze_andTheBreakingShot`): `INVIS
   present=false …`; the killing `PLAYERHIT` with `source=whisper_of_the_void/draw element=void sent=40.000 crit=false
-  triggerScore=100` (40 x 100/100, enchant 0, charge 1, crit 1); `HAZE start player=<him> t=…` with `level=3 ticks=80 forgot=0 refreshed=false`; `INVIS present=true …`; `HAZE end player=<him> t=…` with `reason=expired elapsed=80`; `INVIS present=false …`.
+  triggerScore=100` (40 x 100/100, enchant 0, charge 1, crit 1); `HAZE start player=<name> t=…` with `level=3 ticks=80 forgot=0 refreshed=false`; `INVIS present=true …`; `HAZE end player=<name> t=…` with `reason=expired elapsed=80`; `INVIS present=false …`.
 - **If the rule is deleted:** no `HAZE start`, and the second `INVIS` reads false.
 
 ### HZ2 — MOBS LOSE HIM (#690)
@@ -738,26 +767,30 @@ Ben, 2026-12-23: *"The shot that breaks it (Recommended)"*
 - **Staging:** Haze III in the first column and Power II (+10%) in the second, both active; k1 (seeded 20.000) and NoAI v;
   three full draws: k1, then v during Haze, then v again.
 - **Lines:** the kill `source=whisper_of_the_void/draw element=void sent=44.000 crit=false triggerScore=100` (40 x (1 +
-  10/100)); `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`; at the second release `HAZE bonus player=<him> t=…` with `weapon=whisper_of_the_void percent=30`, and `HAZE end …` with `reason=attack` (`Hazes.bonusLine`, `Hazes.endLine`), and its hit on v
+  10/100)); `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`; at the second release, in one tick and in this order, `HAZE end player=<name> t=…` with `reason=attack` (`Hazes.endLine`, written by `HazeService.finish`, which the accepted cast calls in line), then `HAZE bonus player=<name> t=…` with `weapon=whisper_of_the_void percent=30` (`Hazes.bonusLine`, written by `WeaponFire` once the fire has returned); and, ticks later, when the arrow lands, its hit on v
   `source=whisper_of_the_void/draw element=void sent=56.000 crit=false triggerScore=100` (40 x (1 + (10 + 30)/100): the 30
   ADDS to Power's percent; multiplied it would read 57.200); `INVIS present=false`; the third hit, on v again, `sent=44.000`,
-  with no second `HAZE bonus` line.
+  with no second `HAZE bonus` line (the control: the second shot's).
 - **If the rule is deleted:** all three read 44.000.
 - **The other half** (an arrow already in flight) is UNREAD, above.
 
 ### HZ4 — A BREAKING SHOT THAT KILLS STARTS A NEW HAZE (#690)
 
 - **Staging:** k1 and k2, both seeded 20.000; Haze III; one full draw each, the second during Haze.
-- **Lines, in this order:** `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`; `HAZE bonus …` and `HAZE end …` with `reason=attack` at the second release; then a second `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`: the shot ended
+- **Lines, in this order:** the first kill's `PLAYERHIT`; `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`; at the second release `HAZE end …` with `reason=attack` (`HazeService`), then `HAZE bonus …` with `percent=30` (`WeaponFire`), in the same tick; the breaking shot's `PLAYERHIT`, with `source=whisper_of_the_void/draw element=void sent=52.000 crit=false triggerScore=100` (40 x (1 + 30/100)), when its arrow lands; then a second `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`: the shot ended
   the first haze, so its own kill starts a fresh, full one (READ, `Hazes`; `HazesTest.h2_aSecondKillNeverShortens_andNeverAdds`);
   then `reason=expired elapsed=80` and `INVIS present=false`.
+- **Why each order holds (READ):** the cast's accept tells `HazeService` before `weaponService.fire` returns, and `WeaponFire`
+  logs the bonus after it; the arrow is launched by a task of the next tick; a hit's `PLAYERHIT` is written in the tick it
+  lands, while the damage, the kill it credits and the `HAZE start` that kill gives are each a later task on the mob's and
+  then his own scheduler (`EffectApplier`, `BukkitCombatant.Handle.applyDamage`, `HazeService.onCreditedKill`).
 - **If the rule is deleted** (a kill by the breaking shot starts none): one `HAZE start` only.
 
 ### HZ5 — IT IS OFFERED ON THE VOID BOWS, AND NOT ON A BOW (#690)
 
 - **Staging:** a fresh Whisper of the Void, then a Bow; `rpg enchant pool` on each (`rollstats` prints no names, READ).
 - **Lines:** for the Whisper, `Unique pool: haze` (EXECUTED, `EnchantRoll.uniquePoolFor`, `hz5_theTwoPools`); for the Bow, a
-  `Unique pool: …` line that does not hold `haze`.
+  `Unique pool: …` line that does not hold `haze` (the control: the Whisper's).
 - **If the rule is deleted:** the Whisper's line is empty.
 
 ### GS1 — GUNSLINGER, CAST WITH THE ABILITY STONE (#698)
@@ -767,9 +800,9 @@ Ben, 2026-12-24: *"New Kinetic Ranger Ability: Cowboy - Increases rate of fire o
 - **Staging:** a Fire Ranger by the Build screen's clicks, Left = Gunslinger; `CELL class=ranger element=fire`; the stone held,
   mana refilled, one driven left click; 125 ticks.
 - **Lines** (`RapidFire.startLine`, `RapidFire.endLine`, `CooldownReduction.Start.line`; EXECUTED,
-  `gs_theCast_theDraws_theCooldowns`): `RAPIDFIRE start player=<him> t=<T> until=<T + 120> rate=1.500`; `COOLDOWN start
-  player=<him> key=gunslinger base=600 reduction=0 ticks=600 kind=active …`; the second `MANA current=` reads 40.000 less than
-  the first, plus the regeneration of the 3 ticks between (REPORTED); `RAPIDFIRE end player=<him> t=<T + 120> why=expired`.
+  `gs_theCast_theDraws_theCooldowns`): `RAPIDFIRE start player=<name> t=<T> until=<T + 120> rate=1.500`; `COOLDOWN start
+  player=<name> key=gunslinger base=600 reduction=0 ticks=600 kind=active …`; the second `MANA current=` reads 40.000 less than
+  the first, plus the regeneration of the 3 ticks between (REPORTED); `RAPIDFIRE end player=<name> t=<T + 120> why=expired`.
 - **If the rule is deleted:** no `RAPIDFIRE` line.
 
 ### GS2 — (WITH GS2b) A BOW'S AND A SLINGSHOT'S DRAW UNDER IT (#698)
@@ -777,8 +810,8 @@ Ben, 2026-12-24: *"New Kinetic Ranger Ability: Cowboy - Increases rate of fire o
 Ben, 2026-12-24: *"Bow and slingshot draw speed, crossbow rate of fire"*
 - **Staging:** as GS1, with NoAI gt at 6. OFF first: a Slingshot released at 8, a Bow released at 14. Then the cast. ON: the
   Bow at 14, the Slingshot at 8, both inside the 120 ticks.
-- **Lines:** OFF: `SLINGRELEASE player=<him> weapon=slingshot ticks=8 wind=12 result=below_wind` and `BOWRELEASE player=<him>
-  weapon=bow ticks=14 draw=20 result=shot force=0.630 arrows=1`, neither with a `rate=`. ON: `BOWRELEASE player=<him>
+- **Lines:** OFF: `SLINGRELEASE player=<name> weapon=slingshot ticks=8 wind=12 result=below_wind` and `BOWRELEASE player=<name>
+  weapon=bow ticks=14 draw=20 result=shot force=0.630 arrows=1`, neither with a `rate=` (the control: both ON lines have one). ON: `BOWRELEASE player=<name>
   weapon=bow ticks=14 draw=20 result=shot force=1.000 arrows=1 rate=1.500` (14 x 1.5 = 21.000, at or above 20; EXECUTED) and
   `SLINGRELEASE … ticks=8 wind=12 result=shot ammo=iron_nugget … rate=1.500` (8 x 1.5 = 12.000, the wind).
 - **If the rule is deleted:** the ON lines equal the OFF ones.
@@ -788,9 +821,9 @@ Ben, 2026-12-24: *"Bow and slingshot draw speed, crossbow rate of fire"*
 Ben, 2026-12-24: *"Accept those steps (Recommended)"*
 - **Staging:** as GS1, with NoAI gc at 10. OFF: one Boltor shot. The cast. ON: one Boltor shot (its first cooldown is long
   over: 16 ticks, and more than 20 pass), then one Rotten Scepter bolt.
-- **Lines:** OFF: `COOLDOWN start player=<him> key=boltor/right_click base=16 reduction=0 ticks=16 kind=weapon …`. ON: `COOLDOWN
-  start player=<him> key=boltor/right_click base=11 reduction=0 ticks=11 kind=weapon …` (`RapidFire.cooldownTicks`, EXECUTED;
-  `base=` prints the figure already divided). **GS4:** the scepter, ON: `COOLDOWN start player=<him>
+- **Lines:** OFF: `COOLDOWN start player=<name> key=boltor/right_click base=16 reduction=0 ticks=16 kind=weapon …`. ON: `COOLDOWN
+  start player=<name> key=boltor/right_click base=11 reduction=0 ticks=11 kind=weapon …` (`RapidFire.cooldownTicks`, EXECUTED;
+  `base=` prints the figure already divided). **GS4:** the scepter, ON: `COOLDOWN start player=<name>
   key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon …`, its own.
 - **If the rule is deleted:** 16 both times; if every weapon were divided, the scepter reads less than 24.
 
@@ -810,7 +843,7 @@ Ben, 2026-12-24: *"Just make it OP only"*
 - **Lines:** `REPLY "Gunslinger is cast with the Ability Stone."` (`RpgCommand.cast`, READ;
   `CastCommandStoneOnlyTest.aStoneOnlyAbilityIsRefusedBeforeAnythingIsCharged_forAPlayerAndForADev`); the two `MANA current=`
   figures equal (full both times). **Named absences:** no `COOLDOWN start … key=gunslinger` and no `RAPIDFIRE start` in the row
-  (the control: GS1's), no exception. Then one reply beginning `Cast Recall`.
+  (the control: GS1's, both). Then one reply beginning `Cast Recall`.
 - **If the rule is deleted:** 40 mana and the cooldown are taken, and the engine throws.
 
 ### OG1 — THE OVERGROWN TOTEM'S CAST (#697)
@@ -820,7 +853,7 @@ Ben, 2026-12-23: *"New Common Kinetic Summoner Weapon: Overgrown Totem - Summons
 - **Staging:** a Water Summoner by the Build screen; the Totem at 150; mana refilled; one right click.
 - **Lines** (`SummonTrace.spawn`, EXECUTED, `og_theCast_theStrike_theKnocks`): `SUMMON spawn … weapon=overgrown_totem …` with
   `summon=overgrown_golem score=150 health=300.000 damage=37.500`, then its `item=` (8 characters) (200 and 25, each x 150/100; no enchant);
-  `COOLDOWN start player=<him> key=overgrown_totem/right_click base=400 reduction=0 ticks=400 kind=weapon …`; his mana down by
+  `COOLDOWN start player=<name> key=overgrown_totem/right_click base=400 reduction=0 ticks=400 kind=weapon …`; his mana down by
   30.000 between the two `MANA` lines of the press (the same tick); `SUMMONPROBE weapon=overgrown_totem … alive=true
   …` with `health=300.000/300.000`, `entity=iron_golem` and `scale=0.500`.
 - **If the rule is deleted:** no spawn line.
@@ -839,7 +872,11 @@ Ben, 2026-12-23: *"Melee but it knocks back and up a bit (half block)"*
 ### OG3 — HOW FAR A STRIKE MOVES A MOB: A MEASUREMENT FOR BEN (#697)
 
 - **Staging:** as OG2 on kb, which keeps its AI (attack 0, speed 0) because a NoAI body does not take a push; its place read
-  every 2 ticks for 80 (`AT tag=kb … x= y= z=`, `SelfTestBeam`).
+  once before the cast, every 2 ticks for the 10 after it, and every 2 ticks for 80 after the order (`AT tag=kb … x= y= z=`,
+  `SelfTestBeam`).
+- **If kb takes him as its target by itself,** the golem may hold it, and strike it, before the ordered click: the clause
+  below still holds, since it is read from the first `SUMMON hit` whenever that comes, and an `AT` line from before the cast
+  always precedes it.
 - **BOUND, signs only:** between the last `AT` line before the first `SUMMON hit … victim=<kb>` and the ones after it, y rises
   above its start, and at rest its distance from the golem's `at=` in that hit line is greater than it was.
 - **MEASURED, for THE BOOT'S READINGS, no pass or fail:** the highest rise above the start, and the ground distance carried
@@ -859,7 +896,7 @@ Ben, 2026-12-23: *"Melee but it knocks back and up a bit (half block)"*
   - at least one `SUMMON hit … victim=<b> authored=25.000 score=150 sent=37.500 …`.
   Both `SUMMONPROBE` lines read our guard's `target=`: a's id, then b's. (After a strike has pushed tb, a further `dist_him=`
   may differ: only the first of each is bound.)
-- **Named absence:** no `SUMMON hit` with `victim=<a>`.
+- **Named absence:** no `SUMMON hit` with `victim=<a>` (the control: this row's own hits, `victim=<b>`).
 - **If the rule is deleted** (it holds the far mob, as before #697's second commit): `target=<a>` throughout, and no hit on b.
 
 ### OG5 — IT THROWS NOTHING (#697), read in OG4's and OG6's windows
@@ -872,26 +909,28 @@ Ben, 2026-12-23: *"Melee but it knocks back and up a bit (half block)"*
 - **Staging:** tc as OG4's ta; the Overgrown Totem cast; Mini Golem Seeds cast while its golem stands; `clear_state`; the seeds
   cast again; 70 ticks; NoAI mb summoned at (4, 3) and ordered with a left click; 80 ticks.
 - **Lines:** the second cast is refused: `SUMMON refused … weapon=mini_golem_seeds verdict=REFUSED_FULL max=1 …`
-  (`SummonService`), with no `SUMMON spawn` for it and no mana taken. The third: `SUMMON spawn … weapon=mini_golem_seeds …`, his
+  (`SummonService`), with no `SUMMON spawn` for it (the control: the third cast's) and no mana taken. The third: `SUMMON spawn … weapon=mini_golem_seeds …`, his
   mana down by 45.000; at least one `SUMMON bolt … weapon=mini_golem_seeds … victim=<c> …` before the order (2 by the flight in
   the numbers test), and the bolt's hit on tc `authored=25.000 score=150 sent=37.500 crit=none class=0 level=0
   element=kinetic`; then on mb at least one `SUMMON hit … victim=<mb>`, the melee `authored=50.000 score=150 sent=75.000
   crit=none class=0 level=0 element=kinetic`, each with a `SUMMON knockup … victim=<mb>` with
-  `strength=0.400`. **Named absence:** no `SUMMON knockback` line with `weapon=mini_golem_seeds`.
+  `strength=0.400`. **Named absence:** no `SUMMON knockback` line with `weapon=mini_golem_seeds` (the control:
+  OG2's, with `weapon=overgrown_totem`).
 - **If the rule is deleted** (the Overgrown Golem's options leak into every vanguard): no bolt, or a knockback line.
 
 ### OG7 — IT CANNOT BE RIDDEN (#697)
 
 - **Staging:** the golem cast; an empty hand; `mount: overgrown_totem`.
-- **Lines:** `DRIVE mount weapon=overgrown_totem body=<golem> cancelled=true vehicle=none tick=…` (`SelfTestRide`). **Named
-  absence:** no line beginning `RIDE mount`.
+- **Lines:** `DRIVE mount weapon=overgrown_totem body=<golem> cancelled=true vehicle=none tick=…` (`SelfTestRide`). The refusal is that one line's own
+  two fields.
 - **If the rule is deleted:** `vehicle=` names the golem.
 
 ### OG8 — THE TOTEM'S TOOLTIP (#697)
 
 - **Lines:** at 100, `HELD overgrown_totem …` whose lore holds "Summon Health: 200", "Summon Damage: 25", "Attack Speed: 1.5s",
   "Raise the Overgrown Golem Right-Click", "Cooldown: 20.0s | Mana Cost: 30", "Charge Left-Click" and "Common Summoner Weapon"
-  (EXECUTED). **Named absence:** no lore line holding `Bolt`.
+  (EXECUTED). **Named absence:** no lore line holding `Bolt` (the control: RC1's lore, in the
+  same probe, holds "Light Bolt Right-Click").
 - **If the rule is deleted:** no summon figures.
 
 ### RS1 — THE RUSTY SWORD (#694)
@@ -899,7 +938,7 @@ Ben, 2026-12-23: *"Melee but it knocks back and up a bit (half block)"*
 Ben, 2026-12-23: *"New Common Kinetic Melee Weapon, Rusty Sword. 1.7 attack speed and 22 Damage"*
 - **Staging:** class melee; the sword at 100, dumped; set to 150; 20 ticks, so its swing is fully charged; one driven attack on
   NoAI rs.
-- **Lines:** `HELD rusty_sword …` with "Melee Damage: 22", "Attack Speed: 1.7" and "Common Melee Weapon", no flair line; one
+- **Lines:** `HELD rusty_sword …` with "Melee Damage: 22", "Attack Speed: 1.7" and "Common Melee Weapon"; one
   `PLAYERHIT` with `source=rusty_sword/left_click element=kinetic sent=33.000 crit=false triggerScore=150` (22 x 150/100,
   enchant 0, bonus 0, charge 1, crit 1; EXECUTED, `rs_rc_theRustySwordAndTheRottenScepter`).
 - **If the rule is deleted:** the give is refused.
@@ -914,7 +953,7 @@ of light (White with very small ammounts of cyan and light blue particles)"*
 ### RC2 — ITS BOLT (#696)
 
 - **Staging:** the scepter at 150; NoAI rb at 10; mana refilled; one right click east.
-- **Lines:** his mana down by 4.000 between the press's two `MANA` lines; `COOLDOWN start player=<him>
+- **Lines:** his mana down by 4.000 between the press's two `MANA` lines; `COOLDOWN start player=<name>
   key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon …`; within the row's 30-tick wait, one `PLAYERHIT` on
   rb with `source=rotten_scepter/right_click element=kinetic sent=39.000 crit=false triggerScore=150` (26 x 150/100, enchant 0,
   bonus 0, charge 1, crit 1).
@@ -924,7 +963,7 @@ of light (White with very small ammounts of cyan and light blue particles)"*
 
 - **Staging:** as RC2 with rf at 34, then rf removed and rx at 37; he faces level east for both, 60 ticks each. The second
   press is more than 24 ticks after the first, so its cooldown is over.
-- **Lines:** one `PLAYERHIT … source=rotten_scepter/right_click … sent=39.000` on rf. **Named absence:** none on rx, whose press
+- **Lines:** one `PLAYERHIT … source=rotten_scepter/right_click … sent=39.000` on rf. **Named absence:** none on rx (the control: rf's), whose press
   still writes its own `COOLDOWN start` line. The bolt lives 50 ticks at 0.7 (EXECUTED: 0.7 x 50 = 35.000 blocks).
 - **If the rule is deleted** (no lifetime): rx is hit.
 
@@ -946,6 +985,13 @@ Ben, 2026-12-23: *"change the name of the Buckler to Wooden Buckler"*
 5. **GS2b, GS4 and OG5 are not rows of their own in the file:** they are read in GS2, GS3, and OG4 with OG6.
 6. **The Totem's words are dated 2026-12-23,** as #697 and `docs/PLAYTEST.md` date them; the seat's brief says 2026-12-24.
 7. **BQ1's "no arrow" is `count=` equal to `nexus=`,** not `count=0`: the probe counts the quiver slot's own picture of arrows.
+
+8. **AMENDMENT 1 (2026-12-24, before any boot; the seat's A1.1 to A1.7):** BQ7's notice is `PlumeNotice`'s; `HAZE end` comes
+   before `HAZE bonus`; the run's upper bound is executed, and TB1 sets the time back to 18000 after the ask; his name and his
+   id are told apart; two named absences dropped (OG7's `RIDE mount`, GS6's exception) and TB1's and RS1's flair lines with
+   them; every other one names its control in this run. **OG3 gained reads of kb's place before the cast and through the 10
+   ticks after it** (CC'S CALL: without them a golem that struck kb before the order could have left no read before its first
+   hit). Its waits still sum to the same figure.
 
 ## THE BOOT'S READINGS
 

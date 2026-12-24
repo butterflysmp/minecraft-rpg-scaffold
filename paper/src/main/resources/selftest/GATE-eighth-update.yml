@@ -43,7 +43,8 @@ setup:
   - probe_self: ""
 
 # TB1 (#695) AND THE ASK: THE TATTERED BOW at 100: its dump (Ranged Damage 20, Draw Time 0.9s, Common Ranged Weapon) and
-# its item_model by a data read; then, night vision on, THE ASK (timeout 1200) with the bow in his main hand.
+# its item_model by a data read; then, night vision on, THE ASK (timeout 1200) with the bow in his main hand; the time set
+# back to 18000 right after it, so his answer's wait costs the night nothing.
 TB1:
   - return: ""
   - wait: 2
@@ -68,6 +69,7 @@ TB1:
   - cmd: "effect give @s minecraft:night_vision 90 0 true"
   - wait: 40
   - ask: "1 1200 yesno Does the item in your hand look like a bow, and not like a purple and black cube?"
+  - cmd: "time set 18000"
   - cmd: "effect clear @s minecraft:night_vision"
   - wait: 2
 
@@ -1052,8 +1054,8 @@ OG2:
   - wait: 2
   - cmd: "kill @e[tag=gb,distance=..48]"
 
-# OG3 (#697): THE DISTANCE, MEASURED: kb (4, 0) keeps its AI (attack 0, speed 0), so it can be moved: its place read every 2 ticks
-# round the first hits.
+# OG3 (#697): THE DISTANCE, MEASURED: kb (4, 0) keeps its AI (attack 0, speed 0), so it can be moved: its place read before
+# the cast, then every 2 ticks round the first hits (kb may be the golem's by itself before the order).
 OG3:
   - return: ""
   - wait: 2
@@ -1089,6 +1091,7 @@ OG3:
   - wait: 2
   - cmd: "rpg gearscore set 150"
   - wait: 2
+  - probe_at: kb
   - cmd: "rpg mana refill"
   - wait: 1
   - cmd: "rotate @s -90 0"
@@ -1096,7 +1099,15 @@ OG3:
   - probe_mana: ""
   - use: ""
   - probe_mana: ""
-  - wait: 10
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
   - probe_at: kb
   - aim: kb
   - wait: 1
