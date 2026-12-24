@@ -261,6 +261,9 @@ public final class RpgPlugin extends JavaPlugin {
     private io.github.butterflysmp.rpg.paper.weapon.PounceService pounces;
     /** Levitate's decoys (update 7, O3, 2026-12-21): built in onEnable, every one ended in onDisable. */
     private io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys;
+
+    /** Gunslinger's runs (update 8 piece l, 2026-12-24): built beside the stone that starts them, cleared at disable. */
+    private io.github.butterflysmp.rpg.paper.rapidfire.RapidFireService rapidFire;
     private CombatantStats stats;
     private PlayerHealthSystem healthSystem;
     private MobNameplateManager nameplates;
@@ -1109,8 +1112,10 @@ public final class RpgPlugin extends JavaPlugin {
         // service and the profiles, which do not exist when AdapterContext is built.
         // THE TIMED WINDOW (Solar Divergence part 2, W1 to W6, 2026-12-15): the stone opens it and asks it first.
         this.ultimateWindows = new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService(adapters, elements);
+        // GUNSLINGER (update 8 piece l, 2026-12-24): the timed faster draw and crossbow fire, started by the stone.
+        this.rapidFire = new io.github.butterflysmp.rpg.paper.rapidfire.RapidFireService(adapters);
         StoneCaster stoneCaster = new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones(),
-                ultimateWindows, decoys);
+                ultimateWindows, decoys, rapidFire);
         // Mining slice 1 (PLAN-mining.md 5.4). Slots, patches and regrowth clocks are IN MEMORY and lost
         // on restart (the seat's ruling 4). The join toggle reads config with a false default, because
         // saveDefaultConfig never rewrites an existing run/ config.yml.
@@ -1830,6 +1835,7 @@ OLD
         if (ultimateWindows != null) ultimateWindows.onDisable();
         if (pounces != null) pounces.onDisable();   // K2: every held Shift charge ends, silently
         if (decoys != null) decoys.onDisable();     // Levitate, O9: every decoy ends (why=stopped), every body removed
+        if (rapidFire != null) rapidFire.onDisable();   // Gunslinger: every run ends, silently
         // EVERY ORB, AT STOP (Lapis Crystal's D2, B6): removed before the worlds save, each with its ORB removed cause=stop line.
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.OrbRemovals.removeAll(adapters);
         if (adapters != null) io.github.butterflysmp.rpg.paper.weapon.FusedRemovals.removeAll(adapters);   // F2: every fused chunk at stop, cause=stop

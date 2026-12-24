@@ -271,6 +271,11 @@ public record WeaponDefinition(
                 throw new IllegalArgumentException("weapon '" + id + "' binds a 'type: decoy' cast to '" + binding.input()
                         + "'; a decoy is cast only by the Ability Stone");
             }
+            // A RAPID FIRE likewise (Gunslinger, 2026-12-24): only the stone hands one to the rapid-fire service.
+            if (binding.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.RapidFire) {
+                throw new IllegalArgumentException("weapon '" + id + "' binds a 'type: rapid_fire' cast to '" + binding.input()
+                        + "'; a rapid_fire is cast only by the Ability Stone");
+            }
         }
         // K2: the held weapon's FLAT crit chance, a probability like an accessory's crit_chance (keen_charm.yml: 0.05).
         // 0 is absent. Outside [0, 1] is a content bug, refused by name: no roll can mean a chance above 1, and a
@@ -497,6 +502,15 @@ public record WeaponDefinition(
 
     /** The bow engine's trigger: a release of the bow's own draw. No click names it (T4, 2026-12-05). */
     public static final String DRAW_TRIGGER = "draw";
+
+    /**
+     * Is {@code input} a RANGER weapon's own SHOT: the crossbow's right-click, or the draw a bow or a slingshot releases?
+     * False for every other class, for any other trigger, and for an input an enchant grants (Gunslinger, 2026-12-24).
+     */
+    public boolean isRangerShot(String input) {
+        return weaponClass == WeaponClass.RANGER && ("right_click".equals(input) || DRAW_TRIGGER.equals(input))
+                && bindsInput(triggers, input);
+    }
 
     /** The bow engine's N: ticks to full force. 0 on anything that is not a drawn bow. */
     public int drawTicks() {

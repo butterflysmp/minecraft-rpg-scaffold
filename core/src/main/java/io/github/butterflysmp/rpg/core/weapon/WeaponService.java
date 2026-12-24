@@ -56,6 +56,12 @@ public final class WeaponService {
         return abilities.fireTrigger(caster, binding.ability(), aim, behaviours);
     }
 
+    /** The same, at a RATE OF FIRE (Gunslinger, 2026-12-24): {@code RapidFires.shotRate} for this weapon and input, at the press. */
+    public CastResult fire(CombatantSnapshot caster, TriggerBinding binding, Aim aim,
+                           java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours, double shotRate) {
+        return abilities.fireTrigger(caster, binding.ability(), aim, behaviours, shotRate);
+    }
+
     public Optional<CastResult> fire(CombatantSnapshot caster, WeaponDefinition weapon,
                                      String input, Aim aim) {
         return weapon.trigger(input)

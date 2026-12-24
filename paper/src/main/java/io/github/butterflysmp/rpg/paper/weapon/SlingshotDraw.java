@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
 import io.github.butterflysmp.rpg.core.ability.CastSpec;
+import io.github.butterflysmp.rpg.core.ability.RapidFire;
 import io.github.butterflysmp.rpg.core.ability.AbilityService.CastResult;
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.combat.FireCadence;
@@ -78,19 +79,22 @@ public final class SlingshotDraw {
         if (weapon.isEmpty()) return false;
         Optional<AmmoPick.Picked> picked = AmmoPick.pick(slot(AmmoPick.OFF_HAND, player.getInventory().getItemInOffHand()),
                 mainSlots(player.getInventory()), ammo);
-        SlingshotRelease decided = SlingshotRelease.decide(ticksHeldFor, weapon.get().windTicks(), picked);
+        // GUNSLINGER (2026-12-24): his rate of fire AT THE RELEASE; every held tick counts at it (1 without it).
+        double rate = adapters.rapidFires().rate(player.getUniqueId());
+        SlingshotRelease decided = SlingshotRelease.decide(RapidFire.counted(ticksHeldFor, rate), weapon.get().windTicks(),
+                picked);
         switch (decided) {
             case SlingshotRelease.Nothing nothing -> {
                 trace(releaseLine(player.getName(), weapon.get().id(), ticksHeldFor, weapon.get().windTicks(),
-                        nothing.reason().name().toLowerCase(Locale.ROOT), null, null));
+                        nothing.reason().name().toLowerCase(Locale.ROOT), null, null) + RapidFire.traced(rate));
                 if (nothing.reason() == SlingshotRelease.Reason.NO_AMMO) SlingshotNotice.noAmmo(player, cooldowns, adapters.notices());
             }
-            case SlingshotRelease.Shot shot -> fire(player, weapon.get(), ticksHeldFor, shot.picked());
+            case SlingshotRelease.Shot shot -> fire(player, weapon.get(), ticksHeldFor, rate, shot.picked());
         }
         return true;
     }
 
-    private void fire(Player player, WeaponDefinition weapon, int ticksHeldFor, AmmoPick.Picked picked) {
+    private void fire(Player player, WeaponDefinition weapon, int ticksHeldFor, double rate, AmmoPick.Picked picked) {
         Optional<Double> bowSpeed = drawSpeed(weapons.find(BOW_ID));
         Optional<Double> unit = drawSpeed(Optional.of(weapon));
         if (bowSpeed.isEmpty() || unit.isEmpty()) {
@@ -102,7 +106,8 @@ public final class SlingshotDraw {
         String material = stack == null ? null : stack.getType().name().toLowerCase(Locale.ROOT);
         int score = GearScoreItems.heldScore(player, adapters.keys(), adapters.weapons());
         SlingshotShot shot = SlingshotShot.of(picked.ammo(), material, unit.get(), bowSpeed.get(), score);
-        trace(releaseLine(player.getName(), weapon.id(), ticksHeldFor, weapon.windTicks(), "shot", picked, shot));
+        trace(releaseLine(player.getName(), weapon.id(), ticksHeldFor, weapon.windTicks(), "shot", picked, shot)
+                + RapidFire.traced(rate));
         Optional<CastResult> result = WeaponFire.attemptSlingshot(player, weapons, weaponService, adapters, cooldowns,
                 cadence, shot, () -> spend(player, picked));
         // W4 (2026-12-12): a BROKEN slingshot is refused by WeaponFire's broken gate (nothing fired, nothing spent), and

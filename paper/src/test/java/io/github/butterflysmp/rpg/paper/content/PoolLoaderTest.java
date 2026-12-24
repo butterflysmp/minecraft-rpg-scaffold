@@ -118,7 +118,8 @@ class PoolLoaderTest {
         assertEquals("recall", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_1));
         assertEquals("solar_lance", pool.defaultLoadout().idFor(LoadoutSlot.ACTIVE_2));
         assertEquals("solar_flare", pool.defaultLoadout().idFor(LoadoutSlot.ULTIMATE));
-        assertEquals(List.of("solar_lance", "recall"), pool.actives(), "the cell's own, then the class-wide recall");
+        // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger): was [solar_lance, recall].
+        assertEquals(List.of("solar_lance", "recall", "gunslinger"), pool.actives(), "the cell's own, then the class-wide two");
         assertTrue(pool.fragments().contains("fragment_ember_cache"));
     }
 

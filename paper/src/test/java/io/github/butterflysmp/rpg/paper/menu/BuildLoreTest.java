@@ -354,6 +354,8 @@ class BuildLoreTest {
         for (String row : table) System.out.println("BUILD-FOOTER " + row);
         assertEquals(List.of(
                 "active_placeholder_melee | #FFAA00 | fire | Fire Melee Active #FF5555",
+                // 2026-12-24 (u8/l-gunslinger): + gunslinger, READ off this run's BUILD-FOOTER line.
+                "gunslinger | #FFFFFF | kinetic | Kinetic Ranger Active #FFFFFF",
                 "harvester | #00AA00 | undead | Undead Melee Ultimate #00AA00",
                 "hunger | #00AA00 | undead | Undead Melee Active #00AA00",
                 // Joined 2026-12-22: + inferno (the Inferno piece, v, lands after this table was written), READ off this run's BUILD-FOOTER line.

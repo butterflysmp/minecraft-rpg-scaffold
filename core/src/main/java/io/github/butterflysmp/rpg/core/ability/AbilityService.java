@@ -248,7 +248,7 @@ public final class AbilityService {
         // moved it after them is what AbilityServiceTest's order-pinning test guards.
         if (!castable.contains(abilityId)) return new CastResult.Locked(abilityId);
 
-        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind, 0);
+        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind, 0, RapidFire.NORMAL);
     }
 
     /**
@@ -264,7 +264,7 @@ public final class AbilityService {
         AbilityDefinition def = registry.find(abilityId).orElse(null);
         if (def == null) return new CastResult.UnknownAbility(abilityId);
         if (!castable.contains(abilityId)) return new CastResult.Locked(abilityId);   // access before cost, as above
-        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind, cooldownHoldTicks);
+        return resolve(caster, derive.apply(def), aim, false, java.util.List.of(), kind, cooldownHoldTicks, RapidFire.NORMAL);
     }
 
     /**
@@ -312,9 +312,20 @@ public final class AbilityService {
      */
     public CastResult fireTrigger(CombatantSnapshot caster, AbilityDefinition trigger, Aim aim,
                                   java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours) {
+        return fireTrigger(caster, trigger, aim, behaviours, RapidFire.NORMAL);
+    }
+
+    /**
+     * {@link #fireTrigger(CombatantSnapshot, AbilityDefinition, Aim, java.util.List)} at a RATE OF FIRE (Gunslinger, 2026-12-24;
+     * {@code RapidFires.shotRate}, read at this press): the cooldown this press stamps is divided by it. A cooldown already
+     * running is never changed by it.
+     */
+    public CastResult fireTrigger(CombatantSnapshot caster, AbilityDefinition trigger, Aim aim,
+                                  java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours,
+                                  double shotRate) {
         // T4 (i): every weapon trigger is a WEAPON cooldown, whatever its class or cast shape (a summon's charge included).
         return resolve(caster, trigger, aim, true, behaviours,
-                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.WEAPON, 0);
+                io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind.WEAPON, 0, shotRate);
     }
 
     /**
@@ -342,7 +353,8 @@ public final class AbilityService {
      */
     private CastResult resolve(CombatantSnapshot caster, AbilityDefinition def, Aim aim, boolean weaponTrigger,
                                java.util.List<io.github.butterflysmp.rpg.core.enchant.ActiveBehaviour> behaviours,
-                               io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind, int cooldownHoldTicks) {
+                               io.github.butterflysmp.rpg.core.combat.CooldownReduction.Kind kind, int cooldownHoldTicks,
+                               double shotRate) {
         String id = def.id();
         if (!cooldowns.isReady(caster.id(), id)) {
             return new CastResult.OnCooldown(cooldowns.ticksRemaining(caster.id(), id));
@@ -396,7 +408,10 @@ public final class AbilityService {
         // stylistic: a volley whose on_hit carried weapon_damage would be scaled by the caster's
         // attack speed, and a fast enough caster would be scaled BELOW the floor. max() applied
         // afterwards is what makes an under-length cooldown unrepresentable rather than unlikely.
-        int cooldownTicks = stampedCooldownTicks(def, behaviours, caster.attackSpeed());
+        // GUNSLINGER (2026-12-24): then the rate of fire, before Chronos's percent, which stays last. NORMAL on everything but a
+        // Ranger weapon's shot, so an ability's cooldown never meets it.
+        int cooldownTicks = RapidFire.cooldownTicks(stampedCooldownTicks(def, behaviours, caster.attackSpeed()), shotRate,
+                CastSpec.minimumCooldownTicks(def.cast()));
 
         // CHRONOS (the seat's T3 and T5, 2026-11-28): the percent LAST, after every flat change above (the tune, an
         // aspect's change applied by the derive, attack speed, the in-flight floor), through the ONE seam, and only for a

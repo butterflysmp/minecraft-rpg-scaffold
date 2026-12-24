@@ -45,11 +45,14 @@ public final class BowForce {
     /**
      * The force of a release after {@code heldTicks} on a bow whose full draw is {@code drawTicks}: vanilla's curve at
      * {@code heldTicks x 20 / drawTicks}, clamped at 1. Zero for a hold of zero or less.
+     *
+     * <p>{@code heldTicks} is a double since 2026-12-24 (Gunslinger): a faster draw COUNTS each held tick more than once
+     * ({@code RapidFire.counted}), and 5 ticks counted as 7.5 are priced as 7.5. A whole number gives the bits it always gave.
      */
-    public static float force(int heldTicks, int drawTicks) {
+    public static float force(double heldTicks, int drawTicks) {
         if (drawTicks <= 0) throw new IllegalArgumentException("draw_ticks must be > 0, got: " + drawTicks);
         if (heldTicks <= 0) return 0.0f;
-        return powerForTime(heldTicks * (float) VANILLA_DRAW_TICKS / drawTicks);
+        return powerForTime((float) heldTicks * (float) VANILLA_DRAW_TICKS / drawTicks);
     }
 
     /** {@code BowItem.getPowerForTime}, transcribed in float (the javadoc above), at a scaled tick count. */

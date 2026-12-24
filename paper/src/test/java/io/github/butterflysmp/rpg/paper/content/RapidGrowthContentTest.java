@@ -259,7 +259,8 @@ class RapidGrowthContentTest {
                 .replace("\r", "");
         assertTrue(f.contains("pressBehaviours =\n                new io.github.butterflysmp.rpg.paper.adapter.PaperCombatWorld("
                 + "player.getWorld(), adapters)\n                        .behavioursOf(player.getUniqueId());"), "read at the press");
-        assertEquals(3, f.split("weaponService\\.fire\\(caster, binding\\.get\\(\\), aim, pressBehaviours\\)", -1).length - 1,
+        // RESTATED 2026-12-24 (u8/l-gunslinger): the ordinary charge now carries his rate of fire after them; still three.
+        assertEquals(3, f.split("weaponService\\.fire\\(caster, binding\\.get\\(\\), aim, pressBehaviours(, shotRate)?\\)", -1).length - 1,
                 "the three charges, each with them");
         assertEquals(0, f.split("weaponService\\.fire\\(caster, binding\\.get\\(\\), aim\\)", -1).length - 1,
                 "no charge without them");

@@ -312,8 +312,10 @@ public final class WeaponFire {
                     summons.direct(player, weapon, direct, () -> weaponService.fire(caster, binding.get(), aim, pressBehaviours)),
                     cooldowns, adapters, pressHeld);
         }
+        // GUNSLINGER (2026-12-24): a Ranger weapon's own shot is stamped at his rate of fire, read at this press; every other at 1.
+        double shotRate = adapters.rapidFires().shotRate(player.getUniqueId(), weapon, input);
         Optional<CastResult> result = told(player, binding.get(),
-                Optional.of(weaponService.fire(caster, binding.get(), aim, pressBehaviours)), cooldowns, adapters, pressHeld);
+                Optional.of(weaponService.fire(caster, binding.get(), aim, pressBehaviours, shotRate)), cooldowns, adapters, pressHeld);
         result.ifPresent(r -> {
             if (r instanceof CastResult.Success success) {
                 // Q7's FIRE COUNTER, the other half of the pair. Reached only on a real Success --

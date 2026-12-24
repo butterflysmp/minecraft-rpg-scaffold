@@ -46,13 +46,14 @@ class CooldownLineWiringTest {
     @Test
     void l3_everyWeaponTriggerResultPassesTheCooldownLineSeam() throws IOException {
         String fire = code("weapon/WeaponFire.java");
-        assertEquals(3, count(fire, "weaponService.fire(caster, binding.get(), aim, pressBehaviours)"),
+        // RESTATED 2026-12-24 (u8/l-gunslinger): the ordinary cast's charge now ends "pressBehaviours, shotRate)"; still three.
+        assertEquals(3, count(fire, "weaponService.fire(caster, binding.get(), aim, pressBehaviours"),
                 "CONTROL: the three places a trigger is charged (summon, direct summon, every other cast)");
         assertEquals(3, count(fire, "told(player, binding.get(),"), "each wrapped by the seam");
         int from = 0;
         for (int i = 0; i < 3; i++) {
             int seam = fire.indexOf("told(player, binding.get(),", from);
-            int charge = fire.indexOf("weaponService.fire(caster, binding.get(), aim, pressBehaviours)", seam);
+            int charge = fire.indexOf("weaponService.fire(caster, binding.get(), aim, pressBehaviours", seam);
             assertTrue(charge > seam && !fire.substring(seam, charge).contains(";"),
                     "the charge sits inside the seam's call, path " + i);
             from = charge + 1;

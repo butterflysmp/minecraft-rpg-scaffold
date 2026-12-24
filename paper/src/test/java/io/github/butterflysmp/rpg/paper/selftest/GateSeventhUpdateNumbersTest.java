@@ -415,7 +415,8 @@ class GateSeventhUpdateNumbersTest {
         // RESTATED 2026-12-23 (u8/c-haze: + haze): this head's line is 64 enchants, asserted FIRST and whole. The gate's document
         // is frozen at its own head's 63, so the live line is then read back at 63 for the document.
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): + its three visuals: 80 -> 83, read back at the frozen gate's 80 below
-        String live = "Loaded 34 abilities, 83 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects,"
+        // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger, + gunslinger_cast, + gunslinger_end), READ off this run: 34 -> 35 abilities, 83 -> 85 visuals
+        String live = "Loaded 35 abilities, 85 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects,"
                 // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons, read back at the frozen gate's 45 below
                 // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons, read back at the frozen gate's 45 below
                 // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 -> 48 weapons, read back at the frozen gate's 45 below
@@ -426,7 +427,8 @@ class GateSeventhUpdateNumbersTest {
         // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_golem): this head loads 6 summons, asserted live, then read back
         // at the frozen gate's 5.
         assertTrue(dev.contains("Loaded 6 summon(s)"), "the live summons line: " + dev);
-        for (String l : dev) inDoc("`" + (l.equals("Loaded 6 summon(s)") ? "Loaded 5 summon(s)" : l.equals(live) ? l.replace(" 64 enchants, ", " 63 enchants, ").replace(" 83 visuals, ", " 80 visuals, ").replace(" 49 weapons, ", " 45 weapons, ") : l) + "`");
+        // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger, + gunslinger_cast, + gunslinger_end), READ off this run: 34 -> 35 abilities, 83 -> 85 visuals
+        for (String l : dev) inDoc("`" + (l.equals("Loaded 6 summon(s)") ? "Loaded 5 summon(s)" : l.equals(live) ? l.replace("Loaded 35 abilities, ", "Loaded 34 abilities, ").replace(" 64 enchants, ", " 63 enchants, ").replace(" 85 visuals, ", " 80 visuals, ").replace(" 49 weapons, ", " 45 weapons, ") : l) + "`");
     }
 
     @Test
@@ -451,7 +453,8 @@ class GateSeventhUpdateNumbersTest {
                 + " mob_death:piglin_brute, mob_death:skeleton]";
         assertEquals(live, lines.getLast());
         for (String l : lines) {
-            String atGate = l.equals(live) ? l.replace("17 rules for 17 sources", "18 rules for 18 sources")
+            // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger, + gunslinger_cast, + gunslinger_end), READ off this run: 34 -> 35 abilities, 83 -> 85 visuals
+            String atGate = l.equals(live) ? l.replace("Loaded 35 abilities, ", "Loaded 34 abilities, ").replace("17 rules for 17 sources", "18 rules for 18 sources")
                     .replace(" mob_death:blaze,", " mob_death:blaze, mob_death:enderman,") : l;
             inDoc("`" + atGate.substring("INFO ".length()) + "`");
         }

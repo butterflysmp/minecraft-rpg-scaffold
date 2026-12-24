@@ -58,6 +58,9 @@ public final class StoneCaster {
     /** Levitate's decoys (update 7, O3): started by a decoy cast, after the cast is charged; ended at his quit and death. */
     private final io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys;
 
+    /** Gunslinger (2026-12-24): started by a rapid_fire cast, after the cast is charged; ended at his quit and death. */
+    private final io.github.butterflysmp.rpg.paper.rapidfire.RapidFireService rapidFire;
+
     /** Each player's most recent stone DROP ATTEMPT tick, for the Q-swing guard. */
     private final Map<UUID, Long> lastDropAttempt = new ConcurrentHashMap<>();
 
@@ -70,9 +73,11 @@ public final class StoneCaster {
     public StoneCaster(AbilityService abilityService, AdapterContext adapters, ProfileService profiles,
                        CooldownTracker cooldowns, Stones stones,
                        io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService windows,
-                       io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys) {
+                       io.github.butterflysmp.rpg.paper.decoy.DecoyService decoys,
+                       io.github.butterflysmp.rpg.paper.rapidfire.RapidFireService rapidFire) {
         this.windows = windows;
         this.decoys = decoys;
+        this.rapidFire = rapidFire;
         this.abilityService = abilityService;
         this.adapters = adapters;
         this.profiles = profiles;
@@ -131,11 +136,13 @@ public final class StoneCaster {
         lastDropAttempt.remove(playerId);
         recasts.remove(playerId);
         windows.onQuit(playerId);   // W2: his quit ends his window, and everything it holds
+        rapidFire.onQuit(playerId);   // Gunslinger: his quit ends it; it is never saved
     }
 
     /** Death closes any recast window: the respawned player did not cast what it was opened for. */
     public void onDeath(UUID playerId) {
         windows.onDeath(playerId);   // W2: his death ends his window, and everything it holds
+        rapidFire.onDeath(playerId);   // Gunslinger: his death ends it, a fight's DOWN included
         RecastTracker tracker = recasts.get(playerId);
         if (tracker != null) tracker.clear();
     }
@@ -222,6 +229,9 @@ public final class StoneCaster {
                 } else if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Decoy decoy) {
                     // Levitate (O3): never run by the engine either. Charged and on cooldown; the body is left behind.
                     decoys.start(player, decoy);
+                } else if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.RapidFire faster) {
+                    // Gunslinger: never run by the engine either. Charged and on cooldown; his ranged weapons fire faster from now.
+                    rapidFire.start(player, faster);
                 } else {
                     run(player, eye, success);
                 }

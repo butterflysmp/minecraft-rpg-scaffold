@@ -261,12 +261,13 @@ public final class DrawCharge {
     /**
      * THE STEPS MEASURED FROM THIS BOW'S OWN FULL DRAW (the Ranger rework, T4, 2026-12-05): step 1 at {@code drawTicks},
      * then one per {@link #CHARGE_SECOND_TICKS}. At the Dragon's Plume's 20 it is {@link #stepsFor(int)} exactly; no
-     * other bow authors the charge (the seat's F5).
+     * other bow authors the charge (the seat's F5). {@code heldTicks} is what the hold COUNTS as (a double since 2026-12-24,
+     * Gunslinger: {@code RapidFire.counted}), so a faster draw climbs the steps faster too.
      */
-    public static int stepsFor(int heldTicks, int drawTicks) {
+    public static int stepsFor(double heldTicks, int drawTicks) {
         if (heldTicks < drawTicks) return 0;
-        int afterFullDraw = heldTicks - drawTicks;
-        return Math.min(MAX_STEPS, 1 + afterFullDraw / CHARGE_SECOND_TICKS);
+        double afterFullDraw = heldTicks - drawTicks;
+        return Math.min(MAX_STEPS, 1 + (int) (afterFullDraw / CHARGE_SECOND_TICKS));
     }
 
     /**
@@ -386,7 +387,16 @@ public final class DrawCharge {
      * @return empty when the two agree (or differ only in the direction the cap explains)
      */
     public static Optional<String> disagreement(int trackerSteps, int heldTicks) {
-        int earned = stepsFor(heldTicks);
+        return disagreement(trackerSteps, heldTicks, 1.0);
+    }
+
+    /**
+     * {@link #disagreement(int, int)} for a tracker that last counted the draw at {@code rate} (Gunslinger, 2026-12-24: 1.5 while
+     * it is on). The rate is the TRACKER'S, not the release's: a Gunslinger that ends between the two is no disagreement about how
+     * long the bow was held, and must not be reported as one.
+     */
+    public static Optional<String> disagreement(int trackerSteps, int heldTicks, double rate) {
+        int earned = stepsFor(heldTicks * rate, FULL_DRAW_TICKS);
         if (trackerSteps <= earned) return Optional.empty();
         return Optional.of("draw tracker holds step " + trackerSteps + " ("
                 + arrowsForStep(trackerSteps) + " arrows) but the platform reports "

@@ -189,6 +189,11 @@ public final class AspectLoader {
             return Optional.of("its recast's follow-up '" + followUp + "' is a 'type: decoy' cast, which only the Ability"
                     + " Stone's own cast starts");
         }
+        // A RAPID FIRE (Gunslinger, 2026-12-24) is started after the stone's own cast too.
+        if (abilities.apply(followUp).get().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.RapidFire) {
+            return Optional.of("its recast's follow-up '" + followUp + "' is a 'type: rapid_fire' cast, which only the Ability"
+                    + " Stone's own cast starts");
+        }
         // A REPEAT (Update 6, 2026-12-20; Second Step): a recast naming its OWN target casts it again. It is no second door
         // to another ability, so the no-pool rule below does not reach it (AspectDefinition.Recast#repeats).
         if (a.recast().repeats(a.target())) return Optional.empty();
