@@ -9364,3 +9364,31 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   origin; branch u8/f-free-reload, PR base u8/e-bow-refill.
 - **Wire at the send:** u8/e-bow-refill 2c80c1ee, u8/c-haze e5f3a0e3, u8/b-fight-stats 07c1d401, u8/d-wooden-buckler
   1509d300, base 4360f723, master c109fe74.
+
+### 2026-12-23, 22:09 (clock read). #691's AMENDMENT A2 IS UP AT 186a5e62 AND ACCEPTED; u8 PIECE f (a magazine's reload takes nothing; the Breacher reloads free) LAUNCHED ON IT
+
+- **Read by the seat on origin:** u8/e-bow-refill 186a5e6211f651d50bb259b68c7c7376ebfac375, tree 8b73faa6, parent
+  2c80c1ee (no amend, no force), base still an ANCESTOR, 2 commits. The A2 commit: 21 files, 0 CR, 0 frozen or fight/
+  path. **The seat listed every changed line of main code that is not a comment:** they are in PlayerQuivers (the
+  seed line prints capacity=not-ready when the ready capacity is empty), QuiverNotice (one `empty`, one
+  `emptyText`, each taking the store name; the no-name overload and the private helper gone) and VanillaShots (it
+  passes `weapon.storeName()`). Nothing else. **ACCEPTED.** Its checks were not read yet; 2c80c1ee read SUCCESS twice.
+- **The builder's word, not re-run by the seat:** three tests red first on 2c80c1ee's code; three mutations red;
+  verify green (core 4584, storage 175, paper 4962); sweep 0 MIXED. The grep also restated comments in nine other
+  files it had already touched (comments only). The seven PLAYTEST lines each carry a dated parenthesis.
+- **Stale comments it LISTED in files it did not touch (not edited; for a later tidy):** PlayerProfile's
+  quiverOrNull javadoc; Keys (quiverReloadGroup, quiverCapacity, quiverSizeBoost, reloadTimeBoost); QuiverAmmo's
+  header (piece f deletes the class); QuiverSizeModifierItems; ExpandedQuiverModifierItems;
+  ReloadTimeModifierItems; QuiverState's "three sources"; AbilityService's Empty arm; and the comments of four
+  frozen selftest scenario files that reload a bow.
+- **For the next author, recorded:** WeaponDefinition.storeName() answers "Quiver" for a weapon with no ranger_type,
+  so an untyped magazine weapon would read "Your quiver is empty." with no reload hint. No shipped weapon is one.
+- **Piece e is now done pending the gate.**
+- **PIECE f LAUNCHED** (Opus, through the general helper, own worktree) from u8/brief-free-reload.md (115 lines; its
+  two base marks filled with 186a5e62 by a scripted edit, 2 matched and 0 left, backed up, the copies identical).
+  Base u8/e-bow-refill 186a5e62; branch u8/f-free-reload, ABSENT at the launch; PR base u8/e-bow-refill.
+- **Wire at the launch (ls-remote):** master c109fe74, base 4360f723, u8/b-fight-stats 07c1d401, u8/c-haze e5f3a0e3,
+  u8/d-wooden-buckler 1509d300, u8/e-bow-refill 186a5e62.
+- **Update 8 so far:** b #688 (stats), c #690 (Haze), d #689 (Wooden Buckler), e #691 (bow refill) built and read;
+  f building. Owed after f: the join of b, c, d, e, f into one line (docs/PLAYTEST.md conflicts only, by the seat's
+  merge-tree tests so far), then stop 4.
