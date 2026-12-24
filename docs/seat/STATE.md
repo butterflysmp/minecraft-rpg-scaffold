@@ -10155,3 +10155,32 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **A LIVE TEST IS NEEDED before the rework's brief** (eight questions in the kept file, the first: in survival with
   no arrow, does the API start show a clean first-person pull held to 60 ticks?). A spike branch with a dev-only
   command would answer it in one short boot; that is a piece of update 9 and waits for update 8's merge.
+
+### 2026-12-24, 07:10 (clock read). #699's FIRST-PASS REVIEW IS BACK: TWO PREDICTED LINES WRONG (BQ7, HZ4), FIVE SMALLER; THE SEAT CONFIRMED EACH IN THE CODE AND SENT AMENDMENT A1 TO THE GATE'S BUILDER
+
+- **The reviewer (Sonnet, read only) ran** the gate's own tests and the count tests: exit 0 (its word). SAFETY: it found
+  no path that damages, kills, drops or dangerously moves Ben. The ask is correct. `mining.dev-pack-on-join` reads
+  `true` in run/plugins/Rpg/config.yml today (its grep). Every count restatement stays exact. It lists per row what it
+  checked and found correct (TB1 to WB1, R0e, R0f), and what it did not check (the parse table line by line, Build
+  click labels, COOLDOWN's name or id).
+- **Finding 1, BQ7 (the seat READ it):** the empty release's notice is `PlumeNotice.noRounds`, reason
+  `plume_no_rounds`, not `quiver_empty` (`PlumeDraw.fire`'s NO_ROUNDS arm; `PlumeNotice.java`). The numbers test
+  checked the wrong class.
+- **Finding 2, HZ4 and HZ3 (the seat READ it):** at a breaking shot `HAZE end` is written BEFORE `HAZE bonus`
+  (`AbilityService` calls `castAccepted.accepted` before the Success returns; `WeaponFire` logs the bonus line after
+  `fire` returns). The gate said "in this order" with bonus first.
+- **Finding 3, the clock (the seat READ `SelfTestRun`):** "a non-wait step costs no tick" is false: every `kill` step
+  settles up to a cap, and every row pays three small constants. The reviewer's estimate: up to about 615 ticks more,
+  so the worst case with a full 1200-tick ask ends near 23070, past the gate's own "before 23000".
+- **Smaller:** `<him>` is defined as his id but HAZE, RAPIDFIRE, QUIVER, HUD, BOWRELEASE, SLINGRELEASE and SOULS print
+  his NAME; kb "targets nobody" is not made true by the staging; OG7's `RIDE mount` absence and R0i's four-family
+  absence have no positive control in this run.
+- **THE SEAT'S RULINGS, amendment A1 (u8/amend-gate-eighth-A1.md, backed up), ONE more commit:** A1.1 the token
+  corrected and the test pointed at the class the path calls; A1.2 the order corrected, and no order bound that was
+  not READ; A1.3 the two sentences corrected, an EXECUTED upper bound of the run's ticks, and **`time set 18000` right
+  after the ask in TB1** so the ask's wait no longer counts against the night (STOP if the bound still passes 23000);
+  A1.4 two tokens, name and uuid, each line family READ; A1.5 kb's sentence made true; A1.6 the OG7 absence dropped,
+  R0i's given its control, every other absence's control named in its row; A1.7 the numbers test's figures asserted
+  inside their OWN row's section (the builder's own warning).
+- **SENT** to the gate's builder (resumed). Wire before: gate/eighth-update 9ff682a0, u8/l-gunslinger 23e60907,
+  master c109fe74. The seat reads the amendment commit from origin and accepts it itself (rule book: FULL).
