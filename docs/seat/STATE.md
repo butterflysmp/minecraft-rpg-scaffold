@@ -9617,3 +9617,26 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   u8/h-rusty-sword's accepted tip (its two H_TIP_SHA marks filled then).
 - **Running now:** piece g (the Lapis Staff's cooldown, Sonnet) and piece h (the Rusty Sword, Opus), both from
   dca96e2a. **The update is still open: Ben has not said its contents are complete.**
+
+### 2026-12-23, 23:43 (clock read). BEN ADDS A THIRD WEAPON TO UPDATE 8: THE ROTTEN SCEPTER. FOUR ANSWERS FROM HIM; PIECE j's BRIEF IS WRITTEN AND HELD FOR PIECE i's TIP
+
+- **Ben, typed, exact:** "New Common Kinetic Mage Weapon, Rotten Scepter: 26 Damage, 1.2s Cooldown, 4 Mana. Fires a
+  slow moving bolt of light (White with very small ammounts of cyan and light blue particles)".
+- **His four answers in the seat's dialog (the options he chose):** the bolt's speed: "14 blocks a second"; its
+  reach: "35 blocks"; its look: "A stick"; its source: "No source yet (Recommended)".
+- **The seat's read on the joined tip (dca96e2a):** the Flint Staff is the Common Mage staff on base item stick
+  (projectile speed 1.4, gravity 0.05, 40 ticks, `item: flint`, a trail, a cast and an impact visual, a literal
+  `damage` effect); the Blast Fungus flies at 0.7 (14 blocks a second); coloured DUST is authored in
+  content/visuals as `color: [r, g, b]` with a count and a spread. The seat's options told Ben the Flint Staff
+  reaches 56 blocks: that was 1.4 x 40 by hand, drag not read.
+- **The brief: u8/brief-rotten-scepter.md (backed up, identical), HELD for the Tattered Bow's tip (two I_TIP_SHA
+  lines to fill).** Content only: weapons/rotten_scepter.yml (stick, right_click, 24 ticks, 4 mana, projectile 0.7,
+  gravity 0, damage 26 kinetic; no flying item, no knockback, no flavor, no source) and three new visuals (trail,
+  cast, impact: white DUST dominant, a little cyan and light blue). R2: the lifetime is whatever the flight code
+  makes 35 blocks (the seat's 50 ticks is arithmetic, to be confirmed or corrected by a read or a run). R3: a STOP
+  if a projectile must carry an item. No main Java (a STOP). Tests first; nine mutations.
+- **Placeholders, open for Ben:** the id; the ability's name "Light Bolt" and tooltip "Fires a slow bolt of light.";
+  a straight flight; the trail's counts and the three colour values; the cast and impact effects and both sounds
+  (each a key another shipped visual already uses).
+- **The line being built for update 8's new content:** f (#692), then h (Rusty Sword, building), i (Tattered Bow,
+  held), j (Rotten Scepter, held), and g (the number changes, building from f; joined last by a merge commit).
