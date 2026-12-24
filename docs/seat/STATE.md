@@ -9201,3 +9201,33 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **OPEN FOR BEN, new:** at 0 arrows a bow cannot be drawn until the first refilled arrow (half a second at the base
   rate). The builder reports the exact figures.
 - **Running:** builders of c (Haze) and e (bow refill).
+
+### 2026-12-23, 21:09 (clock read). u8 PIECE c IS UP: #690 (Haze), d065f06a. READ FROM ORIGIN BY THE SEAT; ITS FIRST-PASS REVIEW RUNNING
+
+- **Read by the seat on origin:** u8/c-haze d065f06a2e37fb72fd73d6fb050816392c949b79, tree 7b644ed6, ONE commit on
+  4360f723 (ANCESTOR, count 1). 42 files, +1678 / -35. 0 CR over every changed blob (counter controlled), 0 gate,
+  selftest, rule, CLAUDE.md or fight/ path, 0 added `flavor:`. PR #690 OPEN on docs/eye-drop-off-notes, body opens
+  "Tier: FULL (reason 1)"; checks running at the read. #688 at 07c1d401 reads SUCCESS twice.
+- **haze.yml as authored (read):** display_name "Haze", icon gray_dye (SEAT PLACEHOLDER), max_level 3, effect haze,
+  class ranger, element void, value_by_level [40, 60, 80] ticks, haze.damage_percent 30.
+- **The seat read the hunks in WeaponFire, AttackSink, TargetGuard, BlinkTomes, DecoyService, RpgPlugin, RpgListeners
+  and PlayerHealthSystem:** the bonus is armed into the shooter's snapshot before the fire and logged only when the
+  fire went off; the guard and the attack sink gain `also(...)` (a wrap, so the four Blink wiring tests stay as
+  they were); the Blink's forget loop is extracted as `forgetAround` and shared, its KEPT line now led by the
+  owner's word; a decoy's need now also counts Haze's remaining ticks. No defect found by the seat on that read; the
+  three-owners arithmetic and the core classes are the reviewer's to trace.
+- **The builder's word, not re-run by the seat:** verify green (core 4584, storage 175, paper 4963), 16 mutations red
+  (one survived first and exposed a hollow fixture of its own, fixed), sweep 0 MIXED. Figures EXECUTED by it: one
+  arrow at score 100, full draw: Whisper 40.0 -> 52.0 (58.0 with Power III), Plume 34.0 -> 44.2 (49.3).
+- **Done differently, for the seat's ruling after the review:** (a) `also(...)` in place of editing the bind text;
+  (b) a world change does NOT end it (the Blink does not either); (c) the description is one line; (d) `HAZE bonus`
+  prints AFTER `HAZE end` of the same shot; (e) the start is one hop after the kill; (f) a lower-level kill can
+  SHORTEN a running haze; (i) an existing defect it did not fix: a Blink started over a running decoy remembers the
+  decoy's Invisibility as his own.
+- **Read by the builder, for Ben:** other players still see a hazed player's armour and held item (vanilla draws
+  them), and party members his glow; in a Dragon Fight the dragon's own phases, melee and breath and the Mage's
+  storm still reach him. The Blink is the same in each.
+- **First-pass reviewer launched** (Sonnet, read-only, from origin and the brief). NOT reported yet.
+- **The join, tested by the seat with merge-tree:** c and d join clean; b and c CONFLICT in docs/PLAYTEST.md only
+  (both add a line at the file's end), as expected.
+- **Running:** the builder of e (bow refill, resumed after R1 to R5), the reviewer of #690.
