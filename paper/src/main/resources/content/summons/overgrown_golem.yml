@@ -4,7 +4,8 @@
 #
 # THE MINI GOLEM'S KIND, a vanguard, with two differences. IT THROWS NOTHING: it authors none of the bolt's six keys, so it has
 # no bolt. ITS HIT ALSO KNOCKS BACK: knock_back, a level push away from it. It has no ride block, so nobody can mount it.
-# With no bolt, what it does against a mob that stays more than 12 blocks from him is stand between the two.
+# With no bolt, what it does against a mob that stays more than 12 blocks from him is stand between the two; a mob it may
+# fight that comes within 12 of him takes it off that post at once (SummonVanguard.decide, 2026-12-24, OPEN FOR BEN).
 #
 # WHAT IS NOT BEN'S, each marked where it sits: the id and the name, both knock numbers, and every radius and window, which
 # are the Mini Golem's values. Its hit is in the WEAPON's element (E1).

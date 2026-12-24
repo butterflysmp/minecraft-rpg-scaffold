@@ -39,7 +39,8 @@ import java.util.UUID;
 /**
  * THE VANGUARD'S ONE GOAL (the Mini Golem Seeds brief's G3 to G6, 2026-12-01). The third goal: {@link SummonGoal} and
  * {@link SummonSentryGoal} are untouched. On each tick it runs (EVERY OTHER server tick, READ; every rule is time-based
- * against {@code now}) it asks {@link SummonGuard#decide} on {@link SummonVanguard#guardView} whom to hold (G3), then
+ * against {@code now}) it asks {@link SummonVanguard#decide} whom to hold (G3: {@link SummonGuard#decide} on
+ * {@link SummonVanguard#guardView}, and for a vanguard with no bolt the one rule more of 2026-12-24), then
  * {@link SummonVanguard} what the body does (G4), and executes.
  *
  * <p><b>THE BODY.</b> It WALKS (the seat read Ben's "hovers" as walks; an iron golem does not fly): every move is the
@@ -129,7 +130,8 @@ public final class SummonVanguardGoal implements Goal<Mob> {
         Vec3 him = vec(owner.getLocation());
         Vec3 at = vec(body.getLocation());
         Optional<UUID> directed = ctx.summons().directed(body.getUniqueId());
-        SummonGuard.Decision d = SummonGuard.decide(guardView, him, at, directed, current, candidates(owner, directed), now);
+        SummonGuard.Decision d = SummonVanguard.decide(v, guardView, him, at, directed, current, stance, stanceTarget,
+                candidates(owner, directed), now);
         if (d.clearDirected()) ctx.summons().clearDirected(body.getUniqueId());
         if (d.teleport()) {   // the guard's G4: beyond teleport_back of him, with nothing held
             body.teleport(owner.getLocation());
@@ -184,8 +186,8 @@ public final class SummonVanguardGoal implements Goal<Mob> {
         }
     }
 
-    /** G6: the melee hit, the wolf's call, and the knock-up through the existing knockback call. */
-    private void strike(LivingEntity victim, long now) {
+    /** G6: the melee hit, the wolf's call, and then the knock ({@link #knock}). Package-private, so a test runs it. */
+    void strike(LivingEntity victim, long now) {
         if (EntityEffect.ENTITY_ATTACK.isApplicableTo(body)) body.playEffect(EntityEffect.ENTITY_ATTACK);
         else body.swingMainHand();
         // MARK (2026-12-21, M3): priced at the strike; unmarked it is summon.damage() unchanged

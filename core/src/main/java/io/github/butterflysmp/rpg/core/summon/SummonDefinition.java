@@ -525,8 +525,10 @@ public record SummonDefinition(String id, String entity, String name, double hea
     }
 
     /**
-     * THE VANGUARD (the Mini Golem Seeds brief's G2 to G6; the seat, 2026-12-01): it SCREENS him from a threat with bolts,
-     * and CHARGES a threat that comes close or that he points at. Whose each number is:
+     * THE VANGUARD (the Mini Golem Seeds brief's G2 to G6; the seat, 2026-12-01): it SCREENS him from a far threat, standing
+     * between the two and throwing bolts if it has one, and CHARGES a threat that comes close or that he points at. Whose each
+     * number is, for the Mini Golem (another vanguard's file says its own; the bolt's figures are {@link VanguardBolt}'s, read
+     * through this record's accessors of the same names, which throw when there is no bolt):
      * <ul>
      *   <li>{@code guardRadius} 8 ("in 8 blocks"), {@code meleeRadius} 12 ("within 12 blocks of the player", from HIM),
      *       {@code boltEveryTicks} 60 ("every 3 seconds") and {@code boltFraction} 0.5 ("half that": a bolt deals the

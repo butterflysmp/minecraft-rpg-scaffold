@@ -1,6 +1,7 @@
 package io.github.butterflysmp.rpg.paper.summon;
 
 import io.github.butterflysmp.rpg.core.combat.stat.CombatantStats;
+import io.github.butterflysmp.rpg.core.fight.DamageGate;
 import io.github.butterflysmp.rpg.core.summon.SummonDefinition;
 import io.github.butterflysmp.rpg.core.summon.SummonStore;
 import io.github.butterflysmp.rpg.paper.adapter.AdapterContext;
@@ -11,6 +12,7 @@ import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
@@ -23,9 +25,11 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -48,6 +52,7 @@ class VanguardKnockTest {
     private final List<String> log = new ArrayList<>();
     private final List<Vector> written = new ArrayList<>();
     private Vector velocity = new Vector(0.05, RESTING, 0);
+    private Consumer<Vector> onPush = push -> { };
 
     private static void lend(Server server) throws ReflectiveOperationException {
         Field f = Bukkit.class.getDeclaredField("server");
@@ -99,6 +104,7 @@ class VanguardKnockTest {
                     case "getLocation" -> new Location(null, x, y, z);
                     case "getVelocity" -> velocity.clone();
                     case "setVelocity" -> {
+                        onPush.accept(((Vector) a[0]).clone().subtract(velocity));
                         velocity = ((Vector) a[0]).clone();
                         written.add(velocity.clone());
                         yield null;
@@ -117,6 +123,46 @@ class VanguardKnockTest {
 
     private static SummonDefinition.Vanguard vanguard(OptionalDouble knockBack) {
         return new SummonDefinition.Vanguard(8, 12, 14, 6, 20, Optional.empty(), 30, 32, 24, 100, 0.4, knockBack);
+    }
+
+    /** A golem's body for the goal: {@link #at}'s answers for a {@code Mob}, and a swing that is said. */
+    private Mob body(UUID id, double x, double y, double z, List<String> order) {
+        LivingEntity as = at(id, x, y, z);
+        return (Mob) Proxy.newProxyInstance(Entity.class.getClassLoader(), new Class<?>[]{Mob.class}, (p, m, a) -> switch (m.getName()) {
+            case "swingMainHand" -> {
+                order.add("swing");
+                yield null;
+            }
+            case "equals" -> p == a[0];
+            default -> m.invoke(as, a);
+        });
+    }
+
+    /**
+     * A1.2 (the seat, 2026-12-24): THE HIT PERFORMS THE KNOCK. {@link SummonVanguardGoal#strike} itself, on a goal built as the
+     * server builds it. The damage is the real {@code applyDamageAs}, followed as far as {@code BukkitCombatant}'s mage gate: a
+     * rule on this mob refuses it there and writes down the amount and the element, so nothing below it (the store, the numbers)
+     * is run or read here. Then the pushes, read off the mob's velocity: after the damage, and as many as the file authors.
+     */
+    @Test
+    void theStrikeDealsItsDamage_thenPerformsTheKnock() {
+        for (OptionalDouble back : List.of(OptionalDouble.of(0.25), OptionalDouble.empty())) {
+            List<String> order = new ArrayList<>();
+            velocity = new Vector(0.05, RESTING, 0);
+            written.clear();
+            onPush = push -> order.add(String.format(Locale.ROOT, "push %.2f %.2f %.2f", push.getX(), push.getY(), push.getZ()));
+            UUID golem = new UUID(1, 2), mob = new UUID(7, 1);
+            SummonDefinition def = new SummonDefinition("g", "iron_golem", "n", 200, 25, OptionalDouble.of(0.5), vanguard(back));
+            SummonStore.Summon s = SummonStore.Summon.cast(new UUID(1, 1), "w", golem, def, 100, "kinetic");
+            AdapterContext ctx = ctx();
+            ctx.gate().guard(mob, new DamageGate.Rule() {
+                @Override public boolean damageable() { return false; }
+                @Override public void refused(double amount, String source) { order.add("damage " + amount + " " + source); }
+            });
+            new SummonVanguardGoal(ctx, null, s, def, body(golem, 10, 64, -3, order), 1.3).strike(at(mob, 11.5, 64, -3), 80);
+            assertEquals(back.isPresent() ? List.of("swing", "damage 25.0 hit/kinetic", "push 0.00 0.40 0.00", "push 0.25 0.00 0.00")
+                    : List.of("swing", "damage 25.0 hit/kinetic", "push 0.00 0.40 0.00"), order);
+        }
     }
 
     /** The pushes one hit asks for, in order, from a golem at (10, 64, -3) on a mob at the given feet. */

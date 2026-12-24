@@ -128,6 +128,25 @@ class SummonLoaderVanguardOptionsTest {
                 "declares 'knock_back', which only a vanguard has; this summon is a guard");
     }
 
+    /**
+     * A KNOWN GAP, ACCEPTED BY THE SEAT (A1.4, 2026-12-24): a key with no value ({@code key:}, {@code ~} or {@code null}) is not
+     * refused as blank. All six bolt keys blank load as no bolt, and a blank {@code knock_back} as no push, with no log line,
+     * exactly as the same file without the lines. One blank key among five written ones is still refused, as a missing one. If
+     * this reddens because a blank key is now refused, the gap was closed: say so here.
+     */
+    @Test
+    void aKnownGap_aKeyWithNoValueLoadsAsIfTheLineWereAbsent() throws IOException {
+        SummonDefinition none = load(without(GROUP)).orElseThrow();
+        for (String blank : List.of(":", ": ~", ": null")) {
+            StringBuilder six = new StringBuilder();
+            for (String key : GROUP) six.append(key).append(blank).append('\n');
+            assertEquals(Optional.of(none), load(without(GROUP) + six + "knock_back" + blank + "\n"), blank);
+            assertEquals(List.of(), warnings, blank);
+            refuses(without(List.of("bolt_speed")) + "bolt_speed" + blank + "\n", "'bolt_speed' is missing or not a number; a vanguard"
+                    + " declares every one of " + GROUP + ", or none");
+        }
+    }
+
     /** A vanguard has no ride, with a bolt or without. */
     @Test
     void aVanguardMayNotDeclareARide() throws IOException {

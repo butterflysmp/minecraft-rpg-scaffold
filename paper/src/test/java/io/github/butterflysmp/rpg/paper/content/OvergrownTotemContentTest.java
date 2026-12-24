@@ -114,6 +114,9 @@ class OvergrownTotemContentTest {
                         v.giveUpRange(), v.teleportBack(), v.damagedWindowTicks()), "SEAT PLACEHOLDERS: the Mini Golem's");
         assertEquals(0.33, v.knockUp(), "SEAT PLACEHOLDER 2026-12-23");
         assertEquals(OptionalDouble.of(0.11), v.knockBack(), "SEAT PLACEHOLDER 2026-12-23");
+        // 2026-12-24: the literal core's VanguardLeavesItsPostTest flies as "the shipped golem" is this file, whole
+        assertEquals(new SummonDefinition(GOLEM, "iron_golem", "{owner}'s Overgrown Golem", 200, 25, OptionalDouble.of(0.5),
+                new SummonDefinition.Vanguard(8, 12, 14, 6, 20, Optional.empty(), 30, 32, 24, 100, 0.33, OptionalDouble.of(0.11))), d);
     }
 
     /** BEN: "Melee". It has no bolt, and none is planned over a minute in which the Mini Golem plans twenty. */

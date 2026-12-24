@@ -395,7 +395,14 @@ public final class SummonLoader {
                 boltBody(s)), silent);
     }
 
-    /** K1 (2026-12-23): a vanguard's bolt, whole, or none ({@link #VANGUARD_BOLT}). Some of it is refused by key. */
+    /**
+     * K1 (2026-12-23): a vanguard's bolt, whole, or none ({@link #VANGUARD_BOLT}). Some of it is refused by key.
+     *
+     * <p>A KEY WITH NO VALUE ({@code bolt_range:}, {@code ~} or {@code null}) IS A KEY THAT IS NOT THERE: the YAML reader drops
+     * it, so {@code contains} says no (EXECUTED, SummonLoaderVanguardOptionsTest, 2026-12-24). All six blank load as no bolt,
+     * and a blank {@code knock_back:} as no push, with no log line; a blank one among written ones is refused as missing.
+     * ACCEPTED BY THE SEAT, as for a weapon's {@code ammo:}.
+     */
     static java.util.Optional<SummonDefinition.VanguardBolt> vanguardBolt(ConfigurationSection s) {
         List<String> group = new java.util.ArrayList<>(VANGUARD_BOLT);
         group.addAll(VANGUARD_VISUALS);
