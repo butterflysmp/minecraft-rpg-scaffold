@@ -9419,3 +9419,33 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **Sent to the SAME builder, resumed in its worktree.** Wire at the send: master c109fe74, u8/e-bow-refill 186a5e62
   (its checks: one SUCCESS, one running), u8/f-free-reload ABSENT.
 - **OPEN FOR BEN, new:** right after buying Extended Mag, a crossbow's first reload fills only to its old size.
+
+### 2026-12-23, 22:39 (clock read). u8 PIECE f IS UP: PR #692 (672f687d), a magazine's reload takes nothing and the Breacher reloads free. READ BY THE SEAT; FIRST-PASS REVIEW RUNNING
+
+- **Read by the seat on origin:** u8/f-free-reload 672f687d8932fadb6c3ecb6d68b8da95ccd9922b, tree bb3b1be7, parent
+  186a5e62 (u8/e-bow-refill's tip), ONE commit; 51 files, +312 -1147; 0 CR in every added or changed blob; 0 gate,
+  selftest, rules, CLAUDE.md, fight/ or Haze path; 0 `flavor:` line. Deleted: main QuiverAmmo.java and the tests
+  WeaponAmmoTest, PerWeaponAmmoTest, paper QuiverAmmoTest. PR #692 OPEN, base u8/e-bow-refill; its two checks were
+  running at the read. **#691's two checks at 186a5e62 read SUCCESS.**
+- **Hunks the seat read:** breacher.yml (the two keys gone, a dated note with Ben's words, nothing else);
+  Quivers.beginReload (no supply read, `state.reloadVerdict(now)`, the NO_AMMO arm and the debit gone, the pending
+  count is `state.roundsNeeded()`); WeaponLoader (`ammo` refused on every weapon before the bow check, the bow's
+  reload_ticks refusal text unchanged, `other_ammo` no longer a token).
+- **The builder's word, not re-run by the seat:** verify green (core 4578 with 1 skipped, storage 175, paper 4945);
+  seven mutations red, R2's among them; sweep 0 MIXED on the re-run (the first complete sweep was discarded because
+  a forked Git Bash process crashed during it). R1 to R5 as ruled.
+- **Tier: FULL (reason 1), by two COMMENT edits** (health/QuiverSizeModifierItems and adapter/Keys). Kept FULL: a
+  lower tier is Ben's to rule, and the update has one gate either way.
+- **FOR THE BOOT, the builder's find (READ):** saveResource never overwrites, and F3/F4 REFUSE a weapon file that
+  still carries `ammo:` or `other_ammo`. The main checkout's run/ content folder holds an old breacher.yml and three
+  bow files with `ammo: arrow`, so those weapons would not load there. **The update-8 boot runs with
+  --refresh-content.** The seat's own read of docs/LIVE-SERVER.md: a live server has content.follow-jar ON unless
+  its config says otherwise, so the live server's files follow the new jar.
+- **Seven frozen scenario rows fail by design from this piece on** (in the PR body for the gate's writer):
+  GATE-breacher BR6, BR7, BR8; GATE-breacher-rework BR7R2; GATE-ranger-rework EX2; GATE-vanilla-bows VM4, VM5.
+- **Recorded, not built:** a file with `ammo:` logs the general unknown-key warning and then the refusal; the
+  known-keys test now exempts `ammo` by name; three tests beyond the amendment's list changed (two lost the
+  positional argument, NoticeSurfaceTest's count 6 to 5).
+- **Not proven without a boot (the builder's list):** a real left-click reload on an empty inventory; an item caught
+  mid-reload by the update finishing with its partial count; the Breacher loading on an existing data folder.
+- **First-pass review LAUNCHED** (Sonnet, read-only, origin names only).
