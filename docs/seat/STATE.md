@@ -9511,3 +9511,38 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **Open for Ben, none blocking:** the Blink-over-decoy fix (the seat recommends building it); a fight told as failed
   won by a burn in the 5-second wait (recommends no); Haze's "a new kill never shortens"; Extended Mag's first
   reload filling only to the old size (recommends a later small piece).
+
+### 2026-12-23, 23:20 (clock read). THE JOIN IS DONE AND READ BY THE SEAT: UPDATE 8 IS ONE LINE OF FIVE PRs, TIP dca96e2a. STOP 4 IS NEXT: Ben's word that the contents are complete
+
+- **The line, read by the seat from the wire and from origin:**
+
+  | PR | branch | head | base |
+  |---|---|---|---|
+  | #688 | u8/b-fight-stats | 07c1d40116fedbb723c62267737e5c73368f3037 (unchanged) | docs/eye-drop-off-notes (#687, 4360f723) |
+  | #689 | u8/d-wooden-buckler | 6af9e855c29e91be9d953c18d51551c650440ebb | u8/b-fight-stats |
+  | #690 | u8/c-haze | 6e7a2bf1ed8eccac7796ac33eaa6ee620a8f1d94 | u8/d-wooden-buckler |
+  | #691 | u8/e-bow-refill | 07174fa5a7b6dfc9c436f739b285906c9c140023 | u8/c-haze |
+  | #692 | u8/f-free-reload | dca96e2a9416b04f8c00dc0cce87f3ee84fd025b, tree 6955a6e6 | u8/e-bow-refill |
+
+- **The seat's own checks, each EXECUTED on origin names:** each new head is a merge commit whose first parent is
+  the piece's reviewed tip and whose second is the joined branch below; all five reviewed tips are still ancestors
+  (a reversed control said no); each branch is on the one below. **Each piece's numstat over the joined branch below
+  it is IDENTICAL to its original numstat** (a hash of the sorted numstat: d 5 files, c 42, e 80, f 51, all SAME).
+  The whole line against the base: 165 files; docs/PLAYTEST.md +14/-9, as measured before the join; 0 gate,
+  selftest, rules or CLAUDE.md path; 0 `flavor:` line. Beyond git's own merge the four merge commits hold ONLY
+  docs/PLAYTEST.md, in c's and e's (`--remerge-diff`); d's and f's hold nothing. master c109fe74 unmoved.
+- **CI, the seat's read:** #688, #690, #691, #692 SUCCESS twice at their heads. #689: the pull_request run SUCCESS;
+  the push run 51505402010 FAILED in 8 seconds on `wget: Failed to fetch` the Maven 3.9.9 zip, before any build.
+  **The seat re-ran that one failed run** (queued at this entry; its result is owed).
+- **The builder's word, not re-run by the seat:** verify green at each joined tip before its push (d: core 4600,
+  paper 4954; c: 4611, 4975; e: 4619, 4991; f: 4613, 4976; storage 175 each; core 1 skipped); NO join repair was
+  needed; sweep on the final tip 0 MIXED. It pushed `join/<x>:u8/<x>` from local join branches because the u8
+  branches are checked out in other worktrees; no join/ branch is on origin (the seat's ls-remote: none). The merge
+  commits' trailer names Claude Fable 5.2; the model that made them was Opus.
+- **Not proven without a boot, new from the join (the builder's list):** Haze on a bow whose quiver refills; the
+  join, quit, death and respawn hooks that c and e both add to in RpgListeners; the refill for a player down in a
+  Dragon Fight. For the gate.
+- **The update-8 boot runs with --refresh-content** (old weapon files with `ammo:` are refused).
+- **STOP 4:** the stack is built. The seat asks Ben whether update 8's contents are complete; no gate is written
+  before his word. Open for him as before: the Blink-over-decoy fix; a failed fight won by a burn; Haze's "never
+  shortens"; Extended Mag's first reload.
