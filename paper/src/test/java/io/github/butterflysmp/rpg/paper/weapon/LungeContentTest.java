@@ -109,7 +109,8 @@ class LungeContentTest {
             }
         }
         assertEquals(new TreeSet<>(SPEARS), rolls);
-        assertEquals(45 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-22: 44 -> 45, + beehive. RESTATED 2026-12-19: 45 -> 44, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 -> 45, + skreel_spear. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
+        // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46
+        assertEquals(46 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-22: 44 -> 45, + beehive. RESTATED 2026-12-19: 45 -> 44, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 -> 45, + skreel_spear. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N2 and N5: a spear carries vanilla's lunge at exactly our active level; none when inactive or absent. */
@@ -135,7 +136,8 @@ class LungeContentTest {
             asked++;
             assertEquals(0, carried(w.id(), activeAt(3)), w.id());
         }
-        assertEquals(45 - 8, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-22: 44 - 8 -> 45 - 8, + beehive. RESTATED 2026-12-19: 45 - 8 -> 44 - 8, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 - 7 -> 45 - 8, + skreel_spear, which carries it. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
+        // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 - 8 -> 46 - 8
+        assertEquals(46 - 8, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-22: 44 - 8 -> 45 - 8, + beehive. RESTATED 2026-12-19: 45 - 8 -> 44 - 8, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 - 7 -> 45 - 8, + skreel_spear, which carries it. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N1: the table line, at each level, from U1's read. SEAT PLACEHOLDER 2026-12-14. */
