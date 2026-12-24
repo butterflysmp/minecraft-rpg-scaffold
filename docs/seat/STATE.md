@@ -9751,3 +9751,31 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   the launch. Its launch prompt adds: the pack's sha1 must NOT move in this piece (a STOP if a pack pin goes red).
 - **The line now:** f #692 dca96e2a, then h #694 02fe1d70, then i #695 40d0fa0f; g #693 dcac59af on f, to be joined
   last. Held: k (the Overgrown Totem) for j's tip.
+
+### 2026-12-24, 00:53 (clock read). PIECE j IS PR #696 (f46d2b1a), THE ROTTEN SCEPTER, READ AND ACCEPTED. PIECE k (the Overgrown Totem, FULL) LAUNCHED ON IT
+
+- **#696, u8/j-rotten-scepter f46d2b1adaf975aa1921cdeaa07e5a358731f373** (tree 6c686dc7, parent 40d0fa0f, one commit),
+  base u8/i-tattered-bow, first body line `Tier: LIGHT`. CI SUCCESS twice (the seat's read).
+- **Read by the seat on origin:** 36 files, +580 -52, 0 CR, 0 frozen path, 0 main Java, 0 pack file, 0 flavor line.
+  The non-test files, each read without its comments: rotten_scepter.yml (stick; right_click "Light Bolt", 24
+  ticks, 4 mana, projectile speed 0.7, gravity 0, max_lifetime_ticks 50, no item and no body, damage 26 kinetic);
+  the trail (DUST white 6, cyan 1, light blue 1 a drawing, size 1.0, spread 0.05); the cast (one sound,
+  block.amethyst_block.chime); the impact (DUST 12 / 2 / 2, block.amethyst_block.break); one PLAYTEST line.
+  **ACCEPTED** (LIGHT).
+- **The builder's own call, ACCEPTED as a placeholder and open for Ben:** `long_distance: true` on the trail and the
+  impact. Its reason (READ, VisualSpec.Particles' javadoc): without it a particle is sent only to players within 32
+  blocks, and the bolt is nothing but particles over a 35-block flight. Its side effect: the bolt is also drawn for
+  players who turned particles down.
+- **The builder's word, not re-run by the seat:** verify green (core 4613, storage 175, paper 5002); ten mutations
+  red; sweep 0 MIXED. R2 EXECUTED through ProjectileFlight.launch: 50 ticks ends 35.0 blocks from the eye (49 ends
+  at 34.3, 51 at 35.7), 2.45 s after launch. The trail is drawn once a tick, 0.7 blocks apart; the schema has no
+  chance key, so "rarer than one a drawing" cannot be written. Enchants: Attunement, Looting, Mana Siphon; Kinetic
+  Tremors. The Loaded line: 48 weapons, 83 visuals. The pack line is unmoved (sha1 4725ee41, 33263 bytes).
+- **A consequence, recorded:** the Knell Beam moves from slot 6 to slot 7 of the Catalogue's Magic list (a Common
+  lists ahead of it). CatalogueGateArithmeticTest's method is still named `ct5_theKnellBeamIsLootOnly_slot6OfMagic`
+  and now pins 7: A STALE TEST NAME, owed to the next tidy.
+- **PIECE k LAUNCHED** (Opus, own worktree) from u8/brief-overgrown-totem.md, its three mark lines filled with
+  f46d2b1a (3 before, 0 left; backed up, identical). Base u8/j-rotten-scepter; branch u8/k-overgrown-totem, ABSENT
+  at the launch. Tier FULL (reason 1): a Sonnet first-pass review follows its origin read.
+- **The line now:** f #692 dca96e2a, h #694 02fe1d70, i #695 40d0fa0f, j #696 f46d2b1a; g #693 dcac59af on f, to be
+  joined last by a merge commit.
