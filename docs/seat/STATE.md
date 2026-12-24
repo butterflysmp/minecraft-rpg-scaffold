@@ -9392,3 +9392,30 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **Update 8 so far:** b #688 (stats), c #690 (Haze), d #689 (Wooden Buckler), e #691 (bow refill) built and read;
   f building. Owed after f: the join of b, c, d, e, f into one line (docs/PLAYTEST.md conflicts only, by the seat's
   merge-tree tests so far), then stop 4.
+
+### 2026-12-23, 22:11 (clock read). PIECE f's BUILDER STOPPED (the brief's F6 was written wider than it meant); THE SEAT RULED R1 TO R5 AND RESUMED IT
+
+- **The builder's STOP, nothing built or pushed (its word; READ in the source at 186a5e62, nothing compiled):** F2
+  removes WeaponDefinition.ammo() and F4 removes RangerException.OTHER_AMMO, but the brief forbade any change to a
+  test of a bow, the Revenant Repeater or a slingshot: RevenantRepeaterContentTest asserts the default ammo();
+  SlingshotTypeTest uses OTHER_AMMO as its example exception and passes a positional null for ammo; piece e's bow
+  test pins the bow-only wording of the `ammo` refusal that F3 makes one refusal for every weapon; and shared test
+  helpers pass the positional argument.
+- **Its fifth find (READ, consequences INFERRED):** a reload's need is read from the capacity STAMPED on the item;
+  Extended Mag is resolved only inside QuiverItems.setLoaded. So a crossbow just given Extended Mag fills to its old
+  size on the first reload, and is refused as already full at the old size until a shot is fired. As today.
+- **THE SEAT'S RULINGS (u8/amend-free-reload-A1.md, 59 lines, backed up, the copies identical):**
+  - F6 and the stop rule restated to what they meant: no BEHAVIOUR of those three changes and no assertion about that
+    behaviour is weakened or removed.
+  - **R1:** RevenantRepeaterContentTest may lose its one ammo() assertion. **R2:** SlingshotTypeTest may use SOUL_FED
+    and drop the null, with a mutation showing the rule still bites. **R3:** one `ammo:` refusal for every weapon,
+    the bow test takes its text (a content author's error, the builder's wording); the bow's `reload_ticks` refusal
+    stays exactly. **R4:** the helpers drop the positional argument, mechanically, listed apart.
+  - **R5:** the capacity a reload fills to STAYS the stamped one, as today (PlayerHealthSystem's comment calls that
+    the endorsed consequence); nothing is resolved live. The Extended Mag case is recorded OPEN FOR BEN, not built.
+  - Also: dated parentheses on the older PLAYTEST lines the piece makes untrue; comments that name the deleted
+    QuiverAmmo may be restated; the seven scenario rows that now fail by design go in the PR body (GATE-breacher BR6,
+    BR7, BR8; GATE-breacher-rework BR7R2; GATE-ranger-rework EX2; GATE-vanilla-bows VM4, VM5).
+- **Sent to the SAME builder, resumed in its worktree.** Wire at the send: master c109fe74, u8/e-bow-refill 186a5e62
+  (its checks: one SUCCESS, one running), u8/f-free-reload ABSENT.
+- **OPEN FOR BEN, new:** right after buying Extended Mag, a crossbow's first reload fills only to its old size.
