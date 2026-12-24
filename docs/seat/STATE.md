@@ -9573,3 +9573,27 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   u8/g-numbers, ABSENT at the launch; PR base u8/f-free-reload. Computed figures are read off a run, never worked
   by hand.
 - **Wire at the launch (ls-remote):** master c109fe74, b 07c1d401, d 6af9e855, c 6e7a2bf1, e 07174fa5, f dca96e2a.
+
+### 2026-12-23, 23:35 (clock read). BEN ADDS A WEAPON TO UPDATE 8: THE RUSTY SWORD. FOUR ANSWERS FROM HIM; PIECE h LAUNCHED. THE UPDATE IS STILL OPEN
+
+- **Ben, typed, exact:** "New Common Kinetic Melee Weapon, Rusty Sword. 1.7 attack speed and 22 Damage".
+- **His four answers in the seat's dialog (the options he chose):** its source: "No source yet"; its look: "Iron
+  sword for now"; its swing: "Yes, like swords (Recommended)"; its own Unique enchant: "None (Recommended)".
+- **The seat's read on the joined tip (dca96e2a):** the tier swords are 1.6 attack speed with sweep 0.5, reach 3.0,
+  arc 120 (Iron Sword 23 damage); the Soul Knife is the existing uncrafted weapon on the iron_sword base item;
+  repair.yml repairs by base item; the Common melee enchants with no weapon key are critical, lunge, sharpness. 61
+  test files and golden-lore.txt name iron_sword, so several weapon-listing tests will need the new id.
+- **PIECE h LAUNCHED** (Opus, through the general helper, own worktree) from u8/brief-rusty-sword.md (137 lines,
+  backed up, the copies identical). Content only: weapons/rusty_sword.yml (iron_sword base, 22, 1.7, sweep 0.5, the
+  Iron Sword's trigger; no flavor, no craft_result, no model, no source, not a dev item), a content test first, the
+  weapon-listing tests restated with figures read off the run, six mutations. No main Java (a STOP if one line is
+  needed). It reads and reports what smithing, the anvil, repair, durability, the grindstone and enchanting do with
+  it, against the Soul Knife's precedent. Base u8/f-free-reload dca96e2a; branch u8/h-rusty-sword, ABSENT at the
+  launch; PR base u8/f-free-reload.
+- **Running side by side with piece g** (the Lapis Staff's cooldown, u8/g-numbers), both from dca96e2a. Expected to
+  meet only in docs/PLAYTEST.md; the join after both is a merge commit, as before (the line: f, then h, then g, so
+  the number changes stay last).
+- **Open for Ben from this piece, placeholders:** the id rusty_sword; reach and arc the swords'; what repairs it,
+  whether it wears, its durability, its place in the Catalogue (each to be reported as it IS by the builder).
+- **Wire at the launch (ls-remote):** master c109fe74, b 07c1d401, d 6af9e855, c 6e7a2bf1, e 07174fa5, f dca96e2a;
+  u8/g-numbers not yet on the wire.
