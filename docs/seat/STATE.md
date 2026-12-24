@@ -9150,3 +9150,23 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   the seat has not read it yet), u8/d-wooden-buckler 1509d300, seat-handoff eab8a3b8.
 - **CI, read by the seat:** #688 at 79e5b4df and #689 at 1509d300 each read SUCCESS twice.
 - **Running:** builders of c (Haze), e (bow refill), and b's A1 (pushed, not reported).
+
+### 2026-12-23, 21:03 (clock read). #688's AMENDMENT A1 IS UP AT 07c1d401 AND ACCEPTED BY THE SEAT ON ITS OWN READ; A FINDING FOR BEN: A BURN CAN WIN A FIGHT ALREADY TOLD AS FAILED
+
+- **Read by the seat on origin:** u8/b-fight-stats 07c1d40116fedbb723c62267737e5c73368f3037, tree 6127ea6c, parent
+  79e5b4df (the first commit; no amend, no force), base still an ANCESTOR, 2 commits. The A1 commit: five files
+  (core FightStatsEnd 40 new, its test 65 new, FightStatsTest +24, FightInstance 32/29, the wiring scan 16/11), 0 CR,
+  0 frozen path. The seat read FightStatsEnd whole and every changed line of FightInstance.
+  - **A1.1 as ruled:** the telling and the log each have their own try in a pure core method, so a throwing tell
+    leaves told=0 and the log written; when and to whom the message goes is unchanged. **A1.2:** the threading
+    comment now lists each feed. **A1.3, A1.4:** the builder's word (three mutations red, verify green: core 4600,
+    storage 175, paper 4954; sweep 0 MIXED), not re-run by the seat.
+  - **ACCEPTED.** Its checks were still running at the read; 79e5b4df had read SUCCESS twice.
+- **THE BUILDER'S READ, FOR BEN (not built, predates this piece):** after "Everyone is down. The fight has failed"
+  there is a 5-second wait. A burn a down player left on the dragon keeps ticking (DotStatus.burnOnce has no check on
+  who lit it; going down clears only the burn ON him), and the dragon's gate refuses only for a Mage. If it kills the
+  dragon in that wait, onDragonDeath checks only `won`: the players are told "The Ender Dragon is dead. You win." and
+  paid, down players included, and the return becomes the win's. Summons and orbs are removed at the down, so they
+  cannot. The stats message sent at the failure stands. **OPEN FOR BEN: should a fight already told as failed still be
+  winnable in that wait? The seat recommends no.**
+- **Piece b is now done pending the gate.** Owed: every gate row of it; the join.
