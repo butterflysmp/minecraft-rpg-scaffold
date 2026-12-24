@@ -27,6 +27,7 @@ import java.util.function.Function;
  *       uniformly random standable spot between the content's least landing distance and the maximum (update 7).</li>
  *   <li>{@code mage-die}: the Mage is killed through the store.</li>
  *   <li>{@code probe}: one FIGHTPROBE line, the instrument's reading of the Mage and the crystals.</li>
+ *   <li>{@code stats}: the running fight's {@code FIGHTSTATS} lines, now (update 8); it ends nothing and tells nobody.</li>
  *   <li>{@code stop}: the fixture ends; nothing it made remains.</li>
  *   <li>{@code rift [nodragon] | rift remove}: the Rift (the seat's W4 and ruling (b), 2026-12-03); see {@link RiftOps}.</li>
  *   <li>THE WAVES (F10 part 3, the seat's brief W3 and its amendment A1, 2026-12-18): they run by default only for
@@ -62,6 +63,7 @@ public final class FightCommand {
                         .then(Commands.literal("waves").executes(ctx -> reply(ctx, devServer,
                                 p -> fixtures.start(p, ctx.getSource().getLocation(), true)))))
                 .then(Commands.literal("probe").executes(ctx -> reply(ctx, devServer, p -> fixtures.probe())))
+                .then(Commands.literal("stats").executes(ctx -> reply(ctx, devServer, p -> fixtures.stats())))
                 .then(Commands.literal("enter").executes(ctx -> reply(ctx, devServer, p -> fixtures.enter(p, true)))
                         .then(Commands.literal("waves").executes(ctx -> reply(ctx, devServer,
                                 p -> fixtures.enter(p, true, true))))

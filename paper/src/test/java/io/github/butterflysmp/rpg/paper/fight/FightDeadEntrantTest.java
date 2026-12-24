@@ -62,6 +62,10 @@ class FightDeadEntrantTest {
     static final String SCHEDULED = "finishEndStart(who, f, w, withDragon, withWaves, mayStart, done)";
     static final String DEAD_AT_JOIN = "        if (p.isDead()) {\n            a.site().removeEntrant(p.getUniqueId());\n"
             + "            return refusedDead(p, \"join\", done);\n        }\n";
+    // RESTATED 2026-12-23 (update 8, the fight's stats): join also begins his row in the fight's stats, as its log line is
+    // written. That one line is taken out before the base is compared; the base's length and hash are unchanged. (The
+    // space before the newline is where this test's strip took the line's comment.)
+    static final String STATS_AT_JOIN = "        a.fight().noteEntered(p); \n";
     static final String START_NEW = "        boolean online = p != null && p.isOnline();\n"
             + "        Optional<String> no = io.github.butterflysmp.rpg.core.fight.EntrantCheck.refusedAtStart(online,\n"
             + "                online && p.isDead(), runningArena() != null, online && FightWorlds.isFightWorld(p.getWorld()),\n"
@@ -109,7 +113,7 @@ class FightDeadEntrantTest {
     void joinRefusesTheDeadBeforeHisWayBack() throws IOException {
         String join = body(fixtures(), "private String join(Player p, ArenaFight a, FightContent f, java.util.function.Consumer<Entry> done)");
         assertTrue(join.startsWith("{\n" + DEAD_AT_JOIN), "first");
-        sameAsBase("join", without(join, DEAD_AT_JOIN, ""), 1018, 1046352974);
+        sameAsBase("join", without(without(join, DEAD_AT_JOIN, ""), STATS_AT_JOIN, ""), 1018, 1046352974);
     }
 
     /** Q8 b: no new word; each dead refusal tells the existing "could not be used" line, and logs why=dead. */
