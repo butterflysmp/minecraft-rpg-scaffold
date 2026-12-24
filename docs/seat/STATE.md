@@ -10004,3 +10004,33 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   a placeholder.
 - **For the live server:** after update 8, a non-op typing `/rpg cast` is refused by the server. Players cast with
   the Ability Stone only.
+
+### 2026-12-24, 05:01 (clock read). #698's SECOND COMMIT (23e60907: A1 and A2 together) READ AND ACCEPTED. UPDATE 8 IS ELEVEN PRs; STOP 4 ASKED AGAIN
+
+- **#698, u8/l-gunslinger 23e60907ba92e12bbeb71ee72efc37271a88fe07** (tree 5778a315, parent eb21b7bc; the PR has 2
+  commits), base u8/g-numbers, OPEN, MERGEABLE, CI SUCCESS twice (the seat's read).
+- **Read by the seat on origin (the one new commit):** 21 files, +495 -22, 0 CR, 0 frozen path, 0 pack file, 0 flavor
+  line, 0 added line holding "cowboy" (control "gunslinger" 22). paper-plugin.yml: `rpg.command.cast` is now
+  `default: op`, its description "Cast an ability by command. An operator's tool -- players cast with the Ability
+  Stone." CastSpec.stoneOnly: an exhaustive switch with no default, true for Window, Decoy and RapidFire only.
+  RpgCommand.cast: now package-private; before either cast call it looks the ability up, keeps it only if `dev ||
+  castable.contains(id)` and `stoneOnly`, and then sends "<display name> is cast with the Ability Stone." in yellow
+  and returns 0. Loadout, LoadoutResolution, Stones, Permissions: comments only (the seat's filter printed no
+  non-comment line). docs/accounts/playtest-reads.md 2/2; one PLAYTEST line. **ACCEPTED.**
+- **The builder's word, not re-run by the seat:** verify green (core 4653, storage 175, paper 5050); ten mutations
+  red, a no-op control green; sweep 0 MIXED of 3255. The refusal EXECUTED on the real method for a dev and a non-dev
+  on gunslinger, levitate and solar_divergence (mana or Strength unchanged, no cooldown, nothing handed to the
+  engine); Recall cast as before (35 mana, 360 ticks). One clock, Bukkit.getCurrentTick, EXECUTED through both
+  production constructors (rate 1.5 at tick 5119, 1.0 at 5120). The Plume figure pinned: at 36 held ticks, 5 arrows
+  while the run is on and 3 after it ends.
+- **FROZEN ROWS THAT NOW NEED AN OP OR THE NODE GRANTED (the builder's list, none edited; FOR THE GATE'S WRITER AND
+  ANY RE-RUN):** GATE-build-stone ST15; GATE-build-storage BS6 (its /deop half) and BS8; GATE-build-screen BB13;
+  GATE-build-storage's re-read list names ST15 again. Selftest scenarios GATE-dragon-blink.yml (line 72) and
+  GATE-dragon-shot.yml (line 111) drive `/rpg cast` as the player who starts them, who must be an op.
+- **A gap the builder left alone, recorded:** AbilityLoader refuses an ability file only for `type: pounce`; one
+  with `type: summon` or `direct_summon` would load and `/rpg cast` on it would charge a non-dev caster and throw.
+  No shipped ability carries one (pinned by a test). Not built.
+- **THE LINE (eleven PRs, the seat's reads):** #688 b, #689 d, #690 c, #691 e, #692 f, #694 h, #695 i, #696 j, #697
+  k 1d71f40f, #693 g af3ce68b, #698 l 23e60907 (the tip). master c109fe74. Nothing booted, nothing merged.
+- **Open for Ben from this piece:** the Dragon's Plume and a run ending mid-draw (read-at-the-release placeholder);
+  the placeholders (white name, pling sounds, puff, "for 6 seconds", the op's refusal line).
