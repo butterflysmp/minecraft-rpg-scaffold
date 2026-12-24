@@ -9640,3 +9640,31 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   (each a key another shipped visual already uses).
 - **The line being built for update 8's new content:** f (#692), then h (Rusty Sword, building), i (Tattered Bow,
   held), j (Rotten Scepter, held), and g (the number changes, building from f; joined last by a merge commit).
+
+### 2026-12-23, 23:55 (clock read). BEN ADDS A FOURTH WEAPON TO UPDATE 8: THE OVERGROWN TOTEM. FOUR ANSWERS, TWO TYPED BY HIM; PIECE k's BRIEF IS WRITTEN AND HELD FOR PIECE j's TIP
+
+- **Ben, typed, exact:** "New Common Kinetic Summoner Weapon: Overgrown Totem - Summons an Overgrown Golem that has
+  200 HP and deals 25 Damage every 1.5s. Not ridable."
+- **His four answers in the seat's dialog:** cost and cooldown, the option: "30 mana, 20 seconds". How it fights,
+  TYPED BY HIM: "Melee but it knocks back and up a bit (half block) ". Its size, the option: "Half size". The
+  totem's look, TYPED BY HIM: "Something non reactive. I will put my own art over it later ".
+- **The seat's read on the joined tip (dca96e2a):** the Mini Golem is summons/mini_golem.yml, `kind: vanguard`,
+  iron_golem, scale 0.5, health 320, damage 50, melee_cadence_ticks 20, a bolt every 60 ticks, knock_up 0.4;
+  SummonDefinition requires bolt_every_ticks, bolt_fraction and knock_up positive; the melee hit calls
+  `applyKnockback(UP, v.knockUp())` in SummonVanguardGoal; a summon is mountable only with a `ride:` block.
+  **So his golem needs code, not only content:** a vanguard with no bolt, and a horizontal push.
+- **The brief: u8/brief-overgrown-totem.md (backed up, identical), HELD for the Rotten Scepter's tip (J_TIP_SHA to
+  fill). Tier FULL (reason 1: core/**/summon, paper/**/summon).** K1: the vanguard's bolt group becomes
+  all-or-none. K2: a new optional `knock_back`, absent means the Mini Golem's hit is unchanged. K3: the shipped
+  mini_golem.yml loads to an equal definition. K4/K6: summons/overgrown_golem.yml (200, 25, cadence 30, scale 0.5,
+  no bolt, no ride) and weapons/overgrown_totem.yml (400 ticks, 30 mana, the Seeds' two triggers). K5: "half a
+  block" is a DISTANCE and the keys are PUSHES; the two values come from an executed model or a test-side stepper
+  on constants read from the server jar, never from hand arithmetic, and ship as placeholders to be MEASURED at the
+  gate. K7: the base item must be non-reactive by reads of the jar; the seat's placeholder is nautilus_shell, with
+  three fallbacks.
+- **Placeholders, open for Ben:** the ids; the golem's name; both abilities' names and tooltip lines; the left-click
+  "Charge" order (he did not ask for one; every summoner weapon has it); the two knock values; the Mini Golem's
+  radii; the base item; no source (he chose "No source yet" for the three weapons before it and was not asked
+  again: THE SEAT'S ASSUMPTION, to be told to him); and that the two golems look alike.
+- **The queue:** g (numbers, building), h (Rusty Sword, building), i (Tattered Bow, held), j (Rotten Scepter, held),
+  k (Overgrown Totem, held). The update is still open.
