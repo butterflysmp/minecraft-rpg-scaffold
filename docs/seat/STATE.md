@@ -9231,3 +9231,39 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **The join, tested by the seat with merge-tree:** c and d join clean; b and c CONFLICT in docs/PLAYTEST.md only
   (both add a line at the file's end), as expected.
 - **Running:** the builder of e (bow refill, resumed after R1 to R5), the reviewer of #690.
+
+### 2026-12-23, 21:15 (clock read). #690's FIRST-PASS REVIEW IS IN: THE MAIN PATH READS CORRECT, ONE NARROW DEFECT, THREE TEST GAPS. THE SEAT'S AMENDMENT A1 (EIGHT ITEMS) IS WITH THE BUILDER
+
+- **The reviewer's word (Sonnet, read-only, origin d065f06a against 4360f723; nothing run; READ or traced by hand):**
+  H1 to H5 read correct; the bonus rides exactly one firing (a refused firing neither ends the haze nor spends the
+  bonus; a Plume fan shares one snapshot); threading is right; the Blink's forget loop is a line-for-line extraction
+  and a decoy's need is identical when no haze runs; the 15 restated tests are honest; Tier FULL (reason 1) is right.
+  CI on d065f06a read SUCCESS twice (the seat's own read agrees).
+- **Its findings, and the seat's ruling on each:**
+  1. **A defect.** A Haze III kill (80 ticks), a Blink at t=10 that remembers the haze's 70 left as his own, a Haze I
+     kill at t=11 (the haze now ends at t=51, applied=false), then an attack at t=60: the Blink's end restores 20
+     ticks nobody owns. He is invisible, attacking and targetable. Narrow; the builder's grid could not see it (its
+     Blink runs only before the first kill or after the last). **RULED A1.2: reproduce it red, extend the grid so a
+     Blink or a decoy can begin and end between two kills; and A1.1: a new kill NEVER shortens a running haze (the
+     seat's own placeholder replaced; the builder's 0.f overruled).**
+  2. `HazeService.owners` is held by no executed test (an empty list passes). **RULED A1.3.**
+  3. `HazeItems.mainHand` (main hand, minted, not broken) has no test. **RULED A1.4: a source scan, two mutations.**
+  4. Several H3 rules and H4's order are held by scans. **ACCEPTED; the gate carries rows.**
+  5. The existing Blink-over-decoy defect is CONFIRMED (BlinkTomes.blink reads the prior unfiltered); not made worse.
+     **RULED: not fixed here, the Blink is not touched; the builder reports the smallest fix. OPEN, for a later piece.**
+  6. One description line where the brief said two. **ACCEPTED.**
+  7. The PLAYTEST line asks for a second kill the Whisper cannot make. **RULED A1.6.**
+  8. Three stale comments. **RULED A1.7.**
+  - From its suspicions: a down player (the death is cancelled) could be hazed by a late arrow. **RULED A1.5: a
+    spectator starts none, after a read of what a down player is.** `also` before `bind` is silently lost.
+    **RULED A1.8: it throws.** No end at a plugin stop, and milk leaves the state: as the Blink; listed for Ben.
+- **The builder's section 0, ruled:** (a) `also`, (b) no end at a world change, (c) one line, (d) the bonus line
+  after the end line, (e) one hop: ACCEPTED. (f): OVERRULED by A1.1.
+- **A1 is u8/amend-haze-A1.md (102 lines, backed up, the copies identical), sent to the SAME builder, resumed:** one
+  new commit on d065f06a, no amend, no force. Wire at the send: u8/c-haze d065f06a, u8/b-fight-stats 07c1d401,
+  u8/d-wooden-buckler 1509d300, base 4360f723, master c109fe74.
+- **OPEN FOR BEN, from this piece so far:** the wording and the icon; the kill's hand; no haze from a player kill;
+  a new kill never shortens (A1.1); another weapon's attack ends it with no bonus; 30 adds to Power; no sound or
+  particles; no end at a world change; armour and held item still drawn to others; the dragon's own attacks and the
+  Mage's storm still reach him.
+- **Running:** builders of c (A1) and e (bow refill).
