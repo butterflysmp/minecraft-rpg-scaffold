@@ -58,7 +58,8 @@ class ServerPackCheckTest {
             assertTrue(w.contains(thing), "names " + thing + ": " + w);
         }
         assertTrue(w.contains(" on each of these: the Pylon marker, the Rift marker, the Short Bow, the Withered Shortbow,"
-                + " the Gilded Bow, the Gilded Crossbow, the Slingshot, the Gilded Slingshot, the Blast Fungus. This jar's"), w);
+                // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): named after the other two scaled bows
+                + " the Tattered Bow, the Gilded Bow, the Gilded Crossbow, the Slingshot, the Gilded Slingshot, the Blast Fungus. This jar's"), w);
     }
 
     /**
@@ -75,7 +76,8 @@ class ServerPackCheckTest {
         String head = "assets/rpg/items/";
         List<String> carried = PackBytes.FILES.stream().filter(f -> f.startsWith(head) && f.endsWith(".json"))
                 .map(f -> f.substring(head.length(), f.length() - ".json".length())).toList();
-        assertEquals(14, carried.size(), "CONTROL: the walk found the pack's item definitions: " + carried);
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 14 -> 15, bow/tattered_bow
+        assertEquals(15, carried.size(), "CONTROL: the walk found the pack's item definitions: " + carried);
         assertTrue(carried.contains("weapon/blast_fungus") && carried.contains("bow/gilded_bow"), "CONTROL: " + carried);
 
         assertEquals(new java.util.TreeSet<>(carried), new java.util.TreeSet<>(ServerPackCheck.PACK_ITEMS.keySet()),
@@ -93,7 +95,8 @@ class ServerPackCheckTest {
             named++;
             assertTrue(w.contains(name), "the warning names " + name + ": " + w);
         }
-        assertEquals(8, named, "CONTROL: eight definitions are named (nine items: the Gilded Slingshot wears the Slingshot's)");
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): eight -> nine
+        assertEquals(9, named, "CONTROL: nine definitions are named (ten items: the Gilded Slingshot wears the Slingshot's)");
     }
 
     @Test

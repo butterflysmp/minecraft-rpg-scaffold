@@ -62,12 +62,13 @@ public class GildedWeaponsContentTest {
      * (2026-12-14) put Ben's slingshot picture on the Slingshot at rest ON PURPOSE (R6): restated to the hash that build
      * printed. Then 382ea14fc7708d369098c1f8b902b1c74f0febef (pack/e-slingshot-rest), until the Blast Fungus item piece
      * (2026-12-20) added Ben's Blast Fungus picture, its model and item definition ON PURPOSE (G7): restated to the hash
-     * that build printed.
+     * that build printed. Then 66ad5c7350423898a116248d98333e78a4ff758a (the Blast Fungus item piece), until u8/i-tattered-bow
+     * (2026-12-24) added the Tattered Bow's item definition ON PURPOSE (the seat's A1): restated to the hash that build printed.
      *
      * <p>PUBLIC since 2026-12-20 (Update 6 tidy, T1), and this class with it: this is the hash's ONE home, and the gate
      * numbers tests' pack line is built from it ({@code GateSecondUpdateNumbersTest.THIS_HEADS_PACK_LINE}).
      */
-    public static final String PACK_SHA1 = "66ad5c7350423898a116248d98333e78a4ff758a";
+    public static final String PACK_SHA1 = "4725ee412d558d1c06e3980fe278d5e9139d440b";
 
     /** The gilded weapons and their bases (B2). */
     static final Map<String, String> BASE_OF = Map.of(

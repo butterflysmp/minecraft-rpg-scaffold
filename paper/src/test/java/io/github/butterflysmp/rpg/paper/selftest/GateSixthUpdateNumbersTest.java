@@ -668,7 +668,8 @@ class GateSixthUpdateNumbersTest {
         // RESTATED 2026-12-23 (u8/c-haze: + haze): 63 -> 64 enchants on this line
         inDoc("`" + last.replace(" 64 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 80 visuals, ", " 76 visuals, ")
                 // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons, read back to the gate's 44
-                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 46 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+                // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons, read back to the gate's 44
+                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 47 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     }
 
     @Test
@@ -693,9 +694,10 @@ class GateSixthUpdateNumbersTest {
         var built = io.github.butterflysmp.rpg.paper.mining.PackBytes.fromJar();
         String line = io.github.butterflysmp.rpg.paper.mining.PackBytes.line("pack/rpg-pack.zip", built);
         System.out.println("G6PACK " + line);
+        // RESTATED 2026-12-24 (u8/i-tattered-bow): the pack gained the Tattered Bow's item definition, so this head's line moved.
+        // The gate's own line, which it keeps, is the one before; the gate file is unchanged.
         assertEquals(GateSecondUpdateNumbersTest.THIS_HEADS_PACK_LINE, line);
-        assertEquals("PACK file=pack/rpg-pack.zip sha1=66ad5c7350423898a116248d98333e78a4ff758a bytes=32864", line);
-        inDoc("`" + line + "`");
+        inDoc("`PACK file=pack/rpg-pack.zip sha1=66ad5c7350423898a116248d98333e78a4ff758a bytes=32864`");
     }
 
     /** The Refusing search's positive control: the line #647's per-key fallback writes, from a bad scorch.yml. */

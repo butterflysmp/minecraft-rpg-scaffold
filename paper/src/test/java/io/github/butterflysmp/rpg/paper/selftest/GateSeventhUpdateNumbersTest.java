@@ -416,10 +416,11 @@ class GateSeventhUpdateNumbersTest {
         // is frozen at its own head's 63, so the live line is then read back at 63 for the document.
         String live = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects,"
                 // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons, read back at the frozen gate's 45 below
-                + " 46 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+                // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons, read back at the frozen gate's 45 below
+                + " 47 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
                 + " 4 vein sizes";
         assertEquals(live, dev.getLast());
-        for (String l : dev) inDoc("`" + (l.equals(live) ? l.replace(" 64 enchants, ", " 63 enchants, ").replace(" 46 weapons, ", " 45 weapons, ") : l) + "`");
+        for (String l : dev) inDoc("`" + (l.equals(live) ? l.replace(" 64 enchants, ", " 63 enchants, ").replace(" 47 weapons, ", " 45 weapons, ") : l) + "`");
     }
 
     @Test
@@ -454,8 +455,10 @@ class GateSeventhUpdateNumbersTest {
     void r0_thePackLine() throws Exception {
         var built = io.github.butterflysmp.rpg.paper.mining.PackBytes.fromJar();
         String line = io.github.butterflysmp.rpg.paper.mining.PackBytes.line("pack/rpg-pack.zip", built);
-        assertEquals("PACK file=pack/rpg-pack.zip sha1=66ad5c7350423898a116248d98333e78a4ff758a bytes=32864", line);
-        inDoc("`" + line + "`");
+        // RESTATED 2026-12-24 (u8/i-tattered-bow): the pack gained the Tattered Bow's item definition, so this head's line moved.
+        // The gate's own line, which it keeps, is the one before; the gate file is unchanged.
+        assertEquals(GateSecondUpdateNumbersTest.THIS_HEADS_PACK_LINE, line);
+        inDoc("`PACK file=pack/rpg-pack.zip sha1=66ad5c7350423898a116248d98333e78a4ff758a bytes=32864`");
     }
 
     @Test

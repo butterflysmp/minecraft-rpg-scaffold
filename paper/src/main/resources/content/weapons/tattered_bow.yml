@@ -1,0 +1,43 @@
+# THE TATTERED BOW (the seat's brief of 2026-12-23, update 8, piece i). Ben, 2026-12-23, verbatim: "New Kinetic Ranger
+# Weapon: Tattered Bow, 0.9s Draw Time, 20 Damage". Asked two things the same day, he chose: its rarity, "Common
+# (Recommended)"; how players get it, "No source yet (Recommended)".
+#
+# WHAT EACH KEY DOES HERE (shaped as short_bow.yml):
+#   id tattered_bow       SEAT PLACEHOLDER 2026-12-23: his name for it, as an id.
+#   draw_ticks 18         BEN: 0.9 s at 20 ticks a second. Full force arrives at exactly 18 ticks held (BowForce;
+#                         TatteredBowContentTest executes it at 17, 18 and 19).
+#   attack_damage 20      BEN. Scaled by the gear score, x the force of the draw.
+#   material bow          SEAT PLACEHOLDER 2026-12-23: the vanilla bow's look, until Ben draws one. It wears its own pack
+#                         definition (resourcepack/assets/rpg/items/bow/tattered_bow.json), as the Short Bow does: vanilla's
+#                         bow pictures, scaled 1/18 so the pull follows its own draw (BowModels).
+#   the arrow             SEAT PLACEHOLDER 2026-12-23: the Short Bow's and the Bow's speed, gravity, drag, lifetime and
+#                         knockback 0.1.
+#   NO reload_ticks, NO ammo: it fires from the player's quiver, which refills itself; the loader refuses either key.
+#   NO enchant of its own (SEAT PLACEHOLDER 2026-12-23). NO craft_result. NO flavor: Ben has given none.
+#
+# OBTAINED: ONLY BY /rpg give (BEN: "No source yet"). No drop rule, loot table, fight reward or recipe names it
+# (TatteredBowContentTest). It is not a dev item: it is given on any server.
+
+id: tattered_bow
+display_name: "Tattered Bow"
+element: kinetic
+rarity: common
+class: ranger
+ranger_type: bow
+draw_ticks: 18
+material: bow
+attack_damage: 20
+triggers:
+  draw:
+    cast:
+      type: projectile
+      speed: 3.0
+      gravity: 0.05
+      drag: 0.99
+      max_lifetime_ticks: 120
+      body: arrow
+    on_hit:
+      - type: weapon_damage
+        element: kinetic
+      - type: knockback
+        strength: 0.1

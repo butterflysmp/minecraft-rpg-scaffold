@@ -82,7 +82,8 @@ class BowModelsTest {
             checked.put(weapon.id(), weapon.drawTicks());
         }
         // 2026-12-13: + gilded_bow 20 (pack/b-gilded-bow-skin, G3). 2026-12-07: - dev_long_bow (deleted); 2026-12-06: + dev_long_bow (S11)
-        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16, "gilded_bow", 20), checked,
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): its own definition, 1/18
+        assertEquals(Map.of("short_bow", 12, "withered_shortbow", 16, "gilded_bow", 20, "tattered_bow", 18), checked,
                 "every bow that wears its own definition, each checked (the loop is not empty)");
     }
 
@@ -99,6 +100,7 @@ class BowModelsTest {
                 "dragons_plume", "none",                         // vanilla's bow, as on master
                 "gilded_bow", "rpg:bow/gilded_bow",              // Ben's skin (G3)
                 "whisper_of_the_void", "none",                   // R1 (2026-12-18): vanilla's bow; no skin, no new visual
+                "tattered_bow", "rpg:bow/tattered_bow",        // 2026-12-24 (u8/i-tattered-bow): its own definition, scaled 1/18
                 "short_bow", "rpg:bow/short_bow",                // as on master
                 "withered_shortbow", "rpg:bow/withered_shortbow" // as on master
         ), minted);

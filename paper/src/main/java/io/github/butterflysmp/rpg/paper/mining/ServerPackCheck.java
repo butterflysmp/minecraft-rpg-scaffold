@@ -50,6 +50,7 @@ public final class ServerPackCheck {
         PACK_ITEMS.put("waypoint/rift", "the Rift marker");
         PACK_ITEMS.put("bow/short_bow", "the Short Bow");
         PACK_ITEMS.put("bow/withered_shortbow", "the Withered Shortbow");
+        PACK_ITEMS.put("bow/tattered_bow", "the Tattered Bow");
         PACK_ITEMS.put("bow/gilded_bow", "the Gilded Bow");
         PACK_ITEMS.put("crossbow/gilded_crossbow", "the Gilded Crossbow");
         PACK_ITEMS.put("slingshot/slingshot", "the Slingshot, the Gilded Slingshot");

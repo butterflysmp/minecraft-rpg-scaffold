@@ -62,7 +62,8 @@ class MiningPackTest {
     void theFileListIsExactlyTheTree() throws IOException {
         assertEquals(new TreeSet<>(treeFiles()), new TreeSet<>(MiningPack.FILES),
                 "MiningPack.FILES must name every file under resourcepack/ and nothing else");
-        assertEquals(58, MiningPack.FILES.size(),   // 2026-12-20: 55 -> 58, + the Blast Fungus's item definition, model and Ben's picture (the Blast Fungus item piece). 2026-12-14: 53 -> 55, + the Slingshot's at-rest model and Ben's picture (pack/e-slingshot-rest). 2026-12-13: 42 -> 53, + the Gilded Crossbow's skin: 1 item definition, 5 models, 5 pictures (pack/c-gilded-crossbow-skin). 2026-12-13: 33 -> 42, + the Gilded Bow's skin: 1 item definition, 4 models, 4 pictures (pack/b-gilded-bow-skin). 2026-12-13: 31 -> 33, + the icon font and its flame (pack/a-fire-icon). 2026-12-07: - the dev bow's frames (deleted). 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 58 -> 59, its pull-frame item definition
+        assertEquals(59, MiningPack.FILES.size(),   // 2026-12-20: 55 -> 58, + the Blast Fungus's item definition, model and Ben's picture (the Blast Fungus item piece). 2026-12-14: 53 -> 55, + the Slingshot's at-rest model and Ben's picture (pack/e-slingshot-rest). 2026-12-13: 42 -> 53, + the Gilded Crossbow's skin: 1 item definition, 5 models, 5 pictures (pack/c-gilded-crossbow-skin). 2026-12-13: 33 -> 42, + the Gilded Bow's skin: 1 item definition, 4 models, 4 pictures (pack/b-gilded-bow-skin). 2026-12-13: 31 -> 33, + the icon font and its flame (pack/a-fire-icon). 2026-12-07: - the dev bow's frames (deleted). 2026-12-06: + the dev bow's frames (S11); + the slingshot's item definition (S4)
                 "pack.mcmeta + 6 item definitions + 6 models + 6 textures (S2: four patch sizes, a spot, a crack)"
                         + " + the waypoint marker's 9: 2 item definitions, 2 models, 3 textures, 2 animations"
                         + " + the two short bows' pull-frame item definitions (T6 and N5, 2026-12-05)"
@@ -173,7 +174,8 @@ class MiningPackTest {
                 if (by == '\r') { withCr.add(f); break; }
             }
         }
-        assertEquals(37, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 3 bows, 4 bow models, 1 slingshot, 1 font; 2026-12-07: - the dev bow's frames; 2026-12-13: 22 -> 23, + the icon font; 2026-12-13: 23 -> 28, + the Gilded Bow's definition and 4 models; 2026-12-13: 28 -> 34, + the Gilded Crossbow's definition and 5 models; 2026-12-14: 34 -> 35, + the Slingshot's at-rest model; 2026-12-20: 35 -> 37, + the Blast Fungus's definition and model)");
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 37 -> 38, its pull-frame item definition
+        assertEquals(38, checked, "the scan reached every text file (13 mining and pack.mcmeta, 6 waypoint, 4 bows, 4 bow models, 1 slingshot, 1 font; 2026-12-07: - the dev bow's frames; 2026-12-13: 22 -> 23, + the icon font; 2026-12-13: 23 -> 28, + the Gilded Bow's definition and 4 models; 2026-12-13: 28 -> 34, + the Gilded Crossbow's definition and 5 models; 2026-12-14: 34 -> 35, + the Slingshot's at-rest model; 2026-12-20: 35 -> 37, + the Blast Fungus's definition and model)");
         assertEquals(List.of(), withCr);
     }
 
