@@ -7,6 +7,7 @@ import io.github.butterflysmp.rpg.core.fight.DragonCrossings;
 import io.github.butterflysmp.rpg.core.fight.DragonParts;
 import io.github.butterflysmp.rpg.core.fight.FightStatLines;
 import io.github.butterflysmp.rpg.core.fight.FightStats;
+import io.github.butterflysmp.rpg.core.fight.FightStatsEnd;
 import io.github.butterflysmp.rpg.core.fight.MageCycle;
 import io.github.butterflysmp.rpg.core.fight.RandomLanding;
 import io.github.butterflysmp.rpg.core.fight.RingFixture;
@@ -985,10 +986,20 @@ public final class FightInstance {
      * THIS FIGHT'S STATS (update 8, 2026-12-23; Ben: "For the Dragon Fight, I want a chat message after the fight is over to
      * show various stats including: Damage, Kills, Deaths"). Core's tally, in memory, gone with the fight.
      *
-     * <p>THREADING. A plain object, as the waves' director is: every feed comes on the thread that owns the fight's centre
-     * (a store change and a death on the struck body's thread, a down on the player's, the revive and the all-down check on
-     * the loop's). On Paper that is the one main thread. ON FOLIA a body or a player in another region would feed it from
-     * that region's thread, and those feeds would have to be queued to the loop, as {@link FightWaves} says of its own.
+     * <p>THREADING (restated by amendment 1, A1.2). A plain object, not safe for two threads. Its feeds:
+     * <ul>
+     *   <li>{@link #noteEntered}, from {@code FightFixtures.join}: on the command's or the Rift's path, or in the global
+     *       task that starts an End arena;</li>
+     *   <li>{@link #noteStats}: on the struck body's thread, where the store changes;</li>
+     *   <li>{@link #noteKill} and the win's end: in the body's death event;</li>
+     *   <li>{@link #noteDown}: in the player's death event;</li>
+     *   <li>{@link #noteRevived} and the all-down failure's end: in the fight's loop, on the centre's region;</li>
+     *   <li>{@link #finish}'s end: in the loop, the win's delayed region task, a body's death event (play), a command (a
+     *       stop, or a new start that replaces it), or the plugin's disable;</li>
+     *   <li>{@link #statsNow}: on the command's path.</li>
+     * </ul>
+     * On Paper every one of these is the one main thread. ON FOLIA they are not one thread, nor all the thread that owns
+     * the centre: every feed but the loop's own would have to be queued to the loop, as {@link FightWaves} says of its own.
      */
     private final FightStats stats = new FightStats();
 
@@ -1038,39 +1049,31 @@ public final class FightInstance {
     void noteRevived(Player by) { stats.revived(by.getUniqueId(), by.getName()); }
 
     /**
-     * THE END OF THE STATS, ONCE: the figures are frozen, the chat message sent when {@code tell} (the win and the all-down
-     * failure only), and the log written. The message goes through {@code port.tell}, so it reaches exactly whom the fight's
-     * own lines reach, in the same gold (SEAT PLACEHOLDER 2026-12-23, OPEN FOR BEN). CONTAINED: a throw is one warning line,
-     * and the return, the rewards and the cleanup go on.
+     * THE END OF THE STATS, ONCE ({@link FightStatsEnd}): the figures frozen, the chat message sent when {@code tell} (the
+     * win and the all-down failure only), and the log written whether or not the telling threw (A1.1). Nothing it does
+     * throws: the return, the rewards and the cleanup go on.
      */
     private void endStats(String why, boolean tell) {
-        if (stats.closed()) return;
-        long t = fixture.fightTick();
-        stats.close(t);
-        try {
-            int told = 0;
-            if (tell) {
-                List<String> message = FightStatLines.message(stats.rows(), stats.ticks(t));
-                java.util.Set<UUID> reached = new java.util.HashSet<>(port.downWatchers()); // whom port.tell reaches
-                for (RingFixture.Participant p : port.participants()) reached.add(p.id());
-                for (String line : message) port.tell(line);
-                told = reached.size();
-            }
-            logStats(why, told);
-        } catch (RuntimeException e) {
-            adapters.log().warning("FIGHT stats failed t=" + t + " end=" + why + " -- " + e);
-        }
+        // this::tellStats is a method reference: that method, passed as a value for core to call.
+        FightStatsEnd.end(stats, fixture.fightTick(), why, tell ? this::tellStats : null,
+                line -> adapters.log().info(line), line -> adapters.log().warning(line));
     }
 
-    /** The FIGHTSTATS lines, now. */
-    private void logStats(String why, int told) {
-        long t = fixture.fightTick();
-        for (String line : FightStatLines.log(stats.rows(), t, why, told, stats.ticks(t))) adapters.log().info(line);
+    /**
+     * Sends the message through {@code port.tell}, so it reaches exactly whom the fight's own lines reach, in the same gold
+     * (SEAT PLACEHOLDER 2026-12-23, OPEN FOR BEN). Returns how many players that is.
+     */
+    private int tellStats(List<String> message) {
+        java.util.Set<UUID> reached = new java.util.HashSet<>(port.downWatchers()); // whom port.tell reaches
+        for (RingFixture.Participant p : port.participants()) reached.add(p.id());
+        for (String line : message) port.tell(line);
+        return reached.size();
     }
 
     /** {@code stats} (dev): the FIGHTSTATS lines for the running fight; it ends nothing and tells nobody. */
     public String statsNow() {
-        logStats("command", 0);
+        long t = fixture.fightTick();
+        for (String line : FightStatLines.log(stats.rows(), t, "command", 0, stats.ticks(t))) adapters.log().info(line);
         return "Wrote " + stats.rows().size() + " FIGHTSTATS row(s) to the log.";
     }
 

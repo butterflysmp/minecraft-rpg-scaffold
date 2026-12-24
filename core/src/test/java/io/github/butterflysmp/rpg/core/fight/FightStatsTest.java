@@ -123,6 +123,30 @@ class FightStatsTest {
         assertEquals(0, row(s, ANN).kills());
     }
 
+    /** A1.4: taken to zero by Ann, it lives again (a heal), then dies with no new zeroing hit: the fallback's kill. */
+    @Test
+    void aBodyThatLivesAgainIsNoLongerTheKillOfHimWhoTookItToZero() {
+        FightStats s = new FightStats();
+        s.hit(MOB, ANN, "Ann", 100.0, 0.0, 100.0, true);
+        s.health(MOB, 40.0);
+        s.died(MOB, BOB, "Bob");
+        assertEquals(0, row(s, ANN).kills());
+        assertEquals(1, row(s, BOB).kills());
+    }
+
+    /** A1.4: it lives again and Bob then takes it to zero: Bob's kill, whatever the fallback says. */
+    @Test
+    void aBodyThatLivesAgainIsTheKillOfHimWhoNextTakesItToZero() {
+        FightStats s = new FightStats();
+        s.hit(MOB, ANN, "Ann", 100.0, 0.0, 100.0, true);
+        s.health(MOB, 40.0);
+        s.hit(MOB, BOB, "Bob", 60.0, 0.0, 100.0, true);
+        s.died(MOB, ANN, "Ann");
+        assertEquals(0, row(s, ANN).kills());
+        assertEquals(1, row(s, BOB).kills());
+        assertEquals(40.0, row(s, BOB).damage(), "and he took the 40 it had been healed to");
+    }
+
     /** S3, the fallback: a death no zeroing hit was seen for (the void, /kill) is the fallback's, or nobody's. */
     @Test
     void aDeathWithNoZeroingHitSeenGoesToTheFallback() {

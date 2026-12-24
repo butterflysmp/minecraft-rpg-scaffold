@@ -59,9 +59,10 @@ class FightStatsWiringSourceTest {
     void theEnemiesAreTheDragonTheMageAndTheWavesBodies() throws IOException {
         String i = instance();
         String e = body(i, "private boolean enemy(UUID id)");
-        assertTrue(e.contains("dragon != null && id.equals(dragon.getUniqueId())")
-                && e.contains("mage != null && id.equals(mage.getUniqueId())")
-                && e.contains("waves != null && waves.owns(id)"), e);
+        // AMENDMENT 1, A1.3 (the seat, 2026-12-23): the WHOLE body, so a fourth alternative cannot be added unseen.
+        assertEquals("private boolean enemy(UUID id) { return dragon != null && id.equals(dragon.getUniqueId())"
+                + " || mage != null && id.equals(mage.getUniqueId()) || waves != null && waves.owns(id); }",
+                e.replaceAll("\\s+", " ").trim());
         assertTrue(body(code("fight/FightWaves.java"), "boolean owns(UUID body)")
                 .contains("return roster.entry(body).isPresent();"));
         String h = body(i, "public void onHealthChange(");
@@ -124,13 +125,18 @@ class FightStatsWiringSourceTest {
         assertTrue(body(i, "private void finish(String why)").contains("endStats(why, false);"), "every other ending is untold");
     }
 
-    /** S7: sent through port.tell itself, whole before the first line goes, and a throw is one warning and goes no further. */
+    /**
+     * S7 and A1.1: the ending is core's ({@code FightStatsEndTest} EXECUTES it, a throw included); here, only that the fight
+     * hands it port.tell for the message, and the log and the warning for the rest.
+     */
     @Test
-    void theMessageGoesThroughPortTellAndAThrowIsContained() throws IOException {
+    void theEndingIsCoresAndTheMessageGoesThroughPortTell() throws IOException {
         String e = body(instance(), "private void endStats(String why, boolean tell)");
-        inOrder(e, "if (stats.closed()) return;", "stats.close(t);", "try {", "FightStatLines.message(stats.rows(), stats.ticks(t))",
-                "for (String line : message) port.tell(line);", "logStats(why, told);", "} catch (RuntimeException e) {",
-                "adapters.log().warning(\"FIGHT stats failed t=\"");
+        inOrder(e, "FightStatsEnd.end(stats, fixture.fightTick(), why, tell ? this::tellStats : null,",
+                "adapters.log().info(line)", "adapters.log().warning(line)");
+        String t = body(instance(), "private int tellStats(List<String> message)");
+        inOrder(t, "port.downWatchers()", "port.participants()", "for (String line : message) port.tell(line);",
+                "return reached.size();");
     }
 
     /** S8: every ending writes the log, in finish, before the fight is dropped by its holder. */
@@ -138,8 +144,6 @@ class FightStatsWiringSourceTest {
     void everyEndingWritesTheLogBeforeTheFightIsDropped() throws IOException {
         inOrder(body(instance(), "private void finish(String why)"), "finished = true;", "endStats(why, false);",
                 "removeDragon(why);", "onFinished.accept(this);");
-        assertTrue(body(instance(), "private void logStats(String why, int told)")
-                .contains("FightStatLines.log(stats.rows(), t, why, told, stats.ticks(t))"));
     }
 
     /** S9: the dev command writes the log for the running fight and neither closes the tally nor tells anyone. */
@@ -150,6 +154,7 @@ class FightStatsWiringSourceTest {
         assertTrue(body(code("fight/FightFixtures.java"), "public String stats()")
                 .contains("return running() ? current.statsNow() : \"No fight fixture is running.\";"));
         String n = body(instance(), "public String statsNow()");
-        assertTrue(n.contains("logStats(\"command\", 0);") && !n.contains("close(") && !n.contains("port.tell("), n);
+        assertTrue(n.contains("FightStatLines.log(stats.rows(), t, \"command\", 0, stats.ticks(t))")
+                && !n.contains("close(") && !n.contains("endStats(") && !n.contains("port.tell("), n);
     }
 }
