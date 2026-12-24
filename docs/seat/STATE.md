@@ -9668,3 +9668,38 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   again: THE SEAT'S ASSUMPTION, to be told to him); and that the two golems look alike.
 - **The queue:** g (numbers, building), h (Rusty Sword, building), i (Tattered Bow, held), j (Rotten Scepter, held),
   k (Overgrown Totem, held). The update is still open.
+
+### 2026-12-23, 23:56 (clock read). PIECE g IS PR #693 (dcac59af) AND PIECE h IS PR #694 (02fe1d70): BOTH READ BY THE SEAT AND ACCEPTED. PIECE i (the Tattered Bow) LAUNCHED ON h
+
+- **#693, u8/g-numbers dcac59af1f9f22f2b6687a40df63a2c0add4e821** (tree f07b4337, parent dca96e2a, one commit), base
+  u8/f-free-reload, first body line `Tier: LIGHT (number change)`. The seat read the WHOLE diff on origin: 9 files, 0
+  CR, 0 frozen path, 0 main Java, 0 flavor line. lapis_staff.yml: `cooldown_ticks: 24` to `16`, the old comment kept
+  as history and Ben's words of today added. Tests restated: ContentValidatorTest (the pin: the shipped file through
+  the real loader, 16), CooldownLineContentTest ("ready in 0.8s (16 ticks)"), MageBalanceAndLoreTest (16; "Cooldown:
+  0.8s | Mana Cost: 8"), GateSecondUpdateNumbersTest cl1 (16; "14 remain, 10 held"), ChronosCooldownTableTest
+  (`base=16 I=14 II=13 III=11`, read off the run by the builder), golden-lore.txt (three lines 1.2s to 0.8s).
+  PLAYTEST: line 59 gains a dated parenthesis, one new line. **ACCEPTED.** CI: the push run SUCCESS; the
+  pull_request run 51512391980 FAILED on `wget: Failed to fetch` the Maven zip before any build; **re-run by the
+  seat, result owed.**
+- **#694, u8/h-rusty-sword 02fe1d707b2ab95a8c5bd598e3867e9c40fafc30** (tree 5a76f49b, parent dca96e2a, one commit),
+  base u8/f-free-reload, first body line `Tier: LIGHT`. The seat's read on origin: 31 files, +402 -45, 0 CR, 0 frozen
+  path, 0 main Java, 0 flavor line; the only non-test files are rusty_sword.yml (read whole: iron_sword base, 22,
+  1.7, sweep 0.5, the Iron Sword's trigger, no flavor, no craft_result, no source) and one PLAYTEST line. CI SUCCESS
+  twice. **ACCEPTED** (LIGHT: the seat's one read; no separate reviewer).
+- **The Rusty Sword builder's word, not re-run by the seat:** verify green (core 4613, storage 175, paper 4984); six
+  mutations red; sweep 0 MIXED. Every weapon has been unbreakable since update 6, so it never wears and nothing
+  repairs it (the run printed `DURABILITY rusty_sword WeaponDefinition COMMON iron_sword 250 -> none`). The smithing
+  table refuses it. Its enchants are the Iron Sword's: Critical, Looting, Sharpness; Kinetic Tremors. The Loaded
+  line goes 45 to 46 weapons; the Catalogue 117 to 118, where it sits right after the Iron Sword.
+- **Two finds of that builder, older than the piece, NOT built:** (1) READ: the furnace guard refuses only
+  accessories, so a minted weapon on a smeltable base item (the Iron Sword, the Soul Knife, now the Rusty Sword)
+  can probably be smelted into a nugget; the outcome is INFERRED, unseen. (2) soul_knife.yml's header still says
+  the knife "wears and can BREAK".
+- **Open for Ben from #694:** it is listed in the Catalogue although nothing gives it yet; the furnace.
+- **Helpers share the scratch folder:** the number-change builder found its pr.md overwritten by the Rusty Sword
+  builder's and used a folder of its own (its word). From now each launch prompt tells the helper to keep its
+  temporary files in a new folder of its own. Builders also write their own model's Co-Authored-By line; the
+  launch prompts now say so instead of dictating one.
+- **PIECE i LAUNCHED** (Opus, own worktree) from u8/brief-tattered-bow.md, its three mark lines filled with 02fe1d70
+  (3 before, 0 left; backed up, identical). Base u8/h-rusty-sword; branch u8/i-tattered-bow, ABSENT at the launch.
+- **Wire at the launch:** master c109fe74, f dca96e2a, g dcac59af, h 02fe1d70.
