@@ -9988,3 +9988,19 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   clock named and pinned. A1.4 a content test that every drawn weapon is class ranger. A1.5 the no-op comments.
   A1.6 the PR body.
 - The builder was resumed in its own worktree with the amendment.
+
+### 2026-12-24, 04:45 (clock read). BEN RULED: /rpg cast IS OP ONLY. AMENDMENT A2 SENT TO THE RUNNING BUILDER OF #698
+
+- **The seat's question to him:** "Should `/rpg cast` be able to cast these abilities at all, rather than refuse
+  them? As built after the fix, only the Ability Stone can." **Ben, exact:** "Just make it OP only".
+- **The seat's reading (its own):** the command `/rpg cast` becomes an operator's command (`rpg.command.cast`
+  `default: true` -> `default: op`), so no ordinary player can reach the charge-then-throw defect at all. A1.1's
+  refusal is KEPT, so an op typing it for a stone-only ability gets one line and no exception.
+- **A2** (u8/amend-gunslinger-A2.md, backed up; sent as a message while the builder works on A1): the node's
+  default and description; every place that states or relies on the old default, listed; a test pinning
+  `default: op` with a control node; NO gate document or frozen scenario touched, and every frozen row that has a
+  player type `/rpg cast` LISTED for the gate's writer; one PLAYTEST line.
+- **He did not answer** the Dragon's Plume question (a run ending mid-draw); the read-at-the-release rule stands as
+  a placeholder.
+- **For the live server:** after update 8, a non-op typing `/rpg cast` is refused by the server. Players cast with
+  the Ability Stone only.
