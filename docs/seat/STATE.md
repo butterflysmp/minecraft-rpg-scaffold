@@ -10107,3 +10107,28 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   OG4. If Ben's time estimate is above 15 minutes the builder reports per family and the seat rules.
 - **LAUNCHED** (Opus, own worktree). Its PR's base will be u8/l-gunslinger. The seat reads the gate and the scenario
   whole from origin before any boot approval; a boot needs Ben's typed "ready".
+
+### 2026-12-24, 07:01 (clock read). THE GATE IS UP: PR #699, gate/eighth-update 9ff682a0 (NOT RUN). THE SEAT HAS READ THE DOCUMENT WHOLE; A FIRST-PASS REVIEWER AND THE UPDATE-9 INVESTIGATOR ARE RUNNING
+
+- **#699 as read from origin by the seat:** head `9ff682a057cceae49939e1f9d418d695fd7b3a00`, tree `b2f08b40`, ONE
+  commit on `u8/l-gunslinger` `23e60907`; OPEN, MERGEABLE, CI success x2; first line `Tier: FULL (reason: raised by
+  the builder ...)`. 14 files; gate 952 lines, scenario 1591; 0 CR in added lines (206651 bytes searched); 0 main Java
+  files; 0 flavor lines; under docs/gates and selftest only the two new files and index.yml (4 lines). master unmoved.
+- **The builder's word (not the seat's run):** verify green (core 4653, storage 175, paper 5079); sweep 0 MIXED of
+  3259; pack built at the head reads sha1 4725ee41..., 33263 bytes; 34 AUTO rows, ONE ask, planned damage 0.000;
+  Ben's time about 6 minutes (waits 3255 ticks; the ask at most 1200). No probe and no driver added.
+- **UNREAD by the builder's finding:** BQ2 (no driver holds a real draw: `release:` hands over a finished draw);
+  all of #688 (no fight); HZ3's arrow-in-flight half. HZ5 reads `rpg enchant pool` (rollstats prints no names).
+- **The builder's own warning:** the numbers test finds each phrase SOMEWHERE in the predictions, not in its own row;
+  it caught one figure in the wrong row by reading (the Mini Golem's bolt at the melee's 75.000, corrected).
+- **The seat's read of the document (952 lines, whole) and of the scenario's mobs and commands:** the five mobs that
+  keep their AI (lz, kb, ta, tb, tc) each carry attack_damage 0.0 and movement_speed 0.0 on their summon line (READ);
+  every other body is NoAI; the scenario sends no damage command and places no block (READ of the command verbs);
+  GS6's Recall is cast from (12, 0) facing east. C8b makes the booter read `mining.dev-pack-on-join` before the boot
+  (the ask depends on it). Nothing found by the seat so far; the line-by-line check against the writers' code is the
+  reviewer's, and the seat rules its findings.
+- **LAUNCHED:** a Sonnet first-pass reviewer of #699 (read only: SAFETY first, then every predicted line against the
+  code that writes it, every figure in its own row, the staging walk, daylight, the ask, the absences' controls, the
+  count restatements). And an Opus read-only INVESTIGATOR for update 9: can the vanilla crossbow pull be shown, for
+  our 60 and 40 ticks, to a player with NO arrow (client and server jars by javap; routes, events, risks). It builds
+  nothing and touches no branch.
