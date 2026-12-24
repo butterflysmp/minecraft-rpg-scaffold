@@ -9088,3 +9088,29 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
     scenario predicts the display name (six prose lines in GATE-fourth-update only).
 - **The join, tested by the seat with merge-tree (nothing written):** b and d join with no conflict (tree e074c574).
   c (Haze) is still building; its PLAYTEST line is expected to meet b's at the file's end.
+
+### 2026-12-23, 20:50 (clock read). #688's FIRST-PASS REVIEW IS IN: NO BLOCKING DEFECT. THE SEAT'S AMENDMENT A1 (FOUR SMALL RULINGS) IS WITH THE BUILDER
+
+- **The reviewer's word (Sonnet, read-only, from origin 79e5b4df against 4360f723; it compiled scratch copies of the
+  two core classes and traced them, ran no Maven and no mutation):** S1 to S11 met on the normal paths; no blocking
+  defect. Its traces: two dealers with a heal between give 70 and 55 and one kill; a maximum cut after a hit gives 90
+  and 50; a first hit of 500 on a 100-maximum body counts 100; a hit on a corpse and a second death add nothing; the
+  six time values and 75:03 print as the brief says. Both restated older tests are honest. Tier FULL (reason 1) is
+  right.
+- **Its five findings, and the seat's ruling on each:**
+  1. A throw while telling skips the log lines, and `finish` then returns at the closed tally: an ending with no
+     FIGHTSTATS (S8). READ. **RULED A1.1: the log lines are written even when the telling throws.**
+  2. A fight whose loop throws never reaches `finish`. Predates the piece. **RULED: left as built, recorded.**
+  3. After the all-down line the tally is closed, so a dragon death in the wait before the return sends no stats.
+     INFERRED, reach not checked. **RULED: S7's "once" stands; the builder reads and reports whether that death can
+     happen and what the fight then tells. Nothing is built.**
+  4. The threading comment beside `FightInstance.stats` omits `noteEntered` and misnames the threads. **RULED A1.2:
+     restate the comment; no code.**
+  5. The `enemy()` wiring test would pass a fourth alternative. **RULED A1.3: it must fail for one.** And
+     `health()`'s `zeroedBy.remove` line has no test. **RULED A1.4: one executed core test.**
+- **A1 is u8/amend-fight-stats-A1.md (66 lines, backed up, the copies identical), sent to the SAME builder, resumed in
+  its own worktree:** one new commit on 79e5b4df, no amend, no rebase, no force-push; each ruling with a red test
+  and a mutation; the whole suite and the sweep before the push. The wire at the send: u8/b-fight-stats 79e5b4df,
+  u8/d-wooden-buckler 1509d300, base 4360f723, master c109fe74, seat-handoff e5ae0693.
+- **#688's head will move.** No word of Ben's rests on it (no "ready", no "good to merge" this session).
+- **Still running:** the builder of piece c (Haze). **The join** of b, c and d into one line waits for A1 and for c.
