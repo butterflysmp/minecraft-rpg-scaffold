@@ -9927,3 +9927,34 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   u8/l-cowboy was already pushed the builder STOPS and reports; it does not delete it). The word Cowboy may remain
   only inside Ben's two quoted sentences; a case-insensitive grep of the diff is reported. Numbers and rules stand.
 - At this entry the wire had no u8/l-* branch (the seat's read below is owed at the builder's report).
+
+### 2026-12-24, 04:33 (clock read). PIECE l IS PR #698 (eb21b7bc), GUNSLINGER (FULL): READ BY THE SEAT; FIRST-PASS REVIEW RUNNING
+
+- **#698, u8/l-gunslinger eb21b7bc5494265b357dbc0a42820a68ca97da8b** (tree f11c13d4, parent af3ce68b, one commit),
+  base u8/g-numbers, first body line `Tier: FULL (reason 1)`, OPEN, MERGEABLE, CI SUCCESS twice (the seat's read).
+  No u8/l-cowboy branch ever existed on the wire.
+- **Read by the seat on origin:** 56 files, +1611 -75, 0 CR, 0 frozen path, 0 pack file, 0 flavor line, 0 weapon or
+  enchant file. THE OLD NAME: 2 added lines hold "cowboy" (case-insensitive; the control "gunslinger" reads 177),
+  both printed and both Ben's two quoted sentences (PLAYTEST's line; gunslinger.yml's header); 0 file names.
+  gunslinger.yml without comments: 600 ticks, 40 mana, cast `rapid_fire` duration_ticks 120, bonus 0.5, two
+  visuals, description "Increases rate of fire of all ranged weapons by 50% for 6 seconds." builds/ranger.yml: one
+  added line, `- gunslinger`. core RapidFire read whole: `on(tick)` is start <= tick < end; `counted` is held x
+  rate; `cooldownTicks` is Math.round(c / rate), at least 1 and the cast's floor, never above c, and c itself at
+  rate 1. AbilityService: the rate reaches only `fireTrigger` (ability casts pass NORMAL), applied to the stamped
+  cooldown BEFORE Chronos's percent.
+- **The builder's word, not re-run by the seat:** verify green (core 4650, storage 175, paper 5040); 14 mutations
+  red, a no-op control green; sweep 0 MIXED of 3252. C4 EXECUTED over the whole grid: first full-force tick 20 ->
+  14, 18 -> 12, 16 -> 11, 12 -> 8; slingshot 12 -> 8 (the slingshot files author `wind_ticks: 12`); Plume steps 20,
+  36, 52 -> 14, 24, 35. C5 EXECUTED: the seven held results Ben accepted all match (stamped 8, 11, 11, 13, 21, 27,
+  27). C2: three actives for two slots already ships for the Summoner; no default moved.
+- **Its own flags:** not strictly tests first (core classes before their tests); the three live call sites (bow
+  release, slingshot release, crossbow press) are checked by SOURCE SCAN only; `/rpg cast gunslinger` does not start
+  it (the engine refuses stone-only casts, as for Levitate), so a gate presses the Ability Stone; BOWRELEASE and
+  SLINGRELEASE gain ` rate=1.500` only while it is on; a held Locust with Chronos III gains nothing (8 either way).
+- **Open for Ben, added:** the read-at-release rule; the pull picture lags; the white name, the puff, the two pling
+  sounds, the words "for 6 seconds"; death ends it and a swap does not; a second cast restarts it; Chronos III takes
+  its own 600 ticks to 420; the held Locust with Chronos III.
+- **First-pass review LAUNCHED** (Sonnet, read-only), aimed first at "nothing changes without Gunslinger" (the int
+  to double change in BowForce, DrawCharge, DrawRelease, SlingshotRelease, to be executed over the whole grid) and at
+  what the three source scans cannot see.
+- **The line now:** ... #697 k 1d71f40f, #693 g af3ce68b, #698 l eb21b7bc (the tip).
