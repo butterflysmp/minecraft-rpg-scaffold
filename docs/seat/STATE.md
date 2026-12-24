@@ -9449,3 +9449,38 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **Not proven without a boot (the builder's list):** a real left-click reload on an empty inventory; an item caught
   mid-reload by the update finishing with its partial count; the Breacher loading on an existing data folder.
 - **First-pass review LAUNCHED** (Sonnet, read-only, origin names only).
+
+### 2026-12-23, 22:43 (clock read). #692's FIRST-PASS REVIEW IS IN: NO RUNTIME BUG. THE SEAT'S AMENDMENT A2 (FOUR SMALL ITEMS) IS WITH THE BUILDER; THE JOIN's BRIEF IS WRITTEN AND HELD
+
+- **#692's two checks at 672f687d read SUCCESS (the seat's own read).**
+- **The reviewer's word (Sonnet, read-only, origin 186a5e62..672f687d; it compiled core and WeaponLoader from an
+  archive of the head into its scratch and EXECUTED a probe; it did not run the suite):** F1, F2, F4 to F8 and R1 to
+  R5 met. Its trace of the reload, core verdicts EXECUTED and paper wiring READ: 0/5 stamps 5, 3/5 stamps 2, 5/5 is
+  ALREADY_FULL; a second click mid-reload writes nothing; a magazine cannot exceed its capacity; an old item with
+  pending 3 into 0/8 finishes at 3; no game mode is read; the only inventory access on the reload path is the main
+  hand. The removed record component sat between a boolean and a double, so a stale call cannot compile. No bow,
+  Repeater or slingshot assertion weakened beyond R1, R2, R4. Nothing still true is left pinned by nothing.
+- **Its findings, and the seat's ruling on each (u8/amend-free-reload-A2.md, 55 lines, backed up, identical):**
+  1. EXECUTED: `ammo:`, `ammo: ~` and `ammo: null` LOAD with no log line (the YAML reader drops a null-valued key);
+     `ammo: arrow`, `""` and `[]` are refused. **RULED A2.2: accepted as it is; the "at any value" comment restated;
+     two rows added; one test pins the gap by name.**
+  2. EXECUTED: a file with `ammo: arrow` logs "unknown key ... will be ignored" and THEN the refusal. **RULED A2.1:
+     the refusal runs before the unknown-key loop; an executed test and a mutation.**
+  3. READ: the two F1 source scans pass several wrong implementations, and "nothing is taken" has no executed test.
+     **RULED A2.3: tightened cheaply (exactly one write of the pending key; `loaded` asserted; the scan extended over
+     the reload's entry in WeaponLeftClickListener); they stay scans, and the gate carries the executed rows.**
+  4. READ: four comments now false (NoticeSurfaceTest's javadoc, the javadoc above Quivers.finishReload, two notes in
+     QuiverItems). **RULED A2.4: restated.**
+  - Recorded, older than this piece: an item with both reload stamps and no pending count finishes adding 0.
+- **A2 sent to the SAME builder, resumed:** one new commit on 672f687d, no amend, no force.
+- **THE JOIN's BRIEF is written and HELD: u8/brief-join.md (117 lines, backed up; one F_TIP_SHA mark to fill).** The
+  five branches become one line by MERGE COMMITS, with no rebase and NO force-push: d merges b, c merges the joined
+  d, e merges the joined c, f merges the joined e; then #689's, #690's and #691's bases move to the branch below.
+  Every reviewed commit stays an ancestor. A merge commit may hold only the PLAYTEST resolution, both sides' added
+  lines kept whole, and a listed JOIN REPAIR (a test helper passing an argument another piece removed; a pinned
+  count two pieces each moved). The whole verify at each joined tip.
+- **Measured by the seat for the join:** PLAYTEST against the base: b +1/-0, d +1/-1, c +2/-0, e +8/-7; f over e
+  +2/-1. Files more than one piece touches besides PLAYTEST: c and e share EnchantEffect, RpgPlugin, AdapterContext,
+  EnchantDefinition, EnchantLoader, EnchantLoaderTest, PlayerHealthSystem, RpgListeners, EnchantEffectLine,
+  WeaponFire; e and f share 13 (f is already on e).
+- **Wire at the send:** master c109fe74, b 07c1d401, d 1509d300, c e5f3a0e3, e 186a5e62, f 672f687d.
