@@ -1,0 +1,1591 @@
+# GATE-eighth-update (docs/gates/GATE-eighth-update.md): THE ONE GATE FOR UPDATE 8 (the seat's brief "G8", 2026-12-24), its
+# AUTO rows. Typed by Ben ALONE:
+#   /rpg selftest eighth-update
+# SURVIVAL (the run refuses any other mode, SelfTestGuard), on the pad, at night (18000), weather clear, difficulty normal,
+# no natural spawns, fall damage OFF; each put back by the run's restore. EVERY ROW STAGES ITSELF (return, clear_inventory,
+# off-hand clear, clear_state, accessory clear); no row runs after another (no after:).
+# PLANNED DAMAGE TO HIM: 0.000. Every staged mob is NoAI, except lz, kb, ta, tb and tc, which keep their AI with
+# attack_damage 0 and movement_speed 0 and are killed in their own row. ONE ASK, in TB1, with the Tattered Bow in his hand.
+#
+# TB: the Tattered Bow (#695), FIRST. BQ: the bows' quiver (#691). BF: the crossbows' free reload (#692). HZ: Haze (#690).
+# GS: Gunslinger (#698). OG: the Overgrown Totem (#697). RS: the Rusty Sword (#694). RC: the Rotten Scepter (#696).
+# WB: the Wooden Buckler (#689). #693 (a number change) and #688 (it needs a fight) have no row. BQ2 is UNREAD; GS4 is read
+# in GS3's row, and OG5 in OG4's and OG6's (the gate document says each).
+#
+# THE FRAME: every row's stand is F, the pad's middle block, facing east (yaw -90), set by the row's own aligned tp. A body
+# "(dx, dz)" stands at the middle of the block dx east and dz south of F. A test zombie summoned with max_health base B is
+# seeded at 5 x B (MobScaling, READ), so base 1000 is 5000 and base 4 is 20. The crit charm (`rpg critchance -1`, moved to
+# the off hand) holds his crit chance at or below 0.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - cmd: "gamerule fall_damage false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "p leave"
+  - wait: 20
+  - tell: "The eighth update's gate is running. Keep your hands off the keys and the mouse until it says it is done. One question comes first, about the bow in your hand. Nothing here is meant to hurt you."
+  - probe_self: ""
+
+# TB1 (#695) AND THE ASK: THE TATTERED BOW at 100: its dump (Ranged Damage 20, Draw Time 0.9s, Common Ranged Weapon) and
+# its item_model by a data read; then, night vision on, THE ASK (timeout 1200) with the bow in his main hand.
+TB1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give tattered_bow"
+  - wait: 2
+  - hold: tattered_bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - dump: held
+  - cmd: 'data get entity @s SelectedItem.components."minecraft:item_model"'
+  - cmd: "effect give @s minecraft:night_vision 90 0 true"
+  - wait: 40
+  - ask: "1 1200 yesno Does the item in your hand look like a bow, and not like a purple and black cube?"
+  - cmd: "effect clear @s minecraft:night_vision"
+  - wait: 2
+
+# TB2 (#695): THE 18-TICK DRAW at 150, the crit charm, NoAI tw (10, 0): released at 18, full force, 30.000; released at 17,
+# below it.
+TB2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=tw,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give tattered_bow"
+  - wait: 2
+  - hold: tattered_bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - aim: tw
+  - wait: 1
+  - release: 18
+  - wait: 15
+  - aim: tw
+  - wait: 1
+  - release: 17
+  - wait: 15
+  - cmd: "kill @e[tag=tw,distance=..48]"
+
+# BQ1 (#691): THE QUIVER REFILLS ITSELF, no arrow in his inventory: set full (its progress is then 0), then 10: four arrows,
+# 10 ticks apart. Set 22: two more and it stops at 24.
+BQ1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - probe_items: arrow
+  - cmd: "rpg rounds 24"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - wait: 45
+  - probe_nexus: ""
+  - cmd: "rpg rounds 22"
+  - wait: 40
+  - probe_nexus: ""
+  - probe_items: arrow
+
+# BQ3 (#691): DEFT HANDS III ON THE HELD BOW: 5 a second, 4 ticks apart; the same bow out of his hand (a Rusty Sword held):
+# 2 a second.
+BQ3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant candidate 0 deft_hands"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg rounds 24"
+  - wait: 2
+  - cmd: "rpg rounds 5"
+  - wait: 18
+  - cmd: "rpg give rusty_sword"
+  - hold: rusty_sword
+  - wait: 32
+
+# BQ4 (#691): "WHATEVER I AM HOLDING": a plain Bow's quiver set to 3, then a Rusty Sword held: it still fills at 2 a second.
+BQ4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg give rusty_sword"
+  - wait: 2
+  - hold: bow
+  - wait: 2
+  - cmd: "rpg rounds 24"
+  - wait: 2
+  - cmd: "rpg rounds 3"
+  - hold: rusty_sword
+  - wait: 35
+  - hold: bow
+  - wait: 2
+  - probe_nexus: ""
+
+# BQ5 (#691): THE CAP AND THE LEGGINGS: Expanded Quiver III on worn iron leggings, the quiver filled to 42; the leggings off:
+# QUIVER clamp from=42 to=24, and 24 on the slot.
+BQ5:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give iron_leggings"
+  - wait: 2
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg enchant candidate 0 expanded_quiver"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.legs from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 99"
+  - wait: 2
+  - probe_nexus: ""
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - wait: 10
+  - probe_nexus: ""
+
+# BQ6 (#691): A LEFT CLICK ON A BOW does nothing: no reload line, no notice. BF1 is the control, the same driver.
+BQ6:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 50
+
+# BQ7 (#691): THE EMPTY QUIVER: set full, then 0, and released at 20 in the same tick: no arrow, the notice; the first arrow comes
+# one interval later.
+BQ7:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 24"
+  - wait: 2
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - cmd: "rpg rounds 0"
+  - release: 20
+  - wait: 55
+
+# BF1 (#692): A BOLTOR RELOADS WITH NO ARROW IN HIS INVENTORY: emptied, a left click, 60 ticks, 8 on the slot.
+BF1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give boltor"
+  - wait: 2
+  - hold: boltor
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 0"
+  - wait: 2
+  - probe_items: arrow
+  - probe_nexus: ""
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 70
+  - probe_nexus: ""
+  - probe_items: arrow
+
+# BF2 (#692): THE BREACHER RELOADS WITH NO COBBLESTONE (2 on the slot), and with 16 in his inventory takes none.
+BF2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give breacher"
+  - wait: 2
+  - hold: breacher
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 0"
+  - wait: 2
+  - probe_items: cobblestone
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 70
+  - probe_nexus: ""
+  - cmd: "item replace entity @s hotbar.7 with minecraft:cobblestone 16"
+  - cmd: "rpg rounds 0"
+  - wait: 2
+  - probe_items: cobblestone
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 70
+  - probe_nexus: ""
+  - probe_items: cobblestone
+
+# BF3 (#692): THE REVENANT REPEATER STILL COSTS A SOUL: at 0 souls the right click fires nothing; at 1 it fires, and 0 are left.
+# NoAI rr (10, 0).
+BF3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rr","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rr,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg souls set 0"
+  - wait: 2
+  - aim: rr
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: "rpg souls set 1"
+  - wait: 2
+  - aim: rr
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - cmd: "rpg souls"
+  - wait: 2
+  - cmd: "kill @e[tag=rr,distance=..48]"
+
+# BF4 (#692): A SLINGSHOT STILL USES ITS AMMO: one iron nugget, one shot, none left; the next wind fires nothing. NoAI sl (6, 0).
+BF4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["sl","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=sl,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.7 with minecraft:iron_nugget 1"
+  - probe_items: iron_nugget
+  - aim: sl
+  - wait: 1
+  - release: 12
+  - wait: 25
+  - probe_items: iron_nugget
+  - aim: sl
+  - wait: 1
+  - release: 12
+  - wait: 20
+  - cmd: "kill @e[tag=sl,distance=..48]"
+
+# HZ1 (#690): HAZE III ON A KILL: a Whisper of the Void at 100, the crit charm; NoAI k1 (10, 0), 20 health, killed by one full
+# draw of 40. HAZE start level=3 ticks=80; invisible mid-run; HAZE end reason=expired; visible.
+HZ1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=k1,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant candidate 0 haze"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - probe_invisibility: ""
+  - aim: k1
+  - wait: 1
+  - release: 20
+  - wait: 30
+  - probe_invisibility: ""
+  - wait: 80
+  - probe_invisibility: ""
+  - cmd: "kill @e[tag=k1,distance=..48]"
+
+# HZ2 (#690): MOBS LOSE HIM: lz (10, 4) keeps its AI, attack 0 and speed 0, set on him; k1 (10, 0) killed; lz holds no target, and
+# is refused him while Haze runs. lz is killed in the row.
+HZ2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~4 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["lz","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=lz,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=k1,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant candidate 0 haze"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - mob_target: lz
+  - wait: 10
+  - probe_target: lz
+  - aim: k1
+  - wait: 1
+  - release: 20
+  - wait: 15
+  - probe_target: lz
+  - mob_target: lz
+  - wait: 5
+  - probe_target: lz
+  - wait: 80
+  - probe_invisibility: ""
+  - probe_target: lz
+  - cmd: "kill @e[tag=lz,distance=..48]"
+  - cmd: "kill @e[tag=k1,distance=..48]"
+
+# HZ3 (#690): THE SHOT THAT BREAKS IT: Haze III and Power II (10); k1 (10, 0) killed; the next shot, at NoAI v (10, 4), carries
+# 10 + 30 and ends the haze; the one after carries Power alone.
+HZ3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=k1,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - cmd: 'summon zombie ~10 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=v,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant candidate 0 haze"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - cmd: "rpg enchant candidate 1 power"
+  - cmd: "rpg enchant level 1 0 2"
+  - cmd: "rpg enchant active 1 0"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - aim: k1
+  - wait: 1
+  - release: 20
+  - wait: 12
+  - aim: v
+  - wait: 1
+  - release: 20
+  - wait: 15
+  - probe_invisibility: ""
+  - aim: v
+  - wait: 1
+  - release: 20
+  - wait: 15
+  - cmd: "kill @e[tag=k1,distance=..48]"
+  - cmd: "kill @e[tag=v,distance=..48]"
+
+# HZ4 (#690): THE BREAKING SHOT KILLS: k1 (10, 0), then k2 (10, 4), each 20 health: the first haze ends reason=attack, and that
+# kill starts a new one (refreshed=false).
+HZ4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=k1,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - cmd: 'summon zombie ~10 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k2","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=k2,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant candidate 0 haze"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - aim: k1
+  - wait: 1
+  - release: 20
+  - wait: 12
+  - aim: k2
+  - wait: 1
+  - release: 20
+  - wait: 95
+  - probe_invisibility: ""
+  - cmd: "kill @e[tag=k1,distance=..48]"
+  - cmd: "kill @e[tag=k2,distance=..48]"
+
+# HZ5 (#690): IT IS OFFERED: the pools of a held Whisper of the Void (haze in the Unique pool) and of a held Bow (none).
+HZ5:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give whisper_of_the_void"
+  - wait: 2
+  - hold: whisper_of_the_void
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg enchant pool"
+  - wait: 3
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg enchant pool"
+  - wait: 3
+
+# GS1 (#698): GUNSLINGER, by the stone's Left: the start line, 40 mana, the 600-tick cooldown, and the end 120 ticks on.
+GS1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Ranger"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Left: "
+  - wait: 3
+  - click: "Gunslinger"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "ranger fire"
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 3
+  - probe_mana: ""
+  - wait: 125
+
+# GS2 (#698) WITH GS2b: A BOW RELEASED AT 14, off and on; A SLINGSHOT RELEASED AT 8, off and on. The crit charm; NoAI gt (6, 0).
+GS2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Ranger"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Left: "
+  - wait: 3
+  - click: "Gunslinger"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "ranger fire"
+  - cmd: 'summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gt","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=gt,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give slingshot"
+  - wait: 2
+  - hold: slingshot
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "item replace entity @s hotbar.7 with minecraft:iron_nugget 3"
+  - aim: gt
+  - wait: 1
+  - release: 8
+  - wait: 5
+  - hold: empty
+  - cmd: "rpg give bow"
+  - wait: 2
+  - hold: bow
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 10"
+  - aim: gt
+  - wait: 1
+  - release: 14
+  - wait: 15
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 3
+  - probe_mana: ""
+  - hold: bow
+  - wait: 2
+  - aim: gt
+  - wait: 1
+  - release: 14
+  - wait: 15
+  - hold: slingshot
+  - wait: 2
+  - aim: gt
+  - wait: 1
+  - release: 8
+  - wait: 100
+  - cmd: "kill @e[tag=gt,distance=..48]"
+
+# GS3 (#698) WITH GS4: A BOLTOR'S COOLDOWN, off (16) and on (11); a Rotten Scepter fired while it is on keeps its 24. The crit
+# charm; NoAI gc (10, 0).
+GS3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Ranger"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Left: "
+  - wait: 3
+  - click: "Gunslinger"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "ranger fire"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gc","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=gc,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give rotten_scepter"
+  - wait: 2
+  - hold: rotten_scepter
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - hold: empty
+  - cmd: "rpg give boltor"
+  - wait: 2
+  - hold: boltor
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - cmd: "rpg rounds 8"
+  - aim: gc
+  - wait: 1
+  - use: ""
+  - wait: 20
+  - stone: ""
+  - hold: stone
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - swing: ""
+  - wait: 3
+  - probe_mana: ""
+  - hold: boltor
+  - wait: 2
+  - aim: gc
+  - wait: 1
+  - use: ""
+  - wait: 5
+  - hold: rotten_scepter
+  - wait: 2
+  - aim: gc
+  - wait: 1
+  - use: ""
+  - wait: 115
+  - cmd: "kill @e[tag=gc,distance=..48]"
+
+# GS5 (#698): THE BUILD SCREEN'S LEFT PICKER for a Fire Ranger, dumped.
+GS5:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Ranger"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Fire"
+  - wait: 3
+  - click: "Left: "
+  - wait: 3
+  - dump: menu
+  - close: ""
+  - wait: 2
+
+# GS6 (#698): /rpg cast gunslinger is refused with one line, no mana and no cooldown spent; /rpg cast recall still casts (from
+# (12, 0), a dash west along the pad).
+GS6:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - cmd: "rpg cast gunslinger"
+  - wait: 2
+  - probe_mana: ""
+  - cmd: "execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - cmd: "rpg cast recall"
+  - wait: 30
+  - return: ""
+  - wait: 2
+
+# OG1 (#697): THE OVERGROWN GOLEM, CAST at 150: its spawn line, 30 mana, the 400-tick cooldown, its health and scale by the probe.
+OG1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 10
+  - probe_summon: "16"
+  - clear_state: ""
+  - wait: 2
+
+# OG2 (#697): ITS STRIKE, ordered at NoAI gb (4, 0): each hit 37.500, one knockup at 0.330, one knockback at 0.110, and the hits
+# 30 ticks apart.
+OG2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - cmd: 'summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=gb,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 10
+  - aim: gb
+  - wait: 1
+  - swing: ""
+  - wait: 100
+  - clear_state: ""
+  - wait: 2
+  - cmd: "kill @e[tag=gb,distance=..48]"
+
+# OG3 (#697): THE DISTANCE, MEASURED: kb (4, 0) keeps its AI (attack 0, speed 0), so it can be moved: its place read every 2 ticks
+# round the first hits.
+OG3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - cmd: 'summon zombie ~4 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["kb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=kb,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 10
+  - probe_at: kb
+  - aim: kb
+  - wait: 1
+  - swing: ""
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - wait: 2
+  - probe_at: kb
+  - clear_state: ""
+  - wait: 2
+  - cmd: "kill @e[tag=kb,distance=..48]"
+
+# OG4 (#697) WITH OG5's WINDOW: IT LEAVES ITS POST: ta (18, 0) set on him: the golem holds it and SCREENS for 70 ticks, no bolt;
+# then tb (0, 4) set on him: it switches, CHARGES and hits tb. Both keep their AI, attack 0 and speed 0.
+OG4:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - cmd: 'summon zombie ~18 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["ta","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~18.5 ~ ~0.5 run tp @e[tag=ta,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - mob_target: ta
+  - wait: 10
+  - probe_target: ta
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 70
+  - probe_summon: "16"
+  - cmd: 'summon zombie ~0 ~ ~4 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~0.5 ~ ~4.5 run tp @e[tag=tb,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - mob_target: tb
+  - wait: 100
+  - probe_target: tb
+  - probe_summon: "16"
+  - clear_state: ""
+  - wait: 2
+  - cmd: "kill @e[tag=ta,distance=..48]"
+  - cmd: "kill @e[tag=tb,distance=..48]"
+
+# OG6 (#697): THE MINI GOLEM, UNCHANGED: Mini Golem Seeds cast while the Overgrown Golem stands: refused; cleared, cast again: tc
+# (18, 0) set on him draws bolts over the same 70 ticks; then ordered at NoAI mb (4, 3): a knockup at 0.400, no knockback.
+OG6:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - cmd: 'summon zombie ~18 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tc","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~18.5 ~ ~0.5 run tp @e[tag=tc,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - cmd: "execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - wait: 2
+  - mob_target: tc
+  - wait: 10
+  - probe_target: tc
+  - return: ""
+  - wait: 2
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 5
+  - hold: empty
+  - cmd: "rpg give mini_golem_seeds"
+  - wait: 2
+  - hold: mini_golem_seeds
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 5
+  - clear_state: ""
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 70
+  - cmd: 'summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["mb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~4.5 ~ ~3.5 run tp @e[tag=mb,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - aim: mb
+  - wait: 1
+  - swing: ""
+  - wait: 80
+  - clear_state: ""
+  - wait: 2
+  - cmd: "kill @e[tag=tc,distance=..48]"
+  - cmd: "kill @e[tag=mb,distance=..48]"
+
+# OG7 (#697): NOT RIDABLE: an empty hand on the Overgrown Golem: vehicle=none.
+OG7:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 10
+  - hold: empty
+  - mount: overgrown_totem
+  - wait: 5
+  - probe_self: ""
+  - clear_state: ""
+  - wait: 2
+
+# OG8 (#697): THE TOTEM'S DUMP at 100.
+OG8:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: "rpg maxsummons reset"
+  - cmd: "build"
+  - wait: 3
+  - click: "Class"
+  - wait: 3
+  - click: "Summoner"
+  - wait: 3
+  - click: "Element"
+  - wait: 3
+  - click: "Water"
+  - wait: 3
+  - close: ""
+  - wait: 2
+  - expect_cell: "summoner water"
+  - hold: empty
+  - cmd: "rpg give overgrown_totem"
+  - wait: 2
+  - hold: overgrown_totem
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - dump: held
+
+# RS1 (#694): THE RUSTY SWORD: its dump at 100; then at 150 one full swing at NoAI rs (2, 0): 33.000.
+RS1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "melee"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rs","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=rs,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give rusty_sword"
+  - wait: 2
+  - hold: rusty_sword
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - dump: held
+  - cmd: "rpg gearscore set 150"
+  - wait: 20
+  - aim: rs
+  - wait: 1
+  - attack: rs
+  - wait: 10
+  - cmd: "kill @e[tag=rs,distance=..48]"
+
+# RC1 (#696): THE ROTTEN SCEPTER'S DUMP at 100.
+RC1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give rotten_scepter"
+  - wait: 2
+  - hold: rotten_scepter
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 2
+  - dump: held
+
+# RC2 (#696): ITS CAST at 150 at NoAI rb (10, 0): 4 mana, the 24-tick cooldown, the hit 39.000.
+RC2:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rb,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give rotten_scepter"
+  - wait: 2
+  - hold: rotten_scepter
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 30
+  - cmd: "kill @e[tag=rb,distance=..48]"
+
+# RC3 (#696): ITS REACH, 35: NoAI rf (34, 0) is hit and killed off; then NoAI rx (37, 0) is not.
+RC3:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "mage"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rf","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=rf,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give rotten_scepter"
+  - wait: 2
+  - hold: rotten_scepter
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 150"
+  - wait: 2
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 60
+  - cmd: "kill @e[tag=rf,distance=..48]"
+  - wait: 2
+  - cmd: 'summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rx","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=rx,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - cmd: "rpg mana refill"
+  - wait: 1
+  - cmd: "rotate @s -90 0"
+  - wait: 1
+  - probe_mana: ""
+  - use: ""
+  - probe_mana: ""
+  - wait: 60
+  - cmd: "kill @e[tag=rx,distance=..48]"
+
+# WB1 (#689): THE WOODEN BUCKLER: rpg give buckler, dumped.
+WB1:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - hold: empty
+  - cmd: "rpg give buckler"
+  - wait: 2
+  - dump: held

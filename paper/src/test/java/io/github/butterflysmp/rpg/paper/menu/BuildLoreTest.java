@@ -556,6 +556,7 @@ class BuildLoreTest {
             "GATE-sixth-update.yml", "GATE-smolder-2.yml", "GATE-smolder-3.yml", "GATE-smolder.yml",
             "GATE-solar-divergence.yml", "GATE-solar-flare-2.yml", "GATE-solar-flare-3.yml", "GATE-solar-flare.yml",
             "GATE-sunder.yml", "GATE-tomes-2.yml", "GATE-tomes.yml", "GATE-undead-melee.yml",
+            "GATE-eighth-update.yml",   // 2026-12-24: as the seventh's below, it clicks an EMPTY cell by its label ("Left: ")
             "GATE-seventh-update.yml");   // 2026-12-22: written after #664, it clicks a Build cell by its label ("Left: ", "Q: ", "Aspect 1", "Fragment 1") because an EMPTY cell shows only that label, and BS3 reads the old name still clicking a filled one
 
     private static final Pattern CELL_CLICK = Pattern.compile("click: \"((?:Q|Left|Right): |Fragment [0-9]|Aspect [0-9])\"");
@@ -575,7 +576,7 @@ class BuildLoreTest {
                 }
             }
         }
-        assertEquals(FROZEN.size(), files, "the fifteen listed files each click a Build cell (fourteen frozen, and GATE-seventh-update since 2026-12-22)");
+        assertEquals(FROZEN.size(), files, "the sixteen listed files each click a Build cell (fourteen frozen, GATE-seventh-update since 2026-12-22, GATE-eighth-update since 2026-12-24)");
         return args;
     }
 

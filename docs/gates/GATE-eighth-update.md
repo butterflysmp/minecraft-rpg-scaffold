@@ -1,0 +1,952 @@
+# GATE — THE EIGHTH UPDATE: THE TATTERED BOW, THE BOWS' QUIVER, THE CROSSBOWS' FREE RELOAD, HAZE, GUNSLINGER, THE OVERGROWN TOTEM, THE RUSTY SWORD, THE ROTTEN SCEPTER, THE WOODEN BUCKLER (2026-12-24)
+
+**Status: NOT RUN. NEVER APPROVED: editable until the seat approves its boot, and FROZEN from that approval.** The one gate
+of update 8 (the seat's brief "G8", 2026-12-24). **Every prediction below was written before any boot.** No boot without
+the seat's approval from origin and Ben's own "ready".
+
+**Ben's word on it (2026-12-24, in the seat's dialog, quoted by the seat's brief):** asked whether his crossbow magazine
+rework goes into update 8 or update 9, he chose **"Update 9 (Recommended)"**, whose text read: "Update 8 is closed as it
+stands and goes to its gate and merge; the magazine rework is the first piece of update 9."
+
+**THE STACK** (each on the one below it, joined by merge commits into one line): `master` `c109fe74`; the notes PR #687
+(`docs/eye-drop-off-notes`, `4360f723`); #688 (the Dragon Fight's stats message); #689 (the Wooden Buckler); #690 (Haze);
+#691 (bows refill); #692 (the free crossbow reload); #694 (the Rusty Sword); #695 (the Tattered Bow); #696 (the Rotten
+Scepter); #697 (the Overgrown Totem); #693 (the Lapis Staff's cooldown); #698 (Gunslinger; `/rpg cast` for operators only),
+whose tip is `u8/l-gunslinger` `23e60907`; and this branch, **`gate/eighth-update`**, on it. None of the eleven has been
+booted.
+
+**NOT ROWS, said first:**
+- **#693** (the Lapis Staff's cooldown, 24 to 16 ticks) is a pure number change. Ben, 2026-12-20: *"Skip gates for pure
+  number changes"*. No row binds anything of it.
+- **The non-op half of `/rpg cast`** (#698): it needs a second player who is not an operator.
+- **#688**, the Dragon Fight's stats message: it needs a fight, and no fight is started by this gate. All of it is UNREAD
+  below.
+- **#694, #695, #696, #689 are LIGHT:** their rows (RS, TB, RC, WB) serve as their boot review.
+
+**WHAT THIS BRANCH ADDS:** this document; its scenario `paper/src/main/resources/selftest/GATE-eighth-update.yml` and its
+`index.yml` entry; `GateEighthUpdateCommandTest` and `GateEighthUpdateNumbersTest`; the shared tests' counts (103 to 104
+gates, 1002 to 1036 scenarios) in `GateDocumentSectionsTest`, `ScenarioFileCaseTest`, `SelfTestScenariosTest` and
+`UnboundedKillLintTest`; `r0_theSelftestCount` in `GateFifthUpdateNumbersTest`, `GateSixthUpdateNumbersTest` and
+`GateSeventhUpdateNumbersTest`, which read the LIVE count (their documents keep their own, as run); `BuildLoreTest.FROZEN`,
+which lists this file because its rows click Build cells by their labels; one dated block in `docs/PLAYTEST.md`. **No
+driver and no probe is added.** No other main source changes.
+
+**GAME MODE: SURVIVAL THROUGHOUT.** No row is read in creative. The run refuses any other mode (`SelfTestGuard`, READ).
+Every AUTO reading is a reading of the SERVER, never of the client.
+
+**BEN'S TIME (an ESTIMATE from the scenario's own waits, `GateEighthUpdateNumbersTest.bensTime_theWaitsClock`, EXECUTED):**
+`/rpg selftest eighth-update`: **The waits sum to 3255 ticks** (162.75 s), by family:
+
+| family | ticks |
+|---|---|
+| setup | 20 |
+| TB | 113 |
+| BQ | 427 |
+| BF | 390 |
+| HZ | 493 |
+| GS | 654 |
+| OG | 873 |
+| RS | 52 |
+| RC | 219 |
+| WB | 14 |
+
+A non-wait step costs no tick, so the run itself is about 3 minutes; the ask holds it until he answers, for at most 1200
+ticks (60 s) more; with his login and the typing, **about 6 minutes of Ben's time** (the margin is an ESTIMATE; the waits
+are executed). Under the brief's 15 minutes, so no family is offered for cutting.
+
+**THE ASK: ONE, TB-ASK, inside TB1,** the first row, while the Tattered Bow is in his main hand and night vision is on (the
+setup's night is dark; the effect is cleared right after the answer). The question, word for word: **"Does the item in your
+hand look like a bow, and not like a purple and black cube?"** (the step is `ask: "1 1200 yesno Does the item in your hand
+look like a bow, and not like a purple and black cube?"`; `yesno` appends its own answer instruction, READ, `SelfTestAsk`).
+"Yes" is the pass; one word answers it. **No reading at all is UNREAD, not failed** (the seat's pre-ruling). It reads the
+PACK on his client: CARRIED STATE C8b says how it gets there, and a "no" with C8b unread is VOID, not failed.
+
+## THE ONE BOOT: ONE COMMAND
+
+1. PART A, nobody online: R0.
+2. **`/rpg selftest eighth-update`**, typed by Ben ALONE. Every row is AUTO, driven, staged by itself, on the pad.
+3. Then `/stop`, and nothing else.
+
+No frozen scenario is run by this boot, and none is edited.
+
+## WHAT THE RUN LEAVES MOVED (READ, `SelfTestSnapshot`: none of these is saved or restored)
+
+- **HIS QUIVER.** Its count and its refill progress are not captured by the snapshot (READ). The rows set it many times
+  (`rpg rounds`) and shoot from it. **After the run it refills itself, 2 arrows a second, whatever he holds, to his size**
+  (24, or more with Expanded Quiver on his own leggings), so within about 12 s of the last bow row it reads full. His own
+  count from before the run is gone, and is worth nothing: it would have filled too. The progress toward the next arrow is
+  never saved (READ, `PlayerQuivers`), at most half a second of refill.
+- **WHAT HIS LOGIN CONVERTS** (READ, `EnchantConversion`): `CURRENT_STEP` is **6** at `master` and **6** at this head. **This
+  stack adds no step.** If he has joined on update 7 since it was deployed, his items are stamped 6 and nothing converts. An
+  item still below 6 (one that was in a chest, or a player who has not joined since) runs steps 3 to 6 as GATE-seventh-update
+  describes, once. **No held weapon gains Haze** (Ben, 2026-12-23: "New weapons only"): a Whisper of the Void or a Dragon's
+  Plume he already owns keeps its enchants as they are.
+  - **A Buckler he already holds reads "Wooden Buckler" after he joins:** the join re-mints every piece of our gear in his
+    inventory from the loaded content (READ, `GearRefresher.refresh`, which resolves the shield by its id, `buckler`,
+    unchanged, and rebuilds it), so the name is the content file's. One in a chest changes when it is next in his inventory
+    at a join or a `/rpg refresh`. Its wear and enchants are kept.
+  - **A bow he already holds keeps Deft Hands at its level, with its new meaning:** +1, +2 or +3 arrows a second while that
+    bow is in his hand (READ: the item stores the enchant's id and level only; the numbers are `deft_hands.yml`'s
+    `bow_refill_by_level`). A bow's old reload stamps are never read again (READ; held by
+    `PlayerQuiverWiringTest.aBowsOldQuiverKeysAreNeverRead`).
+  - **A crossbow he holds mid-reload finishes with the count it was stamped with** (READ, #692; held by
+    `ReloadRulesTest.aReloadStampsTheWholeGapAndFinishesFromTheStamp`). A stamp made by update 7 with too few arrows loads
+    that smaller number once; the next reload is whole.
+- **SAVED FIELDS.** The profile's `quiver` count is the same whole number under the same key as before (READ). The refill's
+  progress is not saved. The reload's two item stamps keep their keys. Nothing else is added or dropped: `git diff c109fe74
+  HEAD -- storage` is EMPTY (EXECUTED). **Update 7's jar on a player saved by this boot:** it loads him (same schemas); his
+  quiver count is read as before, and his bows would need a left click and arrows again; an item minted by this stack (a
+  Tattered Bow, a Rusty Sword, a Rotten Scepter, an Overgrown Totem) would be an unknown weapon id there, and Haze an unknown
+  enchant that grants nothing (READ of the id lookups). The run removes every item it gives.
+- **SCHEMA STEPS: none.** `PlayerProfile` 6 and `PlayerBuild` 5, the same at `master` `c109fe74` and at this head (READ).
+- **His food level and exhaustion** (only saturation is put back).
+- **His vanilla statistics and advancements.** HZ1 to HZ4 kill zombies by his arrows, so his own kill and damage counts
+  move. **Which advancement, if any, is UNCHECKED.**
+- **His cooldowns** are cleared at every row start and are not put back.
+- **Night vision** is given and cleared inside TB1; the snapshot does not hold effects (READ), so an abort during the ask
+  leaves it for at most 90 s.
+- **A Gunslinger running at an ABORT is not ended by the run's end** (READ: `SelfTestRun.end` does not call
+  `RapidFireService`). It ends itself 120 ticks after its cast. GS1, GS2 and GS3 each wait out their own
+  (`GateEighthUpdateCommandTest.gunslingerIsOverBeforeItsRowEnds`), so a run that is not aborted leaves none.
+- His level and Lifetime XP, armour, inventory, accessories, class and element, builds, mana, souls, saturation,
+  max-summons base, the trace switch, night, weather, difficulty and the gamerules the setup sets: put back (READ,
+  `SelfTestSnapshot`). No block is placed.
+
+## UNREAD HERE, AND WHAT HOLDS EACH
+
+Every test named here is a file at this head (`GateEighthUpdateCommandTest.everyTestTheGateNamesExists`).
+
+- **#688, the Dragon Fight's stats message: ALL OF IT.** WHY: only a fight's end prints it, and no fight is started. READ:
+  no dev route prints it for a staged tally; `/rpg fight` with no fight answers `No fight fixture is running.` Held by
+  `FightStatLinesTest.theMessageIsPinnedWhole` (the header and every line, word for word), `FightStatsTest` (who is
+  credited), `FightStatsEndTest` (once, and its log), `FightStatsWiringSourceTest`, `FightWavesWiringSourceTest` and
+  `FightDeadEntrantTest`.
+- **#689:** the renamed item re-minted at a login (his login; `BucklerContentTest`, and GearRefresher READ above).
+- **#690, Haze:**
+  - what another player sees, and a player kill (a second player; `HazesTest.h2_onlyACountedKillWithHazeActiveStartsIt`);
+  - a kill with another weapon in hand, and a spectator (`HazeServiceTest.h2_whatStartsNone`,
+    `HazeServiceTest.h2_aSpectatorStartsNone`, `HazeWiringTest.theHandReadIsTheMainHandAndNotABrokenWeapon`);
+  - **HZ3's other half, an arrow fired BEFORE the kill that lands during Haze carries no +30%.** WHY: a driven release needs
+    him to re-aim between two arrows, and an arrow crosses 10 blocks in about 4 ticks, so two arrows in flight with the
+    killing one landing first cannot be told apart by a named field. Held by
+    `HazesTest.h4_theFiringThatEndsTheHazeCarriesTheBonus_andNoOther`.
+- **#691, the quiver:**
+  - **BQ2, the count holds through a draw.** WHY: `release:` hands the server a finished draw of N ticks; it never puts him
+    in the using state the refill pass asks about, so two readings "inside a draw" would be readings outside one. A driver
+    would have to hold a real use of the bow for N ticks. Held by `QuiverRefillTest.aDrawPausesItAndKeepsTheCredit`,
+    `PlayerQuiversTest.thePassRefillsOneArrowAtATimeAndNoneWhileHeDraws` and
+    `QuiverRefillSystemTest.onlyABowOfOursPausesTheRefill`.
+  - the hotbar counter's drawing (a client's; `NexusMirrorWiringTest`); a join or a respawn in the leggings (a relog, a
+    death; `PlayerQuiversTest.aJoinInExpandedQuiverLeggingsLosesNothingBeforeHisGearIsRead`); two players.
+- **#692, the free reload:** a crossbow caught mid-reload by the update (his login; `ReloadRulesTest`); the Extended Mag
+  first-reload quirk (a known defect, not bound).
+- **#693:** no row (Ben's rule); `MageBalanceAndLoreTest` pins the value.
+- **#694, the Rusty Sword:** the sweep, and its real swing rate in his hand (his hands; `RustySwordContentTest`).
+- **#695, the Tattered Bow:** the pull picture and when it looks fully drawn (a client's drawing; `BowModelsTest`,
+  `WeaponModelsPackTest`); the pack warning that names it (a non-dev boot; `ServerPackCheckTest`).
+- **#696, the Rotten Scepter:** the bolt's colours, and whether it shows past 32 blocks (his eyes; `RottenScepterContentTest`).
+- **#697, the Overgrown Totem:** the switch in front of mobs that HIT him, `switched:damaged->targeting` (a hit on him;
+  `VanguardLeavesItsPostTest`); its look beside the Mini Golem (his eyes; `OvergrownTotemContentTest`); its death, a quit
+  and a world change (`SummonVanguardWiringTest.theRemovalsAreKindBlind_andASummonNeverTakesAVanillaTarget`).
+- **#698, Gunslinger:**
+  - a non-op refused, and the tab-completion (a second, non-op player; `CastPermissionTest`);
+  - a death, a quit and a DOWN ending it (`RapidFireServiceTest.aDeathAndAQuitEndItAtOnce_silently_andTheTimerThenDoesNothing`,
+    `GunslingerWiringTest.theStoneStartsIt_andHisDeathHisQuitAndTheStopEndIt`);
+  - the two visuals' look and sound (his eyes and ears; `GunslingerContentTest`);
+  - a held Boltor's real 12-tick step (a client's hold; `GunslingerTablesTest.theCrossbows`);
+  - the Dragon's Plume under it (the seat's ruling: numbers only; full force at 20 ticks without and 14 with, EXECUTED,
+    `GateEighthUpdateNumbersTest.gs_thePlumesSteps_noRow`; `GunslingerTablesTest.theDragonsPlumeLetGoAsItEnds`).
+
+## FROZEN ROWS THIS STACK MAKES STALE
+
+Not edited: a gate that has run is a record. Found by search over `docs/gates/` and the scenario files at this head, each
+pattern first seen to hit a line known to hold it. **Re-running one of these rows as written would fail on the prediction,
+not the game.**
+
+- **#692, a reload that takes something from his inventory, or is refused for lack of it:** GATE-breacher BR6, BR7, BR8;
+  GATE-breacher-rework BR7R2; GATE-ranger-rework EX2; GATE-vanilla-bows VM4, VM5; and the older hand rows of
+  GATE-quiver-ammo and GATE-quiver-feedback about arrows spent on a reload.
+- **#691, a bow that reloads** (its `reload:` step now fails loudly and says why, READ, `SelfTestDrivers`), a scan of every
+  scenario for a `reload:` step with a bow held: GATE-player-quiver PQ2, PQ6; GATE-player-quiver-R PQ6R; GATE-ranger-rework
+  RR2, RR3, RR4, DR1 to DR5, RH1; GATE-slingshot MR1; GATE-slingshot-R MR1; GATE-vanilla-bows VX4. By text: the bow hand
+  rows of GATE-plume-release, GATE-quiver-feedback and GATE-quiver-ammo; every reading of a bow's 60- or 160-tick reload,
+  Chainmail's cut on a bow and Deft Hands' percent on a bow (GATE-player-quiver, GATE-player-quiver-R); and any row that
+  binds a bow's quiver count more than half a second after it was set (GATE-player-quiver PQ3, PQ4, PQ7 and PQ7R): it now
+  climbs.
+- **#698, `/rpg cast` typed by a player who is not an operator:** GATE-build-stone ST15; GATE-build-storage BS6 and BS8;
+  GATE-build-screen BB13. The scenarios `GATE-dragon-blink.yml` and `GATE-dragon-shot.yml` type it as the player who started
+  them: he must be an operator.
+- **#698, a Ranger's Active picker with one class-wide ability:** GATE-recall and GATE-melee-cell (the Ranger's picker and
+  defaults), GATE-seventh-update BS2 (a Ranger dump); each now lists Gunslinger too.
+- **#693, the Lapis Staff at 24 ticks or 1.2 s:** GATE-second-update CL1 (`base=24`, and its cooldown notice's count). Older
+  rows read it at 20 (GATE-true-tooltips) and were already stale.
+- **#689, "Buckler":** GATE-fourth-update names it in prose only; no row reads its name.
+- **The `Loaded …` lines:** every earlier gate's main line (111 documents: 35 abilities, 85 visuals, 64 enchants, 49 weapons
+  now), its summons line (19 documents: 6 now), its world-drops line (5 documents: 17 rules now, since #686), its selftest
+  count, and its pack line (9 documents quote a `PACK file=` line; the sha1 is new with #695).
+
+## THE CLOCK (READ)
+
+- Every wait is a real wait on his own scheduler; a row's ticks are the file's own waits
+  (`GateSolarDivergenceNumbersTest.clock`). **A non-wait step costs no server tick** (READ, `SelfTestRun.advance`).
+- **THE REFILL PASS** (`QuiverRefillSystem`, one task a tick over every player) counts credit: rate 2 adds an arrow every 10
+  ticks. A full quiver banks nothing, so each BQ row sets the quiver to 24 first, waits 2, and sets its figure: the credit
+  then starts at 0 (READ, `QuiverRefill.tick`; `QuiverRefillTest.nothingIsBankedWhileFull`). Whether the first pass runs on
+  the tick of the command or the next moves every gain by the same one tick: **the rows bind the DIFFERENCES between the
+  `QUIVER refill` lines' `tick=` fields and the counts, never a first tick**; the counts after the wait are the same for any
+  wait from 41 to 49 ticks (EXECUTED, `bq_theRefill_theRates_theCap`), so a one-tick phase cannot move them.
+- **A driven click lands another entity's scheduled tasks one tick sooner** (the seat's note). The golem's goal decides every
+  other tick by its own clock; OG2 binds the difference of two of its own hit lines, both written by the goal, never one of
+  the click.
+- **A stone press resolves one tick late** (READ, `StoneCaster`): Gunslinger's cast lands at the press + 1. T, in the GS rows,
+  is the `t=` its own start line prints. Every read after the press waits 3.
+
+## WHAT BEN TYPES
+
+**PART A needs nothing from Ben, and he is not online for it.** Then, after "R0 PASSED": **he logs in, accepts the resource
+pack if his client asks, and types `/rpg selftest eighth-update`.** A line tells him to keep his hands off and that one
+question comes first, about the bow in his hand. He answers it with one word. The rows change his level and class, open the
+Build screen and pick his abilities, give him bows, crossbows, a slingshot, swords, a scepter, a totem and seeds, shoot
+zombies east of him, make him invisible for up to 4 s at a time, put leggings on him and take them off, and summon two kinds
+of golem. A last line says the gate is done. Then `/stop`.
+
+## CARRIED STATE — THE BOOTER'S CHECKLIST, IN THIS ORDER (`.claude/rules/booting.md`, every line ticked)
+
+C1. The seat's approval of this gate from origin; Ben's own "ready".
+C2. **The heads:** `git ls-remote --heads origin` for `u8/l-gunslinger` and `gate/eighth-update`, each EQUAL to what the seat
+    diffed; CI green on each head by its head commit. `git status --porcelain` prints nothing; `git rev-parse HEAD` equals
+    `gate/eighth-update`'s.
+C3. **`./scripts/check-crlf.sh`**, its `control:` line and its `CLEAN` line quoted.
+C4. **No JVM:** the `java.exe` count is 0 (a killed dev server leaves two `java.exe` holding the jar); `tail` 0.
+C5. **The baseline log** copied before the boot rotates it, sizes equal, its `[Rpg] Build:` line quoted.
+C6. **The backup:** `run\world` and `run\plugins\Rpg` to a NEW folder under `C:\Users\Neb91\IdeaProjects\rpg-run-backups\`,
+    named for the boot's date and `-pre-eighth-update`, with file and copy counts; his profile file's SHA-256, its
+    `schemaVersion` (6), `quiver` and `lifetimeXp`, and his builds file's `schemaVersion` (5), read again after.
+C7. **The world's saved difficulty, time and weather, before and after.** The world's own saved difficulty wins over
+    `server.properties` (it read PEACEFUL once and voided two runs); read it and, if it is peaceful, set it before the run.
+    The setup sets difficulty normal, night and clear, and the snapshot puts each back. **The `fall_damage` gamerule and the
+    overworld's `advance_time`, before and after, READ and recorded.** Every row needs night. With `advance_time` on, the
+    waits (3255) and the longest answer (1200) reach 22455 from 18000, before the sunrise near 23000 (that figure is
+    INFERRED, not read); if it reads on, the booter says so, and any zombie seen burning VOIDS its row.
+C8. **THE CONTENT IS MADE THE JAR'S: the boot command is `./scripts/dev-server.sh --refresh-content`.** READ, the script:
+    it deletes `run/plugins/Rpg/content` only, so the plugin copies every content file fresh from the jar; players, config
+    and the world are kept. **WHAT A BOOT WITHOUT IT WOULD PRINT, from a data folder that still holds update 7's files**
+    (`saveResource` never overwrites one; a file the folder lacks, such as `gunslinger.yml`, is still copied):
+    - **the old `weapons/breacher.yml`** (`ammo: cobblestone`, `ranger_exception: other_ammo`): `Skipping malformed weapon
+      'breacher.yml': weapon 'breacher' declares ammo: cobblestone; no weapon reloads from the inventory, so remove the key`;
+    - **the old `weapons/bow.yml`, `gilded_bow.yml` and `whisper_of_the_void.yml`** (`ammo: arrow`): the same words with
+      `arrow`; **the old `short_bow.yml`, `dragons_plume.yml` and `withered_shortbow.yml`**: `Skipping malformed weapon
+      '<file>': weapon '<id>' is a bow and declares reload_ticks: 160…`. With the Breacher that is seven weapons short of 49
+      on the main line;
+    - **the old `enchants/deft_hands.yml`**: `Skipping malformed enchant 'deft_hands.yml': enchant 'deft_hands' has effect:
+      reload_time and no bow_refill_by_level:;…`, one enchant short of 64;
+    - **the old `shields/buckler.yml`**: loads with the old name (WB1 reads `"Buckler"`);
+    - **the old `weapons/lapis_staff.yml`**: loads at 24 ticks (no row reads it);
+    - **the old `builds/ranger.yml`**: no Gunslinger in the picker (every GS row's click on it is refused);
+    - **the old `repair.yml`**: loads; its repair line is the same.
+    **Any of those on THIS boot is a stale folder, not a defect: STOP, re-run with `--refresh-content`.**
+C8b. **THE DEV PACK, WHICH TB-ASK DEPENDS ON:** `mining.dev-pack-on-join` in `run/plugins/Rpg/config.yml` READ and quoted,
+    **PREDICTED `true`** (line 12, `  dev-pack-on-join: true`, under `mining:`, last READ 2026-12-15; `--refresh-content`
+    does not touch it). With it on, the server offers his client this jar's own pack from 127.0.0.1 at each join (READ,
+    `MiningPack`); with it off no pack reaches him and the Tattered Bow draws as the purple and black cube. **If it does not
+    read `true`, STOP before the boot, and the seat rules it.** After his join, the log's lines on the pack's status for him
+    are recorded beside the ask.
+C9. **"BOOTING NOW", in its own message, BEFORE the boot command**, with: "Ben: do NOT log in until I tell you R0 passed."
+C10. **THE BOOT, WITH ITS CONSOLE FED FROM A FILE** (booting.md step 5a). The feed file is the start mark; the deployed
+    jar's mtime NEWER than it; then `latest.log`'s first-line time. All three recorded before any other line.
+C11. PART A read with 0 players online, R0k included; **"R0 PASSED" in its own message the moment the last R0 line is
+    read**; his first `joined the game` time beside it.
+C12. **His level, class, element, abilities, enchant levels, XP, souls, mana, quiver and every gear score are the
+    scenario's, never asked of him.** Every row stages its own level (1); the GS and OG rows stage class and element by the
+    Build screen's own clicks; the snapshot puts his own back. He must be an operator (GS6 types `/rpg cast`; so does every
+    `rpg` staging command).
+C13. Ben types the one command.
+C14. After his `/stop`: the clean-stop lines; `java.exe` 0; the booter's own `tail` stopped and named first, then the
+    feeder stopped and counted (step 9a). His profile, builds and the world read again against the backup; every field that
+    moved is named. **EXPECTED TO MOVE, named, not findings:** `lastSeenEpochMillis`, `mana`, `health`, `quiver`; his food
+    level, exhaustion and vanilla statistics.
+C15. **THE WHOLE-RUN CLAUSE, read from the log after `/stop`, over every line from `SELFTEST eighth-update setup START` to
+    the run's last line:**
+    - **0** lines matching `LOOP stopped name=.* dead=false`;
+    - **0** lines beginning `REGEN untracked player=`; **0** beginning `REGEN unpaid player=`;
+    - **0** lines beginning `SUMMON end-failed`, `SUMMON step-failed` or `SUMMON start-failed` (`SummonEnd`);
+    - **0** lines containing `reached the engine` (the engine's words when it is handed a cast only the Ability Stone runs).
+    - **THE POSITIVE CONTROLS:** the same search, run for `SELFTEST eighth-update ` and `START`, must find exactly 35 lines
+      (the setup and the 34 rows); run for `SUMMON spawn `, at least 7 (one each for OG1 to OG4, two for OG6, one for OG7).
+      And each of the four patterns above, run on a scratch file holding one made-up line of its form, must read 1. A search
+      that finds fewer is blind, and the absences are VOID.
+
+## PART A — THE DEV BOOT, NOBODY ONLINE. IF ANY R0 FAILS, STOP
+
+- **R0c:** `[Rpg] Build: <sha>`, `gate/eighth-update`'s head, shortened, and the tree it was built from named. Not `-dirty`,
+  not `unknown`. **Not predictable before the commit that carries this line; read against C2.**
+- **R0d, THE JAR'S BYTES** (`unzip -p` of the DEPLOYED jar, piped to `sha256sum`, beside the built file), **PREDICTED EQUAL**
+  in each pair: `selftest/GATE-eighth-update.yml`; and, beside `core/target/classes` or `paper/target/classes`:
+  `io/github/butterflysmp/rpg/core/ability/RapidFire.class`, `io/github/butterflysmp/rpg/core/ability/RapidFires.class` and
+  `io/github/butterflysmp/rpg/paper/rapidfire/RapidFireService.class` (#698),
+  `io/github/butterflysmp/rpg/core/ability/CastSpec.class` (#698's second commit: it holds `stoneOnly`),
+  `io/github/butterflysmp/rpg/core/fight/FightStats.class` (#688),
+  `io/github/butterflysmp/rpg/core/combat/Hazes.class` and `io/github/butterflysmp/rpg/paper/haze/HazeService.class` (#690),
+  `io/github/butterflysmp/rpg/core/weapon/QuiverRefill.class` and
+  `io/github/butterflysmp/rpg/paper/weapon/QuiverRefillSystem.class` (#691), and
+  `io/github/butterflysmp/rpg/core/summon/SummonVanguard.class` (#697; it holds `decide`, the member only its second commit
+  has). **The class paths are READ from the source tree's package lines at this head; a path the jar does not hold is an R0
+  failure, not a renamed class.**
+- **R0e, THE CONTENT LINES, ON A DEV BOOT.** Each line below, `[Rpg] ` and the timestamp stripped, **EQUAL** to what the boot
+  prints, each once. The PACK line by `GateEighthUpdateNumbersTest.r0_thePackLine`; the next ten by the dev-on walk
+  (`GateSecondUpdateNumbersTest.devOnLoadedLines`), run by `GateEighthUpdateNumbersTest.r0_theDevLoadedLines_atThisHead`;
+  the durability, repair and world-drop lines by the shipped loaders, `r0_theDurabilityRepairAndWorldDropLines`. Copied
+  from the executed output, not retyped:
+  `PACK file=pack/rpg-pack.zip sha1=4725ee412d558d1c06e3980fe278d5e9139d440b bytes=33263`
+  `Loaded 6 summon(s)`
+  `Loaded 8 ammo type(s) covering 23 item(s)`
+  `Loaded enchant candidates: 3 at 40.00% (truly 40.000%), 2 at 70.00% (truly 42.000%), 1 at 100.00% (truly 18.000%)`
+  `Loaded loot 'cascade': default exotic 1.00% (truly 1.000%), legendary 3.00% (truly 2.970%), epic 8.00% (truly 7.682%), rare 12.00% (truly 10.602%), uncommon 20.00% (truly 15.549%), common 40.00% (truly 24.879%), nothing truly 37.318%; 2 sources [dragon_fight, dev_example_not_a_drop]`
+  `Loaded fight 'dragon': border 48.0, mage ring 12.0, v_fast 3.80, v_slow 0.60, e_kill 1.00, 10 crystals every 240 ticks, a strike every 40 ticks from 20.0, the Mage lands 16.0 to 36.0 blocks from C; ring dust (170,0,255) size 1.60 every 1.00 blocks at [0.2, 1.7, 3.2, 4.7, 6.2, 7.7], row shift 0.25, turn 1.00/s alternating, every 4 ticks; mage 'dark_mage' refused item.shield.block, landing lightning on; crystals at 40.0, 12.0 up, lit block.beacon.power_select; participants within 128.0; arena at (0, 0) floor y 64, disc 56 x 3, 10 pillars 3 wide on 40.0 to +12, time 18000, entry (0.0, 0.0), environment end, all down 5 s; dragon 'ender_dragon' Mages below [0.8, 0.6, 0.4, 0.2], win return 200 ticks, bar purple, bite 80.0, wing 40.0, breath 30.0/s, one contact hit per 20 ticks; revive within 1.50 blocks for 3 s at 0.50 of max, no limit, label '{player} is down: sneak on them for {seconds} seconds to revive'; waves from first_slow_close at GS 350: 5 groups [scouts 2/5, bells 2/4, wall 4/4, riders 2/5, host 5/7] (counting/all), the next at 0.25 left, at most 24 alive, 40 ticks apart, within 40.0 blocks; fodder enderman, 1 every 100 ticks, at most 12 alive; hunt every 20 ticks holding 88.0 blocks, staged members at their last stage; reward from 'dragon_fight'`
+  `Loaded world damage: void takes 0.10 of a player's maximum health per void tick, defence bypassed; mobs unchanged`
+  `Loaded punch: 5.00 of our damage, flat, on a mob hit with no weapon of ours in hand`
+  `Loaded spear charge: one full-bar jab at 6.00 blocks a second of closing speed, never more than 3.00 jabs; one jab on a part of a multi-part body`
+  `Loaded smithing: 10 upgrades [diamond_sword + netherite_upgrade_smithing_template + netherite_ingot -> netherite_sword, diamond_spear + netherite_upgrade_smithing_template + netherite_ingot -> netherite_spear, diamond_pickaxe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_pickaxe, diamond_axe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_axe, diamond_shovel + netherite_upgrade_smithing_template + netherite_ingot -> netherite_shovel, diamond_hoe + netherite_upgrade_smithing_template + netherite_ingot -> netherite_hoe, diamond_helmet + netherite_upgrade_smithing_template + netherite_ingot -> netherite_helmet, diamond_chestplate + netherite_upgrade_smithing_template + netherite_ingot -> netherite_chestplate, diamond_leggings + netherite_upgrade_smithing_template + netherite_ingot -> netherite_leggings, diamond_boots + netherite_upgrade_smithing_template + netherite_ingot -> netherite_boots]`
+  `Loaded 35 abilities, 85 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects, 49 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes`
+  `Loaded durability: common 596 uncommon 988 rare 1365 epic 2051 legendary 3862 exotic 5680`
+  `Loaded repair: 9 families, 6 items, 24 materials`
+  `Loaded world drops 'drops': 17 rules for 17 sources [barter, chest:bastion_bridge, chest:bastion_hoglin_stable, chest:bastion_other, chest:bastion_treasure, chest:buried_treasure, chest:desert_pyramid, chest:end_city_treasure, chest:shipwreck_map, chest:shipwreck_supply, chest:shipwreck_treasure, chest:simple_dungeon, chest:stronghold_library, mob_death:bee, mob_death:blaze, mob_death:piglin_brute, mob_death:skeleton]`
+
+  Against update 7's gate (34 abilities, 80 visuals, 63 enchants, 45 weapons, 5 summons, 18 world drop rules): **35
+  abilities** (`gunslinger` #698); **85 visuals** (Gunslinger's two, the Rotten Scepter's three); **64 enchants** (`haze`
+  #690); **49 weapons** (`rusty_sword` #694, `tattered_bow` #695, `rotten_scepter` #696, `overgrown_totem` #697); **6
+  summons** (`overgrown_golem` #697); **17 rules** (no `mob_death:enderman` since #686, already on master). **The PACK line is
+  new** (#695's bow model; it was `66ad5c73…`, 32864 bytes). **0 `Skipping malformed` lines.**
+  **And four lines the walk does not print, READ from the code that writes them:** `Loaded 1 key item(s) [eye_of_enderman]`;
+  `Smelting Touch: <n> smelting inputs read, …` (REPORTED: the count is the server's recipe book); `Friends: loaded …`
+  (REPORTED: his own book); `Friend command /friend registered as <labels>`.
+- **R0f, THE SELFTEST COUNT:** exactly one `[Rpg] Selftest: dev server, 1036 scenarios across 104 gates [melee-cell, …,
+  seventh-update, eighth-update]`: 1002 across 103 before it, plus this gate's 34 rows (its setup is not a scenario;
+  `GateEighthUpdateNumbersTest.r0_theSelftestCount`, EXECUTED).
+- **R0g, THE PACK:** `[Rpg] ` then the PACK line above; `[Rpg] PACK server=none required=false hash=absent`.
+- **R0i, NAMED ABSENCES, before his join:** **0** lines matching `WARN]|Refusing|Skipping|SEVERE`; **0** `[Rpg]` WARN; **0**
+  stack traces naming our package; **0** `SUMMON`, `HAZE`, `RAPIDFIRE` or `QUIVER` lines. **Named, with their words (READ), the
+  refusals and warnings this stack adds that a clean boot must not print:**
+  - `weapon '<id>' declares ammo: <value>; no weapon reloads from the inventory, so remove the key` (`WeaponLoader`, #692);
+    `weapon '<id>' is a bow and declares reload_ticks: <n>…` (`WeaponLoader`, #691);
+  - `enchant '<id>' has effect: reload_time and no bow_refill_by_level:;…` and `enchant '<id>' declares bow_refill_by_level:
+    …` (`EnchantLoader`, #691); the refusal of a Haze level of 0 ticks (`EnchantLoader`, #690);
+  - `Skipping summon '<file>': …` for a vanguard that writes only some of the bolt keys, or a `knock_back` that is not a
+    number, or a `bolt_every_ticks` that is not whole (`SummonLoader`, #697; `SummonLoaderVanguardOptionsTest`);
+  - `… 'type: rapid_fire' cast …`, on a weapon's trigger, an aspect's or an enchant's follow-up (#698;
+    `StoneOnlyCastTest.theOtherRefusalsAreAWeaponTriggers`);
+  - `PACK the server sends no resource pack (resource-pack in server.properties is empty). Without it a player sees the
+    missing-texture cube (magenta and black) on each of these: …`, which now names the Tattered Bow: printed on a NON-dev
+    boot only (`ServerPackCheck.report` returns first on a dev server, READ).
+  **The search's positive control:** the line `Refusing scorch.yml 'share': it must be a finite number above 0, was -1;
+  using the default 0.3 instead.` (EXECUTED by `GateSixthUpdateNumbersTest.r0_theRefusingSearchsControl`, which still runs),
+  pasted into a scratch file, must read 1 hit before the boot's 0 is read. **The absences otherwise are a prediction no test
+  executes.**
+- **R0k, THE PARSE CHECK** (booting.md step 5a), **STATED BY COUNT**: every command of the table below, in its order,
+  bracketed by `say PARSECHECK BEGIN` and `say PARSECHECK END`, with the CONTROL row (129 console lines between the
+  brackets, 131 in all). **PREDICTED:** 2 `[Server]` lines; **exactly 1 parse reply** after `Done`, the control's (`Expected
+  double`); **0** of our rows a parse error (their replies REPORTED: each of ours that needs a player answers `Players only.`
+  or its like). **A parse error on any form is an R0 failure: STOP.**
+- **If R0 fails, STOP. No other reading is readable.**
+
+### THE PARSE CHECK TABLE: EVERY DISTINCT COMMAND THE GATE SENDS (128), AND HOW EACH IS CHECKED
+
+`GateEighthUpdateCommandTest.everyCommandTheGateSendsIsInTheParseCheckTable_verbatim` asserts the count and every row. A row
+marked **NEW TO ANY BOOT** is sent by no other scenario file at this head (by exact text).
+
+<!-- PARSE-TABLE-BEGIN -->
+| # | the command (verbatim) | the console line |
+|---|---|---|
+| C | **CONTROL, the form that has failed before:** `kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` | `execute if entity @s run kill @e[type=minecraft:item,x=~-1,y=~-1,z=~-2,dx=5,dy=3,dz=4]` — **must FAIL to parse** |
+| 1 | `build` | `build` (ours; from the console its reply is REPORTED, never a parse error) |
+| 2 | `data get entity @s SelectedItem.components."minecraft:item_model"` | `execute if entity @s run data get entity @s SelectedItem.components."minecraft:item_model"` — **NEW TO ANY BOOT** |
+| 3 | `effect clear @s minecraft:night_vision` | `execute if entity @s run effect clear @s minecraft:night_vision` |
+| 4 | `effect give @s minecraft:night_vision 90 0 true` | `execute if entity @s run effect give @s minecraft:night_vision 90 0 true` — **NEW TO ANY BOOT** |
+| 5 | `execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
+| 6 | `execute align xz positioned ~0.5 ~ ~4.5 run tp @e[tag=tb,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~0.5 ~ ~4.5 run tp @e[tag=tb,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 7 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=gc,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=gc,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 8 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=k1,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=k1,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 9 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rb,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rb,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 10 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rr,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rr,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 11 | `execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=tw,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=tw,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 12 | `execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=k2,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=k2,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 13 | `execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=lz,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=lz,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 14 | `execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=v,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~10.5 ~ ~4.5 run tp @e[tag=v,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 15 | `execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` | `execute if entity @s run execute align xz positioned ~12.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0` |
+| 16 | `execute align xz positioned ~18.5 ~ ~0.5 run tp @e[tag=ta,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~18.5 ~ ~0.5 run tp @e[tag=ta,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 17 | `execute align xz positioned ~18.5 ~ ~0.5 run tp @e[tag=tc,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~18.5 ~ ~0.5 run tp @e[tag=tc,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 18 | `execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=rs,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~2.5 ~ ~0.5 run tp @e[tag=rs,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 19 | `execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=rf,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~34.5 ~ ~0.5 run tp @e[tag=rf,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 20 | `execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=rx,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~37.5 ~ ~0.5 run tp @e[tag=rx,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 21 | `execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=gb,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=gb,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 22 | `execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=kb,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~4.5 ~ ~0.5 run tp @e[tag=kb,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 23 | `execute align xz positioned ~4.5 ~ ~3.5 run tp @e[tag=mb,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~4.5 ~ ~3.5 run tp @e[tag=mb,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 24 | `execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=gt,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=gt,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 25 | `execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=sl,distance=..48,limit=1] ~ ~ ~ 90 0` | `execute if entity @s run execute align xz positioned ~6.5 ~ ~0.5 run tp @e[tag=sl,distance=..48,limit=1] ~ ~ ~ 90 0` — **NEW TO ANY BOOT** |
+| 26 | `gamerule fall_damage false` | `execute if entity @s run gamerule fall_damage false` |
+| 27 | `gamerule spawn_mobs false` | `execute if entity @s run gamerule spawn_mobs false` |
+| 28 | `gamerule spawn_phantoms false` | `execute if entity @s run gamerule spawn_phantoms false` |
+| 29 | `item replace entity @s armor.chest with minecraft:air` | `execute if entity @s run item replace entity @s armor.chest with minecraft:air` |
+| 30 | `item replace entity @s armor.feet with minecraft:air` | `execute if entity @s run item replace entity @s armor.feet with minecraft:air` |
+| 31 | `item replace entity @s armor.head with minecraft:air` | `execute if entity @s run item replace entity @s armor.head with minecraft:air` |
+| 32 | `item replace entity @s armor.legs from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s armor.legs from entity @s weapon.mainhand` |
+| 33 | `item replace entity @s armor.legs with minecraft:air` | `execute if entity @s run item replace entity @s armor.legs with minecraft:air` |
+| 34 | `item replace entity @s hotbar.7 with minecraft:cobblestone 16` | `execute if entity @s run item replace entity @s hotbar.7 with minecraft:cobblestone 16` — **NEW TO ANY BOOT** |
+| 35 | `item replace entity @s hotbar.7 with minecraft:iron_nugget 1` | `execute if entity @s run item replace entity @s hotbar.7 with minecraft:iron_nugget 1` — **NEW TO ANY BOOT** |
+| 36 | `item replace entity @s hotbar.7 with minecraft:iron_nugget 3` | `execute if entity @s run item replace entity @s hotbar.7 with minecraft:iron_nugget 3` — **NEW TO ANY BOOT** |
+| 37 | `item replace entity @s weapon.mainhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.mainhand with minecraft:air` |
+| 38 | `item replace entity @s weapon.offhand from entity @s weapon.mainhand` | `execute if entity @s run item replace entity @s weapon.offhand from entity @s weapon.mainhand` |
+| 39 | `item replace entity @s weapon.offhand with minecraft:air` | `execute if entity @s run item replace entity @s weapon.offhand with minecraft:air` |
+| 40 | `kill @e[tag=gb,distance=..48]` | `execute if entity @s run kill @e[tag=gb,distance=..48]` — **NEW TO ANY BOOT** |
+| 41 | `kill @e[tag=gc,distance=..48]` | `execute if entity @s run kill @e[tag=gc,distance=..48]` — **NEW TO ANY BOOT** |
+| 42 | `kill @e[tag=gt,distance=..48]` | `execute if entity @s run kill @e[tag=gt,distance=..48]` — **NEW TO ANY BOOT** |
+| 43 | `kill @e[tag=k1,distance=..48]` | `execute if entity @s run kill @e[tag=k1,distance=..48]` — **NEW TO ANY BOOT** |
+| 44 | `kill @e[tag=k2,distance=..48]` | `execute if entity @s run kill @e[tag=k2,distance=..48]` — **NEW TO ANY BOOT** |
+| 45 | `kill @e[tag=kb,distance=..48]` | `execute if entity @s run kill @e[tag=kb,distance=..48]` — **NEW TO ANY BOOT** |
+| 46 | `kill @e[tag=lz,distance=..48]` | `execute if entity @s run kill @e[tag=lz,distance=..48]` |
+| 47 | `kill @e[tag=mb,distance=..48]` | `execute if entity @s run kill @e[tag=mb,distance=..48]` — **NEW TO ANY BOOT** |
+| 48 | `kill @e[tag=rb,distance=..48]` | `execute if entity @s run kill @e[tag=rb,distance=..48]` — **NEW TO ANY BOOT** |
+| 49 | `kill @e[tag=rf,distance=..48]` | `execute if entity @s run kill @e[tag=rf,distance=..48]` — **NEW TO ANY BOOT** |
+| 50 | `kill @e[tag=rr,distance=..48]` | `execute if entity @s run kill @e[tag=rr,distance=..48]` — **NEW TO ANY BOOT** |
+| 51 | `kill @e[tag=rs,distance=..48]` | `execute if entity @s run kill @e[tag=rs,distance=..48]` — **NEW TO ANY BOOT** |
+| 52 | `kill @e[tag=rx,distance=..48]` | `execute if entity @s run kill @e[tag=rx,distance=..48]` — **NEW TO ANY BOOT** |
+| 53 | `kill @e[tag=selftest,distance=..64]` | `execute if entity @s run kill @e[tag=selftest,distance=..64]` |
+| 54 | `kill @e[tag=sl,distance=..48]` | `execute if entity @s run kill @e[tag=sl,distance=..48]` — **NEW TO ANY BOOT** |
+| 55 | `kill @e[tag=ta,distance=..48]` | `execute if entity @s run kill @e[tag=ta,distance=..48]` — **NEW TO ANY BOOT** |
+| 56 | `kill @e[tag=tb,distance=..48]` | `execute if entity @s run kill @e[tag=tb,distance=..48]` — **NEW TO ANY BOOT** |
+| 57 | `kill @e[tag=tc,distance=..48]` | `execute if entity @s run kill @e[tag=tc,distance=..48]` — **NEW TO ANY BOOT** |
+| 58 | `kill @e[tag=tw,distance=..48]` | `execute if entity @s run kill @e[tag=tw,distance=..48]` — **NEW TO ANY BOOT** |
+| 59 | `kill @e[tag=v,distance=..48]` | `execute if entity @s run kill @e[tag=v,distance=..48]` — **NEW TO ANY BOOT** |
+| 60 | `kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]` |
+| 61 | `kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]` |
+| 62 | `kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:spider,distance=..64,tag=!selftest]` |
+| 63 | `kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` | `execute if entity @s run kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]` |
+| 64 | `p leave` | `p leave` (ours; from the console its reply is REPORTED, never a parse error) |
+| 65 | `rotate @s -90 0` | `execute if entity @s run rotate @s -90 0` |
+| 66 | `rpg cast gunslinger` | `rpg cast gunslinger` (ours; from the console its reply is REPORTED, never a parse error) |
+| 67 | `rpg cast recall` | `rpg cast recall` (ours; from the console its reply is REPORTED, never a parse error) |
+| 68 | `rpg critchance -1` | `rpg critchance -1` (ours; from the console its reply is REPORTED, never a parse error) |
+| 69 | `rpg enchant active 0 0` | `rpg enchant active 0 0` (ours; from the console its reply is REPORTED, never a parse error) |
+| 70 | `rpg enchant active 1 0` | `rpg enchant active 1 0` (ours; from the console its reply is REPORTED, never a parse error) |
+| 71 | `rpg enchant candidate 0 deft_hands` | `rpg enchant candidate 0 deft_hands` (ours; from the console its reply is REPORTED, never a parse error) |
+| 72 | `rpg enchant candidate 0 expanded_quiver` | `rpg enchant candidate 0 expanded_quiver` (ours; from the console its reply is REPORTED, never a parse error) |
+| 73 | `rpg enchant candidate 0 haze` | `rpg enchant candidate 0 haze` (ours; from the console its reply is REPORTED, never a parse error) |
+| 74 | `rpg enchant candidate 1 power` | `rpg enchant candidate 1 power` (ours; from the console its reply is REPORTED, never a parse error) |
+| 75 | `rpg enchant clear` | `rpg enchant clear` (ours; from the console its reply is REPORTED, never a parse error) |
+| 76 | `rpg enchant level 0 0 3` | `rpg enchant level 0 0 3` (ours; from the console its reply is REPORTED, never a parse error) |
+| 77 | `rpg enchant level 1 0 2` | `rpg enchant level 1 0 2` (ours; from the console its reply is REPORTED, never a parse error) |
+| 78 | `rpg enchant pool` | `rpg enchant pool` (ours; from the console its reply is REPORTED, never a parse error) |
+| 79 | `rpg gearscore set 100` | `rpg gearscore set 100` (ours; from the console its reply is REPORTED, never a parse error) |
+| 80 | `rpg gearscore set 150` | `rpg gearscore set 150` (ours; from the console its reply is REPORTED, never a parse error) |
+| 81 | `rpg give boltor` | `rpg give boltor` (ours; from the console its reply is REPORTED, never a parse error) |
+| 82 | `rpg give bow` | `rpg give bow` (ours; from the console its reply is REPORTED, never a parse error) |
+| 83 | `rpg give breacher` | `rpg give breacher` (ours; from the console its reply is REPORTED, never a parse error) |
+| 84 | `rpg give buckler` | `rpg give buckler` (ours; from the console its reply is REPORTED, never a parse error) |
+| 85 | `rpg give iron_leggings` | `rpg give iron_leggings` (ours; from the console its reply is REPORTED, never a parse error) |
+| 86 | `rpg give mini_golem_seeds` | `rpg give mini_golem_seeds` (ours; from the console its reply is REPORTED, never a parse error) |
+| 87 | `rpg give overgrown_totem` | `rpg give overgrown_totem` (ours; from the console its reply is REPORTED, never a parse error) |
+| 88 | `rpg give revenant_repeater` | `rpg give revenant_repeater` (ours; from the console its reply is REPORTED, never a parse error) |
+| 89 | `rpg give rotten_scepter` | `rpg give rotten_scepter` (ours; from the console its reply is REPORTED, never a parse error) |
+| 90 | `rpg give rusty_sword` | `rpg give rusty_sword` (ours; from the console its reply is REPORTED, never a parse error) |
+| 91 | `rpg give slingshot` | `rpg give slingshot` (ours; from the console its reply is REPORTED, never a parse error) |
+| 92 | `rpg give tattered_bow` | `rpg give tattered_bow` (ours; from the console its reply is REPORTED, never a parse error) |
+| 93 | `rpg give whisper_of_the_void` | `rpg give whisper_of_the_void` (ours; from the console its reply is REPORTED, never a parse error) |
+| 94 | `rpg mana refill` | `rpg mana refill` (ours; from the console its reply is REPORTED, never a parse error) |
+| 95 | `rpg maxsummons reset` | `rpg maxsummons reset` (ours; from the console its reply is REPORTED, never a parse error) |
+| 96 | `rpg playerxp set @s 1 levels` | `rpg playerxp set @s 1 levels` (ours; from the console its reply is REPORTED, never a parse error) |
+| 97 | `rpg rounds 0` | `rpg rounds 0` (ours; from the console its reply is REPORTED, never a parse error) |
+| 98 | `rpg rounds 10` | `rpg rounds 10` (ours; from the console its reply is REPORTED, never a parse error) |
+| 99 | `rpg rounds 22` | `rpg rounds 22` (ours; from the console its reply is REPORTED, never a parse error) |
+| 100 | `rpg rounds 24` | `rpg rounds 24` (ours; from the console its reply is REPORTED, never a parse error) |
+| 101 | `rpg rounds 3` | `rpg rounds 3` (ours; from the console its reply is REPORTED, never a parse error) |
+| 102 | `rpg rounds 5` | `rpg rounds 5` (ours; from the console its reply is REPORTED, never a parse error) |
+| 103 | `rpg rounds 8` | `rpg rounds 8` (ours; from the console its reply is REPORTED, never a parse error) |
+| 104 | `rpg rounds 99` | `rpg rounds 99` (ours; from the console its reply is REPORTED, never a parse error) |
+| 105 | `rpg souls` | `rpg souls` (ours; from the console its reply is REPORTED, never a parse error) |
+| 106 | `rpg souls set 0` | `rpg souls set 0` (ours; from the console its reply is REPORTED, never a parse error) |
+| 107 | `rpg souls set 1` | `rpg souls set 1` (ours; from the console its reply is REPORTED, never a parse error) |
+| 108 | `summon zombie ~0 ~ ~4 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~0 ~ ~4 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 109 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gc","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gc","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 110 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k1","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}` — **NEW TO ANY BOOT** |
+| 111 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 112 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rr","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rr","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 113 | `summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tw","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 114 | `summon zombie ~10 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k2","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}` | `execute if entity @s run summon zombie ~10 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["k2","selftest"],attributes:[{id:"minecraft:max_health",base:4.0}],Health:4.0f}` — **NEW TO ANY BOOT** |
+| 115 | `summon zombie ~10 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~4 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["v","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 116 | `summon zombie ~10 ~ ~4 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["lz","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~10 ~ ~4 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["lz","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 117 | `summon zombie ~18 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["ta","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~18 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["ta","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 118 | `summon zombie ~18 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tc","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~18 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["tc","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 119 | `summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rs","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~2 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rs","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 120 | `summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rf","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~34 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rf","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 121 | `summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rx","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~37 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rx","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 122 | `summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~4 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 123 | `summon zombie ~4 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["kb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~4 ~ ~0 {PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["kb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0},{id:"minecraft:attack_damage",base:0.0},{id:"minecraft:movement_speed",base:0.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 124 | `summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["mb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~4 ~ ~3 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["mb","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 125 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gt","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["gt","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 126 | `summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["sl","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` | `execute if entity @s run summon zombie ~6 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["sl","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}` — **NEW TO ANY BOOT** |
+| 127 | `time set 18000` | `execute if entity @s run time set 18000` |
+| 128 | `weather clear` | `execute if entity @s run weather clear` |
+<!-- PARSE-TABLE-END -->
+
+
+## THE COORDINATE TABLE
+
+**The pad and the box (READ, `SelfTestPadShape`):** the interior is x -2 to 45 east and z -13 to 13 south of F, a barrier
+rim one block outside it from the floor to 4 up; the setup's `preflight: "-2 -13 45 13"` is the same box, 48 x 27. F is the
+pad's middle block, every row re-aligned to its centre facing east. "(dx, dz)" is the block dx east and dz south of F, the
+body at its centre. **Every stand and body below is inside the box: yes, each. No block is placed.** The scenario's own
+summons and tps are these cell for cell (`GateEighthUpdateCommandTest.theCoordinateTableNamesEveryBodyAndStand_insideTheBox`,
+and `ScenarioLint`'s GROUND rule checks every summon against the box). Bodies are NoAI zombies unless "lure" (AI, attack 0,
+speed 0).
+
+| row | his stands beyond F | bodies | shot lines and acting radii, against each body | inside |
+|---|---|---|---|---|
+| TB1 | none | none | nothing is shot | yes |
+| TB2 | none | tw (10, 0) | two arrows east along z 0.5, stopped by tw | yes |
+| BQ1 | none | none | nothing is shot | yes |
+| BQ3 | none | none | nothing is shot | yes |
+| BQ4 | none | none | nothing is shot | yes |
+| BQ5 | none | none | nothing is shot | yes |
+| BQ6 | none | none | nothing is shot | yes |
+| BQ7 | none | none | a release at an empty quiver: no arrow | yes |
+| BF1 | none | none | nothing is shot (`rpg rounds 0`) | yes |
+| BF2 | none | none | nothing is shot (`rpg rounds 0`) | yes |
+| BF3 | none | rr (10, 0) | one wisp east along z 0.5, 32.5 at most, stopped by rr | yes |
+| BF4 | none | sl (6, 0) | one nugget east along z 0.5, stopped by sl | yes |
+| HZ1 | none | k1 (10, 0) | one arrow east along z 0.5, into k1 | yes |
+| HZ2 | none | lz (10, 4) lure; k1 (10, 0) | one arrow east into k1; lz is 4 off its line | yes |
+| HZ3 | none | k1 (10, 0); v (10, 4) | one arrow into k1; two toward v, k1 already dead and 4 off that line at x 10 | yes |
+| HZ4 | none | k1 (10, 0); k2 (10, 4) | one arrow into k1, one toward k2 | yes |
+| HZ5 | none | none | nothing is shot | yes |
+| GS1 | none | none | nothing is shot | yes |
+| GS2 | none | gt (6, 0) | two arrows and one nugget east along z 0.5, stopped by gt | yes |
+| GS3 | none | gc (10, 0) | two Boltor rays east (range 96, stopped by gc, and by the rim at x 46); one bolt of light, stopped by gc | yes |
+| GS5 | none | none | nothing is shot | yes |
+| GS6 | stand (12, 0) facing east | none | Recall carries him about 5 blocks WEST, to about x 7, over an empty pad | yes |
+| OG1 | none | none | the golem beside him, no mob | yes |
+| OG2 | none | gb (4, 0) | the golem's melee reach, on gb alone | yes |
+| OG3 | none | kb (4, 0) lure | the golem's strikes push kb about half a block at a time (MEASURED in the row): kb stays far inside the rim | yes |
+| OG4 | stand (12, 0), only to set ta on him | ta (18, 0) lure; tb (0, 4) lure | from F: ta 18 (inside the threat radius 20, outside the melee radius 12 and the leaving radius 14); tb 4 (inside 12) | yes |
+| OG6 | stand (12, 0), only to set tc on him | tc (18, 0) lure; mb (4, 3) | the Mini Golem's bolts east at tc, range 20 from where it stands screen, 6 out from him; mb 3 off their line; its melee on mb | yes |
+| OG7 | none | none | none | yes |
+| OG8 | none | none | none | yes |
+| RS1 | none | rs (2, 0) | one swing at rs, a sweep's bodies: none beside it | yes |
+| RC1 | none | none | nothing is shot | yes |
+| RC2 | none | rb (10, 0) | one bolt of light east along z 0.5, stopped by rb | yes |
+| RC3 | none | rf (34, 0); rx (37, 0), after rf is removed | the bolt east, level, 0.7 x 50 = 35.000 blocks at most from his eye: rf's near face about 33.7 out, in; rx's about 36.7, out; it ends inside the rim (x 46) | yes |
+| WB1 | none | none | nothing is shot | yes |
+
+## SAFETY — PLANNED DAMAGE TO BEN: 0.000; THE RISKS, AND WHAT KEEPS EACH OFF HIM
+
+**PLANNED: 0.000 over the whole command, and 0.000 in every row, TB1 to WB1.** No row deals him damage and none needs a hit
+on him. **The scenario sends no `damage` command, no `kill @s`, no block, no lava, no fire, no lightning and no water**
+(`GateEighthUpdateCommandTest.safety_everyMobNoAiOrHarmless_noDamageCommand_noBlock`). He is at level 1 with no armour in
+every row (BQ5's leggings excepted), and every price below is taken there.
+
+**THE RISKS, each priced at the pad's worst score:**
+- **The five lured zombies, lz (HZ2), kb (OG3), ta and tb (OG4), tc (OG6):** AI, `attack_damage` 0 and `movement_speed` 0.
+  They cannot walk to him, and a swing would price **5 x 0.0 x score/100 = 0.000 at every score from 1 to 500** (EXECUTED
+  over every score the pad could seed, `MobScaling.attackDamage`, `safety_aLuredMobsSwingIsZeroAtEveryScore`; its control: a
+  zombie's own 3.0 is not 0). **Price 0.** Their fates:
+  - **lz** stands at (10, 4). Haze makes it lose him; when Haze ends 80 ticks after the kill it is still at (10, 4), 10.8
+    blocks away. It may target him again (REPORTED); it can do nothing. Killed at the row's end.
+  - **kb** at (4, 0) targets nobody by the row's staging, is knocked about by the golem, and is killed at the row's end.
+  - **ta** at (18, 0) and **tb** at (0, 4) target him through the row. Both are killed at its end.
+  - **tc** at (18, 0) targets him through the row. Killed at its end.
+- **Every other mob is NoAI:** no goals, no swing. **Price 0.** The night's own mobs: `spawn_mobs` false, `spawn_phantoms`
+  false, and the setup removes any zombie, skeleton, spider or creeper within 64.
+- **His own shots:** each flies east from his eye, away from him, and no cast of his strikes its caster (READ,
+  `PaperCombatWorld`: "the caster never is"). None is a vanilla arrow that could fall on him. **Price 0.**
+- **The Overgrown Golem and the Mini Golem are his summons and can do nothing to him** (READ): a summon harms only the MOB
+  side (`MobHostility.harms`), `refusedSummonCell` refuses SUMMON to PLAYER on every path, the vanguard's candidates are mobs,
+  and the Overgrown Golem's two knocks are applied to the struck victim only (`SummonVanguardGoal.knock`;
+  `VanguardKnockTest`). **Price 0.**
+- **GS6's Recall:** a dash of about 5 blocks along the floor with a small lift; fall damage is off for the whole run.
+  **Price 0.**
+
+**WHAT CLEARS EACH STATE AT A ROW'S END AND AT AN ABORT (READ, `SelfTestRun.end`, `SelfTestSnapshot.restore`,
+`SelfTestDrivers.clearState`):**
+- **Haze's invisibility:** at most 80 ticks. HZ1, HZ2 and HZ4 wait it out and read it gone; HZ3 ends it by a shot
+  (`GateEighthUpdateCommandTest.noHazeRowEndsInvisible`). Every row start and the run's end, an abort included, end it with
+  cause `cleared`.
+- **Gunslinger:** waited out in GS1, GS2 and GS3. At an abort it ends itself, at most 120 ticks later.
+- **A summon:** `clear_state` in its own row (`GateEighthUpdateCommandTest.everySummonIsRemovedInItsRow`); every row start; and
+  `removeAllOf(CLEAR)` at the run's end or abort.
+- **A menu:** GS and OG close it in the row; the restore closes any view. **A party:** the setup's `p leave`. **A mount:** none
+  is ever taken (OG7's is refused). **A boss bar:** no row makes one. **Off the ground:** only Recall, for under a second.
+- **Night vision:** cleared in TB1 after the answer; at most 90 s at an abort.
+
+## PART B — THE ROWS (AUTO, SURVIVAL, ON THE PAD, TYPED ALONE)
+
+Every row begins the same way (asserted by `GateEighthUpdateCommandTest.everyRowStagesItself_fromAClearedCooldown`):
+`return`, `wait 2`, `clear_inventory`, the off hand emptied, `clear_state` (every cooldown, every summon, Haze), `accessory:
+clear`, and level 1. So **every row begins from a cleared cooldown**, and no row waits out Gunslinger's 600 or the Totem's
+400: the next row's `clear_state` clears them. **THE TERMS OF EVERY HIT:** dealt = (amount x score/100) x (1 + enchant
+percent/100) + class bonus 0, x charge, x crit. Level 1 adds 0; the crit charm (`rpg critchance -1`, in the off hand) holds
+his crit chance at or below 0, so the crit term is 1; a fresh `rpg enchant clear` leaves no enchant but the ones the row
+sets (`GateEighthUpdateNumbersTest.sum`, EXECUTED). `rpg gearscore set` states the score. A zombie summoned with 1000 health
+is seeded at 5000, so no hit kills it. **Lines are read by named fields; a field not named is not bound; `<him>` is his id.**
+**WITNESS of every row: the server log** (TB1 adds his one answer).
+
+### TB1 — THE TATTERED BOW'S TOOLTIP AND MODEL, AND THE ASK (#695)
+
+Ben, 2026-12-23: *"New Kinetic Ranger Weapon: Tattered Bow, 0.9s Draw Time, 20 Damage"*; *"Common (Recommended)"*.
+- **Staging:** given at gear score 100, enchants cleared, held; `dump: held`; the item's model component read by `data get`;
+  night vision; the ask; night vision cleared.
+- **Lines:** `HELD tattered_bow …` whose lore holds "Ranged Damage: 20", "Draw Time: 0.9s" and "Common Ranged Weapon"
+  (`WeaponLore.build`, EXECUTED, `tb_theTatteredBow`); the `data get` reply ends `"rpg:bow/tattered_bow"` (`BowModels.modelOf`,
+  EXECUTED). **Named absence:** no flair line: nothing in the lore beyond Gear Score, the element and those three.
+- **TB-ASK:** `ASK 1 question="…" answer="<typed>" ticks=<n>`; "yes" passes.
+- **If the rule is deleted:** without the content file the give is refused; without the pack's model he sees the cube.
+
+### TB2 — THE 18-TICK DRAW (#695)
+
+- **Staging:** the bow at 150, `rpg rounds 10`, NoAI tw at 10 blocks; released at 18 held ticks, then at 17.
+- **Lines** (`PlumeDraw.releaseLine`, then `TracedHit.line`; EXECUTED, `tb_theTatteredBow`):
+  - `BOWRELEASE player=<him> weapon=tattered_bow ticks=18 draw=18 result=shot force=1.000 arrows=1`, then a `PLAYERHIT` with
+    `source=tattered_bow/draw element=kinetic sent=30.000 crit=false triggerScore=150`: 20 x 150/100, enchant 0, bonus 0,
+    charge 1.000, crit 1;
+  - `BOWRELEASE player=<him> weapon=tattered_bow ticks=17 draw=18 result=shot force=0.927 arrows=1`, then
+    `source=tattered_bow/draw element=kinetic sent=27.809 crit=false triggerScore=150`: the same with charge the force at 17.
+- **If the rule is deleted** (the draw read at the Bow's own 20): `draw=20`, and the 18-tick release is below 1.000.
+
+### BQ1 — THE QUIVER REFILLS ITSELF, TWO A SECOND, WITH NO ARROW IN HIS INVENTORY (#691)
+
+Ben, 2026-12-23: *"The quiver refills itself: 2 arrows a second."*; *"Bows do not need arrows in the inventory."*
+- **Staging:** a Bow; `probe_items: arrow`; the quiver set 24, then 10; 45 ticks; set 22; 40 ticks.
+- **Lines** (`PlayerQuivers`, `QUIVER refill player=<him> count= capacity=24 rate= tick=`; EXECUTED,
+  `bq_theRefill_theRates_theCap`): after the 10, `count=11`, `12`, `13`, `14`, each `tick=` 10 after the one before, each
+  `capacity=24 rate=2`, and `NEXUS … material=arrow amount=14`; after the 22, `count=23`, then `24`, and no more, and `NEXUS …
+  amount=24`. Both `ITEMS material=arrow` lines read a `count=` equal to their own `nexus=`: the only arrows are the slot's
+  picture, none is his.
+- **If the rule is deleted:** no `QUIVER refill` line, and 10 stays 10.
+
+### BQ2 — IT HOLDS THROUGH A DRAW: UNREAD (#691)
+
+No driver holds a draw. See UNREAD.
+
+### BQ3 — DEFT HANDS III ON THE HELD BOW: FIVE A SECOND; OUT OF HIS HAND, TWO (#691)
+
+Ben, 2026-12-23: *"Deft Hands on a bow: +1/2/3 arrows a second."*; *"Deft Hands only counts while that bow is in my hand."*
+- **Staging:** a Bow with Deft Hands III active; the quiver 24, then 5; 18 ticks; then a Rusty Sword held, 32 ticks, the bow
+  still in his inventory.
+- **Lines:** with the bow held, `count=6`, `7`, `8`, `9`, each `tick=` 4 after the one before, each `rate=5` (EXECUTED: base 2
+  plus the level's 3); with the sword held, every later `QUIVER refill` line reads `rate=2`, their ticks 10 apart from the
+  second one on (the first carries over a part-filled arrow).
+- **If the rule is deleted:** `rate=2` throughout; if the hand is not asked, `rate=5` with the sword held.
+
+### BQ4 — IT FILLS WHATEVER HE HOLDS (#691)
+
+Ben, 2026-12-23: *"The quiver refills whatever I am holding."*
+- **Staging:** a plain Bow and a Rusty Sword; the quiver 24, then 3; the sword held for 35 ticks; the bow held again.
+- **Lines:** three `QUIVER refill` lines while the sword is held, `count=4`, `5`, `6`, each `rate=2`; then `NEXUS …
+  amount=6`.
+- **If the rule is deleted** (it fills only with a bow in hand): no line in those 35 ticks, and `amount=3`.
+
+### BQ5 — THE CAP, AND THE LEGGINGS COMING OFF (#691)
+
+Ben, 2026-12-23: *"The quiver never holds more than its size. Taking off Expanded Quiver leggings removes the extra arrows at
+once."*
+- **Staging:** iron leggings with Expanded Quiver III (+18) worn; a Bow; `rpg rounds 99`; the leggings removed.
+- **Lines:** the reply `Quiver: 42/42 (yours, holding bow)` (24 + 18, asked for 99: the cap; EXECUTED); exactly one `QUIVER
+  clamp player=<him> from=42 to=24 tick=…` after the leggings go (`PlayerQuivers`); the two `NEXUS` lines read `amount=42`, then
+  `amount=24`.
+- **If the rule is deleted:** no clamp line, and the second reads 42.
+
+### BQ6 — A LEFT CLICK ON A BOW DOES NOTHING (#691)
+
+Ben, 2026-12-23: *"Bows no longer reload. Left-click does nothing on a bow."*
+- **Staging:** a Bow, the quiver at 10, one driven arm swing, 50 ticks.
+- **Lines:** `DRIVE swing PlayerArmSwingEvent HAND item=bow`. **Named absences:** no line beginning `RELOAD player=`, no `HUD
+  hold-end … reason=quiver_reload_started` and no "Reloading..." notice. **The control is BF1:** the same driver, on a
+  Boltor, writes all of them.
+- **If the rule is deleted:** a `RELOAD … weapon=bow` line.
+
+### BQ7 — THE EMPTY QUIVER: NO ARROW, THE NOTICE, THEN THE FIRST ARROW (#691)
+
+- **Staging:** a Bow; the quiver 24, then 0, and released at 20 ticks in the same tick; 55 ticks.
+- **Lines:** `BOWRELEASE player=<him> weapon=bow ticks=20 draw=20 result=no_rounds force=1.000 arrows=0`; the notice "Your
+  quiver is empty." (`QuiverNotice.emptyText`, EXECUTED, `bq7_theEmptyRelease`), traced as one `HUD hold-end player=<him>
+  reason=quiver_empty …` (`ActionBarHolds.endLine`); then the first `QUIVER refill` line, `count=1` 10 ticks after the
+  release (the quiver was full until that tick, so no credit was banked; one tick either way is the pass's phase, REPORTED).
+  **Named absence:** no `PLAYERHIT`.
+- **If the rule is deleted:** `result=shot arrows=1`.
+
+### BF1 — A BOLTOR RELOADS WITH NO ARROW IN HIS INVENTORY (#692)
+
+Ben, 2026-12-23: *"Crossbows do not need arrows in the inventory. They still reload with left-click."*
+- **Staging:** a Boltor at `rpg rounds 0`; its inventory probed; one driven arm swing; 70 ticks.
+- **Lines:** `RELOAD player=<him> weapon=boltor authored=60 resolved=60 start=… completesAt=…`, its `completesAt=` 60 after
+  `start=` (`ReloadTime.line`, EXECUTED, `bf_theReloads_theSoul_theNugget`); the "Reloading..." notice as `HUD hold-end …
+  reason=quiver_reload_started`; `NEXUS … amount=8` after. The two `ITEMS material=arrow` lines each read `count=` equal to
+  `nexus=`: he owned no arrow before and owns none after.
+- **If the rule is deleted:** the press is refused for want of arrows: no `RELOAD` line.
+
+### BF2 — THE BREACHER RELOADS FOR FREE, AND TAKES NO COBBLESTONE (#692)
+
+Ben, 2026-12-23: *"Breacher reloads for free, no cobblestone."*
+- **Staging:** a Breacher at 0 with no cobblestone, one swing, 70 ticks; then 16 cobblestone in his hotbar, 0 again, one
+  swing, 70 ticks.
+- **Lines:** each time `RELOAD player=<him> weapon=breacher authored=60 resolved=60 …` and `NEXUS … amount=2`; `ITEMS
+  material=cobblestone count=0` first, then `count=16` before the second reload and `count=16` after it.
+- **If the rule is deleted:** no first reload, and 14 after the second.
+
+### BF3 — THE REVENANT REPEATER STILL COSTS A SOUL (#692)
+
+Ben, 2026-12-23: *"Revenant Repeater keeps costing 1 soul per shot."*
+- **Staging:** the Revenant Repeater at 100; souls set 0, one right click at NoAI rr; souls set 1, one more.
+- **Lines:** at 0 souls the refusal is silent (READ), so **named absences**: no `COOLDOWN start … key=revenant_repeater/right_click`
+  and no `PLAYERHIT` before the second press; at 1, `COOLDOWN start player=<him> key=revenant_repeater/right_click base=16
+  reduction=0 ticks=16 kind=weapon …` and one `PLAYERHIT` with `source=revenant_repeater/right_click element=undead
+  sent=38.000 crit=false triggerScore=100` (38 x 100/100, enchant 0, charge 1, crit 1); then `SOULS player=<him> current=0`.
+- **If the rule is deleted:** the first press fires.
+
+### BF4 — A SLINGSHOT STILL USES ITS ONE NUGGET (#692)
+
+Ben, 2026-12-23: *"Slingshots still use up one ammo item per shot."*
+- **Staging:** a Slingshot, one iron nugget; released at 12 ticks (its wind) at NoAI sl; again with none.
+- **Lines** (`SLINGRELEASE`, READ of its writer): `SLINGRELEASE player=<him> weapon=slingshot ticks=12 wind=12 result=shot
+  ammo=iron_nugget …` and `SLINGSPEND … before=1 after=0 creative=false matched=true`; the two `ITEMS material=iron_nugget`
+  lines read `count=1`, then `count=0`; then `SLINGRELEASE player=<him> weapon=slingshot ticks=12 wind=12 result=no_ammo` and
+  no second `SLINGSPEND`.
+- **If the rule is deleted:** the count stays 1 and the second release fires.
+
+### HZ1 — THE GRANT: A KILL MAKES HIM INVISIBLE FOR 4 SECONDS (#690)
+
+Ben, 2026-12-23: *"New elemental enchantment for Void Ranger weapons: Haze - Kills grant 2/3/4s of invisiblity. (Attacking
+while invisibile removes the invisibility. Damage while invisibilty is increased by 30%)"*
+- **Staging:** a Whisper of the Void at 100 with Haze III active; NoAI k1 at 10, summoned with 4 health and seeded 20.000
+  (EXECUTED), so one full draw kills it.
+- **Lines** (`TracedHit.line`, `Hazes.startLine`, `Hazes.endLine`; EXECUTED, `hz_theHaze_andTheBreakingShot`): `INVIS
+  present=false …`; the killing `PLAYERHIT` with `source=whisper_of_the_void/draw element=void sent=40.000 crit=false
+  triggerScore=100` (40 x 100/100, enchant 0, charge 1, crit 1); `HAZE start player=<him> t=…` with `level=3 ticks=80 forgot=0 refreshed=false`; `INVIS present=true …`; `HAZE end player=<him> t=…` with `reason=expired elapsed=80`; `INVIS present=false …`.
+- **If the rule is deleted:** no `HAZE start`, and the second `INVIS` reads false.
+
+### HZ2 — MOBS LOSE HIM (#690)
+
+Ben, 2026-12-23: *"Mobs lose him (Recommended)"*
+- **Staging:** as HZ1, with lz (AI, attack 0, speed 0) set on him first by `mob_target`.
+- **Lines:** `TARGET tag=lz … target=self` before the kill; `HAZE start …` with `level=3 ticks=80 forgot=1 refreshed=false` (lz is the
+  one that forgot him); `TARGET tag=lz … target=none` 15 ticks after the release; then `DRIVE mob_target … tag=lz refused …`
+  (the server refuses the target while he is hazed) and `TARGET … target=none` again. After the end: `INVIS present=false`,
+  and lz's target is REPORTED (it may take him again; it can do nothing).
+- **If the rule is deleted:** `forgot=0`, and lz reads `self` throughout.
+
+### HZ3 — THE SHOT THAT BREAKS IT CARRIES +30% (#690)
+
+Ben, 2026-12-23: *"The shot that breaks it (Recommended)"*
+- **Staging:** Haze III in the first column and Power II (+10%) in the second, both active; k1 (seeded 20.000) and NoAI v;
+  three full draws: k1, then v during Haze, then v again.
+- **Lines:** the kill `source=whisper_of_the_void/draw element=void sent=44.000 crit=false triggerScore=100` (40 x (1 +
+  10/100)); `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`; at the second release `HAZE bonus player=<him> t=…` with `weapon=whisper_of_the_void percent=30`, and `HAZE end …` with `reason=attack` (`Hazes.bonusLine`, `Hazes.endLine`), and its hit on v
+  `source=whisper_of_the_void/draw element=void sent=56.000 crit=false triggerScore=100` (40 x (1 + (10 + 30)/100): the 30
+  ADDS to Power's percent; multiplied it would read 57.200); `INVIS present=false`; the third hit, on v again, `sent=44.000`,
+  with no second `HAZE bonus` line.
+- **If the rule is deleted:** all three read 44.000.
+- **The other half** (an arrow already in flight) is UNREAD, above.
+
+### HZ4 — A BREAKING SHOT THAT KILLS STARTS A NEW HAZE (#690)
+
+- **Staging:** k1 and k2, both seeded 20.000; Haze III; one full draw each, the second during Haze.
+- **Lines, in this order:** `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`; `HAZE bonus …` and `HAZE end …` with `reason=attack` at the second release; then a second `HAZE start …` with `level=3 ticks=80 forgot=0 refreshed=false`: the shot ended
+  the first haze, so its own kill starts a fresh, full one (READ, `Hazes`; `HazesTest.h2_aSecondKillNeverShortens_andNeverAdds`);
+  then `reason=expired elapsed=80` and `INVIS present=false`.
+- **If the rule is deleted** (a kill by the breaking shot starts none): one `HAZE start` only.
+
+### HZ5 — IT IS OFFERED ON THE VOID BOWS, AND NOT ON A BOW (#690)
+
+- **Staging:** a fresh Whisper of the Void, then a Bow; `rpg enchant pool` on each (`rollstats` prints no names, READ).
+- **Lines:** for the Whisper, `Unique pool: haze` (EXECUTED, `EnchantRoll.uniquePoolFor`, `hz5_theTwoPools`); for the Bow, a
+  `Unique pool: …` line that does not hold `haze`.
+- **If the rule is deleted:** the Whisper's line is empty.
+
+### GS1 — GUNSLINGER, CAST WITH THE ABILITY STONE (#698)
+
+Ben, 2026-12-24: *"New Kinetic Ranger Ability: Cowboy - Increases rate of fire of all ranged weapons by 50%"*, then
+*"actually, change the name of Cowboy to Gunslinger"*; *"lasts 6 seconds and has a 30 seconds cooldown, costs 40 mana "*.
+- **Staging:** a Fire Ranger by the Build screen's clicks, Left = Gunslinger; `CELL class=ranger element=fire`; the stone held,
+  mana refilled, one driven left click; 125 ticks.
+- **Lines** (`RapidFire.startLine`, `RapidFire.endLine`, `CooldownReduction.Start.line`; EXECUTED,
+  `gs_theCast_theDraws_theCooldowns`): `RAPIDFIRE start player=<him> t=<T> until=<T + 120> rate=1.500`; `COOLDOWN start
+  player=<him> key=gunslinger base=600 reduction=0 ticks=600 kind=active …`; the second `MANA current=` reads 40.000 less than
+  the first, plus the regeneration of the 3 ticks between (REPORTED); `RAPIDFIRE end player=<him> t=<T + 120> why=expired`.
+- **If the rule is deleted:** no `RAPIDFIRE` line.
+
+### GS2 — (WITH GS2b) A BOW'S AND A SLINGSHOT'S DRAW UNDER IT (#698)
+
+Ben, 2026-12-24: *"Bow and slingshot draw speed, crossbow rate of fire"*
+- **Staging:** as GS1, with NoAI gt at 6. OFF first: a Slingshot released at 8, a Bow released at 14. Then the cast. ON: the
+  Bow at 14, the Slingshot at 8, both inside the 120 ticks.
+- **Lines:** OFF: `SLINGRELEASE player=<him> weapon=slingshot ticks=8 wind=12 result=below_wind` and `BOWRELEASE player=<him>
+  weapon=bow ticks=14 draw=20 result=shot force=0.630 arrows=1`, neither with a `rate=`. ON: `BOWRELEASE player=<him>
+  weapon=bow ticks=14 draw=20 result=shot force=1.000 arrows=1 rate=1.500` (14 x 1.5 = 21.000, at or above 20; EXECUTED) and
+  `SLINGRELEASE … ticks=8 wind=12 result=shot ammo=iron_nugget … rate=1.500` (8 x 1.5 = 12.000, the wind).
+- **If the rule is deleted:** the ON lines equal the OFF ones.
+
+### GS3 — (WITH GS4) A BOLTOR'S COOLDOWN UNDER IT, AND A STAFF'S LEFT ALONE (#698)
+
+Ben, 2026-12-24: *"Accept those steps (Recommended)"*
+- **Staging:** as GS1, with NoAI gc at 10. OFF: one Boltor shot. The cast. ON: one Boltor shot (its first cooldown is long
+  over: 16 ticks, and more than 20 pass), then one Rotten Scepter bolt.
+- **Lines:** OFF: `COOLDOWN start player=<him> key=boltor/right_click base=16 reduction=0 ticks=16 kind=weapon …`. ON: `COOLDOWN
+  start player=<him> key=boltor/right_click base=11 reduction=0 ticks=11 kind=weapon …` (`RapidFire.cooldownTicks`, EXECUTED;
+  `base=` prints the figure already divided). **GS4:** the scepter, ON: `COOLDOWN start player=<him>
+  key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon …`, its own.
+- **If the rule is deleted:** 16 both times; if every weapon were divided, the scepter reads less than 24.
+
+### GS5 — GUNSLINGER ON THE BUILD SCREEN (#698)
+
+- **Staging:** a Fire Ranger; the Left Active's picker opened; `dump: menu`.
+- **Lines:** an option named Gunslinger whose lore holds "Cost: 40", "Cooldown: 30.0 s", "Increases rate of fire of all
+  ranged weapons by 50% for 6 seconds." and "Kinetic Ranger Active" (`BuildPickerMenu.abilityOptionLore`, EXECUTED,
+  `gs5_thePickersLines`).
+- **If the rule is deleted** (not in `builds/ranger.yml`): no such option.
+
+### GS6 — `/rpg cast gunslinger` IS REFUSED BEFORE IT CHARGES; `/rpg cast recall` CASTS (#698)
+
+Ben, 2026-12-24: *"Just make it OP only"*
+- **Staging:** mana refilled and read; `rpg cast gunslinger` typed as him; mana read; then, from (12, 0) facing east, `rpg cast
+  recall`; back to F.
+- **Lines:** `REPLY "Gunslinger is cast with the Ability Stone."` (`RpgCommand.cast`, READ;
+  `CastCommandStoneOnlyTest.aStoneOnlyAbilityIsRefusedBeforeAnythingIsCharged_forAPlayerAndForADev`); the two `MANA current=`
+  figures equal (full both times). **Named absences:** no `COOLDOWN start … key=gunslinger` and no `RAPIDFIRE start` in the row
+  (the control: GS1's), no exception. Then one reply beginning `Cast Recall`.
+- **If the rule is deleted:** 40 mana and the cooldown are taken, and the engine throws.
+
+### OG1 — THE OVERGROWN TOTEM'S CAST (#697)
+
+Ben, 2026-12-23: *"New Common Kinetic Summoner Weapon: Overgrown Totem - Summons an Overgrown Golem that has 200 HP and deals
+25 Damage every 1.5s. Not ridable."*; *"30 mana, 20 seconds"*; *"Half size"*.
+- **Staging:** a Water Summoner by the Build screen; the Totem at 150; mana refilled; one right click.
+- **Lines** (`SummonTrace.spawn`, EXECUTED, `og_theCast_theStrike_theKnocks`): `SUMMON spawn … weapon=overgrown_totem …` with
+  `summon=overgrown_golem score=150 health=300.000 damage=37.500`, then its `item=` (8 characters) (200 and 25, each x 150/100; no enchant);
+  `COOLDOWN start player=<him> key=overgrown_totem/right_click base=400 reduction=0 ticks=400 kind=weapon …`; his mana down by
+  30.000 between the two `MANA` lines of the press (the same tick); `SUMMONPROBE weapon=overgrown_totem … alive=true
+  …` with `health=300.000/300.000`, `entity=iron_golem` and `scale=0.500`.
+- **If the rule is deleted:** no spawn line.
+
+### OG2 — THE STRIKE AND ITS TWO KNOCKS (#697)
+
+Ben, 2026-12-23: *"Melee but it knocks back and up a bit (half block)"*
+- **Staging:** as OG1, with NoAI gb at 4 blocks; he sends the golem at it with a left click; 100 ticks.
+- **Lines** (`SummonTrace.hit`, `.knockUp`, `.knockBack`): at least two `SUMMON hit … victim=<gb>` lines with `authored=25.000 score=150
+  sent=37.500 crit=none class=0 level=0 element=kinetic` (25 x 150/100; Empower none, Mark none), two consecutive ones'
+  `tick=` 30 apart (the golem stands in reach of a body that cannot move, so nothing but its cadence spaces them); for each
+  hit exactly one `SUMMON knockup … victim=<gb>` with `strength=0.330` and then exactly one `SUMMON knockback … victim=<gb>` with
+  `strength=0.110`, with the hit's own tick.
+- **If the rule is deleted:** hits with no knock lines.
+
+### OG3 — HOW FAR A STRIKE MOVES A MOB: A MEASUREMENT FOR BEN (#697)
+
+- **Staging:** as OG2 on kb, which keeps its AI (attack 0, speed 0) because a NoAI body does not take a push; its place read
+  every 2 ticks for 80 (`AT tag=kb … x= y= z=`, `SelfTestBeam`).
+- **BOUND, signs only:** between the last `AT` line before the first `SUMMON hit … victim=<kb>` and the ones after it, y rises
+  above its start, and at rest its distance from the golem's `at=` in that hit line is greater than it was.
+- **MEASURED, for THE BOOT'S READINGS, no pass or fail:** the highest rise above the start, and the ground distance carried
+  once it is at rest, for the first hit. He asked for about half a block.
+- **If the rule is deleted:** kb does not leave the floor.
+
+### OG4 — IT LEAVES A FAR MOB FOR ONE NEAR HIM, WITH NO HIT ON HIM (#697)
+
+- **Staging:** ta, 18 blocks east, set on him (`mob_target`, from (12, 0), since its reach is 16), read (`TARGET … target=self`);
+  he returns to F; the Totem cast at 150; 70 ticks; tb summoned 4 blocks south and set on him; 100 ticks.
+- **Lines** (`SummonTrace.target`, `SummonTrace.stance`; the flight executed on the goal's own decisions,
+  `og4_itLeavesItsPost_andThrowsNothing_whereTheMiniGolemThrows`), with a and b the two mobs' ids:
+  - `SUMMON target …` with `target=<a> why=targeting reason=acquired:targeting`;
+  - `SUMMON stance …` with `stance=screen from=idle target=<a> directed=false dist_him=18.000`;
+  - after tb is set on him, `SUMMON target …` with `target=<b> why=targeting reason=switched:targeting->targeting`;
+  - `SUMMON stance …` with `stance=charge from=screen target=<b> directed=false dist_him=4.000`;
+  - at least one `SUMMON hit … victim=<b> authored=25.000 score=150 sent=37.500 …`.
+  Both `SUMMONPROBE` lines read our guard's `target=`: a's id, then b's. (After a strike has pushed tb, a further `dist_him=`
+  may differ: only the first of each is bound.)
+- **Named absence:** no `SUMMON hit` with `victim=<a>`.
+- **If the rule is deleted** (it holds the far mob, as before #697's second commit): `target=<a>` throughout, and no hit on b.
+
+### OG5 — IT THROWS NOTHING (#697), read in OG4's and OG6's windows
+
+- **Named absence:** no `SUMMON bolt` line with `weapon=overgrown_totem` in the whole run, OG4's 70 ticks before a far target
+  above all. **The control is OG6:** the Mini Golem, on the same staging, writes them.
+
+### OG6 — THE MINI GOLEM IS UNCHANGED (#697)
+
+- **Staging:** tc as OG4's ta; the Overgrown Totem cast; Mini Golem Seeds cast while its golem stands; `clear_state`; the seeds
+  cast again; 70 ticks; NoAI mb summoned at (4, 3) and ordered with a left click; 80 ticks.
+- **Lines:** the second cast is refused: `SUMMON refused … weapon=mini_golem_seeds verdict=REFUSED_FULL max=1 …`
+  (`SummonService`), with no `SUMMON spawn` for it and no mana taken. The third: `SUMMON spawn … weapon=mini_golem_seeds …`, his
+  mana down by 45.000; at least one `SUMMON bolt … weapon=mini_golem_seeds … victim=<c> …` before the order (2 by the flight in
+  the numbers test), and the bolt's hit on tc `authored=25.000 score=150 sent=37.500 crit=none class=0 level=0
+  element=kinetic`; then on mb at least one `SUMMON hit … victim=<mb>`, the melee `authored=50.000 score=150 sent=75.000
+  crit=none class=0 level=0 element=kinetic`, each with a `SUMMON knockup … victim=<mb>` with
+  `strength=0.400`. **Named absence:** no `SUMMON knockback` line with `weapon=mini_golem_seeds`.
+- **If the rule is deleted** (the Overgrown Golem's options leak into every vanguard): no bolt, or a knockback line.
+
+### OG7 — IT CANNOT BE RIDDEN (#697)
+
+- **Staging:** the golem cast; an empty hand; `mount: overgrown_totem`.
+- **Lines:** `DRIVE mount weapon=overgrown_totem body=<golem> cancelled=true vehicle=none tick=…` (`SelfTestRide`). **Named
+  absence:** no line beginning `RIDE mount`.
+- **If the rule is deleted:** `vehicle=` names the golem.
+
+### OG8 — THE TOTEM'S TOOLTIP (#697)
+
+- **Lines:** at 100, `HELD overgrown_totem …` whose lore holds "Summon Health: 200", "Summon Damage: 25", "Attack Speed: 1.5s",
+  "Raise the Overgrown Golem Right-Click", "Cooldown: 20.0s | Mana Cost: 30", "Charge Left-Click" and "Common Summoner Weapon"
+  (EXECUTED). **Named absence:** no lore line holding `Bolt`.
+- **If the rule is deleted:** no summon figures.
+
+### RS1 — THE RUSTY SWORD (#694)
+
+Ben, 2026-12-23: *"New Common Kinetic Melee Weapon, Rusty Sword. 1.7 attack speed and 22 Damage"*
+- **Staging:** class melee; the sword at 100, dumped; set to 150; 20 ticks, so its swing is fully charged; one driven attack on
+  NoAI rs.
+- **Lines:** `HELD rusty_sword …` with "Melee Damage: 22", "Attack Speed: 1.7" and "Common Melee Weapon", no flair line; one
+  `PLAYERHIT` with `source=rusty_sword/left_click element=kinetic sent=33.000 crit=false triggerScore=150` (22 x 150/100,
+  enchant 0, bonus 0, charge 1, crit 1; EXECUTED, `rs_rc_theRustySwordAndTheRottenScepter`).
+- **If the rule is deleted:** the give is refused.
+
+### RC1 — THE ROTTEN SCEPTER'S TOOLTIP (#696)
+
+Ben, 2026-12-23: *"New Common Kinetic Mage Weapon, Rotten Scepter: 26 Damage, 1.2s Cooldown, 4 Mana. Fires a slow moving bolt
+of light (White with very small ammounts of cyan and light blue particles)"*
+- **Lines:** at 100, `HELD rotten_scepter …` with "Light Bolt Right-Click", "Fires a slow bolt of light.", "Magic Damage: 26",
+  "Cooldown: 1.2s | Mana Cost: 4" and "Common Magic Weapon" (EXECUTED).
+
+### RC2 — ITS BOLT (#696)
+
+- **Staging:** the scepter at 150; NoAI rb at 10; mana refilled; one right click east.
+- **Lines:** his mana down by 4.000 between the press's two `MANA` lines; `COOLDOWN start player=<him>
+  key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon …`; within the row's 30-tick wait, one `PLAYERHIT` on
+  rb with `source=rotten_scepter/right_click element=kinetic sent=39.000 crit=false triggerScore=150` (26 x 150/100, enchant 0,
+  bonus 0, charge 1, crit 1).
+- **If the rule is deleted:** the give is refused.
+
+### RC3 — ITS REACH (#696)
+
+- **Staging:** as RC2 with rf at 34, then rf removed and rx at 37; he faces level east for both, 60 ticks each. The second
+  press is more than 24 ticks after the first, so its cooldown is over.
+- **Lines:** one `PLAYERHIT … source=rotten_scepter/right_click … sent=39.000` on rf. **Named absence:** none on rx, whose press
+  still writes its own `COOLDOWN start` line. The bolt lives 50 ticks at 0.7 (EXECUTED: 0.7 x 50 = 35.000 blocks).
+- **If the rule is deleted** (no lifetime): rx is hit.
+
+### WB1 — THE WOODEN BUCKLER (#689)
+
+Ben, 2026-12-23: *"change the name of the Buckler to Wooden Buckler"*
+- **Lines:** after `rpg give buckler` (the id unchanged), `HELD shield SHIELD x1 name="Wooden Buckler" …` (the probe prints a
+  shield by its material, READ, `SelfTestDrivers.itemId`).
+- **If the rule is deleted:** `name="Buckler"`.
+
+## CC'S CALLS
+
+1. **No probe and no driver was added.** BQ2 is UNREAD for want of a driver that holds a real draw (UNREAD says what it would
+   have to reach).
+2. **HZ5 reads `rpg enchant pool`, not `rollstats`,** which prints no enchant names (READ).
+3. **GS5's row is a Fire Ranger's.** The pool is the class's, so any element's picker lists Gunslinger.
+4. **RS1 gives the sword at 100 for its tooltip and strikes at 150,** so the printed 22 and the dealt 33.000 cannot be
+   mistaken for one another. OG8 and RC1 dump at 100; OG1 to OG6, RC2, RC3 and TB2 strike at 150.
+5. **GS2b, GS4 and OG5 are not rows of their own in the file:** they are read in GS2, GS3, and OG4 with OG6.
+6. **The Totem's words are dated 2026-12-23,** as #697 and `docs/PLAYTEST.md` date them; the seat's brief says 2026-12-24.
+7. **BQ1's "no arrow" is `count=` equal to `nexus=`,** not `count=0`: the probe counts the quiver slot's own picture of arrows.
+
+## THE BOOT'S READINGS
+
+NOT RUN.
