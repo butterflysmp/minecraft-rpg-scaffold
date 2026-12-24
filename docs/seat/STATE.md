@@ -9484,3 +9484,30 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   EnchantDefinition, EnchantLoader, EnchantLoaderTest, PlayerHealthSystem, RpgListeners, EnchantEffectLine,
   WeaponFire; e and f share 13 (f is already on e).
 - **Wire at the send:** master c109fe74, b 07c1d401, d 1509d300, c e5f3a0e3, e 186a5e62, f 672f687d.
+
+### 2026-12-23, 22:58 (clock read). #692's AMENDMENT A2 IS UP AT aba3157a AND ACCEPTED; ALL FIVE u8 PIECES ARE BUILT AND READ; THE JOIN IS LAUNCHED
+
+- **Read by the seat on origin:** u8/f-free-reload aba3157ab003d700b67578415578ec20862c25e0, tree ddd10e39, parent
+  672f687d (no amend, no force), 2 commits over u8/e-bow-refill. The A2 commit: 6 files (WeaponLoader 10/8,
+  QuiverItems 5/4, Quivers 9/12, WeaponLoaderTest 46/4, NoticeSurfaceTest 1/1, ReloadRulesTest 26/4), 0 CR, 0 frozen
+  path. **Every changed main-code line that is not a comment is the one `ammo` refusal block, moved unchanged to just
+  before the unknown-key loop in WeaponLoader.parse (the seat listed them and read the order at the head).**
+  **ACCEPTED.** #692's two checks at aba3157a read SUCCESS.
+- **The builder's word, not re-run by the seat:** six mutations red; verify green (core 4578 with 1 skipped, storage
+  175, paper 4947); sweep 0 MIXED. WeaponLeftClickListener reads neither the inventory nor the game mode for any
+  purpose, so the scan covers the whole file. The javadoc about finishReload in Quivers is not attached to the
+  method (older than this piece; restated, not moved).
+- **UPDATE 8's FIVE PIECES, each built, read by the seat and green in CI:** b #688 07c1d401 (Dragon Fight stats),
+  d #689 1509d300 (Wooden Buckler), c #690 e5f3a0e3 (Haze), e #691 186a5e62 (bows refill, no reload), f #692
+  aba3157a (a magazine's reload takes nothing; the Breacher reloads free).
+- **THE JOIN LAUNCHED** (Opus, through the general helper, own worktree) from u8/brief-join.md (117 lines; its one
+  mark filled with aba3157a, 1 matched and 0 left, backed up, the copies identical). Merge commits only, plain
+  pushes, no force: d merges b, c merges the joined d, e merges the joined c, f merges the joined e; then the bases
+  of #689, #690, #691 move to the branch below. The whole verify at each joined tip.
+- **Wire at the launch (ls-remote):** master c109fe74, base 4360f723, b 07c1d401, d 1509d300, c e5f3a0e3, e 186a5e62,
+  f aba3157a.
+- **After the join:** the seat reads each merge commit from origin (its numstat against the piece's original, the
+  ancestors, PLAYTEST), then STOP 4: Ben says whether update 8's contents are complete before the gate is written.
+- **Open for Ben, none blocking:** the Blink-over-decoy fix (the seat recommends building it); a fight told as failed
+  won by a burn in the 5-second wait (recommends no); Haze's "a new kill never shortens"; Extended Mag's first
+  reload filling only to the old size (recommends a later small piece).
