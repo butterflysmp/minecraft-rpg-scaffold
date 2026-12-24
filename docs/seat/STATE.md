@@ -9703,3 +9703,26 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **PIECE i LAUNCHED** (Opus, own worktree) from u8/brief-tattered-bow.md, its three mark lines filled with 02fe1d70
   (3 before, 0 left; backed up, identical). Base u8/h-rusty-sword; branch u8/i-tattered-bow, ABSENT at the launch.
 - **Wire at the launch:** master c109fe74, f dca96e2a, g dcac59af, h 02fe1d70.
+
+### 2026-12-24, 00:03 (clock read). THE TATTERED BOW's BUILDER STOPPED: a bow not drawn in 20 ticks must ship its own pack frames. RULED A: IT GETS ITS OWN DEFINITION, SO THE RESOURCE PACK CHANGES IN UPDATE 8. #693's RE-RUN IS GREEN
+
+- **#693's re-run check (51512391980) completed, success: #693 reads SUCCESS twice at dcac59af (the seat's read).**
+- **The builder's STOP, nothing committed or pushed (its word):** with only the content file added,
+  `BowModelsTest.everyDrawnBowsModelScalesItsPullToItsOwnDraw` is red: "tattered_bow: a draw that is not 20 needs
+  its own frames". The code derives nothing from the bow's own file: `BowModels` looks the id up in the
+  hand-written list `PackBytes.FILES`. Its two ways: A, a pack definition (the Short Bow's file with scale 1/18),
+  one line in PackBytes.FILES and one name in ServerPackCheck, and the pack's bytes change; B, vanilla's frames and
+  the test's rule relaxed for this bow.
+- **Its reads, accepted:** T2 PASSES: `PlumeDraw.onRelease` to `DrawRelease.decide` to `BowForce.force`, vanilla's
+  curve at held x 20 / N with no grid on the path (READ); EXECUTED at N = 18: 16 ticks 0.856, 17 ticks 0.927, 18
+  ticks 1.0, 19 ticks 1.0. The tooltip, EXECUTED: "Ranged Damage: 20 | Draw Time: 0.9s". Its enchants are the Short
+  Bow's: Deft Hands, Looting, Power; Kinetic Tremors. Unbreakable. The pack as the tree stood: sha1
+  66ad5c7350423898a116248d98333e78a4ff758a, 32864 bytes (its run of PackBytes).
+- **THE SEAT'S RULING: A** (u8/amend-tattered-bow-A1.md, 51 lines, backed up, identical). The seat read
+  BowModels' javadoc and BowModelsTest on origin: it is a stated, standing rule that a bow whose draw is not 20
+  ships its own frames, and the file is where Ben's art for this bow will go. The rule is not relaxed for an
+  18-tick coincidence. T5 is amended to exactly two lines of main Java (a third is a STOP). Every pack pin is
+  restated from the run; the pack is built twice to show one sha1; old and new sha1 come first in the report.
+- **CONSEQUENCE FOR BEN: update 8 has a new resource pack to upload.** Told to him as likely on 2026-12-23; now
+  certain if piece i lands as ruled.
+- **Sent to the SAME builder, resumed.** Wire at the send: master c109fe74, g dcac59af, h 02fe1d70, i ABSENT.
