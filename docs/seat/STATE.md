@@ -9869,3 +9869,27 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   GateSecondUpdateNumbersTest, ChronosCooldownTableTest, golden-lore.txt. The brief warns that the Rotten Scepter's
   cooldown is also 24 ticks and is not the Lapis Staff's.
 - **The line after it:** #687 base, #688 b, #689 d, #690 c, #691 e, #692 f, #694 h, #695 i, #696 j, #697 k, #693 g.
+
+### 2026-12-24, 02:13 (clock read). THE SECOND JOIN IS DONE AND CHECKED BY THE SEAT: UPDATE 8 IS ONE LINE OF TEN PRs, ALL CI GREEN. STOP 4: BEN IS ASKED WHETHER ITS CONTENTS ARE COMPLETE
+
+- **#697 at 1d71f40f: CI SUCCESS twice** (the seat's re-read); nothing owed on it.
+- **The join, u8/g-numbers af3ce68bdea3760a15bf4420e3b6e89489a79863** (tree 10aede8a; first parent dcac59af, the
+  reviewed tip; second parent 1d71f40f, k's tip). One plain push; #693's base is now u8/k-overgrown-totem.
+- **The seat's own checks on origin:** every reviewed tip is an ancestor of it (dcac59af, 1d71f40f, f2fb501c,
+  f46d2b1a, 40d0fa0f, 02fe1d70, dca96e2a, 07c1d401: all exit 0; the reversed control exit 1). g over k is 9 files
+  and its sorted numstat hashes IDENTICAL to g's original over f (9af6b45ace8e both). `--remerge-diff` names ONE
+  file, docs/PLAYTEST.md (its last five lines: the four weapons, then the Lapis Staff). 0 CR in the nine blobs.
+  The whole line against the base (docs/eye-drop-off-notes 4360f723): 230 files, 0 frozen path, 0 flavor line, ONE
+  pack file (items/bow/tattered_bow.json).
+- **The builder's word, not re-run by the seat:** verify green at the joined tip BEFORE the commit, on the staged
+  merge whose tree equals the commit's (core 4632, storage 175, paper 5022); no join repair needed; every added
+  line reading 1.2s or 24 ticks is the Rotten Scepter's; sweep 0 MIXED of 3240. It could not use the local name
+  u8/g-numbers (checked out in another helper's worktree) and pushed `HEAD:refs/heads/u8/g-numbers`.
+- **THE LINE, each read by the seat (OPEN, MERGEABLE, CI SUCCESS twice):**
+  #688 b 07c1d401 on docs/eye-drop-off-notes; #689 d 6af9e855; #690 c 6e7a2bf1; #691 e 07174fa5; #692 f dca96e2a;
+  #694 h 02fe1d70; #695 i 40d0fa0f; #696 j f46d2b1a; #697 k 1d71f40f; #693 g af3ce68b (the tip). master c109fe74.
+- **Nothing is booted and nothing is merged.** No gate is written: STOP 4, Ben's word that update 8 is complete.
+- **For the gate's brief, carried:** boot with `--refresh-content`; seven frozen rows fail by design after piece f;
+  a new pack (sha1 4725ee41, the builder's run at i; to be rebuilt and read at the tip); not seen in any boot: a
+  crossbow reload with an empty inventory, Haze on a refilling bow, a refill while down in a fight, the Overgrown
+  Golem leaving its post and its knock distances, the Rotten Scepter's bolt, the Tattered Bow's pull frames.
