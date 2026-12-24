@@ -9917,3 +9917,13 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   swap does not, the two visuals. Recorded for Ben: the pack's pull picture will lag a Cowboy draw.
 - **LAUNCHED** (Opus, own worktree): branch u8/l-cowboy from u8/g-numbers af3ce68b, ABSENT at the launch; PR base
   u8/g-numbers. A Sonnet first-pass review follows if its tier is FULL.
+
+### 2026-12-24, 04:02 (clock read). BEN RENAMED COWBOY: IT IS GUNSLINGER. AMENDMENT N1 SENT TO THE RUNNING BUILDER
+
+- **Ben, exact:** "actually, change the name of Cowboy to Gunslinger".
+- **N1** (u8/amend-cowboy-N1.md, backed up; sent to the builder as a message while it works): id `gunslinger`,
+  abilities/gunslinger.yml, `<white>Gunslinger</white>`, the pool line, visuals gunslinger_cast and gunslinger_end,
+  every code and test name, the commit and PR title. **The branch is u8/l-gunslinger**, not u8/l-cowboy (if
+  u8/l-cowboy was already pushed the builder STOPS and reports; it does not delete it). The word Cowboy may remain
+  only inside Ben's two quoted sentences; a case-insensitive grep of the diff is reported. Numbers and rules stand.
+- At this entry the wire had no u8/l-* branch (the seat's read below is owed at the builder's report).
