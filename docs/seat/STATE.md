@@ -9170,3 +9170,34 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   cannot. The stats message sent at the failure stands. **OPEN FOR BEN: should a fight already told as failed still be
   winnable in that wait? The seat recommends no.**
 - **Piece b is now done pending the gate.** Owed: every gate row of it; the join.
+
+### 2026-12-23, 21:07 (clock read). PIECE e's BUILDER STOPPED (a test ties Deft Hands' pool to reload_ticks); THE SEAT RULED R1 TO R5 AND RESUMED IT
+
+- **The builder's STOP, pushing nothing (its word; its experiment EXECUTED by it, not by the seat):**
+  DeftHandsContentInvariantTest requires `rolls == (reloadTicks > 0)` for every ranger weapon and counts 7 files
+  with reload_ticks, so B6 (the key leaves the six bows) and B4 (the pools do not change) cannot both hold for it.
+  With the keys removed in a throwaway edit: that class red twice, VanillaBowsContentTest's 160 red, and
+  UniqueSlotContentTest (MASTER_POOLS), EnchantQuantityGateTest and the EnchantRoll tests GREEN unrestated. Tree
+  restored, nothing committed.
+- **Its four other finds (READ by it):** (2) a fresh register at a join or a respawn reads the base capacity 24 for
+  up to 5 ticks, so a one-tick clamp would cut a saved 42 to 24 for good; (3) capacity itself changes only on the
+  5-tick reconcile loop; (4) two PlumeNotice lines every bow uses still say to carry an arrow and to left-click, and
+  at 0 arrows the Nexus slot shows the star so vanilla refuses the draw; (5) the mint stamps a use_cooldown group
+  on bows that only the reload sweep used.
+- **THE SEAT'S RULINGS (u8/amend-bow-refill-A1.md, 61 lines, backed up, the copies identical):**
+  - **R1:** that test MAY be restated: `rolls == (reloadTicks > 0 || roundStore().players())`, every pool member by
+    name, the count 7 -> 3. The stop rule is narrowed to tests that pin which weapons roll which enchants.
+  - **R2 (new rule B5a):** until his capacity has been set by one reconcile pass since his last register, nothing of
+    his quiver is clamped or refilled; a shot still spends, unclamped. The decision is core's, with a mutation.
+  - **R3:** "at once" is the reconcile period plus one tick (about 6 ticks, 0.3 s). ACCEPTED; a fact for Ben.
+  - **R4 (B7a):** both PlumeNotice cases at 0 arrows read "Your quiver is empty." (SEAT PLACEHOLDER); a draw that
+    did not start with arrows in the quiver says nothing; `noArrow` is deleted.
+  - **R5:** the use_cooldown stamp on a bow stays, with a comment. No minted item changes.
+  - Also accepted: HealthRegenSystem as the pass's model; `hasReload()` split into two named predicates; the two
+    left_click loader refusals reworded; the selftest RELOAD step fails loudly for a bow; the two player-quiver gate
+    number tests restated by c109fe74's method.
+- **Sent to the SAME builder, resumed in its worktree.** Wire at the send: master c109fe74, base 4360f723,
+  u8/e-bow-refill ABSENT, u8/b-fight-stats 07c1d401, u8/d-wooden-buckler 1509d300, seat-handoff a93d8d54.
+- **OPEN FOR BEN, new:** at 0 arrows a bow cannot be drawn until the first refilled arrow (half a second at the base
+  rate). The builder reports the exact figures.
+- **Running:** builders of c (Haze) and e (bow refill).
