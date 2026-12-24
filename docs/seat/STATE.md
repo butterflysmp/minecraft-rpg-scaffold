@@ -9114,3 +9114,39 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   u8/d-wooden-buckler 1509d300, base 4360f723, master c109fe74, seat-handoff e5ae0693.
 - **#688's head will move.** No word of Ben's rests on it (no "ready", no "good to merge" this session).
 - **Still running:** the builder of piece c (Haze). **The join** of b, c and d into one line waits for A1 and for c.
+
+### 2026-12-23, 21:02 (clock read). BEN: TWELVE LINES ON THE RANGER'S QUIVER (bows stop reloading, the quiver refills itself, reloads need no ammunition). u8 PIECE e LAUNCHED; PIECE f QUEUED
+
+- **Ben, pasted to the seat from his own design chat (the seat's write-up asked for decisions in this form), exact:**
+  "Bows no longer reload. Left-click does nothing on a bow. / The quiver refills itself: 2 arrows a second. / Deft Hands
+  on a bow: +1/2/3 arrows a second. / Bows do not need arrows in the inventory. / Crossbows do not need arrows in the
+  inventory. They still reload with left-click. / Breacher reloads for free, no cobblestone. / Revenant Repeater keeps
+  costing 1 soul per shot. / Slingshots still use up one ammo item per shot." and "The quiver does not refill while I
+  am drawing a bow. / The quiver refills whatever I am holding. / Deft Hands only counts while that bow is in my hand. /
+  The quiver never holds more than its size. Taking off Expanded Quiver leggings removes the extra arrows at once."
+- **The seat's split:** piece e is the bow lines (1 to 4 and the second block); piece f is the crossbow and Breacher
+  lines, STACKED on e by a later brief (both rewrite paper weapon/Quivers.java). The Revenant Repeater and the
+  slingshots do not change.
+- **Read by the seat on master c109fe74:** a bow's reload is Quivers.beginPlayerReload (arrows taken through
+  QuiverAmmo, the held bow's reload_ticks 160, state in PlayerQuivers, in memory); PlayerQuiver clamps only on a
+  write (the placeholder Ben has now ruled); Deft Hands is one enchant, effect reload_time, requires reload, read from
+  the main hand by DeftHandsModifierItems; the empty notice says "left-click to reload"; a bow's own tooltip has no
+  reload or quiver line; the stats sheet has "Quiver" and "Reload" lines; the profile saves only the count.
+- **The seat's rulings (the brief's B1 to B12):** the bow's reload state and its code are removed, not left dead;
+  the refill is a per-tick pass for every online player through Scheduler, whole-number arithmetic in core (credit
+  grows by the rate each tick, 20 of credit is one arrow), never above capacity; no credit while one of our bows is
+  being drawn; Deft Hands' 1/2/3 is a content key on deft_hands.yml, one enchant, no conversion step, its pools
+  unchanged (a restated pool test is a STOP); nothing else moves the rate; an over-capacity count is cut within one
+  tick; reload_ticks and ammo leave the six bow files and the loader refuses them on a bow; saved data keeps its
+  shape (a STOP otherwise); mobtrace lines QUIVER refill and QUIVER clamp.
+- **SEAT PLACEHOLDERS 2026-12-23, OPEN FOR BEN:** one arrow at a time, evenly; nothing banked at a full quiver;
+  credit kept through a draw; no refill offline; "Your quiver is empty."; Deft Hands on a bow reads "+N Arrow(s) a
+  Second"; the stats sheet's "Reload" line becomes "Refill", "2/s" to "5/s", with a bow in hand.
+- **A consequence to tell Ben:** the chainmail set's "-N% Reload Time" will do nothing for a bow.
+- **Builder launched** (Opus, through the general helper, own worktree) from u8/brief-bow-refill.md (157 lines, backed
+  up, the copies identical). Base docs/eye-drop-off-notes 4360f723; branch u8/e-bow-refill, ABSENT at the launch.
+- **Wire at the launch (ls-remote):** master c109fe74, base 4360f723, u8/b-fight-stats
+  07c1d40116fedbb723c62267737e5c73368f3037 (MOVED from 79e5b4df: the A1 commit is up; its report has NOT arrived and
+  the seat has not read it yet), u8/d-wooden-buckler 1509d300, seat-handoff eab8a3b8.
+- **CI, read by the seat:** #688 at 79e5b4df and #689 at 1509d300 each read SUCCESS twice.
+- **Running:** builders of c (Haze), e (bow refill), and b's A1 (pushed, not reported).
