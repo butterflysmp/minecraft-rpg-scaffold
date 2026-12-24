@@ -9050,3 +9050,41 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   arrow cannot be picked up" is the first bow's placeholder and was moved to the older-notes list.
 - **Running, none reported:** the builders of pieces b (the fight's stats message; two interim notices, still
   working), c (Haze) and d (Wooden Buckler).
+
+### 2026-12-23, 20:47 (clock read). u8 PIECES b AND d ARE UP: #688 (the fight's stats message) AND #689 (Wooden Buckler). READ FROM ORIGIN BY THE SEAT; b's FIRST-PASS REVIEW RUNNING
+
+- **Wire, read by the seat (ls-remote):** master c109fe74, docs/eye-drop-off-notes 4360f723, docs/seat-handoff
+  b1176e5e, docs/merge-ci-carried 9710bf3d, docs/seat-helpers 28584787, u8/b-fight-stats
+  79e5b4df6bc26f789fa7fcfda1a85be052fc3afc, u8/d-wooden-buckler 1509d3006e461818c628f49163910ea3afee063f. Seven heads.
+- **#688, u8/b-fight-stats (the seat's own reads on origin):** ONE commit on 4360f723 (ANCESTOR, count 1), tree
+  8bc85769. Twelve files: core FightStats (148) and FightStatLines (64) with their two tests, the paper wiring in
+  FightInstance (+103), FightFixtures (+8), FightWaves (+5, a read-only `owns`), FightCommand (+2), one new source-scan
+  test, two older tests restated (5/1 and 2/1), one PLAYTEST line. 0 CR in every changed blob (counter controlled),
+  0 gate, selftest, rule or CLAUDE.md path, 0 added `flavor:`. The PR is OPEN on docs/eye-drop-off-notes, its body
+  opens "Tier: FULL (reason 1)"; one check SUCCESS and one still running at the read.
+  - **The seat read FightStats, FightStatLines and every added main-source line whole.** No defect found by the seat.
+    The message is sent at the win after the reward lines (also when the rewards throw) and at the all-down failure;
+    `finish` writes the log lines for every ending not told; the tally closes once and nothing moves after.
+  - **The builder's word, not re-run by the seat:** verify green (core 4594, storage 175, paper 4954), 13 mutations
+    each red, the sweep 0 MIXED. Its own stated limits: S7's containment has a source scan only; three mutations go
+    red by count, not order; a fight whose loop throws never reaches `finish`, so it writes no FIGHTSTATS (an existing
+    gap, not touched).
+  - **First-pass reviewer launched** (Sonnet, through the general helper, read-only, from origin and the brief).
+    NOT reported yet.
+  - **OPEN FOR BEN (SEAT PLACEHOLDER 2026-12-23):** the header "Dragon Fight stats (time <m:ss>)"; the row
+    "<name>: <damage> damage, <n> kills, <n> deaths, <n> revives"; most damage first; whole numbers with commas;
+    gold. **The builder's calls, for the seat and Ben:** a Skreel's mount counts as an enemy (damage and a kill);
+    the reply of the dev command.
+  - **Owed to the gate:** every row of it. Nothing of this piece is proven on a server.
+- **#689, u8/d-wooden-buckler (the seat's own reads on origin):** ONE commit on 4360f723 (ANCESTOR, count 1), tree
+  a3e00aee. Five files: buckler.yml (display_name "Wooden Buckler", a dated head note), repair.yml (one comment),
+  BucklerContentTest (the name), CatalogueGateArithmeticTest (three positions), one PLAYTEST sentence. 0 CR, 0
+  frozen path, 0 main Java, 0 `flavor:`. The seat read the whole diff. OPEN, "Tier: LIGHT"; checks running.
+  - **A consequence the brief did not name, ACCEPTED by the seat as W1's consequence:** the Catalogue sorts by name
+    inside a rarity, so the shield leaves the first Armor slot (Chainmail Boots is first again; the Iron Helmet goes
+    from slot 15 back to 14). Told to Ben.
+  - **The builder's READS, not booted:** a Buckler already held shows the new name at the holder's next join or on
+    `/rpg refresh`; one in a chest keeps the old name until carried through a join. No gate row and no selftest
+    scenario predicts the display name (six prose lines in GATE-fourth-update only).
+- **The join, tested by the seat with merge-tree (nothing written):** b and d join with no conflict (tree e074c574).
+  c (Haze) is still building; its PLAYTEST line is expected to meet b's at the file's end.
