@@ -9023,3 +9023,30 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   b4cc67a5, seat-helpers 894c5c04).
 - **Running:** the builder of piece b (the Dragon Fight's stats message) and the builder of piece c. Neither has
   reported.
+
+### 2026-12-23, 20:37 (clock read). BEN: THE BUCKLER BECOMES "Wooden Buckler" (u8 piece d LAUNCHED); A RANGER AND QUIVER WRITE-UP FOR A SEPARATE CHAT
+
+- **Ben:** "change the name of the Buckler to Wooden Buckler".
+- **Read by the seat on master c109fe74:** content/shields/buckler.yml has display_name "Buckler" and no source
+  (`/rpg give buckler` only, Ben 2026-12-18: "No source yet"); "Buckler" is written 29 times, 6 under docs/gates and the
+  selftest scenarios (frozen). The earlier rename (#544, Piglin Belt) kept the id.
+- **The seat's rulings (the brief's W1 to W6):** the display name becomes exactly "Wooden Buckler"; the id, the file,
+  `/rpg give buckler` and the test class's name do NOT change; nothing else about the shield changes; the test that
+  pins the name is restated, red first; a dated sentence at its PLAYTEST line; no main Java (a STOP). Asked to be
+  reported, not built: whether a Buckler already held shows the new name by itself, and every frozen gate line that
+  predicts the old name.
+- **Tier:** LIGHT expected (content and tests); the builder states it.
+- **Builder launched** (Opus, through the general helper, own worktree) from u8/brief-wooden-buckler.md (85 lines,
+  backed up, the two copies identical). Base docs/eye-drop-off-notes 4360f723 (#687), the same start as pieces b and
+  c; branch u8/d-wooden-buckler, ABSENT at the launch. All three pieces touch docs/PLAYTEST.md: a join is owed.
+- **Ben:** "I want to discuss the ranger class and quiver system with a seperate chat. Write up context for the new
+  chat with important relating info". **Written by the seat itself** (a document for Ben, not code or content) from
+  READS on master c109fe74: the three ranger types, the player's quiver (24, Expanded Quiver on leggings, the 8 s
+  reload), magazines and Extended Mag, the slingshot and its eight ammunition files, all 15 ranger weapons with their
+  numbers, the ranger enchants, the standing rules that limit a design (the 4-tick grid, name the quantity, whole
+  rounds), and the open questions. Lines taken from saved notes are marked as older. NOT committed: it is at
+  rpg-seat-scratch-backup/ranger-quiver-context.md and was sent to Ben as a file. **Corrected by the seat on its own
+  re-read before sending:** the Dragon's Plume has no tap fire today (one draw trigger, homing arrows); "a spent
+  arrow cannot be picked up" is the first bow's placeholder and was moved to the older-notes list.
+- **Running, none reported:** the builders of pieces b (the fight's stats message; two interim notices, still
+  working), c (Haze) and d (Wooden Buckler).
