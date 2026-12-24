@@ -9779,3 +9779,33 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   at the launch. Tier FULL (reason 1): a Sonnet first-pass review follows its origin read.
 - **The line now:** f #692 dca96e2a, h #694 02fe1d70, i #695 40d0fa0f, j #696 f46d2b1a; g #693 dcac59af on f, to be
   joined last by a merge commit.
+
+### 2026-12-24, 01:31 (clock read). PIECE k IS PR #697 (f2fb501c), THE OVERGROWN TOTEM (FULL): READ BY THE SEAT; FIRST-PASS REVIEW RUNNING
+
+- **#697, u8/k-overgrown-totem f2fb501cdb05eb45ae521896145e7fd048281a3d** (tree c5433b58, parent f46d2b1a, one
+  commit), base u8/j-rotten-scepter, first body line `Tier: FULL (reason 1)`. Its two checks were running at the read.
+- **Read by the seat on origin:** 51 files, +1173 -89, 0 CR, 0 frozen path, 0 pack file, 0 flavor line;
+  summons/mini_golem.yml NOT in the diff. Main code: core SummonDefinition 64/14, SummonTrace 10/0, SummonVanguard
+  14/1, SummonLoreLines 2/2; paper SummonLoader 55/13, SummonVanguardGoal 16/2. The seat read the goal's and
+  SummonVanguard's changed lines (`if (v.bolt().isEmpty()) return false;`; `knockBackDirection`: level, from the
+  golem to the mob, empty when the mob is straight above or below; the hit's new static `knock` applies the push
+  away only when authored) and both content files without comments: overgrown_golem.yml (vanguard, iron_golem,
+  scale 0.5, health 200, damage 25, melee_cadence_ticks 30, no bolt key, no ride, knock_up 0.33, knock_back 0.11,
+  the Mini Golem's radii) and overgrown_totem.yml (nautilus_shell; right_click 400 ticks, 30 mana, summon
+  overgrown_golem; left_click direct_summon reach 32; no flavor).
+- **The builder's word, not re-run by the seat:** verify green (core 4622, storage 175, paper 5020); 13 mutations
+  red; sweep 0 MIXED. K3: the shipped Mini Golem loads equal to the base's printed definition. K5: the two knock
+  values come from an EXECUTED model (KnockbackPush.added, core Implosion.apex and travelFactor, from a resting
+  body): up 0.33 rises 0.5124 blocks, back 0.11 carries 0.5008; a walking mob keeps its own speed as well. K7: a
+  nautilus shell is a plain Item with no use, food, equip or compost component, in no item tag, bought by no trade
+  (READ by javap on the 26.3 server jar). The Vanguard bolt accessors now THROW when there is no bolt.
+- **A consequence the builder READ, open for Ben:** with no bolt and the Mini Golem's radii, a mob that targets the
+  owner from 12 to 20 blocks away is only stood in front of; the golem attacks it only on a left-click order or
+  once it is within 12 blocks of him.
+- **Also from its report:** one summon at a time by default, so this golem and the Mini Golem cannot be out together;
+  it has no time limit; Soul Bond cannot roll on the Totem (it needs a summon that can be ridden); its tooltip shows
+  Summon Health 200, Summon Damage 25, Attack Speed 1.5s and no knock figure.
+- **First-pass review LAUNCHED** (Sonnet, read-only, origin names only), aimed first at the Mini Golem being
+  unchanged and at every call site of the throwing bolt accessors.
+- **The line now:** f #692 dca96e2a, h #694 02fe1d70, i #695 40d0fa0f, j #696 f46d2b1a, k #697 f2fb501c; g #693
+  dcac59af on f, to be joined last by a merge commit once k is settled.
