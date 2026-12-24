@@ -29,8 +29,8 @@ dependencies:
 # players out of their own abilities. Keep this in step with Permissions.java.
 permissions:
   rpg.command.cast:
-    description: Cast an ability. Everyone -- this is the game.
-    default: true
+    description: Cast an ability by command. An operator's tool -- players cast with the Ability Stone.
+    default: op
   rpg.command.stats:
     description: Read your own stat sheet. Everyone -- knowing your build is the game too.
     default: true

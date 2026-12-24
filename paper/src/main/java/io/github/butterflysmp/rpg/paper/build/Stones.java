@@ -85,7 +85,7 @@ public final class Stones {
     /**
      * THIS PLAYER'S DERIVE (slice 5): an ability as their ACTIVE aspects change it. An aspect is active when its
      * target is one of the three abilities the cell has equipped (amendment 2); an inactive one contributes
-     * nothing. The stone's cast, a non-op's /rpg cast and the Build screen's lore all call this, so the tooltip
+     * nothing. The stone's cast, a /rpg cast without the dev node and the Build screen's lore all call this, so the tooltip
      * and the cast cannot disagree. Since 2026-12-17 the stone's OWN lore calls it too ({@code StoneItems.block},
      * its cadence line), so the stone, the Build screen and the cast show one cooldown and one cost.
      * An operator's dev cast does NOT (ruling 10: the base ability). Never the

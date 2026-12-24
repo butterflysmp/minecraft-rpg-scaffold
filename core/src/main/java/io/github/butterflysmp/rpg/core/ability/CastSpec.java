@@ -1450,6 +1450,36 @@ public sealed interface CastSpec {
     }
 
     /**
+     * IS THIS A CAST ONLY THE ABILITY STONE RUNS (2026-12-24)? The stone hands these three to a service of their own and the
+     * engine throws for one, so whatever casts through the engine ({@code /rpg cast}) asks this BEFORE it charges. The engine
+     * also throws for {@link Summon}, {@link DirectSummon} and {@link Pounce}: those are a WEAPON trigger's, no ability carries
+     * one, and the stone could not cast it either. {@code StoneOnlyCastTest} holds this and the engine in step.
+     */
+    static boolean stoneOnly(CastSpec cast) {
+        return switch (cast) {
+            case Window ignored -> true;
+            case Decoy ignored -> true;
+            case RapidFire ignored -> true;
+            case Self ignored -> false;
+            case Melee ignored -> false;
+            case Vanilla ignored -> false;
+            case Ray ignored -> false;
+            case Projectile ignored -> false;
+            case Dash ignored -> false;
+            case Volley ignored -> false;
+            case Cone ignored -> false;
+            case Pulses ignored -> false;
+            case Orbit ignored -> false;
+            case Orb ignored -> false;
+            case ConsumedBurst ignored -> false;
+            case Devour ignored -> false;
+            case Summon ignored -> false;         // a weapon's trigger: see above
+            case DirectSummon ignored -> false;   // a weapon's trigger
+            case Pounce ignored -> false;         // a weapon's trigger
+        };
+    }
+
+    /**
      * The shortest cooldown this cast shape may be given, whatever its file authored.
      *
      * <p><b>THIS EXISTS BECAUSE A DERIVATION THAT LIVES IN A PLAN DOCUMENT IS NOT A MECHANISM.</b>

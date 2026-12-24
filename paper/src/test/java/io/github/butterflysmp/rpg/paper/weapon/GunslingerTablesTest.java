@@ -142,6 +142,32 @@ class GunslingerTablesTest {
                 "withered_shortbow draw=16 16->11"), rows, "the first held tick at full force, without it and with it");
     }
 
+    /** The fan he heard step at 14, 24 and 35 held ticks, let go at 36: five arrows while it is on, three just after it ended. */
+    @Test
+    void theDragonsPlumeLetGoAsItEnds() {
+        WeaponDefinition plume = TrueTooltipsConsistencyTest.load().weapons().stream().filter(w -> w.id().equals("dragons_plume"))
+                .findFirst().orElseThrow();
+        List<Integer> arrows = new ArrayList<>();
+        for (double rate : new double[] {1 + gunslinger().bonus(), RapidFire.NORMAL}) {
+            arrows.add(assertInstanceOf(DrawRelease.Shot.class,
+                    DrawRelease.decide(RapidFire.counted(36, rate), plume.drawTicks(), 24, plume.chargeFan())).arrows());
+        }
+        assertEquals(List.of(5, 3), arrows);
+    }
+
+    /** The draw sites count at his rate without asking the weapon's class (A1.4): right only while every drawn weapon is a Ranger's. */
+    @Test
+    void everyDrawnWeaponIsARangers() {
+        List<String> drawn = new ArrayList<>();
+        for (WeaponDefinition w : TrueTooltipsConsistencyTest.load().weapons()) {
+            if (w.trigger("draw").isEmpty() && w.drawTicks() == 0 && w.windTicks() == 0) continue;
+            drawn.add(w.id());
+            assertEquals(WeaponClass.RANGER, w.weaponClass(), w.id() + ": Gunslinger's draw rate would now reach a non-Ranger weapon");
+        }
+        assertEquals(List.of("bow", "dragons_plume", "gilded_bow", "gilded_slingshot", "short_bow", "slingshot", "tattered_bow",
+                "whisper_of_the_void", "withered_shortbow"), drawn);
+    }
+
     private static int firstFull(WeaponDefinition w, boolean sling, double rate) {
         for (int h = 0; h < 100; h++) {
             double counted = RapidFire.counted(h, rate);

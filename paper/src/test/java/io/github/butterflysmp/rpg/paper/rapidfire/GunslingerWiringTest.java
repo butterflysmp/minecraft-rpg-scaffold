@@ -45,6 +45,22 @@ class GunslingerWiringTest {
                 + " SlingshotRelease.decide(RapidFire.counted(ticksHeldFor, rate), weapon.get().windTicks(), picked);"));
     }
 
+    /** The one store, on the server's tick, and production makes no other (A1.3): {@code RapidFireServiceTest} RUNS both constructions. */
+    @Test
+    void productionBuildsOneStoreOnTheServersTick() throws IOException {
+        assertEquals(1, count(code("adapter/AdapterContext.java"),
+                "new io.github.butterflysmp.rpg.core.ability.RapidFires(() -> org.bukkit.Bukkit.getCurrentTick()));"));
+        assertEquals(1, count(code("rapidfire/RapidFireService.java"), "line -> adapters.log().info(line), Bukkit::getCurrentTick);"));
+        int made = 0;
+        try (var files = Files.walk(MAIN)) {
+            for (Path p : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String src = code(MAIN.relativize(p).toString());
+                made += count(src, "new io.github.butterflysmp.rpg.core.ability.RapidFires(") + count(src, "new RapidFires(");
+            }
+        }
+        assertEquals(1, made);
+    }
+
     /** A draw site added later must ask too: these are ALL of them, over every file of the module. */
     @Test
     void thereIsNoOtherDrawSite() throws IOException {

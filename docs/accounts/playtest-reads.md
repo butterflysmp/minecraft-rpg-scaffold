@@ -40,7 +40,7 @@ Line numbers are as read at `dc105490`.
 
 | node | default | mark |
 |---|---|---|
-| `rpg.command.cast`, `.stats`, `.party`, `.menu`, and one per screen: `.level .build .gear .vault .anvil .craft .recipes .enchanting .grindstone .settings .catalogue .rifts .pylon` | true | **READ** RES/paper-plugin.yml `permissions:` l.31-94 |
+| `rpg.command.cast`, `.stats`, `.party`, `.menu`, and one per screen: `.level .build .gear .vault .anvil .craft .recipes .enchanting .grindstone .settings .catalogue .rifts .pylon` | true (`rpg.command.cast`: **op** since 2026-12-24) | **READ** RES/paper-plugin.yml `permissions:` l.31-94 |
 | `rpg.command.admin`, `rpg.command.give`, `rpg.command.dev` | op | **READ** same, l.37-45 |
 | `/rpg give` requires `Permissions.GIVE` | op-only | **READ** PAPER/command/RpgCommand.java `build`, `literal("give")` l.254-255; Permissions.java `GIVE` l.21 |
 | `/rpg spawn`, `/rpg playerxp`, `/rpg mining`, `/rpg fight ...` require `Permissions.DEV` (mining and fight also need the dev-server marker) | op-only | **READ** RpgCommand.java l.420-421, l.538-539, l.612-613; PAPER/fight/FightCommand.java `build` l.51 |
@@ -631,7 +631,7 @@ The comment that `MinecraftServer#stopServer` disables plugins before saving pla
 
 | node | default | used by |
 |---|---|---|
-| rpg.command.cast | true | `/rpg cast` |
+| rpg.command.cast | true (**op** since 2026-12-24) | `/rpg cast` |
 | rpg.command.stats | true | `/rpg stats` |
 | rpg.command.admin | op | `/rpg abilities` |
 | rpg.command.give | op | `/rpg give` |

@@ -8,7 +8,7 @@ public final class Permissions {
 
     private Permissions() {}
 
-    /** Cast an ability. Granted to everyone by default -- it is the game. */
+    /** Cast an ability by command. OP ONLY since 2026-12-24 (Ben: "Just make it OP only"): players cast with the Ability Stone. */
     public static final String CAST = "rpg.command.cast";
 
     /** Read your own stat sheet. Granted to everyone by default -- knowing your build is the game too. */

@@ -53,6 +53,47 @@ class RapidFireServiceTest {
         @Override public void async(Runnable task) { throw new UnsupportedOperationException(); }
     }
 
+    /**
+     * PRODUCTION'S ONE CLOCK (A1.3): the store {@code RpgPlugin}'s {@code AdapterContext} constructor builds and the service's
+     * own constructor, run over a lent server whose tick we move. The start is stamped with it and every reader asks that one
+     * store ({@code GunslingerWiringTest} scans which files do). It cannot see that the server counts the same tick to its
+     * entity schedulers.
+     */
+    @Test
+    void productionStampsAndReadsWithTheServersTick() throws ReflectiveOperationException {
+        int[] tick = {5000};
+        java.lang.reflect.Field server = org.bukkit.Bukkit.class.getDeclaredField("server");
+        server.setAccessible(true);
+        server.set(null, Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{org.bukkit.Server.class}, (p, m, a) -> {
+            if (m.getName().equals("getCurrentTick")) return tick[0];
+            throw new AssertionError("unexpected call on the server: " + m.getName());
+        }));
+        try {
+            Rig r = new Rig();
+            List<String> lines = new ArrayList<>();
+            java.util.logging.Logger log = java.util.logging.Logger.getAnonymousLogger();
+            log.setUseParentHandlers(false);
+            log.setFilter(l -> {
+                lines.add(l.getMessage());
+                return false;
+            });
+            var adapters = new io.github.butterflysmp.rpg.paper.adapter.AdapterContext(r, null, null, null, null, null, log,
+                    new io.github.butterflysmp.rpg.core.combat.stat.CombatantStats(), 0.0, null, null, null, null, null,
+                    () -> false, null, null);
+            new RapidFireService(adapters).start(r.him, new CastSpec.RapidFire(120, 0.5, null, null));
+            assertEquals(5000, adapters.rapidFires().end(HIM).orElseThrow().startTick());
+            new RapidFireService(adapters).start(r.him, new CastSpec.RapidFire(120, 0.5, null, null));
+            tick[0] = 5119;
+            assertEquals(1.5, adapters.rapidFires().rate(HIM));
+            tick[0] = 5120;
+            assertEquals(1.0, adapters.rapidFires().rate(HIM));
+            r.later.getLast().task().run();
+            assertEquals(io.github.butterflysmp.rpg.core.ability.RapidFire.endLine("Ben", 5120, "expired"), lines.getLast());
+        } finally {
+            server.set(null, null);
+        }
+    }
+
     @Test
     void itRunsForItsTimeAndSaysSo() {
         Rig r = new Rig();

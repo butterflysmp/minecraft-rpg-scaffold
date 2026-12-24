@@ -144,7 +144,7 @@ public final class LoadoutResolution {
             return Optional.empty();
         }
 
-        /** Every equipped id, empties skipped: the castable set for the stone and a non-op's /rpg cast. */
+        /** Every equipped id, empties skipped: the castable set for the stone and a /rpg cast without the dev node. */
         public List<String> ids() {
             List<String> ids = new ArrayList<>();
             for (String id : new String[] {ultimate, active1, active2}) if (id != null) ids.add(id);
