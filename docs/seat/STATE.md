@@ -9958,3 +9958,33 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   to double change in BowForce, DrawCharge, DrawRelease, SlingshotRelease, to be executed over the whole grid) and at
   what the three source scans cannot see.
 - **The line now:** ... #697 k 1d71f40f, #693 g af3ce68b, #698 l eb21b7bc (the tip).
+
+### 2026-12-24, 04:43 (clock read). #698's FIRST-PASS REVIEW IS IN: NOTHING CHANGES WITHOUT GUNSLINGER (EXECUTED); ONE PLAYER-REACHABLE DEFECT ON /rpg cast. AMENDMENT A1 SENT
+
+- **The review (Sonnet, read-only; its word unless marked):** it compiled the base's and the head's core side by
+  side and compared BowForce (raw float bits), stepsFor, DrawRelease.decide, SlingshotRelease.decide and the tracker
+  check at rate 1.0 over held ticks -5 to 72000 and draws 12, 16, 18, 20: 0 differences in 16.2 million
+  comparisons; `cooldownTicks(c, 1.0, floor) == c` for c to 1,000,000. It ran `./mvnw -o -B clean verify` on an
+  archived copy of the head: BUILD SUCCESS, core 4650, storage 175, paper 5040. C1 to C10 and C12 met; `isRangerShot`
+  is class ranger AND input right_click or draw AND bound, so left-click, granted triggers, staves, stone casts and
+  accessories stay at rate 1; an old expiry cannot end a new run (`state.startTick() != startTick`); no saved-data
+  change; the rename clean.
+- **FINDING 1, READ by the reviewer and RE-READ by the seat in RpgCommand.cast at eb21b7bc:** a player
+  (`rpg.command.cast` is `default: true`) typing `/rpg cast gunslinger` goes through abilityService.cast (40 mana,
+  the 600-tick cooldown) and the Success is handed to CastExecutor, whose RapidFire arm throws. The same holds for a
+  decoy (Levitate) and a window cast since they shipped: A PRE-EXISTING DEFECT this piece widens.
+- **Also:** two existing scans loosened (CooldownLineWiringTest, RapidGrowthContentTest); the production clock
+  (`new RapidFires(() -> Bukkit.getCurrentTick())`) and RapidFireService's production constructor are run by no
+  test; draw sites do not ask the weapon's class (all nine drawn weapons are ranger today); some restated gate-number
+  `.replace(a, a)` are no-ops without saying so.
+- **FOR BEN, from the review (EXECUTED steps):** a run that ends mid-draw takes back Dragon's Plume charge already
+  sounded (steps at 14, 24, 35 held ticks under it; released at 36 after it ended: 3 arrows, not 5, no cue). It
+  follows the seat's read-at-the-release placeholder. The other form (each held tick counts 1.5 while it is on) is
+  NOT built; it is his call.
+- **RULED BY THE SEAT, amendment A1** (u8/amend-gunslinger-A1.md, 74 lines, backed up), ONE more commit: A1.1 the
+  command refuses, BEFORE anything is charged, an ability whose cast the engine does not run (one core predicate
+  held in step with the engine's throwing arms; one placeholder line, "<name> is cast with the Ability Stone.");
+  making the command able to cast one is NOT built and is open for Ben. A1.2 the two scans exact again. A1.3 the
+  clock named and pinned. A1.4 a content test that every drawn weapon is class ranger. A1.5 the no-op comments.
+  A1.6 the PR body.
+- The builder was resumed in its own worktree with the amendment.
