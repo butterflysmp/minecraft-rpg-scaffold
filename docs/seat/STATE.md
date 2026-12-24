@@ -10132,3 +10132,26 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   count restatements). And an Opus read-only INVESTIGATOR for update 9: can the vanilla crossbow pull be shown, for
   our 60 and 40 ticks, to a player with NO arrow (client and server jars by javap; routes, events, risks). It builds
   nothing and touches no branch.
+
+### 2026-12-24, 07:07 (clock read). UPDATE 9: THE CROSSBOW PULL WITH NO ARROW IS ACHIEVABLE BY THE CODE (the investigator's READ; nothing tested on a client)
+
+- **Kept whole (condensed) at** `C:\Users\Neb91\IdeaProjects\rpg-seat-scratch-backup\u9\crossbow-pull-investigation.md`.
+  The investigator's word, on the 26.3 client jar, the server jar and the pinned API; the seat has not re-read the
+  bytecode.
+- **The seat's earlier belief was half right.** The client's own prediction starts the pull only with a projectile
+  (`CrossbowItem.use`). But `LocalPlayer.onSyncedDataUpdated` starts the use when the server's "using" flag arrives,
+  with no projectile check, and the client then holds while the key is down. So the START needs only the API:
+  `player.startUsingItem(EquipmentSlot.HAND)` from the right-click event.
+- **The DURATION is the cost.** The client's frames and arm pose run to 25 ticks whatever the server does. Three
+  ways: (A) accept it: full pull at 25, then held to 60; (A+P) a resource-pack definition per duration: the sprite
+  follows our time, the arm still finishes at 25; (A+E) a datapack enchantment with `crossbow_charge_time`: everything
+  on our time, any length, but the plugin needs a bootstrapper and a datapack it has never had. Our reload lengths are
+  NOT only 60 and 40 (Deft Hands and the chainmail set shorten them), which favours A or A+E over A+P.
+- **Hazards to rule or test before a brief:** a shield or food in the off hand is raised instead (the client tries the
+  off hand first when its own check fails); 20% walking speed while pulling (settable by `USE_EFFECTS`); the key still
+  down at completion fires at once; the item rewrite at reload start dips the weapon; vanilla's charge sounds at their
+  own timing; a quick tap; no stop event on a hotbar change. **And a finding about TODAY:** a player who carries
+  arrows probably sees a pull flicker on every crossbow click now (the client predicts, our cancel resyncs).
+- **A LIVE TEST IS NEEDED before the rework's brief** (eight questions in the kept file, the first: in survival with
+  no arrow, does the API start show a clean first-person pull held to 60 ticks?). A spike branch with a dev-only
+  command would answer it in one short boot; that is a piece of update 9 and waits for update 8's merge.
