@@ -39,7 +39,8 @@ import java.util.logging.Logger;
  * optional for either (absent: the body's own size).
  *
  * <p><b>A THIRD KIND, {@code vanguard} (the Mini Golem Seeds brief's G2, 2026-12-01)</b>, declares
- * {@link #VANGUARD_REQUIRED} and {@link #VANGUARD_VISUALS}. A key some other kind declares and this kind does not is
+ * {@link #VANGUARD_REQUIRED} and, all together or not at all, its bolt ({@link #VANGUARD_BOLT} and
+ * {@link #VANGUARD_VISUALS}); {@link #KNOCK_BACK} is optional. A key some other kind declares and this kind does not is
  * refused by name, naming every kind that does declare it ({@link #foreign}).
  *
  * <pre>
@@ -146,16 +147,26 @@ public final class SummonLoader {
             "hover_speed", "bolt_trail", "shot_visual");
 
     /**
-     * The numbers a VANGUARD file must declare (the Mini Golem Seeds brief's G2), and its two visual ids. Each is required:
-     * no default is invented. {@code guard_radius}, {@code give_up_range}, {@code damaged_window_ticks} and
-     * {@code teleport_back} are a guard's keys too; {@code bolt_speed}, {@code bolt_trail} and {@code shot_visual} a
-     * sentry's.
+     * The numbers a VANGUARD file must declare (the Mini Golem Seeds brief's G2). Each is required: no default is invented.
+     * {@code guard_radius}, {@code give_up_range}, {@code damaged_window_ticks} and {@code teleport_back} are a guard's keys
+     * too.
      */
     static final List<String> VANGUARD_REQUIRED = List.of("health", "damage", "guard_radius", "melee_radius",
-            "melee_leave_radius", "screen_distance", "threat_radius", "bolt_range", "bolt_speed", "bolt_every_ticks",
-            "bolt_fraction", "melee_cadence_ticks", "give_up_range", "teleport_back", "damaged_window_ticks", "knock_up");
+            "melee_leave_radius", "screen_distance", "threat_radius", "melee_cadence_ticks", "give_up_range", "teleport_back",
+            "damaged_window_ticks", "knock_up");
+
+    /**
+     * A VANGUARD's BOLT, WHOLE OR ABSENT (the Overgrown Totem's brief, 2026-12-23, K1; until then required): these four
+     * numbers and the two visual ids of {@link #VANGUARD_VISUALS}. A file with none is a vanguard that throws nothing; one
+     * with some is refused, naming the first key it lacks. {@code bolt_speed}, {@code bolt_trail} and {@code shot_visual} are
+     * a sentry's keys too.
+     */
+    static final List<String> VANGUARD_BOLT = List.of("bolt_range", "bolt_speed", "bolt_every_ticks", "bolt_fraction");
 
     static final List<String> VANGUARD_VISUALS = List.of("bolt_trail", "shot_visual");
+
+    /** K2 (2026-12-23): a VANGUARD's optional push away on its melee hit, a number more than 0; absent, there is none. */
+    static final String KNOCK_BACK = "knock_back";
 
     /**
      * The numbers a WATCHER file must declare (the seat's brief R2, 2026-12-18: the Voidren Eye), and its two visual ids.
@@ -240,7 +251,9 @@ public final class SummonLoader {
         sentry.addAll(SENTRY_BOLT_BODY);   // B3 (2026-12-19): and a bolt body
         OWN.put("sentry", java.util.Set.copyOf(sentry));
         java.util.Set<String> vanguard = new java.util.HashSet<>(VANGUARD_REQUIRED);
+        vanguard.addAll(VANGUARD_BOLT);
         vanguard.addAll(VANGUARD_VISUALS);
+        vanguard.add(KNOCK_BACK);
         OWN.put("vanguard", java.util.Set.copyOf(vanguard));
         java.util.Set<String> watcher = new java.util.HashSet<>(WATCHER_REQUIRED);
         watcher.addAll(WATCHER_VISUALS);
@@ -362,17 +375,16 @@ public final class SummonLoader {
                     s.getDouble("push_horizontal"), s.getDouble("push_lift"), s.getString("beam_visual"),
                     s.getString("beam_sound")), silent);
         }
-        for (String key : sentry ? SENTRY_VISUALS : VANGUARD_VISUALS) {
-            if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
-        }
         if (!sentry) {
             return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                     scale, new SummonDefinition.Vanguard(s.getDouble("guard_radius"), s.getDouble("melee_radius"),
                     s.getDouble("melee_leave_radius"), s.getDouble("screen_distance"), s.getDouble("threat_radius"),
-                    s.getDouble("bolt_range"), s.getDouble("bolt_speed"), s.getInt("bolt_every_ticks"),
-                    s.getDouble("bolt_fraction"), s.getInt("melee_cadence_ticks"), s.getDouble("give_up_range"),
+                    vanguardBolt(s), s.getInt("melee_cadence_ticks"), s.getDouble("give_up_range"),
                     s.getDouble("teleport_back"), s.getInt("damaged_window_ticks"), s.getDouble("knock_up"),
-                    s.getString("bolt_trail"), s.getString("shot_visual")), silent);
+                    knockBack(s)), silent);
+        }
+        for (String key : SENTRY_VISUALS) {
+            if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual");
         }
         return new SummonDefinition(id, entity, s.getString("name", id), s.getDouble("health"), s.getDouble("damage"),
                 scale, new SummonDefinition.Sentry(s.getInt("burst_shots"), s.getInt("burst_every_ticks"),
@@ -381,6 +393,36 @@ public final class SummonLoader {
                 s.getDouble("hover_height"), s.getDouble("hover_standoff"), s.getDouble("hover_speed"),
                 s.getDouble("teleport_back"), s.getString("bolt_trail"), s.getString("shot_visual"), ride(s, true),
                 boltBody(s)), silent);
+    }
+
+    /** K1 (2026-12-23): a vanguard's bolt, whole, or none ({@link #VANGUARD_BOLT}). Some of it is refused by key. */
+    static java.util.Optional<SummonDefinition.VanguardBolt> vanguardBolt(ConfigurationSection s) {
+        List<String> group = new java.util.ArrayList<>(VANGUARD_BOLT);
+        group.addAll(VANGUARD_VISUALS);
+        if (group.stream().noneMatch(s::contains)) return java.util.Optional.empty();
+        String whole = "; a vanguard declares every one of " + group + ", or none";
+        for (String key : VANGUARD_BOLT) {
+            if (!s.isInt(key) && !s.isDouble(key)) {
+                throw new IllegalArgumentException("'" + key + "' is missing or not a number" + whole);
+            }
+        }
+        if (!s.isInt("bolt_every_ticks")) {
+            throw new IllegalArgumentException("'bolt_every_ticks' must be a whole number of ticks, was " + s.get("bolt_every_ticks"));
+        }
+        for (String key : VANGUARD_VISUALS) {
+            if (!s.isString(key)) throw new IllegalArgumentException("'" + key + "' is missing; it names a visual" + whole);
+        }
+        return java.util.Optional.of(new SummonDefinition.VanguardBolt(s.getDouble("bolt_range"), s.getDouble("bolt_speed"),
+                s.getInt("bolt_every_ticks"), s.getDouble("bolt_fraction"), s.getString("bolt_trail"), s.getString("shot_visual")));
+    }
+
+    /** K2 (2026-12-23): a vanguard's optional {@link #KNOCK_BACK}. More than 0 is {@link SummonDefinition}'s check. */
+    static OptionalDouble knockBack(ConfigurationSection s) {
+        if (!s.contains(KNOCK_BACK)) return OptionalDouble.empty();
+        if (!s.isInt(KNOCK_BACK) && !s.isDouble(KNOCK_BACK)) {
+            throw new IllegalArgumentException("'" + KNOCK_BACK + "' is not a number, was " + s.get(KNOCK_BACK));
+        }
+        return OptionalDouble.of(s.getDouble(KNOCK_BACK));
     }
 
     /**

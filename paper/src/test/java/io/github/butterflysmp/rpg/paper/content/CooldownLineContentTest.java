@@ -124,6 +124,7 @@ class CooldownLineContentTest {
             + "lapis_staff right_click => Lapis Beam -- ready in 1.2s (24 ticks)\n"
             + "living_lantern right_click => Lantern's Breath -- ready in 2.0s (40 ticks)\n"
             + "mini_golem_seeds right_click => Raise the Golem -- ready in 20.0s (400 ticks)\n"
+            + "overgrown_totem right_click => Raise the Overgrown Golem -- ready in 20.0s (400 ticks)\n"   // ADDED 2026-12-24 (u8/k-overgrown-totem), READ off this run
             // RESTATED 2026-12-18 (K1: + skreel_spear): its held-Shift Pounce, 120 ticks (a SEAT PLACEHOLDER).
             + "rotten_scepter right_click => Light Bolt -- ready in 1.2s (24 ticks)\n"   // ADDED 2026-12-24 (u8/j-rotten-scepter), READ off this run
             + "skreel_spear sneak_charge => Pounce -- ready in 6.0s (120 ticks)\n";

@@ -181,7 +181,8 @@ class RepairContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): unbreakable, so no durability: 93 -> 94
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): unbreakable, so no durability: 94 -> 95
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): a stick, so no durability: 95 -> 96
-        assertEquals(96, notDurable, "and the 96 with none");   // RESTATED 2026-12-22: + beehive, no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): a nautilus shell, so no durability: 96 -> 97
+        assertEquals(97, notDurable, "and the 97 with none");   // RESTATED 2026-12-22: + beehive, no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
         TreeSet<String> allRows = new TreeSet<>(t.items().keySet());
         t.families().keySet().forEach(f -> allRows.add(f + "*"));
         // RESTATED 2026-12-20 (unbreakable gear): six rows name only gear that is unbreakable now. They are KEPT (CC's call,

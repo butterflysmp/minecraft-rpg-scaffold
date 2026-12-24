@@ -68,7 +68,8 @@ class SoulBondContentTest {
         SummonRegistry summons = new SummonLoader(quiet(warnings), Set.of("wolf", "blaze", "iron_golem", "guardian", "pig", "bee")::contains)
                 .loadAll(dir("summons"));
         assertTrue(enchants.find("soul_bond").isPresent(), "the file loaded: " + warnings);
-        assertEquals(5, summons.all().size(), "CONTROL: the five shipped summons loaded (RESTATED 2026-12-22, the Beehive: 4 -> 5, + beehive_hive, ls content/summons/*.yml | wc -l = 5; RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian): " + warnings);
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): + overgrown_golem: 5 -> 6, ls content/summons/*.yml | wc -l = 6
+        assertEquals(6, summons.all().size(), "CONTROL: the six shipped summons loaded (RESTATED 2026-12-22, the Beehive: 4 -> 5, + beehive_hive, ls content/summons/*.yml | wc -l = 5; RESTATED 2026-12-18, R2: 3 -> 4, + voidren_eye_guardian): " + warnings);
         Predicate<String> rides = id -> weapons.find(id).map(w -> RideableWeapons.rides(w, summons::find)).orElse(false);
         return new Shipped(weapons, enchants, summons, rides);
     }

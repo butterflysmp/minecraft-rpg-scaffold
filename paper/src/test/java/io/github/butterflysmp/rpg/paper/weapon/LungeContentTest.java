@@ -112,7 +112,8 @@ class LungeContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 -> 48
-        assertEquals(48 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-22: 44 -> 45, + beehive. RESTATED 2026-12-19: 45 -> 44, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 -> 45, + skreel_spear. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 48 -> 49
+        assertEquals(49 * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");   // RESTATED 2026-12-22: 44 -> 45, + beehive. RESTATED 2026-12-19: 45 -> 44, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 -> 45, + skreel_spear. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N2 and N5: a spear carries vanilla's lunge at exactly our active level; none when inactive or absent. */
@@ -141,7 +142,8 @@ class LungeContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 - 8 -> 46 - 8
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 - 8 -> 47 - 8
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 - 8 -> 48 - 8
-        assertEquals(48 - 8, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-22: 44 - 8 -> 45 - 8, + beehive. RESTATED 2026-12-19: 45 - 8 -> 44 - 8, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 - 7 -> 45 - 8, + skreel_spear, which carries it. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 48 - 8 -> 49 - 8
+        assertEquals(49 - 8, asked, "CONTROL: every other shipped weapon was asked");   // RESTATED 2026-12-22: 44 - 8 -> 45 - 8, + beehive. RESTATED 2026-12-19: 45 - 8 -> 44 - 8, - voidren_eye, deleted. RESTATED 2026-12-18 (K1): 44 - 7 -> 45 - 8, + skreel_spear, which carries it. RESTATED 2026-12-18 (R2): 43 -> 44, + voidren_eye. RESTATED 2026-12-18 (R1): 42 -> 43, + whisper_of_the_void
     }
 
     /** N1: the table line, at each level, from U1's read. SEAT PLACEHOLDER 2026-12-14. */

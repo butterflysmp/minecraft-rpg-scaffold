@@ -110,11 +110,24 @@ public final class SummonVanguard {
 
     /**
      * G5: a bolt now? Only in SCREEN, the target within the bolt range OF IT and in its sight, and no sooner than
-     * {@code boltEveryTicks} after its last; the first as soon as it may.
+     * {@code boltEveryTicks} after its last; the first as soon as it may. Never for a vanguard that has no bolt (the
+     * Overgrown Totem's brief, 2026-12-23, K1): it stands on its screening point and strikes what comes near.
      */
     public static boolean bolt(SummonDefinition.Vanguard v, Stance stance, double toTarget, boolean inSight, long lastBolt,
                                long now) {
+        if (v.bolt().isEmpty()) return false;
         return stance == Stance.SCREEN && toTarget <= v.boltRange() && inSight && now - lastBolt >= v.boltEveryTicks();
+    }
+
+    /**
+     * The melee hit's push AWAY from it (the Overgrown Totem's brief, 2026-12-23, K2): the level unit direction from
+     * {@code at}, its feet, to {@code victim}'s, whatever their heights. Empty when the file authors no {@code knock_back}, and
+     * when the mob is straight above or below it, where no direction is away.
+     */
+    public static Optional<Vec3> knockBackDirection(SummonDefinition.Vanguard v, Vec3 at, Vec3 victim) {
+        if (v.knockBack().isEmpty()) return Optional.empty();
+        Vec3 flat = new Vec3(victim.x() - at.x(), 0, victim.z() - at.z());
+        return flat.length() < 1e-6 ? Optional.empty() : Optional.of(flat.normalize());
     }
 
     /** G6: a melee hit now? Only in CHARGE, within {@link #REACH} of the target, no sooner than the cadence after the last. */

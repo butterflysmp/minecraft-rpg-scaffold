@@ -1,0 +1,31 @@
+# THE OVERGROWN TOTEM'S GOLEM (the seat's brief of 2026-12-23, update 8, piece k). Ben, 2026-12-23, verbatim: "Summons an
+# Overgrown Golem that has 200 HP and deals 25 Damage every 1.5s. Not ridable." Asked how it should fight, he typed: "Melee
+# but it knocks back and up a bit (half block)"; its size, he chose "Half size".
+#
+# THE MINI GOLEM'S KIND, a vanguard, with two differences. IT THROWS NOTHING: it authors none of the bolt's six keys, so it has
+# no bolt. ITS HIT ALSO KNOCKS BACK: knock_back, a level push away from it. It has no ride block, so nobody can mount it.
+# With no bolt, what it does against a mob that stays more than 12 blocks from him is stand between the two.
+#
+# WHAT IS NOT BEN'S, each marked where it sits: the id and the name, both knock numbers, and every radius and window, which
+# are the Mini Golem's values. Its hit is in the WEAPON's element (E1).
+kind: vanguard
+entity: iron_golem
+name: "{owner}'s Overgrown Golem"   # SEAT PLACEHOLDER 2026-12-23
+health: 200                     # BEN: "200 HP"
+damage: 25                      # BEN: "25 Damage"
+scale: 0.5                      # BEN: "Half size", the Mini Golem's
+melee_cadence_ticks: 30         # BEN: "every 1.5s"; its goal runs every other tick, and 30 is even
+guard_radius: 8                 # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's)
+melee_radius: 12                # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's), from HIM
+melee_leave_radius: 14          # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's), from HIM
+screen_distance: 6              # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's)
+threat_radius: 20               # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's)
+give_up_range: 32               # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's), from HIM to the target
+teleport_back: 24               # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's)
+damaged_window_ticks: 100       # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem's)
+# THE TWO PUSHES. The quantity: blocks a tick of velocity ADDED to the mob's own, whatever its knockback resistance; not a
+# distance. The distance is worked out by the pull's model of vanilla's movement (core's Implosion: apex and travelFactor),
+# EXECUTED in OvergrownTotemContentTest for a mob standing still on level ground: up 0.33 rises 0.512 blocks (0.32 rises
+# 0.477), and with it back 0.11 carries 0.501 blocks (0.10 carries 0.455). A mob that is walking keeps its own speed too.
+knock_up: 0.33                  # SEAT PLACEHOLDER 2026-12-23: Ben's "half block"; the push is derived, the distance is to be MEASURED at the gate
+knock_back: 0.11                # SEAT PLACEHOLDER 2026-12-23: Ben's "half block"; the push is derived, the distance is to be MEASURED at the gate

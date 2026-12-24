@@ -318,7 +318,8 @@ class GateFourthUpdateNumbersTest {
                 // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons, read back to the gate's 45
                 // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons, read back to the gate's 45
                 // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 -> 48 weapons and 80 -> 83 visuals, read back to the gate's 45 and 73
-                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 48 weapons, ", " 45 weapons, ").replace(" 83 visuals, ", " 73 visuals, ")   // RESTATED 2026-12-22 (the Beehive: + beehive): 44 -> 45 weapons at this head, the gate's own 45, so the weapons replace is a no-op now. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+                // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 48 -> 49 weapons, read back to the gate's 45
+                dev.getLast().replace(" 37 armor, ", " 32 armor, ").replace(" 49 weapons, ", " 45 weapons, ").replace(" 83 visuals, ", " 73 visuals, ")   // RESTATED 2026-12-22 (the Beehive: + beehive): 44 -> 45 weapons at this head, the gate's own 45, so the weapons replace is a no-op now. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
                         // RESTATED 2026-12-22 (Swarm, u7/bf-swarm: + swarm): 61 -> 62 enchants on this line
                         // RESTATED 2026-12-22 (Territorial, u7/bg-territorial: + territorial): 62 -> 63 enchants on this line
                         // RESTATED 2026-12-23 (u8/c-haze: + haze): 63 -> 64 enchants on this line

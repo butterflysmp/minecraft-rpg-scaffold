@@ -1,0 +1,46 @@
+# THE OVERGROWN TOTEM (the seat's brief of 2026-12-23, update 8, piece k). Ben, 2026-12-23, verbatim: "New Common Kinetic
+# Summoner Weapon: Overgrown Totem - Summons an Overgrown Golem that has 200 HP and deals 25 Damage every 1.5s. Not ridable."
+# Asked its cost and cooldown, he chose "30 mana, 20 seconds"; its look, he typed: "Something non reactive. I will put my own
+# art over it later". The golem's own numbers are summons/overgrown_golem.yml's.
+#
+# THE BASE ITEM. A nautilus shell does nothing when clicked. READ, the 26.3 server jar: Items registers it as a plain Item
+# with a rarity and nothing else; no item tag holds it (no food, bait or taming tag), and no villager wants one. Vanilla
+# can still craft it into a conduit; a minted weapon is refused as an ingredient (RpgListeners.onPrepareCraft and its
+# Crafter twin, CraftMatrixScreen.neverAnIngredient), as every weapon is.
+#
+# THE CAP is the Mini Golem Seeds': with another summon weapon's summon alive at max_summons 1, the cast is refused; a recast
+# of this one replaces its own golem at full cost.
+#
+# NO flavor: Ben has given none. NO enchant of its own. NO craft_result: it would claim every vanilla nautilus shell. No
+# riding: block, because the golem authors no ride.
+#
+# OBTAINED: ONLY BY /rpg give. No drop rule, loot table, fight reward or recipe names it (OvergrownTotemContentTest). It is not
+# a dev item: it is given on any server.
+
+# The id is a SEAT PLACEHOLDER 2026-12-23: Ben's name for it, as an id.
+id: overgrown_totem
+display_name: "Overgrown Totem"
+element: kinetic
+rarity: common
+class: summoner
+material: nautilus_shell                  # SEAT PLACEHOLDER 2026-12-23, BEN: "Something non reactive. I will put my own art over it later"
+triggers:
+  right_click:
+    name: "Raise the Overgrown Golem"     # SEAT PLACEHOLDER 2026-12-23
+    description:                          # SEAT PLACEHOLDER 2026-12-23
+      - "Summons a small overgrown golem that fights beside you."
+      - "Its strikes knock mobs back and up a little."
+    cooldown_ticks: 400                   # BEN: "20 seconds"
+    cost:
+      resource: mana
+      amount: 30                          # BEN: "30 mana"
+    cast:
+      type: summon
+      summon: overgrown_golem
+  left_click:                             # SEAT PLACEHOLDER 2026-12-23: Ben did not ask for it; every summoner weapon has this order
+    name: "Charge"                        # SEAT PLACEHOLDER 2026-12-23
+    description:                          # SEAT PLACEHOLDER 2026-12-23
+      - "Sends your golem at the mob you point at."
+    cast:
+      type: direct_summon
+      reach: 32                           # SEAT PLACEHOLDER 2026-12-23 (the Mini Golem Seeds')

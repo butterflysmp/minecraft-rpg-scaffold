@@ -132,7 +132,8 @@ class MendingContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 119 -> 120
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 120 -> 121
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 121 -> 122
-        assertEquals(122, l.gear().size(), "CONTROL: the 122 shipped gear");   // RESTATED 2026-12-22: + beehive, 118 -> 119
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 122 -> 123
+        assertEquals(123, l.gear().size(), "CONTROL: the 123 shipped gear");   // RESTATED 2026-12-22: + beehive, 118 -> 119
     }
 
     /** "The pool of common enchants": a tool's and the elytra's Common columns hold it, beside Unbreaking. */

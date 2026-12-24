@@ -23,7 +23,8 @@ class SummonLintSelectorsTest {
         log.setUseParentHandlers(false);
         var shipped = new SummonLoader(log, e -> true)
                 .loadAll(Path.of("src", "main", "resources", "content", "summons").toFile());
-        assertEquals(5, shipped.size(), "CONTROL: ls content/summons/*.yml | wc -l = 5 (RESTATED 2026-12-22: + beehive_hive; RESTATED 2026-12-18, R2: + voidren_eye_guardian; 3 before, 2026-12-01: + blaze_lantern_blaze; + mini_golem)");
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): + overgrown_golem, an iron golem as the Mini Golem is, so no new selector
+        assertEquals(6, shipped.size(), "CONTROL: ls content/summons/*.yml | wc -l = 6 (RESTATED 2026-12-22: + beehive_hive; RESTATED 2026-12-18, R2: + voidren_eye_guardian; 3 before, 2026-12-01: + blaze_lantern_blaze; + mini_golem)");
         Set<String> want = new TreeSet<>();
         for (SummonDefinition d : shipped.all()) {
             want.add("type=minecraft:" + d.entity());

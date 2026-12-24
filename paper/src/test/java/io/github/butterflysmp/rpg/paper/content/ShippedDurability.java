@@ -95,6 +95,9 @@ public final class ShippedDurability {
             Map.entry("iron_sword", 250),
             Map.entry("lantern", 0),
             Map.entry("lapis_lazuli", 0),
+            // 2026-12-24 (the Overgrown Totem): READ, javap on the 26.3 server jar, Items.NAUTILUS_SHELL is
+            // registerItem(key, new Item.Properties().rarity(UNCOMMON)), a plain Item: no durability.
+            Map.entry("nautilus_shell", 0),
             Map.entry("leather_boots", 65),
             Map.entry("leather_chestplate", 80),
             Map.entry("leather_helmet", 55),
