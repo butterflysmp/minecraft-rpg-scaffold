@@ -9326,3 +9326,41 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **The join, tested by the seat with merge-tree:** e meets b and c in docs/PLAYTEST.md only (CONFLICT, the file's
   end); EnchantEffect, RpgPlugin and AdapterContext auto-merge with c; e and d join clean.
 - **Next:** the brief for piece f (crossbows and the Breacher reload free), stacked on e once e's review is ruled.
+
+### 2026-12-23, 21:54 (clock read). #691's FIRST-PASS REVIEW IS IN: NO GAMEPLAY DEFECT. THE SEAT'S AMENDMENT A2 (FOUR SMALL ITEMS) IS WITH THE BUILDER; THE BRIEF FOR PIECE f IS WRITTEN AND HELD
+
+- **The reviewer's word (Sonnet, read-only, origin 2c80c1ee against 4360f723; no test or build run; READ or traced by
+  hand):** B1 to B12 and R1 to R5 each met, with the lines quoted. Its traces: the arrow ticks of rates 2 to 5 from
+  every starting credit; credit stays 0 to 19 and swapping the Deft Hands bow in and out every tick cannot beat the
+  best rate; two passes for one player cannot run; every register path traced, and a saved 42 stays 42 through the
+  not-ready window (a shot spends from 42, a save stores the unclamped count); no behaviour change for a magazine,
+  the Breacher, the Revenant Repeater or a slingshot; each caller of the split `hasReload()` got the right
+  predicate; Tier FULL (reason 1) is right. CI on 2c80c1ee read SUCCESS twice (the seat's own read).
+- **Its findings, and the seat's ruling on each:**
+  1. Five comments now false (RpgPlugin at shutdown, PlayerHealthSystem's reconcile body, PlumeDraw twice, RpgCommand
+     above quiversize). **RULED A2.1: restate them.**
+  2. Seven older PLAYTEST lines untrue for a bow (the builder's six and line 91). **RULED A2.2: a dated parenthesis
+     appended to each.**
+  3. `QuiverNotice.empty` without a store name still says "Your quiver is empty -- left-click to reload."; its one
+     caller is VanillaShots and no shipped weapon reaches it. **RULED A2.3: one way to say a store is empty; the
+     no-name overload deleted.**
+  4. The paper wiring is held by source scans. **ACCEPTED; the gate carries rows.**
+  5. Some record assertions in the two restated Gate tests restate arithmetic on literals. **ACCEPTED as weak
+     history.**
+  6. A held draw at 0 arrows by a player carrying his own arrows pauses the refill silently until release. **B3 as
+     written; recorded.**
+  - From its suspicions: the `QUIVER seed ... capacity=` line can print the bare 24 in the not-ready window. **RULED
+    A2.4: it prints capacity=not-ready.** A rate above 20 from two reload_time enchants would throw every tick; no
+    content can reach it; recorded, not built. Whether a death mid-draw leaves the use active until respawn: not
+    established; harmless either way (the pass restarts at respawn).
+- **A2 is u8/amend-bow-refill-A2.md (72 lines, backed up, the copies identical), sent to the SAME builder, resumed:**
+  one new commit on 2c80c1ee, no amend, no force.
+- **PIECE f's BRIEF is written and HELD: u8/brief-free-reload.md (115 lines, backed up).** Rules F1 to F8: a
+  magazine's reload reads and takes nothing from the inventory and always loads full; QuiverAmmo, Reload.NO_AMMO,
+  QuiverNotice.noAmmo, ContentValidator.validateAmmo and WeaponDefinition.ammo() are removed; `ammo:` is refused on
+  every weapon; the Breacher loses `ammo: cobblestone` and `ranger_exception: other_ammo` and
+  RangerException.OTHER_AMMO goes; an item already mid-reload finishes with its stamped count; the Revenant Repeater
+  and the slingshots do not change. Its base SHA (two E_TIP_SHA marks) is filled in when e's A2 commit is read from
+  origin; branch u8/f-free-reload, PR base u8/e-bow-refill.
+- **Wire at the send:** u8/e-bow-refill 2c80c1ee, u8/c-haze e5f3a0e3, u8/b-fight-stats 07c1d401, u8/d-wooden-buckler
+  1509d300, base 4360f723, master c109fe74.
