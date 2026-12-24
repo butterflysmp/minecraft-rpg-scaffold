@@ -10052,3 +10052,34 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   Boltor's ruled five numbers include its magazine and reload; three flair lines mention bolts or counting (Ben's
   alone); left-click on a crossbow would be free.
 - If he brings decisions back, they are update 9 unless he says update 8.
+
+### 2026-12-24, 06:08 (clock read). STOP 4 ANSWERED: UPDATE 8 IS CLOSED AS IT STANDS (eleven PRs). BEN'S CROSSBOW MAGAZINE REWORK IS UPDATE 9's FIRST PIECE: HIS LINES AND ANSWERS RECORDED, NOTHING BUILT
+
+- **Ben pasted, exact (after his separate chat):**
+  "Crossbow magazine rework:" / "Magazine sizes are reworked on every crossbow." / "Magazines cannot be reloaded
+  unless empty." / "A magazine that is not empty refills itself over time while not firing, like the bow quiver." /
+  "An empty magazine does not refill itself. It must be reloaded." / "An empty magazine is reloaded with the vanilla
+  crossbow animation."
+- **His four answers in the dialog, exact:**
+  1. Sizes, typed by him: "Crossbow 8, Breacher 2, Boltor 24, Gilded Crossbow 10, Locust 32, Dragons Breath 6. Add
+     a mag size to the Revanat Repeater, 15. If the player has no souls, the weapon functions poorly, lower damage,
+     projectile speed and rate of fire. But if souls are used, the weapon becomes powerful (its current stats)"
+  2. Refill: "2 a second, like the quiver" (the option read: every crossbow gets 2 rounds a second back, starting as
+     soon as that crossbow's own cooldown between shots has passed with no shot).
+  3. Reload, typed by him: "Hold right click, Vanilla animation, our times." (the option read: with an empty
+     magazine, holding right-click pulls the string as in vanilla, for that crossbow's own reload time, 3 s, or 2 s on
+     the Dragon's Breath; letting go early cancels it; left-click does nothing on a crossbow).
+  4. Which update: "Update 9 (Recommended)" (the option read: "Update 8 is closed as it stands and goes to its gate
+     and merge; the magazine rework is the first piece of update 9. It is a large change with open numbers, and this
+     keeps it from holding the other eleven pieces up.").
+- **THE SEAT TAKES ANSWER 4 AS STOP 4's ANSWER** (the option's own words close update 8), and tells Ben so in plain
+  words. The gate for update 8 is being briefed. A boot still needs his typed "ready"; a merge his "good to merge".
+- **UPDATE 9, piece a, the rework: HELD until update 8 merges** (one clean base). Open before a brief can be written:
+  (i) the Revenant Repeater's weak numbers with no souls (damage, projectile speed, cooldown), whether a soul shot
+  still costs 1 soul, and its reload time when its 15 run out; (ii) MECHANISM, the seat's to settle by a read of the
+  client jar: vanilla's client starts the crossbow pull only when the player has a projectile (READ once before:
+  `Player.getProjectile`), and Ben ruled "Crossbows do not need arrows in the inventory", so how the pull is shown
+  with no arrow is unproven; (iii) whether a magazine refills while the crossbow is not in his hand; (iv) the
+  Boltor's ruled five numbers change (magazine 8 -> 24): CLAUDE.md's standing decision quotes `quiver_size 8`, a
+  rules-file change that needs his approval (stop 6); (v) a consequence to show him: with 2 a second from the end of
+  the cooldown, a Breacher fired every 1.5 s never empties (the seat's arithmetic, not run).
