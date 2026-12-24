@@ -10083,3 +10083,27 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   Boltor's ruled five numbers change (magazine 8 -> 24): CLAUDE.md's standing decision quotes `quiver_size 8`, a
   rules-file change that needs his approval (stop 6); (v) a consequence to show him: with 2 a second from the end of
   the cooldown, a Breacher fired every 1.5 s never empties (the seat's arithmetic, not run).
+
+### 2026-12-24, 06:11 (clock read). THE GATE FOR UPDATE 8 IS BRIEFED AND ITS BUILDER LAUNCHED (gate/eighth-update, on u8/l-gunslinger 23e60907)
+
+- **The brief** (u8/brief-gate-eighth-update.md, 166 lines, backed up; modelled on update 7's): ONE boot, ONE
+  command `/rpg selftest eighth-update`, ONE ask. Planned damage to Ben 0.000; a row whose failure price is above
+  20.000 is not in the gate. NO fight is started. `--refresh-content` is in CARRIED STATE (old files with `ammo:`
+  are refused at load).
+- **The seat's row selection (ids kept):** TB the Tattered Bow first (TB1 dump with its model, TB2 a full draw at 18
+  ticks, **TB-ASK: does the item in his hand look like a bow and not a purple and black cube**, which reads the new
+  pack); BQ1 to BQ7 the bows' quiver (refill 2 a second, held through a draw, Deft Hands III at 5 a second only in
+  hand, any held item, the leggings off cuts it at once, a left click starts no reload, the empty notice); BF1 to
+  BF4 the free reloads (Boltor and Breacher with an empty inventory, the Revenant Repeater's soul, a slingshot's
+  ammunition); HZ1 to HZ5 Haze (the grant, mobs lose him, the shot that breaks it at +30% with Power staged to
+  discriminate adding, offered on a fresh Whisper); GS1 to GS6 Gunslinger (the stone's cast and the two RAPIDFIRE
+  lines, a Bow at 14 ticks on and off, the Boltor's stamp 11 against 16, a staff's 24 unchanged, the picker's dump,
+  `/rpg cast gunslinger` refused with nothing charged); OG1 to OG8 the Overgrown Totem (cast, strike with both
+  knock lines, THE DISTANCE MEASURED as a reading for Ben, leaving its post WITH NO HIT ON HIM (two mobs that only
+  target him), no bolt, the Mini Golem unchanged as the control, not ridable, the dump); RS1, RC1 to RC3, WB1 the
+  three LIGHT pieces' review rows; FS the fight's stats message expected UNREAD (no fight).
+- **Not rows:** #693 (a number change, his rule); the non-op half of `/rpg cast` (a second player).
+- **Nine rows are STOP rows** if they cannot be read without a new driver: TB2, BQ1, BF1, HZ1, GS1, GS2, OG1, OG2,
+  OG4. If Ben's time estimate is above 15 minutes the builder reports per family and the seat rules.
+- **LAUNCHED** (Opus, own worktree). Its PR's base will be u8/l-gunslinger. The seat reads the gate and the scenario
+  whole from origin before any boot approval; a boot needs Ben's typed "ready".
