@@ -9893,3 +9893,27 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   a new pack (sha1 4725ee41, the builder's run at i; to be rebuilt and read at the tip); not seen in any boot: a
   crossbow reload with an empty inventory, Haze on a refilling bow, a refill while down in a fight, the Overgrown
   Golem leaving its post and its knock distances, the Rotten Scepter's bolt, the Tattered Bow's pull frames.
+
+### 2026-12-24, 03:50 (clock read). BEN ADDED A PIECE INSTEAD OF CLOSING UPDATE 8: COWBOY (piece l), BRIEFED AND LAUNCHED ON THE TIP
+
+- **Ben, 2026-12-24, exact:** "New Kinetic Ranger Ability: Cowboy - Increases rate of fire of all ranged weapons by
+  50%". He did not answer stop 4 (is update 8 complete), so update 8 stays OPEN.
+- **His four answers in the dialog, exact:** kind "Timed, press to use (Recommended)" (a Ranger-wide ability beside
+  Recall; a Ranger picks two of Recall, Cowboy and his element's); typed by him: "lasts 6 seconds and has a 30
+  seconds cooldown, costs 40 mana "; typed by him: "Bow and slingshot draw speed, crossbow rate of fire"; on the
+  0.2 s steps of a held crossbow "Accept those steps (Recommended)" (the list he was shown: Locust 0.6 to 0.4 s,
+  Boltor and Revenant Repeater 0.8 to 0.6, Breacher 1.0 to 0.8, Crossbow and Gilded Crossbow 2.0 to 1.4, Dragon's
+  Breath 1.6 to 1.2; bows and slingshots the full 50%).
+- **NAME THE QUANTITY, answered before the brief:** a bow's or slingshot's draw (draw_ticks 12, 16, 18, 20; the two
+  slingshot files author no draw_ticks key, the seat's read at af3ce68b) and a crossbow's shot cooldown (12, 16, 20,
+  32, 40; quantised to the 4-tick grid when held, which Ben was shown and accepted). 16 Ranger weapons at the tip,
+  each with one or the other.
+- **The brief** (u8/brief-cowboy.md, 165 lines, backed up), rules C1 to C12: abilities/cowboy.yml (600 ticks, 40
+  mana, a new cast type with duration 120 and bonus 0.5); added to builds/ranger.yml's class-wide actives, no default
+  and no saved loadout changed (STOP if three actives for two slots is refused or needs a new screen); a core state
+  read at the RELEASE for draws (held ticks count 1.5, no rounding) and at the shot's cooldown start for Ranger
+  weapons (divided by 1.5, before Chronos's percent); the seven held results Ben accepted are a STOP if any differs.
+  SEAT PLACEHOLDERS: the white name, the read-at-release rule, rounding to the nearest tick, death ends it, a weapon
+  swap does not, the two visuals. Recorded for Ben: the pack's pull picture will lag a Cowboy draw.
+- **LAUNCHED** (Opus, own worktree): branch u8/l-cowboy from u8/g-numbers af3ce68b, ABSENT at the launch; PR base
+  u8/g-numbers. A Sonnet first-pass review follows if its tier is FULL.
