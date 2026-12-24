@@ -9554,3 +9554,22 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   6e7a2bf1, #691 07174fa5, #692 dca96e2a are each green twice.
 - **STOP 4 put to Ben:** is update 8 complete, so the gate can be written? Nothing is booted, nothing is merged, and
   no "ready" or "good to merge" has been given.
+
+### 2026-12-23, 23:27 (clock read). BEN ADDS A NUMBER CHANGE TO UPDATE 8 (stop 4 NOT answered: the update is still open). PIECE g LAUNCHED: the Lapis Staff's cooldown 1.2 s to 0.8 s
+
+- **Ben, typed, exact:** "Balance change, decrease the cooldown on the Lapis Staff from 1.2s to 0.8s". He did not
+  answer whether update 8 is complete, and none of the four open questions. **So the update stays open and no gate
+  is written.**
+- **The seat's read on the joined tip (dca96e2a):** lapis_staff.yml, the right_click trigger "Lapis Beam", has
+  `cooldown_ticks: 24` (Ben's 2026-12-12 value); 0.8 s is 16 ticks, on the 4-tick grid. The old value is pinned by
+  ChronosCooldownTableTest (`lapis_staff/right_click base=24 I=22 II=19 III=17`), CooldownLineContentTest ("ready in
+  1.2s (24 ticks)") and MageBalanceAndLoreTest ("Cooldown: 1.2s | Mana Cost: 8"). Two frozen scenario comments
+  still describe an older cooldown; not touched.
+- **It is a pure number change** (gate-tiers 1a): one existing value, its comments and the tests that pin it; no
+  gate rows; body opens `Tier: LIGHT (number change)`. This is update 8's ONE number-change piece: a later number
+  from Ben is a further commit on the same branch.
+- **PIECE g LAUNCHED** (Sonnet, the number-change builder's model, through the general helper, own worktree) from
+  u8/brief-numbers.md (108 lines, backed up, the copies identical). Base u8/f-free-reload dca96e2a; branch
+  u8/g-numbers, ABSENT at the launch; PR base u8/f-free-reload. Computed figures are read off a run, never worked
+  by hand.
+- **Wire at the launch (ls-remote):** master c109fe74, b 07c1d401, d 6af9e855, c 6e7a2bf1, e 07174fa5, f dca96e2a.
