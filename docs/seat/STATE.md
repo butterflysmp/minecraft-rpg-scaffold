@@ -9726,3 +9726,28 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **CONSEQUENCE FOR BEN: update 8 has a new resource pack to upload.** Told to him as likely on 2026-12-23; now
   certain if piece i lands as ruled.
 - **Sent to the SAME builder, resumed.** Wire at the send: master c109fe74, g dcac59af, h 02fe1d70, i ABSENT.
+
+### 2026-12-24, 00:26 (clock read). PIECE i IS PR #695 (40d0fa0f), THE TATTERED BOW, READ AND ACCEPTED: THE PACK CHANGES (66ad5c73 to 4725ee41). PIECE j (the Rotten Scepter) LAUNCHED ON IT
+
+- **#695, u8/i-tattered-bow 40d0fa0fc827d8400ff2ff9fd15e173908a43af3** (tree f0fdc6c1, parent 02fe1d70, one commit),
+  base u8/h-rusty-sword, first body line `Tier: LIGHT`, its second saying the resource pack changes. CI SUCCESS
+  twice (the seat's read).
+- **Read by the seat on origin:** 45 files, +447 -74, 0 CR, 0 frozen path, 0 flavor line. The non-test files, each
+  read: tattered_bow.yml (bow, draw_ticks 18, damage 20, the Short Bow's cast and knockback 0.1; no flavor, no
+  reload, no source); items/bow/tattered_bow.json, which differs from short_bow.json in ONE line (`"scale":
+  0.0555555556`, a `diff` by the seat); main Java, exactly the two ruled lines (the path in PackBytes.FILES; the
+  name in ServerPackCheck); docs/LIVE-SERVER.md (the items that need the pack: nine to ten, the Tattered Bow
+  added; a file the amendment did not name, accepted as the same fact); one PLAYTEST line. **ACCEPTED** (LIGHT).
+- **THE PACK, the builder's run, not re-run by the seat:** OLD sha1 66ad5c7350423898a116248d98333e78a4ff758a, 32864
+  bytes; NEW sha1 4725ee412d558d1c06e3980fe278d5e9139d440b, 33263 bytes; built twice, the same both times. **Ben has
+  a new pack to upload with update 8; without it this bow shows as the missing-model cube.**
+- **The builder's word:** verify green (core 4613, storage 175, paper 4992); nine mutations red; sweep 0 MIXED. Full
+  force at exactly 18 ticks (EXECUTED: 17 ticks 0.927, 18 ticks 1.0). Deft Hands on it reads "+1 Arrow a Second",
+  "+2 Arrows a Second", "+3 Arrows a Second" (EXECUTED in its content test). The sixth and seventh update gate
+  NUMBERS tests now check this head's pack line and read the frozen document at its old line, as the third to
+  fifth already did; no gate document edited (the seat's count: 0 frozen paths).
+- **PIECE j LAUNCHED** (Opus, own worktree) from u8/brief-rotten-scepter.md, its three mark lines filled with
+  40d0fa0f (3 before, 0 left; backed up, identical). Base u8/i-tattered-bow; branch u8/j-rotten-scepter, ABSENT at
+  the launch. Its launch prompt adds: the pack's sha1 must NOT move in this piece (a STOP if a pack pin goes red).
+- **The line now:** f #692 dca96e2a, then h #694 02fe1d70, then i #695 40d0fa0f; g #693 dcac59af on f, to be joined
+  last. Held: k (the Overgrown Totem) for j's tip.
