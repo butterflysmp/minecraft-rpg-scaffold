@@ -8938,3 +8938,52 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   docs/merge-ci-carried to cc2cda8a, docs/seat-helpers to 34d83856; each wire EQUAL; 5 heads.
 - **Owed:** Ben swaps the jar of c109fe74 on the live server (the pack stays); his patch notes still announce the Eye
   as a drop; the builder's worktree for #686 is still on disk.
+
+### 2026-12-23, 20:24 (clock read). A NEW SESSION TAKES THE SEAT; BEN ASKS FOR A STATS MESSAGE AFTER THE DRAGON FIGHT; u8 piece b BRIEFED AND LAUNCHED
+
+- **Ben, to a fresh session:** "you are the seat". Read first: RULEBOOK and this file from origin/docs/seat-handoff.
+- **Read from the wire by the new seat:** 5 heads, each as the entry above left it: master c109fe74 (the main
+  checkout is on it, detached, clean), docs/eye-drop-off-notes 4360f723 (#687), docs/seat-handoff 0ca4613d (#564),
+  docs/merge-ci-carried dd75ccfc (#566), docs/seat-helpers 32b92834 (#567); each link an ancestor of the next (1, 373,
+  1, 1 commits); 4 PRs OPEN; 0 java. Checks: #687, #566, #567 build success twice. **#564's push run on 0ca4613d
+  FAILED** at the Maven download only ("wget: Failed to fetch ... apache-maven-3.9.9-bin.zip", exit 1, before
+  compile); its pull_request run on the same head is success. Not re-run: nothing waits on it.
+- **The four helper types are not loaded in this session** (their files are on #567 only). Each role runs through the
+  general helper with the role's model, as before.
+- **Ben asked:** "first a question from update 7, are the Arcane Battery and Mark enchantments obtainable?" **Answered,
+  from READS on master:** yes, on a summoner weapon minted since update 7, by the roll. Both are NORMAL enchants of
+  class summoner (mark requires direct_summon, which all four weapons have), so they sit in the Common pool of slots 2
+  and 3: 5 enchants on the Mini Golem Seeds and the Beehive, 6 on the Bone Whistle and the Blaze Lantern (Soul Bond),
+  as UniqueSlotContentTest and SoulBondContentTest pin (read, not run by the seat). The candidate cascade is 3 at
+  0.40, 2 at 0.70, 1 at 1.0, so a given enchant is offered in a column 2.22/5 or 2.22/6 of the time, and in at least
+  one of the two columns about 69% or 60% (the seat's arithmetic by hand, NOT executed, and told to Ben as such). No
+  conversion step (CURRENT_STEP 6) adds either to a weapon already held. No boot has seen a natural roll offer one
+  (the gate used `rpg enchant candidate`). **Offered, not answered:** a step that adds both, locked, to held summoner
+  weapons at next login.
+- **Ben asked (update 8, piece b):** "For the Dragon Fight, I want a chat message after the fight is over to show
+  various stats including: Damage, Kills, Deaths".
+- **His four choices, from one ask of four questions:** who sees it, "Everyone sees all (Recommended)"; when, "Win and
+  fail (Recommended)"; what Damage counts, "All enemies (Recommended)" (the dragon, the Mage and the wave mobs; a
+  Summoner's summons count for their owner); other stats, "Revives, Fight time" (he did not pick "Damage taken").
+- **The seat's rulings (mechanism, in the brief as S1 to S11):** a pure core tally, one row per entrant, kept if he
+  leaves, nothing saved; Damage is what the store says landed on this fight's dragon, Mage or wave body, credited by
+  the change's dealer with a summon resolved to its owner, capped at the health the body had (fallback ruled: the
+  store's figure, listed open); Kills use the same credit as Damage (fallback: getKiller, as the ring); **Deaths are
+  the times he went DOWN** (markDown succeeds), since a fight has no other death; Revives are down PLAYERS he
+  restored (a practice copy is none); the message is built and sent once, at the win (after the reward lines) and at
+  the all-down failure, to whom port.tell reaches; no other ending sends chat; every ending writes FIGHTSTATS log
+  lines; a small dev command `/rpg fight stats` if it fits; the ring's kill rule, the gates, the rewards and
+  HealthChange's shape are not changed.
+- **SEAT PLACEHOLDERS 2026-12-23, OPEN FOR BEN:** every word, the order, the colour and the rounding of the message:
+  a header "Dragon Fight stats (time 6:42)" and one line per player, "<name>: 12,340 damage, 14 kills, 1 death, 2
+  revives", in the fight's gold, rows by damage, highest first.
+- **Tier:** expected FULL (reason 1, paper/**/fight/**); the builder states it. No gate file in this piece; its rows
+  go in update 8's one gate.
+- **Builder launched** (Opus, through the general helper, own worktree) from u8/brief-fight-stats.md (129 lines,
+  backed up in rpg-seat-scratch-backup/u8, the two copies compared identical). Base docs/eye-drop-off-notes 4360f723
+  (#687); branch u8/b-fight-stats, ABSENT on the wire at the launch.
+- **Still owed by Ben:** the jar of c109fe74 on the live server (the pack stays); his patch notes still announce the
+  Eye as an Enderman drop.
+- **Ben, while this entry was being written (his words exactly):** "New elemental enchantment for Void Ranger
+  weapons: Haze - Kills grant 2/3/4s of invisiblity. (Attacking while invisibile removes the invisibility. Damage
+  while invisibilty is increased by 30%)". Not yet read or briefed; it is update 8's piece c.
