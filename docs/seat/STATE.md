@@ -9297,3 +9297,32 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   The seat recommends yes.**
 - **Piece c is now done pending the gate.** Owed: every gate row of it; the join.
 - **Running:** the builder of e (bow refill).
+
+### 2026-12-23, 21:48 (clock read). u8 PIECE e IS UP: #691 (bows no longer reload; the quiver refills itself), 2c80c1ee. READ FROM ORIGIN BY THE SEAT; ITS FIRST-PASS REVIEW RUNNING
+
+- **Read by the seat on origin:** u8/e-bow-refill 2c80c1ee4879143e142c895755569d6dacc3e613, tree 81da8276, ONE commit
+  on 4360f723 (ANCESTOR, count 1). 78 files, +1610 / -748. 0 CR over every changed blob (counter controlled), 0 gate,
+  selftest-resource, rule, CLAUDE.md or fight/ path, 0 `flavor:` line added or removed. The six bow files carry 0
+  `reload_ticks:` and 0 `ammo:` keys. deft_hands.yml: value_by_level [10, 20, 30] unchanged, new
+  `bow_refill_by_level: [1, 2, 3]`. PR #691 OPEN on docs/eye-drop-off-notes, "Tier: FULL (reason 1)"; checks running.
+  #690 at e5f3a0e3 reads SUCCESS twice.
+- **The seat read core QuiverRefill whole and paper QuiverRefillSystem whole, and the listener hunks:** the order is
+  not-ready -> nothing; over capacity -> cut to capacity, credit 0; full -> credit 0; drawing -> credit kept; else
+  credit += rate and 20 of it is one arrow. No double. One RepeatingTask a player, replaced at join and respawn (the
+  old handle cancelled first), ended at quit BEFORE the count is taken; the draw read is `hasActiveItem` and the
+  active item a bow of ours, either hand; the rate reads the MAIN hand. No defect found by the seat on that read.
+- **The builder's word, not re-run by the seat:** verify green (core 4584, storage 175, paper 4960); 19 mutations
+  red; sweep 0 MIXED. Tick patterns EXECUTED by it: 2/s 10,20; 3/s 7,14,20; 4/s 5,10,15,20; 5/s 4,8,12,16,20; an empty
+  24 is full after 240 ticks (12 s). At 0 arrows the first arrow takes 10 / 7 / 5 / 4 ticks.
+- **Its own stated limits:** the left-click guard, the main-hand read, the live draw read, the join/quit/respawn
+  wiring, the mirror redraw and R2's wiring are held by SOURCE SCANS. One more restated scan the brief did not name:
+  ChainmailReloadWiringTest's count of ReloadTime.resolve calls, 4 -> 3. Six older PLAYTEST lines are now untrue for
+  a bow and were left (23, 25, 45, 50, 51, 78).
+- **For Ben, from its reads:** the full Chainmail set's "-50% Reload Time" does nothing for a bow now and its tooltip
+  still says it; at 0 arrows the hotbar shows the star and a bow will not draw until the first arrow (0.5 s at the
+  base rate); a held right-click should then start the draw by itself, a single tap needs a second click (INFERRED
+  from the 26.1.2 client jar).
+- **First-pass reviewer launched** (Sonnet, read-only, from origin, the brief and its amendment). NOT reported yet.
+- **The join, tested by the seat with merge-tree:** e meets b and c in docs/PLAYTEST.md only (CONFLICT, the file's
+  end); EnchantEffect, RpgPlugin and AdapterContext auto-merge with c; e and d join clean.
+- **Next:** the brief for piece f (crossbows and the Breacher reload free), stacked on e once e's review is ruled.
