@@ -9837,3 +9837,35 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   pinned as a known gap. A1.5, A1.6 the PR body's guarding line and the PLAYTEST line.
 - **Open for Ben after it is built:** A1.1's behaviour is the seat's ruling on a defect, not his word.
 - The builder was resumed in its own worktree with the amendment.
+
+### 2026-12-24, 02:01 (clock read). #697's SECOND COMMIT (1d71f40f, amendment A1) READ AND ACCEPTED. THE SECOND JOIN LAUNCHED: g (#693) ONTO THE END OF THE LINE
+
+- **#697, u8/k-overgrown-totem 1d71f40f1bbb57a9ae64fb5eca85754a0ffffd12** (tree 1548f108, parent f2fb501c; the PR
+  has 2 commits), base u8/j-rotten-scepter. Its two checks were IN PROGRESS at the read: OWED, a re-read.
+- **Read by the seat on origin (the one new commit):** 11 files, +431 -14, 0 CR, 0 frozen path, 0 pack file, 0
+  flavor line; SummonGuard.java NOT in the diff; mini_golem.yml not in the piece. Main code that is not a comment,
+  read whole: a new `SummonVanguard.decide(...)` (it asks SummonGuard.decide, returns that decision at once
+  `if (v.bolt().isPresent())`, and again unless the stance on the mob it names is SCREEN; otherwise it asks the
+  guard again over the candidates within melee_radius of the owner, plus a mob it is ALREADY charging, with no
+  order, and takes that answer if it names one) and its private `stanceOn`; in SummonVanguardGoal the one decision
+  call now goes through it, and `strike` lost `private` so a test runs it. SummonLoader and SummonDefinition:
+  comments only. overgrown_golem.yml: one comment restated, no value. **ACCEPTED.**
+- **The builder's one step beyond A1.1 (a), ACCEPTED:** a mob it is already charging counts as in reach until the
+  leave radius (14) ends the charge; without it the guard takes the far DAMAGED mob back on every decision (its
+  flicker test is red with the step removed).
+- **A log fact for the gate's writer:** a vanguard with no bolt can now log a DOWNWARD switch
+  (`switched:damaged->targeting`); switches only went upward before.
+- **The builder's word, not re-run by the seat:** verify green (core 4632, storage 175, paper 5022); the reviewer's
+  scenario red first, then: tick 200 onward `zombie, DAMAGED, CHARGE`; the Mini Golem through the same fight equal
+  line for line to the old decision; ordered, empty, flicker (2,400 ticks, the hold changes once) and leave-radius
+  cases pinned; 6 mutations red and a no-op control green; `strike` EXECUTED in a test (swing, damage 25.0, push up,
+  push away, in that order); A1.4 EXECUTED: a blank bolt group or blank `knock_back:` loads as absent, pinned as a
+  known gap; sweep 0 MIXED.
+- **Not proven without a boot:** that the golem really walks from its post to the near mob and hits it (the server's
+  pathfinding is unread), and the knock's real distances.
+- **THE SECOND JOIN LAUNCHED** (Opus, own worktree) from u8/brief-join-2.md (114 lines, backed up): ONE merge commit,
+  u8/g-numbers (dcac59af) merges origin/u8/k-overgrown-totem (1d71f40f); a plain push; #693's base becomes
+  u8/k-overgrown-totem. Five files both sides touch (the seat's `comm`): PLAYTEST, CooldownLineContentTest,
+  GateSecondUpdateNumbersTest, ChronosCooldownTableTest, golden-lore.txt. The brief warns that the Rotten Scepter's
+  cooldown is also 24 ticks and is not the Lapis Staff's.
+- **The line after it:** #687 base, #688 b, #689 d, #690 c, #691 e, #692 f, #694 h, #695 i, #696 j, #697 k, #693 g.
