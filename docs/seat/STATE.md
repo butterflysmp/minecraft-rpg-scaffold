@@ -9809,3 +9809,31 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   unchanged and at every call site of the throwing bolt accessors.
 - **The line now:** f #692 dca96e2a, h #694 02fe1d70, i #695 40d0fa0f, j #696 f46d2b1a, k #697 f2fb501c; g #693
   dcac59af on f, to be joined last by a merge commit once k is settled.
+
+### 2026-12-24, 01:40 (clock read). #697's FIRST-PASS REVIEW IS IN: K1 TO K12 MET, THE MINI GOLEM UNCHANGED; ONE BEHAVIOUR DEFECT AND ONE TEST GAP. AMENDMENT A1 SENT TO ITS BUILDER
+
+- **#697 at f2fb501c: CI SUCCESS twice** (the seat's read after the review).
+- **The review (Sonnet, read-only; its word unless marked):** every bolt accessor's call site in main code sits
+  behind `bolt().isEmpty()` / `isPresent()` / `ifPresent`, so no throw is reachable; the Mini Golem's stance,
+  melee and `SUMMON knockup` line are unchanged; the two pushes ADD (the handle reads the velocity, adds, sets);
+  knockback resistance is read for neither; the K5 model accounts for the upward push (ground friction on the first
+  tick, air drag in flight, a slide after landing) and the PR does not overclaim.
+- **FINDING 1, EXECUTED by the reviewer in core at the head:** a skeleton 18 blocks off hits the owner once at tick
+  2; from tick 200 a zombie 1.5 blocks from him hits him every 20 ticks; at ticks 2, 200, 300 and 600 the golem
+  reads `held=skeleton tier=DAMAGED stance=SCREEN` and strikes nothing. The hold is the unchanged
+  SummonGuard.decide's (a held target is left only for a strictly higher tier; one that damaged him is upgraded for
+  good and held out to 32 blocks, not 20). The Mini Golem has the same hold, but its bolts can end it.
+- **FINDING 2, EXECUTED by the reviewer:** with the `knock(...)` call deleted from SummonVanguardGoal.strike the
+  whole suite is green (4622 + 175 + 5020): VanguardKnockTest calls `knock` directly, and the wiring scan passes
+  wherever the line sits. The head does call it; a test gap.
+- **Also:** three javadoc passages now false; a blank bolt group or blank `knock_back:` probably loads as absent
+  (INFERRED, not run).
+- **RULED BY THE SEAT, amendment A1** (u8/amend-overgrown-totem-A1.md, 72 lines, backed up), ONE more commit:
+  A1.1 for a vanguard with NO bolt only, while it holds an UNORDERED target it can only screen, a mob the existing
+  decision accepts that is within melee_radius of the owner takes the hold at once; an ordered target is never
+  dropped; nothing changes for a vanguard with a bolt or any other kind (STOP if the rule can only live in
+  SummonGuard.decide for every summon); tests first with the Mini Golem as the unchanged control. A1.2 the hit's
+  knock is bound by an executed test or a structural scan. A1.3 the javadoc. A1.4 the blank key executed, stated,
+  pinned as a known gap. A1.5, A1.6 the PR body's guarding line and the PLAYTEST line.
+- **Open for Ben after it is built:** A1.1's behaviour is the seat's ruling on a defect, not his word.
+- The builder was resumed in its own worktree with the amendment.
