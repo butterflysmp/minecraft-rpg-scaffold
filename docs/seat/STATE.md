@@ -10034,3 +10034,21 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   k 1d71f40f, #693 g af3ce68b, #698 l 23e60907 (the tip). master c109fe74. Nothing booted, nothing merged.
 - **Open for Ben from this piece:** the Dragon's Plume and a run ending mid-draw (read-at-the-release placeholder);
   the placeholders (white name, pling sounds, puff, "for 6 seconds", the op's refusal line).
+
+### 2026-12-24, 05:33 (clock read). BEN IS THINKING OF REMOVING CROSSBOW MAGAZINES: A CONTEXT FILE WRITTEN FOR A SEPARATE CHAT. NOTHING IS BUILT
+
+- **Ben, exact:** "I'm thinking about removing magazines from crossbows. I want to talk to a seperate claude chat
+  about it first. Give me all the info related." **This is not a request to build**, and he still has not answered
+  stop 4 (is update 8 complete).
+- **Delivered:** `C:\Users\Neb91\IdeaProjects\rpg-seat-scratch-backup\crossbow-magazine-context.md` (outside the
+  repo; sent to him as a file). Read from the tip 23e60907: the seven crossbows' files whole; Extended Mag
+  (magazine_size, 25/50/75, requires quiver); Deft Hands (reload_time 10/20/30 on a crossbow, bow_refill 1/2/3);
+  chainmail's set bonus reload_time_percent 50; the notices' text; Gunslinger and Chronos on cooldowns.
+- **Its section 6 is ARITHMETIC run by a script from the files' numbers, not a measurement** (every shot hits, gear
+  score 100, a reload begun the moment the magazine is dry): sustained output would rise, with the magazine gone, by
+  Crossbow 10%, Gilded Crossbow 8%, Dragon's Breath 5%, Boltor 34%, Locust 33%, Breacher 100%.
+- **What the seat flagged in it for a later build:** Extended Mag on held crossbows is a SAVED-DATA change (stop 7);
+  Deft Hands and the chainmail set bonus would do nothing on a crossbow (NAME THE QUANTITY, eligibility); the
+  Boltor's ruled five numbers include its magazine and reload; three flair lines mention bolts or counting (Ben's
+  alone); left-click on a crossbow would be free.
+- If he brings decisions back, they are update 9 unless he says update 8.
