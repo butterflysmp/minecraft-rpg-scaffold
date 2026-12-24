@@ -211,10 +211,12 @@ class GateSolarDivergenceNumbersTest {
     // RESTATED 2026-12-22 (Swarm, u7/bf-swarm: + swarm): 61 -> 62 enchants on this line
     // RESTATED 2026-12-22 (Territorial, u7/bg-territorial: + territorial): 62 -> 63 enchants on this line
     // RESTATED 2026-12-23 (u8/c-haze: + haze): 63 -> 64 enchants on this line
-    static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+    // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): + its three visuals: 80 -> 83 visuals on this line
+    static final String MAIN_DEV = "Loaded 34 abilities, 83 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
             // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons on this line
             // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons on this line
-            + " 7 aspects, 47 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"   // RESTATED 2026-12-22 (the Beehive): 44 -> 45 weapons
+            // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 -> 48 weapons on this line
+            + " 7 aspects, 48 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"   // RESTATED 2026-12-22 (the Beehive): 44 -> 45 weapons
             + " 4 vein sizes";
 
     @Test
@@ -223,7 +225,8 @@ class GateSolarDivergenceNumbersTest {
         assertEquals(MAIN_DEV, dev.getLast());
         // RESTATED 2026-12-21 (Levitate, update 7 piece o: + levitate, + levitate_cast and levitate_end): 32 abilities became 33 and 76 visuals 78, read back here.
         // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
-        assertTrue(dev.getLast().replace("Loaded 34 abilities", "Loaded 34 abilities").replace(" 80 visuals, ", " 67 visuals, ").startsWith("Loaded 34 abilities, 67 visuals"),   // RESTATED 2026-12-18 (K1): 68 -> 73 undone here too; RESTATED 2026-12-19 (B5): 76 -> 67   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+        // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 80 -> 83 visuals, read back to the 67 below
+        assertTrue(dev.getLast().replace("Loaded 34 abilities", "Loaded 34 abilities").replace(" 83 visuals, ", " 67 visuals, ").startsWith("Loaded 34 abilities, 67 visuals"),   // RESTATED 2026-12-18 (K1): 68 -> 73 undone here too; RESTATED 2026-12-19 (B5): 76 -> 67   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
                 "control: only the abilities count moved from GATE-second-update's reading, and the visuals R2 added (RESTATED 2026-12-18: 68 -> 67 undone here)");
         String loot = dev.stream().filter(l -> l.startsWith("Loaded loot 'cascade'")).findFirst().orElseThrow();
         // RESTATED 2026-12-18 (F11, the reward): the live tail is this head's (+ dragon_fight); the gate's own is below.

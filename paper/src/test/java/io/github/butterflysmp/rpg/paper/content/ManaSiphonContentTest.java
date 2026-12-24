@@ -113,7 +113,8 @@ class ManaSiphonContentTest {
                 assertTrue(!pool.contains("mana_siphon"), w.id() + " " + pool);
             }
         }
-        assertEquals(8, mage, "CONTROL: the eight shipped Mage weapons were read");
+        // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): a mage weapon, eight -> nine
+        assertEquals(9, mage, "CONTROL: the nine shipped Mage weapons were read");
     }
 
     /** M8: refused without its block (the chance), and refused off a fighting class, by the loader's own checks. */

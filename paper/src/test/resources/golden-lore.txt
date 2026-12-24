@@ -363,6 +363,15 @@
    "It fires what it has kept." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Rare Ranged Weapon" color=#5555FF O=. B=. S=. U=. I=F
+-- rotten_scepter
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Light Bolt" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Fires a slow bolt of light." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["26" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 1.2s | Mana Cost: 4" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- rusty_sword
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1830,6 +1839,15 @@ armor.slotNoun(FEET) = Boots
    "It fires what it has kept." color=#AAAAAA O=. B=. S=. U=. I=T
    "" color=- O=. B=. S=. U=. I=F
    "Rare Ranged Weapon" color=#5555FF O=. B=. S=. U=. I=F
+-- rotten_scepter + attunement 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Light Bolt" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Fires a slow bolt of light." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["29.9" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Cooldown: 1.2s | Mana Cost: 4" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Magic Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- rusty_sword + critical 3
    "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1990,4 +2008,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 234 renderings ===
+=== 236 renderings ===

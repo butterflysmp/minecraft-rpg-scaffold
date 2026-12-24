@@ -1,0 +1,51 @@
+# THE ROTTEN SCEPTER (the seat's brief of 2026-12-23, update 8, piece j). Ben, 2026-12-23, verbatim: "New Common Kinetic
+# Mage Weapon, Rotten Scepter: 26 Damage, 1.2s Cooldown, 4 Mana. Fires a slow moving bolt of light (White with very small
+# ammounts of cyan and light blue particles)". Asked four things the same day, he chose: how slow the bolt flies, "14 blocks
+# a second"; how far it travels before it fades, "35 blocks"; its look in the hand until he draws it, "A stick"; how players
+# get it, "No source yet (Recommended)".
+#
+# WHAT IS NOT BEN'S, each marked where it sits: the id (SEAT PLACEHOLDER 2026-12-23: his name for it, as an id), the
+# ability's name and tooltip line, the straight flight, no flying item, no knockback, and the three visuals.
+#
+# NO KNOCKBACK (SEAT PLACEHOLDER 2026-12-23): the travelling-weapon rule covers Ranger weapons only; a travelling Mage weapon
+# is unruled, and the Flint Staff authors none.
+# NO flavor: Ben has given none. NO enchant of its own. NO craft_result: it would claim every vanilla stick.
+#
+# OBTAINED: ONLY BY /rpg give (BEN: "No source yet"). No drop rule, loot table, fight reward or recipe names it
+# (RottenScepterContentTest). It is not a dev item: it is given on any server.
+
+id: rotten_scepter
+display_name: "Rotten Scepter"
+element: kinetic
+rarity: common
+class: mage
+material: stick                            # BEN: "A stick", until he draws it
+triggers:
+  right_click:
+    name: "Light Bolt"                     # SEAT PLACEHOLDER 2026-12-23
+    description:                           # SEAT PLACEHOLDER 2026-12-23
+      - "Fires a slow bolt of light."
+    cooldown_ticks: 24                     # BEN: 1.2 s
+    cost:
+      resource: mana
+      amount: 4                            # BEN
+    on_cast:
+      - type: visual
+        visual_id: rotten_scepter_cast     # SEAT PLACEHOLDER 2026-12-23
+    cast:
+      type: projectile
+      speed: 0.7                           # BEN: "14 blocks a second" = 14 / 20 ticks
+      gravity: 0                           # SEAT PLACEHOLDER 2026-12-23: it flies straight
+      # BEN: "35 blocks". There is no range key, only a lifetime: ProjectileFlight.step moves once on the launch tick and
+      # once a tick after it, and ends on the step that reaches this count. EXECUTED (RottenScepterContentTest): 50 ends
+      # 35.0 blocks from his eye, 49 ticks after the launch; 49 ends at 34.3 and 51 at 35.7.
+      max_lifetime_ticks: 50
+      # NO item: AND NO body: (SEAT PLACEHOLDER 2026-12-23): the bolt is light, so its trail is all there is to see, as the
+      # Living Lantern's shot.
+      trail: rotten_scepter_trail          # SEAT PLACEHOLDER 2026-12-23
+    on_hit:
+      - type: visual
+        visual_id: rotten_scepter_impact   # SEAT PLACEHOLDER 2026-12-23. It also plays where an unspent bolt fades
+      - type: damage                       # BEN: 26, kinetic. A literal damage effect, as the other staves; the gear score scales it
+        amount: 26
+        element: kinetic

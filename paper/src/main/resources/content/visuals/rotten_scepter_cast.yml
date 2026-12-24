@@ -1,0 +1,7 @@
+# The Rotten Scepter firing (SEAT PLACEHOLDER 2026-12-23): one sound, no particles; the bolt is rotten_scepter_trail's. The
+# key is crystal_cast's.
+steps:
+  - type: sound
+    key: block.amethyst_block.chime
+    volume: 1.0
+    pitch: 0.8

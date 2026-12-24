@@ -155,6 +155,7 @@ class ChronosCooldownTableTest {
             "netherite_spear/left_click base=0 I=0 II=0 III=0 floor=0",
             "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
             "revenant_repeater/right_click base=16 I=14 II=13 III=11 floor=0",   // 2026-11-29
+            "rotten_scepter/right_click base=24 I=22 II=19 III=17 floor=0",   // 2026-12-24 (u8/j-rotten-scepter), READ off this run
             "rusty_sword/left_click base=0 I=0 II=0 III=0 floor=0",   // 2026-12-23 (u8/h-rusty-sword), READ off this run
             "short_bow/draw base=0 I=0 II=0 III=0 floor=0",   // a draw bow, 2026-12-05
             // RESTATED 2026-12-18 (K1: + skreel_spear): its jab, and the held-Shift Pounce at 120 (READ off the run).

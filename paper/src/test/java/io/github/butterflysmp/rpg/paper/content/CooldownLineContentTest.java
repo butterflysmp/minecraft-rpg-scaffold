@@ -125,6 +125,7 @@ class CooldownLineContentTest {
             + "living_lantern right_click => Lantern's Breath -- ready in 2.0s (40 ticks)\n"
             + "mini_golem_seeds right_click => Raise the Golem -- ready in 20.0s (400 ticks)\n"
             // RESTATED 2026-12-18 (K1: + skreel_spear): its held-Shift Pounce, 120 ticks (a SEAT PLACEHOLDER).
+            + "rotten_scepter right_click => Light Bolt -- ready in 1.2s (24 ticks)\n"   // ADDED 2026-12-24 (u8/j-rotten-scepter), READ off this run
             + "skreel_spear sneak_charge => Pounce -- ready in 6.0s (120 ticks)\n";
             // RESTATED 2026-12-18 (R2): + the Voidren Eye's right click, the Blaze Lantern's 400 ticks. RESTATED 2026-12-19: - voidren_eye,
             // deleted, and its line with it ("voidren_eye right_click => Summon Voidren Eye -- ready in 20.0s (400 ticks)").
