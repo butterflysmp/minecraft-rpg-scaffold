@@ -8987,3 +8987,39 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **Ben, while this entry was being written (his words exactly):** "New elemental enchantment for Void Ranger
   weapons: Haze - Kills grant 2/3/4s of invisiblity. (Attacking while invisibile removes the invisibility. Damage
   while invisibilty is increased by 30%)". Not yet read or briefed; it is update 8's piece c.
+
+### 2026-12-23, 20:29 (clock read). HAZE: Ben's three answers, the seat's rulings, u8 piece c BRIEFED AND LAUNCHED beside piece b
+
+- **Ben's words** are in the entry above ("New elemental enchantment for Void Ranger weapons: Haze ...").
+- **Read by the seat on master c109fe74:** two weapons are ranger and void, whisper_of_the_void (epic) and
+  dragons_plume (legendary); knell_beam is void and mage; no enchant has element void, so both weapons' Elemental
+  column (slot 1) offers nothing today and a pool of one would always offer Haze on a new roll. The Blink Tome
+  already hides a player: vanilla's Invisibility effect (Blinks.invisibilityAtBlink / AtEnd), a forget pass, a named
+  rule of the one TargetGuard, ended by AttackSink.attacked. DecoyService owns a second Invisibility and defers to a
+  running Blink. Mana Siphon reads the main hand at a kill SoulKillRule counts. Percent damage enchants SUM.
+- **His three choices, from one ask of three questions:** mobs, "Mobs lose him (Recommended)" (same as the Blink
+  Tome's invisibility); which damage gets the +30%, "The shot that breaks it (Recommended)" (the shot he fires while
+  invisible, when it lands; shots fired before get nothing); weapons already held, "New weapons only" (NOT the
+  recommended option: no conversion step).
+- **The seat's rulings (the brief's H1 to H9):** haze.yml with element void, class ranger, value_by_level 40/60/80
+  ticks and a haze block damage_percent 30; the kill is Mana Siphon's (main hand at the kill, the souls' rule); HAZED
+  is the Blink's hidden state by the Blink's own machinery (the effect, the forget pass, a named TargetGuard rule),
+  bosses not exempt, no teleport, no charge, Mirage does not lengthen it; three owners of one effect never strip each
+  other's (a STOP if the Blink's or a decoy's behaviour would have to change); any attack ends it (AttackSink); the
+  bonus is decided at the firing, before the same firing ends the haze, and rides every hit of that one firing; the
+  ladder stays at step 6; HAZE start / bonus / end log lines; nothing saved; nothing under fight/ touched.
+- **SEAT PLACEHOLDERS 2026-12-23, OPEN FOR BEN:** the hand is the one at the kill; a kill of a player starts none; a
+  second kill refreshes and does not add; an attack with a weapon that does not carry Haze ends it with no bonus; the
+  30 ADDS to Power (Power III with Haze is +45%, not 1.15 x 1.30); the icon; the two tooltip lines ("Kills grant
+  <2/3/4>s of invisibility." and "Attacking ends it; that attack deals +30% damage."); no sound, particle or notice
+  of ours.
+- **Asked to be reported, not built:** what other players see of a hazed player; which Dragon Fight attacks still
+  reach him; how one player can show each step to a gate row.
+- **Tier:** the builder states it; FULL expected (paper/**/adapter/**, and a first use of an effect).
+- **Builder launched** (Opus, through the general helper, own worktree) from u8/brief-haze.md (142 lines, backed up,
+  the two copies identical). Base docs/eye-drop-off-notes 4360f723 (#687), the SAME start as piece b; branch
+  u8/c-haze, ABSENT at the launch. The two pieces share no main file; both add a line to docs/PLAYTEST.md, so a join
+  (c re-homed on b) is owed when both are up. Wire at the launch: 5 heads (seat-handoff d3c14222, merge-ci-carried
+  b4cc67a5, seat-helpers 894c5c04).
+- **Running:** the builder of piece b (the Dragon Fight's stats message) and the builder of piece c. Neither has
+  reported.
