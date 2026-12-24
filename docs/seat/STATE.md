@@ -9267,3 +9267,33 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   particles; no end at a world change; armour and held item still drawn to others; the dragon's own attacks and the
   Mage's storm still reach him.
 - **Running:** builders of c (A1) and e (bow refill).
+
+### 2026-12-23, 21:41 (clock read). #690's AMENDMENT A1 IS UP AT e5f3a0e3 AND ACCEPTED BY THE SEAT ON ITS OWN READ; THE BLINK-OVER-DECOY DEFECT HAS A DESCRIBED FIX, NOT BUILT
+
+- **Read by the seat on origin:** u8/c-haze e5f3a0e3555de38f445391132e72e41e1ef1636c, tree 4cb73b37, parent d065f06a
+  (no amend, no force), base still an ANCESTOR, 2 commits. The A1 commit: 12 files, 0 CR, 0 frozen or fight/ path.
+  The seat read every changed main-source line:
+  - **A1.1 as ruled:** Hazes.start sets the end to the LATER of the running end and now + the weapon's ticks; the
+    effect, the expiry task and the HAZE start line all use the ticks really left.
+  - **A1.2:** the builder found A1.1 alone did NOT close it. The second cause, fixed in Haze's own code: an earlier
+    haze that had applied no effect of its own was not counted as an owner (one filter dropped in Hazes.start).
+  - **A1.5:** a spectator starts none (a down player is in spectator, READ by the builder in FightFixtures).
+  - **A1.7, A1.8:** the comments restated; `also` with nothing bound throws on both Late classes.
+  - **ACCEPTED.** Checks on e5f3a0e3 were running at the read; d065f06a had read SUCCESS twice.
+- **The builder's word, not re-run by the seat:** the reviewer's case reproduced RED on d065f06a's code first; a new
+  grid of 408,240 runs (70,842,028 ticks) beside the old 19,200: 6,111 runs wrong by Haze's doing on d065f06a's
+  code, 0 on the final code; 13 mutations red; verify green (core 4587, storage 175, paper 4967); sweep 0 MIXED.
+  - **The new grid EXCUSES 26,775 runs, counted in the open:** each goes wrong only at ticks where the same run
+    WITHOUT Haze also goes wrong, and a test asserts each has both a Blink and a decoy in it. That is the existing
+    Blink-over-decoy defect. ACCEPTED as an honest statement of a defect this piece may not fix.
+  - **A gap it names:** about one tick between a fight's "down" and the spectator change, in which a kill could
+    start a haze; `spectate` then clears his effects and the state runs out in at most 4 s. ACCEPTED, recorded.
+- **THE BLINK-OVER-DECOY DEFECT, the builder's report (tried in a throwaway copy of the test MODEL only, not in
+  plugin code):** two halves (a Blink that applies remembers the decoy's effect as his; a Blink that applies none
+  is left its remaining time when the decoy is launched). The full fix is three changes together: BlinkTomes
+  remembers `Hazes.genuine(before, now, owners)` as the prior; BlinkTomes.end uses Haze's end rule with what a
+  decoy or a haze still needs; HazeService.owners counts a Blink that applied nothing. In the model: 0 red and 0
+  excused. It changes what the Blink does for a player, so it is its own piece. **OPEN FOR BEN: build it in update 8?
+  The seat recommends yes.**
+- **Piece c is now done pending the gate.** Owed: every gate row of it; the join.
+- **Running:** the builder of e (bow refill).
