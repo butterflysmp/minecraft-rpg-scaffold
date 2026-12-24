@@ -9546,3 +9546,11 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **STOP 4:** the stack is built. The seat asks Ben whether update 8's contents are complete; no gate is written
   before his word. Open for him as before: the Blink-over-decoy fix; a failed fight won by a burn; Haze's "never
   shortens"; Extended Mag's first reload.
+
+### 2026-12-23, 23:23 (clock read). #689's RE-RUN CHECK IS GREEN: ALL FIVE u8 PRs READ SUCCESS TWICE AT THEIR JOINED HEADS. THE SEAT IS AT STOP 4
+
+- Run 51505402010 (push, 6af9e855), re-run by the seat after its Maven download failure: completed, success. #689
+  now reads SUCCESS twice at 6af9e855 (the seat's read). With the entry above: #688 07c1d401, #689 6af9e855, #690
+  6e7a2bf1, #691 07174fa5, #692 dca96e2a are each green twice.
+- **STOP 4 put to Ben:** is update 8 complete, so the gate can be written? Nothing is booted, nothing is merged, and
+  no "ready" or "good to merge" has been given.
