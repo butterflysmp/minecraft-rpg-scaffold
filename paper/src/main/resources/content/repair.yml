@@ -43,7 +43,7 @@ families:
   chainmail_*: [iron_ingot]                               # VANILLA: repairs_chain_armor
 
 items:
-  shield: [oak_planks, spruce_planks, birch_planks, jungle_planks, acacia_planks, dark_oak_planks, pale_oak_planks, crimson_planks, warped_planks, mangrove_planks, bamboo_planks, cherry_planks, poplar_planks]   # VANILLA: the shield is repaired with #minecraft:planks (the Shield and the Buckler)
+  shield: [oak_planks, spruce_planks, birch_planks, jungle_planks, acacia_planks, dark_oak_planks, pale_oak_planks, crimson_planks, warped_planks, mangrove_planks, bamboo_planks, cherry_planks, poplar_planks]   # VANILLA: the shield is repaired with #minecraft:planks (the Shield and the Wooden Buckler)
   bow: [string]          # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: every bow-material weapon. The normal game names none.
   crossbow: [string]     # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: every crossbow-material weapon. The normal game names none.
   stick: [string]        # SEAT PLACEHOLDER 2026-12-19, OPEN FOR BEN: the slingshots (a stick has no durability in the normal game).

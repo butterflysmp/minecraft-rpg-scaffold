@@ -45,7 +45,8 @@ class BucklerContentTest {
     void theBucklerAsAuthored() {
         ShieldDefinition b = shields().find("buckler").orElseThrow();
         ShieldDefinition s = shields().find("shield").orElseThrow();
-        assertEquals("Buckler", b.displayName(), "Ben");
+        // RESTATED 2026-12-23 (u8/d-wooden-buckler; Ben: "change the name of the Buckler to Wooden Buckler"): was "Buckler".
+        assertEquals("Wooden Buckler", b.displayName(), "Ben");
         assertEquals(Rarity.COMMON, b.rarity(), "Ben");
         assertEquals("shield", b.material(), "the only vanilla item that blocks");
         assertEquals(s.blockDr(), b.blockDr(), 0.0, "Ben: \"Same as the Shield\"");
