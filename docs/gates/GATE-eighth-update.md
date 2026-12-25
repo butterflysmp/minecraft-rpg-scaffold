@@ -995,4 +995,310 @@ Ben, 2026-12-23: *"change the name of the Buckler to Wooden Buckler"*
 
 ## THE BOOT'S READINGS
 
-NOT RUN.
+### THE BOOT OF `33d99b71`, 2026-12-24: RUN. ALL 34 ROWS RAN; 28 SAME, 1 SAME WITH A WRONG WORD IN THE PREDICTION, 5 NOT AS PREDICTED (BF3, HZ1, HZ2, HZ3, HZ4) FOR THE SEAT'S RULING, 0 UNREAD; 0 DAMAGE TO BEN
+
+**Run 2026-12-24 on `33d99b7186e3623d98c0ccf992f63548ab320684`. The seat booted it; Ben typed the one command, answered the
+one question and typed `/stop`.** These readings were written by a helper of the seat, not by the booter. Nothing above the
+heading `## THE BOOT'S READINGS` was changed; the lines above that say the gate is not run were true until this boot.
+
+**Whose word each claim is.** The checklist is **the seat's record** (`BOOTER-RECORD.md`, kept with the boot's evidence)
+unless a line says otherwise. PART A, PART B, SAFETY and the counts are **READ or EXECUTED by the reader** on the boot's
+saved log (420964 bytes, 3255 lines) and on its `[Rpg]` lines from `SELFTEST eighth-update setup START` to `SELFTEST RUN
+FINISHED` (2855 lines, "the run's lines" below). In a quoted line `<name>` and `<uuid>` stand for his name and id, a body's
+id is cut to its first eight characters, and `…` marks a cut; no figure is retyped by hand from memory.
+
+#### THE CHECKLIST (C1 to C15), ticked
+
+| step | what it printed |
+|---|---|
+| C1 | the seat approved the boot of the gate at `33d99b71` from origin; Ben typed "Ready" himself, in the chat, after the seat asked |
+| C2 | `git ls-remote --heads origin`, read twice (the second at 20:06:03), the same: `gate/eighth-update` `33d99b7186e3623d98c0ccf992f63548ab320684`, `u8/l-gunslinger` `23e60907ba92e12bbeb71ee72efc37271a88fe07`, master `c109fe74b7ed1121685b75dbdf26fd6973097253`; `git rev-parse HEAD` equal to the gate's; `git status --porcelain` 0 lines; CI by head: #698 `23e60907` and #699 `33d99b71`, two runs each, all `COMPLETED/SUCCESS` |
+| C3 | `control: PASS -- MIXED flagged, CRLF and LF both passed; a binary fixture skipped, a mixed text fixture still flagged; the sweep is not blind`; `swept 3259 files in the WORKING TREE (tracked + untracked, ignores honoured): 69 LF, 3190 CRLF, 0 MIXED`; `CLEAN -- no file in the sweep is mixed.`; exit 0 |
+| C4 | `java.exe` 0, `javaw` 0, `tail` 0; again at 20:06:03, `java.exe=0 tail=0` |
+| C5 | the baseline log copied, 19209 = 19209 bytes; its line `[Rpg] Build: 1022bc21` |
+| C6 | a new folder, `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-24-pre-eighth-update`: `run\world` 196 = 196 files, 207466348 = 207466348 bytes; `run\plugins\Rpg` 361 = 361 files, 1471764 = 1471764 bytes; his profile SHA-256 `02d91343578d02fc350b36dff2a45a6480731626b85002cbe90b3eb5c693885e`, `schemaVersion` 6, `quiver` 0, `lifetimeXp` 712711; his builds file SHA-256 `260870da70acdf8412f95cc8ecd700eb1aed1c2920483f119dd330d52f334447`, `schemaVersion` 5 |
+| C7 | before: difficulty `"normal"`; `fall_damage = 1b`; **`advance_time = 0b`**; `raining = 0b`, `thundering = 0b`; the overworld's clock 25000. After: difficulty `"normal"`, `fall_damage = 1b`, **`advance_time = 0b`**, both weather flags `0b`, the clock 25000. See **THE NIGHT**, below the table |
+| C8 | the boot command was `./scripts/dev-server.sh --refresh-content`; after it the data folder held `gunslinger.yml`, no `ammo:` key in `breacher.yml` or `bow.yml`, `display_name: "Wooden Buckler"`, Gunslinger in `builds/ranger.yml`, 49 weapon files, 64 enchant files |
+| C8b | `run/plugins/Rpg/config.yml` line 12: `  dev-pack-on-join: true`, under `mining:`, as predicted |
+| C9 | "BOOTING NOW", with "Ben: do NOT log in until I tell you R0 passed.", the whole of one message that ended a turn, just after 20:06:03; the boot command went in a later turn, 40 s after |
+| C10 | **the three times:** start mark 20:06:54.611; the deployed jar 20:10:09.635; `latest.log`'s first line 20:10:10. Then `Done (6.867s)!` at 20:10:17 in that log. The console was fed from a file, 131 lines |
+| C11 | R0 read at **20:10:26** with 0 `joined the game`; a second read at 20:10:35 still 0; "R0 PASSED" then the whole of one message; **his first `joined the game` 21:20:42**, seventy minutes after R0 was read |
+| C12 | `run/ops.json` holds his id at level 4; `server.properties` `gamemode=survival`. READ in the log: `SELFTEST RUN CAPTURED armour=4 offhand=0 class=mage …`; `SELFTEST eighth-update setup DONE ticks=28`; `SELFTEST RUN RESTORED xp=712711 cell=mage/fire gamemode=SURVIVAL held=0 mana=154.0 trace=false spawn_mobs=false time=1000 weather=clear blocks=0 …` |
+| C13 | 21:20:47, `<name> issued server command: /rpg selftest eighth-update`; `SELFTEST RUN START eighth-update rows=34 selftest=33d99b71 …`; the run finished at 21:24:13 |
+| C14 | his `/stop` at 21:24:15, `Stopping server`, his `left the game`, the log's last line `[MoonriseCommon] Awaiting termination of I/O pool for up to 60s...`; `java.exe` 0. The seat had started no `tail` of its own; the one `tail` (the feeder) was killed; the `tail` count then 0. What moved: WHAT THE RUN LEFT MOVED, below |
+| C15 | EXECUTED again by the reader over the run's lines: **0** `LOOP stopped name=.* dead=false`; **0** `REGEN untracked player=`; **0** `REGEN unpaid player=`; **0** `SUMMON end-failed`, `step-failed` or `start-failed`; **0** `reached the engine`. Controls: **35** `SELFTEST eighth-update … START` lines, **7** `SUMMON spawn ` lines; the seat's record: each pattern on a scratch line of its form reads 1. Also 0 `SKIPPED`, 0 `AMBIGUOUS`; and over the whole log 0 lines of `WARN]`, `Refusing`, `Skipping`, `SEVERE` or `ERROR]` |
+
+**THE NIGHT.** `advance_time` read OFF (`0b`) before and after the run, so the night did not run down at all. The margin of
+775 ticks in C7 was never drawn on, and **this boot does not test it**: a run with `advance_time` on has not been made. The
+log agrees: after the ask had held the run for 305 ticks, TB1's `time set 18000` answered `Clock minecraft:overworld is
+already set to 18000 tick(s)`.
+
+#### PART A
+
+R0 was read by the seat at 20:10:26 with nobody online. That first output was not saved to a file; the source here is **the
+same script re-run at 21:26:13 on the saved 18449-byte copy of the log** (146 lines, last line `PARSECHECK END`), which the
+seat compared with what it had read on screen and found the same. The reader also ran the 14 lines of R0e against that copy.
+
+| line | predicted | printed | reading |
+|---|---|---|---|
+| R0c | `[Rpg] Build:` the head, shortened; not `-dirty`, not `unknown` | `[Rpg] Build: 33d99b71`, count 1; HEAD `33d99b71`; tree `fd453e18b90b00eab4fbb327e1d65ce67bacfae2`; 0 status lines | SAME |
+| R0d | each pair EQUAL | 11 of 11 EQUAL: the scenario (48274 bytes) and the ten classes | SAME |
+| R0e | 14 lines, each once; 0 `Skipping malformed` | each of the 14, as a whole line, count 1 (EXECUTED by the reader); 0 `Skipping malformed` | SAME |
+| R0e, the four others | `Loaded 1 key item(s) [eye_of_enderman]`; three REPORTED | that line once; `Smelting Touch: 163 smelting inputs read, 0 named twice (the first kept)`; `Friends: loaded 0 friendships, 0 waiting requests, 1 known names`; `Friend command /friend registered as [friend, rpg:friend, f, rpg:f]` | SAME |
+| R0f | one line, 1036 scenarios across 104 gates, ending `seventh-update, eighth-update]` | count 1, the head and the tail exact | SAME |
+| R0g | the PACK line; `PACK server=none required=false hash=absent` | `PACK file=pack/rpg-pack.zip sha1=4725ee412d558d1c06e3980fe278d5e9139d440b bytes=33263`; `PACK server=none required=false hash=absent`; 0 PACK warnings | SAME |
+| R0i | the named absences 0 before his join | 0 warnings, 0 `[Rpg]` WARN, 0 traces, 0 exceptions, 0 `SUMMON`, `HAZE`, `RAPIDFIRE` or `QUIVER` lines. Controls: the Refusing line reads 1; after his join `SUMMON spawn` 7, `HAZE start` 5, `RAPIDFIRE start` 3, `QUIVER refill` 143 (EXECUTED by the reader) | SAME |
+| R0k | 2 `[Server]` lines; exactly 1 parse reply after `Done`, the control's (`Expected double`); 0 of ours a parse error | 2; 1 `<--[HERE]` with 1 `Expected double`, on the control; 0 `Unknown or incomplete command`. Replies: 41 `Players only.`, 2 `Run this as a player.`, 1 `No player was found` | SAME |
+
+*R0k, seen and not a clause:* the two `PARSECHECK` lines are the last two of the saved log, both AFTER every reply, so in the
+log's order the replies do not lie between the brackets. The counts above are taken over every line after `Done`.
+
+The gate has no line R0a or R0b; the script also printed Paper 26.3-273 and packetevents v2.14.0.
+
+#### PART B, THE 34 ROWS
+
+**TB1: SAME.**
+- `HELD tattered_bow BOW x1 name="Tattered Bow" [white] italic lore=["Gear Score: 100" [gray, aqua]; "Kinetic" [white]; "" []; "Ranged Damage: 20" [gray, red]; "Draw Time: 0.9s" [gray, red]; "" []; "Common Ranged Weapon" [white]]`
+- `REPLY "<name> has the following entity data: "rpg:bow/tattered_bow""`
+- **THE ASK:** `ASK 1 question="Does the item in your hand look like a bow, and not like a purple and black cube?" answer="yes" ticks=305`. **He answered "yes": the pass.** The pack's status for him, at his join: `MINING pack status player=<name> status=ACCEPTED`, then `status=DOWNLOADED` (both 21:20:42), then `status=SUCCESSFULLY_LOADED` (21:20:43), for the offer `sha1=4725ee412d558d1c06e3980fe278d5e9139d440b bytes=33263`, the pack of R0g.
+
+**TB2: SAME.** Two hits in the row, on tw.
+- `BOWRELEASE player=<name> weapon=tattered_bow ticks=18 draw=18 result=shot force=1.000 arrows=1`, then `PLAYERHIT … source=tattered_bow/draw target=87901935… zombie element=kinetic sent=30.000 crit=false triggerScore=150`
+- `BOWRELEASE player=<name> weapon=tattered_bow ticks=17 draw=18 result=shot force=0.927 arrows=1`, then `PLAYERHIT … source=tattered_bow/draw target=87901935… zombie element=kinetic sent=27.809 crit=false triggerScore=150`
+
+**BQ1: SAME.**
+- After the 10: `count=11 capacity=24 rate=2 tick=85114`, `count=12 capacity=24 rate=2 tick=85124`, `count=13 capacity=24 rate=2 tick=85134`, `count=14 capacity=24 rate=2 tick=85144`; then `NEXUS slot=8 material=arrow amount=14`.
+- After the 22: `count=23 capacity=24 rate=2 tick=85154`, `count=24 capacity=24 rate=2 tick=85164`, and no further refill line before the row's end; then `NEXUS slot=8 material=arrow amount=24`.
+- `ITEMS material=arrow count=15 gear=0 slots=[8:15] nexus=15` before, `ITEMS material=arrow count=24 gear=0 slots=[8:24] nexus=24` after: `count=` equal to `nexus=` both times.
+
+**BQ3: SAME.**
+- The bow held: `count=6 capacity=24 rate=5 tick=85219`, `count=7 capacity=24 rate=5 tick=85223`, `count=8 capacity=24 rate=5 tick=85227`, `count=9 capacity=24 rate=5 tick=85231`: 4 apart.
+- The sword held: `count=10 capacity=24 rate=2 tick=85238`, `count=11 capacity=24 rate=2 tick=85248`, `count=12 capacity=24 rate=2 tick=85258`, `count=13 capacity=24 rate=2 tick=85268`: every one `rate=2`, 10 apart.
+
+**BQ4: SAME.**
+- The sword held: `count=4 capacity=24 rate=2 tick=85305`, `count=5 capacity=24 rate=2 tick=85315`, `count=6 capacity=24 rate=2 tick=85325`; then `NEXUS slot=8 material=arrow amount=6`.
+
+**BQ5: SAME.**
+- `REPLY "Quiver: 42/42 (yours, holding bow)" [green]`; `NEXUS slot=8 material=arrow amount=42`; one clamp line in the row, `QUIVER clamp player=<name> from=42 to=24 tick=85378`; `NEXUS slot=8 material=arrow amount=24`.
+
+**BQ6: SAME.**
+- `DRIVE swing PlayerArmSwingEvent HAND item=bow`.
+- Named absences, EXECUTED over the row's 52 lines: 0 lines beginning `RELOAD`, 0 beginning `HUD`, 0 holding `Reloading`. **The control, BF1,** writes one of each: its lines are quoted there.
+
+**BQ7: SAME.**
+- `BOWRELEASE player=<name> weapon=bow ticks=20 draw=20 result=no_rounds force=1.000 arrows=0`; `REPLY actionbar "Your quiver is empty." [gray]`; one hold line, `HUD hold-end player=<name> reason=plume_no_rounds start=85487 until=85517 tick=85523`.
+- The first refill: `count=1 capacity=24 rate=2 tick=85496`. REPORTED: that is 9 ticks after the notice's own `start=85487`, inside the one tick either way the row allows; the release line carries no tick.
+- Named absence: 0 `PLAYERHIT` in the row (the control: TB2's two).
+
+**BF1: SAME.**
+- `RELOAD player=<uuid> weapon=boltor authored=60 resolved=60 start=85569 completesAt=85629`: 60 apart. `REPLY actionbar "Reloading..." [gray]`; `HUD hold-end player=<name> reason=quiver_reload_started start=85569 until=85599 tick=85603`; `NEXUS slot=8 material=arrow amount=8`.
+- `ITEMS material=arrow count=0 gear=0 slots=[] nexus=0` before, `ITEMS material=arrow count=8 gear=0 slots=[8:8] nexus=8` after.
+
+**BF2: SAME.**
+- First: `ITEMS material=cobblestone count=0 gear=0 slots=[] nexus=0`; `RELOAD player=<uuid> weapon=breacher authored=60 resolved=60 start=85666 completesAt=85726`; `NEXUS slot=8 material=arrow amount=2`.
+- Second: `ITEMS material=cobblestone count=16 gear=0 slots=[7:16] nexus=0`; `RELOAD player=<uuid> weapon=breacher authored=60 resolved=60 start=85739 completesAt=85799`; `NEXUS slot=8 material=arrow amount=2`; then the same `count=16` line again.
+
+**BF3: NOT AS PREDICTED: FOR THE SEAT'S RULING.** The second press, at "1 soul", fired nothing, because he never had the soul.
+- Predicted at the second press: `COOLDOWN start … key=revenant_repeater/right_click base=16 …` and one `PLAYERHIT` of 38.000. **Printed: neither.** EXECUTED over the row's 70 lines: 0 `COOLDOWN`, 0 `PLAYERHIT`.
+- `CMD /rpg souls set 1` answered `REPLY "SOULS player=<name> current=0 max=0 harvesting=1 seeded=true" [dark_green]`: still 0 souls, with a maximum of 0. Both presses then read `USE result useItemInHand=DENY useInteractedBlock=DENY`.
+- The named absences of the first press (0 souls) read 0, **but their control is the second press, which wrote neither line, so those absences are blind.** The last clause, `current=0`, reads as written, of a player who never held a soul.
+- READ, for the seat, not a ruling: `/rpg souls set` clamps to 0..max (`RpgCommand.soulsSet`), and the row puts on no armour with Soul Bank. `GATE-revenant-repeater.yml` stages an enchanted chestplate before its own `rpg souls set 1`, and its gate predicts `max=30` with it and `max=0` without. **So this boot did not read whether the Repeater still costs a soul.**
+
+**BF4: SAME.**
+- `ITEMS material=iron_nugget count=1 gear=0 slots=[7:1] nexus=0`; `SLINGRELEASE player=<name> weapon=slingshot ticks=12 wind=12 result=shot ammo=iron_nugget item=iron_nugget slot=7 speed=1.500 bonus=8.000 crit=0.000`; `SLINGSPEND player=<name> slot=7 ammo=iron_nugget before=1 after=0 creative=false matched=true`; `ITEMS material=iron_nugget count=0 gear=0 slots=[] nexus=0`.
+- Then `SLINGRELEASE player=<name> weapon=slingshot ticks=12 wind=12 result=no_ammo`, and no second `SLINGSPEND` in the row (the control: the first).
+
+**HZ1: NOT AS PREDICTED: FOR THE SEAT'S RULING.** One field: `forgot=`, predicted 0, printed 1.
+- `INVIS present=false ticks=0 …`; `PLAYERHIT … source=whisper_of_the_void/draw target=945fbdbe… zombie element=void sent=40.000 crit=false triggerScore=100`; **`HAZE start player=<name> t=86029 level=3 ticks=80 forgot=1 refreshed=false`**; `INVIS present=true ticks=55 …`; `HAZE end player=<name> t=86109 reason=expired elapsed=80`; `INVIS present=false ticks=0 …`. Every other bound field is as predicted.
+- See THE `forgot=` COUNT, below the rows.
+
+**HZ2: NOT AS PREDICTED: FOR THE SEAT'S RULING.** One field: `forgot=`, predicted 1, printed 2.
+- `TARGET tag=lz 9a29e6dc… type=zombie target=self dead=false`; **`HAZE start player=<name> t=86178 level=3 ticks=80 forgot=2 refreshed=false`**; `TARGET tag=lz 9a29e6dc… type=zombie target=none dead=false`; `DRIVE mob_target 9a29e6dc… tag=lz refused tick=86188`; `target=none` again; `HAZE end player=<name> t=86258 reason=expired elapsed=80`; `INVIS present=false ticks=0 …`. Every other bound clause is as predicted: lz lost him, and the server refused him to it.
+- REPORTED: after the end lz read `target=self` again.
+
+**HZ3: NOT AS PREDICTED: FOR THE SEAT'S RULING.** Two of the row's clauses differ: `forgot=`, predicted 0, printed 1; and the killing hit, predicted `sent=44.000`, printed `sent=40.000`.
+- The first hit, on k1: **`PLAYERHIT … source=whisper_of_the_void/draw target=5cb8f0c4… zombie element=void sent=40.000 crit=false triggerScore=100`**, with `REPLY "Slot 1 active: Power II (+10% damage)." [green]` printed before it.
+- **`HAZE start player=<name> t=86327 level=3 ticks=80 forgot=1 refreshed=false`**.
+- As predicted: `HAZE end player=<name> t=86335 reason=attack elapsed=8`, then `HAZE bonus player=<name> t=86335 weapon=whisper_of_the_void percent=30`; the hit on v, `target=49b1d53b… zombie element=void sent=56.000 crit=false triggerScore=100`; `INVIS present=false ticks=0 …`; the third hit, on v again, `target=49b1d53b… zombie element=void sent=44.000 crit=false triggerScore=100`; one `HAZE bonus` line in the row.
+- READ, for the seat, not a ruling: a held weapon's damage enchants reach his stats by `PlayerHealthSystem`'s reconcile loop, which runs every 5 ticks (`RECONCILE_PERIOD_TICKS`). The row makes Power active and releases 3 ticks later by its own waits (2, then 1). The two later shots carry Power's 10 (56.000 and 44.000), 16 ticks and more after it. **That no pass fell in those 3 ticks is an INFERENCE: the log prints no line for the pass.** The other Haze rows stage no damage enchant, so nothing like it could show in them.
+
+**HZ4: NOT AS PREDICTED: FOR THE SEAT'S RULING.** One field, twice: `forgot=`, predicted 0 and 0, printed 1 and 2.
+- In this order: the first kill, `target=84cfe049… zombie element=void sent=40.000 crit=false triggerScore=100`; **`HAZE start player=<name> t=86420 level=3 ticks=80 forgot=1 refreshed=false`**; `HAZE end player=<name> t=86428 reason=attack elapsed=8`; `HAZE bonus player=<name> t=86428 weapon=whisper_of_the_void percent=30`; the breaking shot, `target=bf0d86c3… zombie element=void sent=52.000 crit=false triggerScore=100`; **`HAZE start player=<name> t=86433 level=3 ticks=80 forgot=2 refreshed=false`**; `HAZE end player=<name> t=86513 reason=expired elapsed=80`; `INVIS present=false ticks=0 …`. Every other bound field, and the order, are as predicted.
+
+**HZ5: SAME.**
+- The Whisper: `REPLY "Unique pool: haze" [gray]`. The Bow: `REPLY "Unique pool: kinetic_tremors" [gray]`, which does not hold `haze` (the control: the Whisper's).
+
+**GS1: SAME.**
+- `CELL class=ranger element=fire`; `RAPIDFIRE start player=<name> t=86605 until=86725 rate=1.500`; `COOLDOWN start player=<name> key=gunslinger base=600 reduction=0 ticks=600 kind=active tick=86605`; `RAPIDFIRE end player=<name> t=86725 why=expired`.
+- `MANA current=100.000 max=100.000 tick=86603`, then `MANA current=60.100 max=100.000 tick=86607`. REPORTED: 40.000 less, and 0.100 of regeneration.
+
+**GS2, with GS2b: SAME.**
+- OFF: `SLINGRELEASE player=<name> weapon=slingshot ticks=8 wind=12 result=below_wind`; `BOWRELEASE player=<name> weapon=bow ticks=14 draw=20 result=shot force=0.630 arrows=1`. Neither has a `rate=`.
+- The cast: `RAPIDFIRE start player=<name> t=86815 until=86935 rate=1.500`. ON: `BOWRELEASE player=<name> weapon=bow ticks=14 draw=20 result=shot force=1.000 arrows=1 rate=1.500`; `SLINGRELEASE player=<name> weapon=slingshot ticks=8 wind=12 result=shot ammo=iron_nugget item=iron_nugget slot=2 speed=1.500 bonus=8.000 crit=0.000 rate=1.500`, both before `RAPIDFIRE end player=<name> t=86935 why=expired`.
+
+**GS3, with GS4: SAME.**
+- OFF: `COOLDOWN start player=<name> key=boltor/right_click base=16 reduction=0 ticks=16 kind=weapon tick=87015`.
+- The cast: `RAPIDFIRE start player=<name> t=87040 until=87160 rate=1.500`. ON: `COOLDOWN start player=<name> key=boltor/right_click base=11 reduction=0 ticks=11 kind=weapon tick=87045`.
+- GS4, ON: `COOLDOWN start player=<name> key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon tick=87053`.
+
+**GS5: SAME IN WHAT IT TESTS, A WRONG WORD IN THE PREDICTION.**
+- Predicted "an option named Gunslinger". Printed: `SLOT 12 PRISMARINE_SHARD name="Gunslinger Left" [white, yellow] italic lore=["Cost: 40" [gray, red]; "Cooldown: 30.0 s" [gray, red]; "" []; "Increases rate of fire of all ranged weapons by 50% for 6 seconds." [gray]; "" []; "Kinetic Ranger Active" [white]; "Current" [green]]`. All four lore lines are as predicted, letter for letter.
+- Why it cannot hide a wrong game: the picker adds the slot's word to every option (`name="Solar Lance Left"`, `name="Recall Left"` in the same dump), and GATE-seventh-update's readings show the same form (`"Recall Left"`). The option is there, once, with its own words and figures.
+
+**GS6: SAME.**
+- `REPLY "Gunslinger is cast with the Ability Stone." [yellow, white]`; `MANA current=100.000 max=100.000 tick=87246`, then `MANA current=100.000 max=100.000 tick=87248`: equal, full both times.
+- Named absences, EXECUTED over the row's 44 lines: 0 `COOLDOWN` lines, 0 `RAPIDFIRE` lines (the control: GS1's, both).
+- Then one `REPLY "Cast Recall" [aqua, white]`. The reply is all the row reads of Recall: no probe reads where it carried him.
+
+**OG1: SAME.**
+- `SUMMON spawn owner=<uuid> weapon=overgrown_totem body=7e2d4101… at=104.50 201.00 -5.50 summon=overgrown_golem score=150 health=300.000 damage=37.500 item=dcca1057`; `COOLDOWN start player=<name> key=overgrown_totem/right_click base=400 reduction=0 ticks=400 kind=weapon tick=87326`; `MANA current=100.000 max=100.000 tick=87326`, then `MANA current=70.000 max=100.000 tick=87326`.
+- `SUMMONPROBE weapon=overgrown_totem body=7e2d4101… alive=true health=300.000/300.000 …`, with `entity=iron_golem scale=0.500 item=dcca1057`.
+
+**OG2: SAME.** Three hits on gb, at ticks 87414, 87444 and 87474: 30 apart, twice.
+- Each hit: `victim=840703d0… authored=25.000 score=150 sent=37.500 crit=none class=0 level=0 element=kinetic tick=87414 …` (then `tick=87444`, `tick=87474`).
+- After each, one `SUMMON knockup … strength=0.330 tick=87414 …`, then one `SUMMON knockback … strength=0.110 away=0.924 0.381 tick=87414 …`, and the same pair at 87444 and at 87474, on the hit's own tick.
+
+**OG3: SAME in its two bound signs; the measurement is under OG3, THE MEASUREMENT, below.**
+- The last place before the first hit: `AT tag=kb 7ea29e46… x=108.500 y=201.000 z=-3.500`. The hit: `at=106.65 201.00 -4.26 victim=7ea29e46… authored=25.000 score=150 sent=37.500 crit=none class=0 level=0 element=kinetic tick=87581 …`.
+- y rises above its start: `x=108.754 y=201.512 z=-3.395`. At rest it is farther from the golem's `at=`: at `x=108.957 y=201.000 z=-3.313` it is 2.494 blocks from it, and was 2.000 (EXECUTED, perl).
+- REPORTED: kb took him as its target by itself, as the row allows, so the golem was already after it before the order (`why=targeting reason=acquired:targeting tick=87559`, then `why=directed reason=switched:targeting->directed tick=87571`). The first hit came after both.
+
+**OG4: SAME.** a is `7e9f8a04…`, b is `afc94fa2…`.
+- `TARGET tag=ta 7e9f8a04… type=zombie target=self dead=false`; `target=7e9f8a04… why=targeting reason=acquired:targeting tick=87730 …`; `stance=screen from=idle target=7e9f8a04… directed=false dist_him=18.000 tick=87730 …`.
+- After tb is set on him: `target=afc94fa2… why=targeting reason=switched:targeting->targeting tick=87802 …`; `stance=charge from=screen target=afc94fa2… directed=false dist_him=4.000 tick=87802 …`.
+- Three hits on b, the first `victim=afc94fa2… authored=25.000 score=150 sent=37.500 crit=none class=0 level=0 element=kinetic tick=87840 …`.
+- The two probes: `target=7e9f8a04… tier=targeting …`, then `target=afc94fa2… tier=targeting …`.
+- Named absence, EXECUTED over the run's lines: 0 `SUMMON hit` with a as its victim (the control: 3 with b).
+
+**OG5 (read in OG4's and OG6's windows, not a row of the file): SAME.** EXECUTED over the run's lines: 0 `SUMMON bolt` lines with `weapon=overgrown_totem`. The control: 2 `SUMMON bolt` lines in the run, both `weapon=mini_golem_seeds`, in OG6.
+
+**OG6: SAME.** c is `93422e52…`, mb is `91e616e9…`.
+- The second cast: `SUMMON refused owner=<uuid> weapon=mini_golem_seeds verdict=REFUSED_FULL max=1 item=-`, no spawn line for it, and `MANA current=100.000 max=100.000 tick=88014` on both sides of it.
+- The third: `SUMMON spawn owner=<uuid> weapon=mini_golem_seeds body=aeab3ba2… at=104.50 201.00 -5.50 summon=mini_golem score=150 health=480.000 damage=75.000 item=b0c6f5f8`; `MANA current=100.000 max=100.000 tick=88023`, then `MANA current=55.000 max=100.000 tick=88023`.
+- Two bolts at c before the order, `victim=93422e52… aim=122.50 201.98 -3.50 dist=18.111 tick=88023 …` and `victim=93422e52… aim=122.50 201.98 -3.50 dist=12.583 tick=88083 …`; each one's hit, `victim=93422e52… authored=25.000 score=150 sent=37.500 crit=none class=0 level=0 element=kinetic …`, at ticks 88037 and 88093.
+- Four melee hits on mb, at 88109, 88129, 88149 and 88169, each `victim=91e616e9… authored=50.000 score=150 sent=75.000 crit=none class=0 level=0 element=kinetic …`, each with one `victim=91e616e9… strength=0.400 …` knockup on its own tick.
+- Named absence, EXECUTED over the run's lines: 0 `SUMMON knockback` lines with `weapon=mini_golem_seeds` (the control: 9 with `weapon=overgrown_totem`, three of them OG2's).
+
+**OG7: SAME.** `DRIVE mount weapon=overgrown_totem body=f275f2f5… cancelled=true vehicle=none tick=88270`.
+
+**OG8: SAME.**
+- `HELD overgrown_totem NAUTILUS_SHELL x1 name="Overgrown Totem" …`, its lore holding `"Summon Health: 200" [gray, red]; "Summon Damage: 25" [gray, red]; "Attack Speed: 1.5s" [gray, red]`, `"Raise the Overgrown Golem Right-Click" [gold, yellow]`, `"Cooldown: 20.0s | Mana Cost: 30" [dark_gray]`, `"Charge Left-Click" [gold, yellow]` and `"Common Summoner Weapon" [white]`.
+- Named absence: no lore line of it holds `Bolt` (the control: RC1's `"Light Bolt Right-Click"`).
+
+**RS1: SAME.**
+- `HELD rusty_sword IRON_SWORD x1 name="Rusty Sword" [white] italic lore=["Gear Score: 100" [gray, aqua]; "Kinetic" [white]; "" []; "Melee Damage: 22" [gray, red]; "Attack Speed: 1.7" [gray, red]; "" []; "Common Melee Weapon" [white]]`
+- One hit: `PLAYERHIT … source=rusty_sword/left_click target=8243e13e… zombie element=kinetic sent=33.000 crit=false triggerScore=150`; the swing's own line reads `charge=1.000`.
+
+**RC1: SAME.** `HELD rotten_scepter STICK x1 name="Rotten Scepter" [white] italic lore=["Gear Score: 100" [gray, aqua]; "Kinetic" [white]; "" []; "Light Bolt Right-Click" [gold, yellow]; "Fires a slow bolt of light." [gray]; "Magic Damage: 26" [gray, red]; "Cooldown: 1.2s | Mana Cost: 4" [dark_gray]; "" []; "Common Magic Weapon" [white]]`
+
+**RC2: SAME.** `MANA current=100.000 max=100.000 tick=88449`, then `MANA current=96.000 max=100.000 tick=88449`; `COOLDOWN start player=<name> key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon tick=88449`; one `PLAYERHIT … source=rotten_scepter/right_click target=8e552dd0… zombie element=kinetic sent=39.000 crit=false triggerScore=150`.
+
+**RC3: SAME.**
+- On rf, one `PLAYERHIT … source=rotten_scepter/right_click target=b3c5b29b… zombie element=kinetic sent=39.000 crit=false triggerScore=150`; rf stood at `stand_d=34.00`.
+- Named absence: 0 `PLAYERHIT` on rx (`83cb7474…`, at `stand_d=37.00`), the control being rf's; its press wrote `COOLDOWN start player=<name> key=rotten_scepter/right_click base=24 reduction=0 ticks=24 kind=weapon tick=88613`.
+
+**WB1: SAME.** `HELD shield SHIELD x1 name="Wooden Buckler" [white] italic lore=["Gear Score: 100" [gray, aqua]; "" []; "Damage Reduction: 35%" [gray, green]; "" []; "Common Shield" [white]]`
+
+#### THE `forgot=` COUNT (HZ1 to HZ4), what the log and the code show
+
+| `HAZE start` | predicted | printed | mobs in the row the player had hit or that were set on him by then |
+|---|---|---|---|
+| HZ1 | 0 | 1 | k1, just killed |
+| HZ2 | 1 | 2 | lz (set on him) and k1, just killed |
+| HZ3 | 0 | 1 | k1, just killed (v not yet hit) |
+| HZ4, the first | 0 | 1 | k1, just killed (k2 not yet hit) |
+| HZ4, the second | 0 | 2 | k1, killed 13 ticks before, and k2, just killed |
+
+Each printed count is one higher than predicted for each mob he had killed in the row by then. READ:
+`BlinkTomes.forgetAround`, which Haze uses, counts every mob within 64 blocks whose target is him, and does not ask whether
+the mob is dead. **That the extra ones are the killed zombies is an INFERENCE from the counts: the log names no body, and
+no probe read a dead zombie's target.** Why a NoAI zombie would hold him as its target was not traced.
+
+#### OG3, THE MEASUREMENT
+
+Ben asked for *"a bit (half block)"*, back and up. The figures are for him to judge; none is a pass or a fail.
+
+**How it was read.** From the `AT tag=kb` lines, one every 2 ticks, so a **peak between two samples would be missed: the true
+peak may be higher.** "First rests" is the first two equal consecutive samples after the body has moved. The distances were
+EXECUTED (perl, `sqrt(dx**2 + dz**2)` on the printed coordinates).
+
+| hit | start (last sample before it) | highest sample | rise | first rests at | ground distance |
+|---|---|---|---|---|---|
+| 1, tick 87581 | `x=108.500 y=201.000 z=-3.500` | `x=108.754 y=201.512 z=-3.395` | **0.512** | `x=108.957 y=201.000 z=-3.313` | **0.494** |
+| 2, tick 87611 | `x=109.634 y=201.000 z=-2.902` | `x=110.027 y=201.512 z=-2.523` | 0.512 | `x=110.452 y=201.000 z=-2.009` | 1.211 |
+| 3, tick 87641 | `x=110.452 y=201.000 z=-2.009` | `x=110.531 y=201.512 z=-1.746` | 0.512 | not in the log: the row ends first, its last sample `x=110.620 y=201.000 z=-1.480` | not read (0.555 at that last sample, still moving) |
+
+- **After the first rest it moves again.** With no hit between, the next samples run from `x=108.957 y=201.000 z=-3.313` to
+  `x=109.634 y=201.000 z=-2.902`, 0.792 blocks along the ground, before the second hit. **The log does not show why.** It
+  does show the golem's own place going from `at=106.65 201.00 -4.26` at the first hit to `at=109.03 201.00 -3.46` at the
+  second.
+- **So the second hit's ground figure is not a clean one:** kb was still moving at its start, and after it came down
+  (`x=110.230 y=201.000 z=-2.326`, 0.829 from its start) it kept moving along the floor before it rested. The first hit is the
+  only one measured from a body at rest to a body at rest.
+
+#### SAFETY, as executed
+
+- **Damage to Ben: 0.** EXECUTED: 0 lines holding `HURT` in the run's lines, and 0 in the whole log. The line's name is READ
+  from the code: `SelfTestBlast.hurtLine` writes `HURT before=… after=… defense=…`, and `SelfTestDamageTap` hands every
+  damage change to a player to the running row.
+- **The control:** the same search over an older log of this server, `run/logs/2026-12-18-1.log.gz` (the Solar Divergence
+  gate), finds 2, `SELFTEST solar-divergence RD1 HURT before=1.000 after=0.909 defense=10.000 …` the first.
+- **A second witness:** all 396 health readings of his action bar in the run's lines read full (393 `100/100`, 2 `500/500`,
+  1 `620/620`).
+- `SELFTEST RUN HEALTH saved=620.000 customHP=620.000/620.000 wrote=620.000`.
+- Planned 0.000; read 0.
+
+#### WHAT THE RUN LEFT MOVED (the seat's record of C14, against the gate's own list)
+
+- **His profile:** three fields, all named by C14 as expected: `lastSeenEpochMillis`; `mana` 125.66 to 112.15; `quiver` 0
+  to 24. Nothing else.
+- **His builds file:** the same SHA-256.
+- **The world:** `level.dat`'s `LastPlayed` and `Data.Time` (22656136 to 22744899); the game rules' 59 values identical as a
+  set (EXECUTED again by the reader, sorted `diff`, 0 lines); the overworld's clock unmoved; weather flags unmoved, the two
+  timers moved (`rain_time` 96371 to 11721, `thunder_time` 24143 to 124728).
+- **His saved player data:** inventory, equipment and ender chest the same; `Health`, `foodLevel`, `XpLevel`, `XpTotal`,
+  `playerGameType` the same. Moved: `Pos`, about a block (he walked before his `/stop`); `foodExhaustionLevel` 0.339958 to
+  0.439958; `Paper.LastLogin`, `Paper.LastSeen`, `bukkit.lastPlayed`, `Spigot.ticksLived` and
+  `warden_spawn_tracker.ticks_since_last_warning`.
+- **Two fields the gate's list does not name:** `Score`, 8254 to 8259; and **one vanilla recipe unlocked,
+  `minecraft:conduit`** (`recipeBook.recipes` and `recipeBook.toBeDisplayed`). That holding the Overgrown Totem's nautilus
+  shell unlocked it is **the seat's INFERENCE, unchecked**.
+- **Not traced:** the restore wrote `mana=154.0` at 21:24:13 and the save two seconds later wrote `current=112.150`.
+  GATE-seventh-update's readings record the same kind of fall, also not traced.
+
+#### UNREAD AND STILL OWED
+
+- **From this run: BF3.** Whether the Revenant Repeater still costs one soul a shot, and refuses at 0, was not read.
+- **From this run:** the third hit's resting place in OG3; the night's margin with `advance_time` on; where GS6's Recall
+  carried him.
+- **Carried forward, unchanged, from UNREAD HERE above:** all of #688 (the Dragon Fight's stats message); a Buckler
+  re-minted at a login; Haze before a second player, with another weapon in hand, for a spectator, and for an arrow fired
+  before the kill; BQ2, the quiver through a held draw, with the counter's drawing, a join or respawn in the leggings and
+  two players; a crossbow caught mid-reload by the update, and the Extended Mag quirk; the Rusty Sword's sweep and swing
+  rate in his hand; the Tattered Bow's pull picture and its pack warning; the Rotten Scepter's look; the Overgrown Golem's
+  switch when it is HIT, its look, death, quit and world change; and, for Gunslinger, a non-operator's refusal, a death,
+  quit or DOWN, its look and sound, a held Boltor's 12-tick step and the Dragon's Plume.
+
+#### THE TALLY
+
+| verdict | rows | which |
+|---|---|---|
+| SAME | 28 | TB1, TB2, BQ1, BQ3, BQ4, BQ5, BQ6, BQ7, BF1, BF2, BF4, HZ5, GS1, GS2, GS3, GS6, OG1, OG2, OG3, OG4, OG6, OG7, OG8, RS1, RC1, RC2, RC3, WB1 |
+| SAME IN WHAT IT TESTS, A WRONG WORD IN THE PREDICTION | 1 | GS5 |
+| NOT AS PREDICTED: FOR THE SEAT'S RULING | 5 | BF3, HZ1, HZ2, HZ3, HZ4 |
+| UNREAD | 0 | |
+
+34 rows. OG5, read inside OG4 and OG6, is SAME and is not counted.
+
+### CLAUSES NOT AS PREDICTED, FOR THE SEAT'S RULING
+
+| row | clause | predicted | printed |
+|---|---|---|---|
+| BF3 | the press after `rpg souls set 1` | `COOLDOWN start … key=revenant_repeater/right_click base=16 …`, and one `PLAYERHIT` with `sent=38.000` | neither; the set answered `current=0 max=0` |
+| BF3 | the first press's named absences | 0, beside a control that writes both | 0, but the control wrote neither: blind |
+| HZ1 | `HAZE start`'s `forgot=` | 0 | 1 |
+| HZ2 | `HAZE start`'s `forgot=` | 1 | 2 |
+| HZ3 | `HAZE start`'s `forgot=` | 0 | 1 |
+| HZ3 | the killing hit's `sent=` | 44.000 | 40.000 |
+| HZ4 | the first `HAZE start`'s `forgot=` | 0 | 1 |
+| HZ4 | the second `HAZE start`'s `forgot=` | 0 | 2 |
