@@ -51,7 +51,8 @@ class DeftHandsContentInvariantTest {
      * breacher, whose class and reload_ticks lines carry a trailing "# BEN" comment: a pre-existing blind spot of this
      * row (it read 6 without breacher on the base too). The pool rows below load real definitions and include it.
      */
-    private static final int KNOWN_RANGER_WEAPONS = 13;   // 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 12 -> 13; the same grep). 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
+    // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 13 -> 14 (the same grep)
+    private static final int KNOWN_RANGER_WEAPONS = 14;   // 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 12 -> 13; the same grep). 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
 
     /** The weapons the reload pattern matches: the ranger weapons above but the Crossbow, which has no reload. */
     private static final List<String> KNOWN_RELOADING_WEAPONS = List.of("boltor", "dragons_breath", "locust");   // 2026-12-23 (R1): 7 -> 3, the bows' reload_ticks removed (Ben: "Bows no longer reload."); by id. 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11), a copy of the Bow
@@ -120,7 +121,7 @@ class DeftHandsContentInvariantTest {
      * BECAUSE THE ENCHANT CANNOT REACH IT, not because it is excused. NO exemption list exists or may be added.
      *
      * <p>RESTATED 2026-12-23 (R1): "authors a reload, or its rounds are the player's quiver", and every weapon that rolls it
-     * by name, the six bows apart from the crossbows.
+     * by name, the seven bows (2026-12-24: + tattered_bow) apart from the crossbows.
      */
     @Test
     void everyRangerWeaponThatCanRollDeftHandsAuthorsAReload() {
@@ -139,8 +140,9 @@ class DeftHandsContentInvariantTest {
         assertTrue(reached.contains("boltor"), "CONTROL: the Boltor's pool holds deft_hands, so the row can see a hit");
         java.util.Set<String> bows = new java.util.TreeSet<>();
         for (var w : roll.weapons().all()) if (w.roundStore().players()) bows.add(w.id());
-        assertEquals(java.util.Set.of("bow", "dragons_plume", "gilded_bow", "short_bow", "whisper_of_the_void", "withered_shortbow"),
-                bows, "the six bows");
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): a bow, six -> seven
+        assertEquals(java.util.Set.of("bow", "dragons_plume", "gilded_bow", "short_bow", "tattered_bow", "whisper_of_the_void", "withered_shortbow"),
+                bows, "the seven bows");
         assertTrue(reached.containsAll(bows), "every bow rolls it: " + reached);
         assertEquals(List.of("boltor", "breacher", "crossbow", "dragons_breath", "gilded_crossbow", "locust"),
                 reached.stream().filter(id -> !bows.contains(id)).sorted().toList(), "and these that are not bows");

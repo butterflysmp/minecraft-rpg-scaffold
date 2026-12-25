@@ -423,6 +423,13 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- tattered_bow
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["20" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.9s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- whisper_of_the_void
    "Void" color=#AA00AA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1931,6 +1938,13 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- tattered_bow + power 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Ranged Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["23" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Draw Time: " color=#AAAAAA O=. B=. S=. U=. I=F ["0.9s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Ranged Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- whisper_of_the_void + power 3
    "Void" color=#AA00AA O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1976,4 +1990,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 232 renderings ===
+=== 234 renderings ===

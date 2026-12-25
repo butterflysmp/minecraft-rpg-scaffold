@@ -164,6 +164,7 @@ class ChronosCooldownTableTest {
             "soul_knife/left_click base=0 I=0 II=0 III=0 floor=0",
             "stone_spear/left_click base=0 I=0 II=0 III=0 floor=0",
             "stone_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "tattered_bow/draw base=0 I=0 II=0 III=0 floor=0",   // 2026-12-24 (u8/i-tattered-bow), a draw bow, READ off this run
             "whisper_of_the_void/draw base=0 I=0 II=0 III=0 floor=0",   // RESTATED 2026-12-18 (R1): a draw bow, as the plain Bow
             "withered_shortbow/draw base=0 I=0 II=0 III=0 floor=0",   // a draw bow, 2026-12-05
             "wooden_spear/left_click base=0 I=0 II=0 III=0 floor=0",

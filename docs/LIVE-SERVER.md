@@ -81,11 +81,11 @@ Everything else is kept on disk: players' profiles, vaults, builds, accessories 
 
 - **Minecraft Java Edition 26.3.** READ: the server jar's `version.json` says `"id": "26.3"`, protocol 777.
 - **To accept the pack** when the server asks. With `require-resource-pack=true`, saying no disconnects them. Without
-  the pack, the Pylon and Rift markers, the Short Bow, the Withered Shortbow, the Gilded Bow, the Gilded Crossbow, the
+  the pack, the Pylon and Rift markers, the Short Bow, the Withered Shortbow, the Tattered Bow, the Gilded Bow, the Gilded Crossbow, the
   Slingshot, the Gilded Slingshot and the Blast Fungus show as a magenta and black cube. READ: playtest-reads P8, for
-  the first five; the two gilded skins (#547 and #548), the Gilded Slingshot (it wears the Slingshot's model) and the
-  Blast Fungus (2026-12-20, Ben's picture) from the pack's own file list. Since 2026-12-20 the plugin's own WARNING
-  names the same nine, and a test (`ServerPackCheckTest`) holds its list equal to the pack's.
+  the first five; the two gilded skins (#547 and #548), the Gilded Slingshot (it wears the Slingshot's model), the
+  Blast Fungus (2026-12-20, Ben's picture) and the Tattered Bow (2026-12-24) from the pack's own file list. Since 2026-12-20 the plugin's own WARNING
+  names the same ten, and a test (`ServerPackCheckTest`) holds its list equal to the pack's.
 - **To be on the whitelist** (setup step 6).
 
 ## The dev flag: never on a live server

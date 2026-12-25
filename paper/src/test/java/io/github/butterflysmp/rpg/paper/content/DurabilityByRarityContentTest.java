@@ -98,9 +98,11 @@ class DurabilityByRarityContentTest {
         // RESTATED 2026-12-19 (the elytra, Rare, 432 vanilla): 98 -> 99. RESTATED 2026-12-19 (the Voidren set): + the four voidren pieces, diamond armour, durable: 94 -> 98
         assertEquals(30, durable, "the durable shipped items, executed");
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): a weapon on an iron sword, unbreakable as every weapon: 69 -> 70
-        assertEquals(70, madeUnbreakable.size(), "the shipped items that lose their durability today, executed");
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): a weapon on a bow, unbreakable as every weapon: 70 -> 71
+        assertEquals(71, madeUnbreakable.size(), "the shipped items that lose their durability today, executed");
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 93 -> 94
-        assertEquals(94, notDurable.size(), "the shipped items with no durability: 84 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-22: + beehive, a weapon with no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 94 -> 95
+        assertEquals(95, notDurable.size(), "the shipped items with no durability: 85 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-22: + beehive, a weapon with no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
         assertEquals(10, accessories, "CONTROL: every accessory file loaded, the dev ones included");
     }
 

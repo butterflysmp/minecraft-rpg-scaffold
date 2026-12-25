@@ -83,7 +83,8 @@ class WeaponWearsContentTest {
             "iron_spear/left_click", "iron_sword/left_click", "locust/right_click", "netherite_spear/left_click",
             // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 34 triggers, its left click a basic attack as the swords'
             "netherite_sword/left_click", "revenant_repeater/right_click", "rusty_sword/left_click", "short_bow/draw", "skreel_spear/left_click",
-            "slingshot/draw", "soul_knife/left_click", "stone_spear/left_click", "stone_sword/left_click",
+            // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 35 triggers, its draw a basic attack as every bow's
+            "slingshot/draw", "soul_knife/left_click", "stone_spear/left_click", "stone_sword/left_click", "tattered_bow/draw",
             "whisper_of_the_void/draw", "withered_shortbow/draw", "wooden_spear/left_click", "wooden_sword/left_click");
 
     @Test

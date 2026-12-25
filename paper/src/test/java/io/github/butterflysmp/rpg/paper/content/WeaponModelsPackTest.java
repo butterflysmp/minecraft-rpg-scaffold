@@ -143,6 +143,8 @@ class WeaponModelsPackTest {
                 "blast_fungus", "assets/rpg/items/weapon/blast_fungus.json",
                 "gilded_crossbow", "assets/rpg/items/crossbow/gilded_crossbow.json",
                 "gilded_bow", "assets/rpg/items/bow/gilded_bow.json",
+                // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): its own definition, on vanilla's bow pictures
+                "tattered_bow", "assets/rpg/items/bow/tattered_bow.json",
                 "short_bow", "assets/rpg/items/bow/short_bow.json",
                 "withered_shortbow", "assets/rpg/items/bow/withered_shortbow.json",
                 "slingshot", "assets/rpg/items/slingshot/slingshot.json",

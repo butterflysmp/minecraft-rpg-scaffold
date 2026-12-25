@@ -45,12 +45,13 @@ class QuiverReloadContentTest {
         return reloads;
     }
 
-    /** No bow on shipped content authors a reload, and the set read is the six named. It was the one base of 160. */
+    /** No bow on shipped content authors a reload, and the set read is the seven named (2026-12-24: + tattered_bow). It was the one base of 160. */
     @Test
     void noBowAuthorsAReload() {
         Map<String, Integer> reloads = bowReloads();
         assertFalse(reloads.isEmpty(), "the walk found no bow at all");
-        assertEquals(List.of("bow", "dragons_plume", "gilded_bow", "short_bow", "whisper_of_the_void", "withered_shortbow"), List.copyOf(reloads.keySet()),
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): a bow, which authors no reload
+        assertEquals(List.of("bow", "dragons_plume", "gilded_bow", "short_bow", "tattered_bow", "whisper_of_the_void", "withered_shortbow"), List.copyOf(reloads.keySet()),
                 "the bows read (RESTATED 2026-12-18, R1: + whisper_of_the_void; RESTATED 2026-12-12, B7: + gilded_bow)");
         for (Map.Entry<String, Integer> e : reloads.entrySet()) {
             assertEquals(0, e.getValue(), e.getKey() + "'s reload_ticks");

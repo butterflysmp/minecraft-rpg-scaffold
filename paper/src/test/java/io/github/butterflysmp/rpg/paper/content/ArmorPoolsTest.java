@@ -133,7 +133,8 @@ class ArmorPoolsTest {
         // READ off this test's first run, 2026-12-20: 83 pieces of gear (37 armour, the weapons, the shields) x 4 columns.
         // RESTATED 2026-12-22 (+ beehive): 84 pieces x 4 = 336, READ off this run.
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 336 -> 340, READ off this run
-        assertEquals(340, asked, "the control: every shipped weapon, shield and armour piece's four pools were asked");
+        // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 340 -> 344, READ off this run
+        assertEquals(344, asked, "the control: every shipped weapon, shield and armour piece's four pools were asked");
         // Mutation: drop the roster's rollable filter -> chronos is a normal armour enchant again (it has no armor_slot) ->
         // reddens on the first armour piece.
     }

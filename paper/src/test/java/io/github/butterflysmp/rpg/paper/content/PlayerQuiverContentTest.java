@@ -79,7 +79,8 @@ class PlayerQuiverContentTest {
         assertEquals(new TreeMap<>(Map.ofEntries(
                 Map.entry("bow", "PLAYER_QUIVER"), Map.entry("short_bow", "PLAYER_QUIVER"), Map.entry("withered_shortbow", "PLAYER_QUIVER"),
                 Map.entry("dragons_plume", "PLAYER_QUIVER"), Map.entry("gilded_bow", "PLAYER_QUIVER"),
-                Map.entry("whisper_of_the_void", "PLAYER_QUIVER"),   // RESTATED 2026-12-18 (R1): + whisper_of_the_void, the plain Bow's store
+                // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): the player's quiver, as every bow
+                Map.entry("tattered_bow", "PLAYER_QUIVER"), Map.entry("whisper_of_the_void", "PLAYER_QUIVER"),   // RESTATED 2026-12-18 (R1): + whisper_of_the_void, the plain Bow's store
                 Map.entry("boltor", "ITEM"), Map.entry("breacher", "ITEM"), Map.entry("crossbow", "ITEM"),
                 Map.entry("dragons_breath", "ITEM"), Map.entry("locust", "ITEM"), Map.entry("gilded_crossbow", "ITEM"))),
                 stores, "the slingshot, the Gilded Slingshot and the Revenant Repeater use no store, so are absent");
