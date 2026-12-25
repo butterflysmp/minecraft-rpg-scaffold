@@ -653,19 +653,35 @@ public final class CombatantStats {
      * <p><b>VOID and SILENT, like {@link #reconcileHealthRegenModifiers} and unlike
      * {@link #reconcileManaRegenModifiers}</b> -- and the reason is worth stating, because the usual
      * one does not apply. Mana regen returns boolean because the pool accrues LAZILY and a rate
-     * change re-prices elapsed ticks, so the caller must pin a reading. A quiver accrues nothing: its
-     * count is a stored integer that changes only when something writes it.
+     * change re-prices elapsed ticks, so the caller must pin a reading. A quiver's count is a stored
+     * integer, stepped by the refill pass, so a new size re-prices nothing.
      *
-     * <p><b>The decrease-clamp lives at the item, not here.</b> {@code QuiverItems.setLoaded} holds
-     * the new capacity and the count in one call with {@code Quiver.clamp} between them, so a player
-     * whose capacity falls is clamped at their next shot or reload. Adding a clamp on this path would
-     * be a second enforcement site for the same rule, and this slice exists because two sites for one
-     * capacity is how a tooltip and a refusal come to disagree.
+     * <p><b>The decrease-clamp is not here, and each store has its own.</b> This stat sizes the PLAYER'S
+     * QUIVER, a bow's, and the refill pass removes what no longer fits at its next tick
+     * ({@code PlayerQuiver.tick}, 2026-12-23). A crossbow's MAGAZINE does not read this stat: it is clamped
+     * on its item, at its own writes, by {@code QuiverItems.setLoaded}. A clamp on this path would be a
+     * second enforcement site for one capacity, and two sites for one capacity is how a tooltip and a
+     * refusal come to disagree.
      */
     public void reconcileQuiverSizeModifiers(UUID id, Map<String, Double> desired) {
         HealthState state = states.get(id);
         if (state == null) return;
         ModifierReconciler.reconcile(state.quiverSizeTarget(), desired);
+    }
+
+    /**
+     * B5a (u8/e-bow-refill, 2026-12-23): the reconcile pass has just converged BOTH quiver terms for {@code id}, so his capacity
+     * is what he wears. Called once a pass, after the two reconciles; a {@link #register} forgets it.
+     */
+    public void quiverSizeConverged(UUID id) {
+        HealthState state = states.get(id);
+        if (state != null) state.quiverSizeConverged();
+    }
+
+    /** Whether his quiver's size may be believed: one pass since his last {@link #register}. False when he is untracked. */
+    public boolean quiverSizeReady(UUID id) {
+        HealthState state = states.get(id);
+        return state != null && state.quiverSizeReady();
     }
 
     /** Q1 (2026-11-25): converge the quiver's PERCENT modifiers. Silent and void, as the additive term's. */

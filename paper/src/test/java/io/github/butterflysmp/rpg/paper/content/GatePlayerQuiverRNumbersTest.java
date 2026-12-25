@@ -3,7 +3,9 @@ package io.github.butterflysmp.rpg.paper.content;
 import io.github.butterflysmp.rpg.core.combat.ReloadTime;
 import io.github.butterflysmp.rpg.core.weapon.ArmorSetBonus;
 import io.github.butterflysmp.rpg.core.weapon.PlayerQuiver;
+import io.github.butterflysmp.rpg.core.weapon.Quiver;
 import io.github.butterflysmp.rpg.core.weapon.QuiverMirror;
+import io.github.butterflysmp.rpg.core.weapon.QuiverRefill;
 import io.github.butterflysmp.rpg.paper.selftest.Scenario;
 import io.github.butterflysmp.rpg.paper.selftest.ScenarioLoader;
 import org.junit.jupiter.api.Test;
@@ -21,6 +23,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * EVERY NUMBER docs/gates/GATE-player-quiver-R.md BINDS, EXECUTED on the shipped content, the game's own functions and the
  * scenario file's own steps and waits (the pad rules). It also executes the seat's ruling on GATE-player-quiver's PQ7.1,
  * PQ1.3 and PQ1.4 (2026-12-07, "A WRONG PREDICTION; THE GAME WAS RIGHT") at the ticks that boot logged.
+ *
+ * <p><b>RESTATED 2026-12-23 (u8/e-bow-refill; Ben: "Bows no longer reload.").</b> The gate document and its scenario file are
+ * frozen, and today both of its reload steps would refuse (a RELOAD on a bow skips its row, saying so). {@link
+ * #theLiveRule_noReloadCanMatureIntoAnEleven} asserts today's rule first. PQ6R's staging and waits are still read off the
+ * scenario file; every RELOAD figure is the gate's arithmetic read back as a record, on {@code Quiver} and {@code
+ * ReloadTime}, at its own frozen 60; the mirror is live.
  */
 class GatePlayerQuiverRNumbersTest {
 
@@ -80,6 +88,18 @@ class GatePlayerQuiverRNumbersTest {
         return bad;
     }
 
+    /**
+     * THE LIVE RULE, 2026-12-23, over PQ7's question (what an 11 becomes after a set): nothing is in flight, ever, so it is 11
+     * until the refill's own next arrow, ten ticks later at 2 a second, and no jump to 24.
+     */
+    @Test
+    void theLiveRule_noReloadCanMatureIntoAnEleven() {
+        PlayerQuiver q = PlayerQuiver.of(0).set(11, OptionalInt.of(24));
+        for (int t = 1; t <= 9; t++) q = q.tick(OptionalInt.of(24), false, QuiverRefill.rate(0));
+        assertEquals(11, q.count());
+        assertEquals(12, q.tick(OptionalInt.of(24), false, QuiverRefill.rate(0)).count());
+    }
+
     /** PQ6R's staging: all four pieces held and probed before they are worn. The control: the old PQ6, none of them. */
     @Test
     void pq6r_eachPieceIsHeldBeforeItIsWorn() {
@@ -101,7 +121,7 @@ class GatePlayerQuiverRNumbersTest {
         assertEquals(List.of(new ArmorSetBonus(ArmorSetBonus.Type.RELOAD_TIME_PERCENT, 50)), bonus);
         int resolved = ReloadTime.resolve(authored, 0, bonus.get(0).engineValue());
         assertEquals(30, resolved);
-        assertEquals(24, PlayerQuiver.of(0).set(0, 24).roundsNeeded(24));
+        assertEquals(24, Quiver.reload(0, 24, 24), "24 asked for, into 0 of 24");
         int barPeriodLateness = 9;   // the gate's THE CLOCK: completesAt <= t <= completesAt + 9
         int wait = waitAfterReload(steps("player-quiver-r", "PQ6R"));
         assertEquals(70, wait);
@@ -113,38 +133,25 @@ class GatePlayerQuiverRNumbersTest {
 
     /**
      * THE SEAT'S RULING ON PQ7.1, PQ1.3 AND PQ1.4, EXECUTED at the boot of 95c910f7's own ticks: PQ6's uncut reload began
-     * at 4408 for 60 ticks with 24 taken; PQ7's {@code rpg rounds 11} kept it (PlayerQuiver.set); its maturity at 4468
-     * settled 11 + 24, clamped to 24 (PlayerQuiver.read, Quiver.reload); the stop saved 24.
+     * at 4408 for 60 ticks with 24 taken; PQ7's {@code rpg rounds 11} kept it; its maturity at 4468 settled 11 + 24, clamped to
+     * 24; the stop saved 24. A RECORD: the class that kept a player's reload is gone, and this is its arithmetic.
      */
     @Test
     void pq7_theSeatsRuling_theRunningReloadWins() {
-        PlayerQuiver q = PlayerQuiver.of(0).set(0, 24).beginReload(4408, 60, 24);
-        assertEquals(4468, q.completesAt().getAsLong());
-        q = q.set(11, 24);
-        assertEquals(11, q.count(), "the set writes 11");
-        assertEquals(24, q.pending(), "and keeps the running reload");
-        assertEquals(11, q.read(4467, 24).count(), "one tick short: still 11");
-        PlayerQuiver matured = q.read(4468, 24);
-        assertEquals(24, matured.count(), "clamp(11 + 24, 24)");
-        assertEquals(24, matured.settleInFull().count(), "what the stop saved");
+        assertEquals(4468, Quiver.reloadCompletesAt(4408, GATE_BOW_RELOAD_TICKS));
+        assertEquals(24, Quiver.reload(11, 24, 24), "clamp(11 + 24, 24): matured, and what the stop saved");
     }
 
     /**
-     * PQ7R: no reload in flight (PQ6R's has matured: the wait above), so his 11 stays 11, nothing is pending, and the
-     * Nexus mirror shows ARROWS of 11. The control is PQ7's case: the same set with PQ6's reload still running reads 24
-     * at its maturity.
+     * PQ7R: no reload in flight (PQ6R's had matured: the wait above), so his 11 stayed 11, and the Nexus mirror shows ARROWS of
+     * 11, which is still the live rule. The control is PQ7's case above, 24.
      */
     @Test
     void pq7r_elevenWithNothingInFlight() {
-        PlayerQuiver matured = PlayerQuiver.of(0).set(0, 24).beginReload(1000, 30, 24).read(1030, 24);
-        assertEquals(24, matured.count());
-        assertEquals(0, matured.pending());
-        PlayerQuiver q = matured.set(11, 24);
+        assertEquals(1030, Quiver.reloadCompletesAt(1000, 30));
+        assertEquals(24, Quiver.reload(0, 24, 24), "PQ6R's own, matured before the row");
+        PlayerQuiver q = PlayerQuiver.of(24).set(11, OptionalInt.of(24));
         assertEquals(11, q.count());
-        assertEquals(0, q.pending());
-        assertEquals(11, q.read(1030 + 10_000, 24).count(), "nothing settles into it later");
         assertEquals(new QuiverMirror.Shown.Arrows(11), QuiverMirror.decide(OptionalInt.of(q.count())));
-        assertEquals(24, PlayerQuiver.of(0).set(0, 24).beginReload(1000, 60, 24).set(11, 24).read(1060, 24).count(),
-                "control: with a reload in flight the same set reads 24 at its maturity");
     }
 }

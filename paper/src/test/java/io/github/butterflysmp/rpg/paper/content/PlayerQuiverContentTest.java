@@ -23,6 +23,7 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -51,7 +52,10 @@ class PlayerQuiverContentTest {
         });
     }
 
-    /** Q2's pin: ONLY a ranger_type crossbow authors quiver_size, and every bow is the player's quiver with a reload. */
+    /**
+     * Q2's pin: ONLY a ranger_type crossbow authors quiver_size, and every bow is the player's quiver. RESTATED 2026-12-23
+     * (Ben: "Bows no longer reload."): a bow authored a reload; it authors none.
+     */
     @Test
     void onlyACrossbowAuthorsAQuiverSize_andEveryBowIsThePlayers() {
         Map<String, Integer> sized = new TreeMap<>();
@@ -64,7 +68,9 @@ class PlayerQuiverContentTest {
             if (w.roundStore() != RoundStore.NONE) stores.put(w.id(), w.roundStore().name());
             if (w.ranger().map(r -> r.type() == RangerType.BOW).orElse(false)) {
                 assertEquals(0, w.quiverSize(), w.id());
-                assertTrue(w.reloadTicks() > 0, w.id() + " declares a reload");
+                assertEquals(0, w.reloadTicks(), w.id() + " declares no reload");
+                assertFalse(w.hasReload(), w.id());
+                assertTrue(w.usesRounds(), w.id());
             }
         }
         assertEquals(Map.of("boltor", 8, "breacher", 2, "crossbow", 5, "dragons_breath", 5, "gilded_crossbow", 6, "locust", 12),
@@ -98,5 +104,33 @@ class PlayerQuiverContentTest {
         assertTrue(String.join("\n", warnings).contains(
                 "is a bow and declares quiver_size; a bow's arrows are the player's quiver, not the weapon's"),
                 String.join("\n", warnings));
+    }
+
+    /**
+     * B6 (u8/e-bow-refill, 2026-12-23), THROUGH THE REAL LOADER: a bow naming a reload_ticks or an ammo, at any value, is
+     * refused, and the refusal names the file and the key. The controls: the shipped bow.yml loads with no warning, and a
+     * crossbow, whose file has a reload_ticks, loads beside it.
+     */
+    @Test
+    void aBowNamingAReloadOrAnAmmoIsRefusedByFileAndKey() throws IOException, Exception {
+        Path weapons = Path.of(PlayerQuiverContentTest.class.getResource("/content/weapons/bow.yml").toURI()).getParent();
+        String bow = Files.readString(weapons.resolve("bow.yml"), StandardCharsets.UTF_8);
+        String crossbow = Files.readString(weapons.resolve("boltor.yml"), StandardCharsets.UTF_8);
+        assertTrue(crossbow.contains("reload_ticks:"), "the control names the key");
+        Files.writeString(dir.resolve("boltor.yml"), crossbow, StandardCharsets.UTF_8);
+        for (String line : List.of("reload_ticks: 160", "reload_ticks: 0", "ammo: arrow")) {
+            warnings.clear();
+            Files.writeString(dir.resolve("bow.yml"), bow, StandardCharsets.UTF_8);
+            WeaponRegistry control = new WeaponLoader(log).loadAll(new File(dir.toString()));
+            assertTrue(control.find("bow").isPresent() && control.find("boltor").isPresent(), "the controls load");
+            assertEquals(List.of(), warnings);
+
+            Files.writeString(dir.resolve("bow.yml"), bow + "\n" + line + "\n", StandardCharsets.UTF_8);
+            WeaponRegistry refused = new WeaponLoader(log).loadAll(new File(dir.toString()));
+            assertTrue(refused.find("bow").isEmpty(), line);
+            assertTrue(refused.find("boltor").isPresent(), "a crossbow keeps its reload");
+            assertTrue(String.join("\n", warnings).contains("weapon 'bow.yml': weapon 'bow' is a bow and declares " + line
+                    + "; a bow has no reload and takes no ammo, the player's quiver refills itself"), String.join("\n", warnings));
+        }
     }
 }

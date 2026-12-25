@@ -54,6 +54,25 @@ class EnchantEffectLineTest {
         assertEquals(" (-30% Reload Time)", EnchantEffectLine.of(DEFT_HANDS, 3, GearClass.RANGER));
     }
 
+    /**
+     * B7 (2026-12-23; Ben: "Deft Hands on a bow: +1/2/3 arrows a second."): on a BOW the line is the refill it adds, off the
+     * shipped file; on a crossbow it is the reload it cuts, unchanged.
+     */
+    @Test
+    void deftHandsSaysTheRefillOnABowAndTheReloadOnACrossbow() {
+        EnchantDefinition shipped = io.github.butterflysmp.rpg.paper.content.DeftHandsBowRefillTest.shipped();
+        List<String> bow = new java.util.ArrayList<>();
+        List<String> crossbow = new java.util.ArrayList<>();
+        for (int level = 1; level <= 3; level++) {
+            bow.add(EnchantEffectLine.bare(shipped, level, GearClass.RANGER, id -> java.util.Optional.empty(),
+                    io.github.butterflysmp.rpg.core.weapon.RangerType.BOW));
+            crossbow.add(EnchantEffectLine.bare(shipped, level, GearClass.RANGER, id -> java.util.Optional.empty(),
+                    io.github.butterflysmp.rpg.core.weapon.RangerType.CROSSBOW));
+        }
+        assertEquals(List.of("+1 Arrow a Second", "+2 Arrows a Second", "+3 Arrows a Second"), bow);
+        assertEquals(List.of("-10% Reload Time", "-20% Reload Time", "-30% Reload Time"), crossbow);
+    }
+
     @Test
     void deftHandsIsInertOffARangerWeapon() {
         assertEquals(" (inert: a Ranged enchant on a Melee weapon)", EnchantEffectLine.of(DEFT_HANDS, 3, GearClass.MELEE));

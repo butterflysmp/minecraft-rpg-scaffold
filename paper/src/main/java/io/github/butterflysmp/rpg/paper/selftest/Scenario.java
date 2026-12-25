@@ -101,7 +101,8 @@ public record Scenario(String gate, String row, List<Step> steps) {
          * its {@code PlayerArmSwingEvent(HAND)} handler calls, on the player's own thread. So a quiver weapon RELOADS (or
          * refuses, with its notice) on the shipped path. It SKIPS the event, its main-hand check and the arm-swing animation (an AUTO
          * reading of the server, never the client). Logged {@code DRIVE reload}. Added 2026-11-22 (the Breacher's brief,
-         * PR 2): a reload was only Ben's input before (GATE-deft-hands.md DH2, DH4).
+         * PR 2): a reload was only Ben's input before (GATE-deft-hands.md DH2, DH4). ON A BOW IT REFUSES, loudly, and skips its
+         * row with the reason (2026-12-23: bows no longer reload).
          */
         RELOAD,
         /**

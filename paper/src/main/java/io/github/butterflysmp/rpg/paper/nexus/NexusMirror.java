@@ -25,7 +25,8 @@ import java.util.Optional;
  * <p><b>No profile read here</b>: the Nexus is always on (S9, 2026-12-06), and finding no Nexus item means only that
  * the join's converge (or the beat's heal) has not placed it yet, so there is nothing to draw.
  *
- * <p><b>Re-drawn</b> after a shot and a reload's begin and end ({@code Quivers}), on a held-item change and at join and
+ * <p><b>Re-drawn</b> after a shot and a reload's begin and end ({@code Quivers}), when the player's quiver gains an arrow or
+ * is clamped ({@code QuiverRefillSystem}, 2026-12-23), on a held-item change and at join and
  * respawn ({@code RpgListeners}), on any change to one of his inventory slots that moves a quiver weapon
  * ({@link #slotChangeRedraws}, S10), after the selftest's restore ({@code SelfTestRun}), and on every stats-bar beat (every 10
  * ticks, {@code StatsBarSystem}) as the backstop. At quit and at the plugin's disable it is put back to the STAR
@@ -91,7 +92,7 @@ public final class NexusMirror {
 
     /**
      * THE ROUNDS THE HELD ITEM SHOWS (Q10, 2026-12-07): with a BOW held, the PLAYER'S count, through
-     * {@code PlayerQuivers.read} (the one read: it seeds and settles, and it never redraws, so a redraw cannot recurse);
+     * {@code PlayerQuivers.read} (the one read: it seeds him, and it never redraws, so a redraw cannot recurse);
      * with a weapon that carries its own magazine, its stamped count; otherwise none. A bow's own quiver keys, if an old
      * bow still carries them, are never read (Q11). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN: the mirror shows his count
      * only while a bow is held, as it showed a bow's own count before.
@@ -100,7 +101,7 @@ public final class NexusMirror {
         Optional<WeaponDefinition> weapon = WeaponItems.weaponId(held, adapters.keys()).flatMap(adapters.weapons()::find);
         if (weapon.isPresent() && weapon.get().roundStore().players()) {
             return adapters.quivers().read(player.getUniqueId(), player.getName(), Bukkit.getCurrentTick())
-                    .map(r -> java.util.OptionalInt.of(r.quiver().count()))
+                    .map(q -> java.util.OptionalInt.of(q.count()))
                     .orElse(java.util.OptionalInt.empty());
         }
         if (weapon.isPresent() && !weapon.get().roundStore().onItem()) return java.util.OptionalInt.empty();

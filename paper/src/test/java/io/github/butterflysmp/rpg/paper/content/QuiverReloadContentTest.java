@@ -21,10 +21,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * <p>The quiver is the PLAYER'S (Ben, 2026-12-07), but the number is still read off the HELD BOW's {@code reload_ticks}
  * (no Java changed), so ONE BASE means every {@code ranger_type: bow} authors the same 160. Read off the shipped
  * content folder, never a fixture. Crossbows keep their own magazines and reloads, and are not read here.
+ *
+ * <p><b>RESTATED 2026-12-23 (u8/e-bow-refill; Ben: "Bows no longer reload." "The quiver refills itself: 2 arrows a
+ * second.").</b> No bow authors a reload now. The figures through {@code ReloadTime} are kept as the record of what 160 gave,
+ * and they still pin that Chainmail's bonus and Deft Hands' three cuts are the shipped files' numbers, which a crossbow uses.
  */
 class QuiverReloadContentTest {
 
-    /** 8 seconds at 20 ticks a second. */
+    /** 8 seconds at 20 ticks a second: every bow's reload until 2026-12-23. */
     private static final int BASE = 160;
 
     private static Logger quiet() {
@@ -41,15 +45,15 @@ class QuiverReloadContentTest {
         return reloads;
     }
 
-    /** One base: every bow on shipped content reloads the quiver in 160 ticks, and the set read is the four named. */
+    /** No bow on shipped content authors a reload, and the set read is the six named. It was the one base of 160. */
     @Test
-    void everyBowAuthorsTheOneBase() {
+    void noBowAuthorsAReload() {
         Map<String, Integer> reloads = bowReloads();
         assertFalse(reloads.isEmpty(), "the walk found no bow at all");
         assertEquals(List.of("bow", "dragons_plume", "gilded_bow", "short_bow", "whisper_of_the_void", "withered_shortbow"), List.copyOf(reloads.keySet()),
                 "the bows read (RESTATED 2026-12-18, R1: + whisper_of_the_void; RESTATED 2026-12-12, B7: + gilded_bow)");
         for (Map.Entry<String, Integer> e : reloads.entrySet()) {
-            assertEquals(BASE, e.getValue(), e.getKey() + "'s reload_ticks");
+            assertEquals(0, e.getValue(), e.getKey() + "'s reload_ticks");
         }
     }
 
@@ -60,7 +64,7 @@ class QuiverReloadContentTest {
      */
     @Test
     void theBaseThroughEveryReloadSource() {
-        int authored = bowReloads().get("bow");
+        int authored = BASE;   // the record: no shipped bow authors it since 2026-12-23
         List<ArmorSetBonus> set = new ArmorLoader(quiet())
                 .loadAll(Path.of("src", "main", "resources", "content", "armor").toFile())
                 .find("chainmail_leggings").orElseThrow().setBonus();

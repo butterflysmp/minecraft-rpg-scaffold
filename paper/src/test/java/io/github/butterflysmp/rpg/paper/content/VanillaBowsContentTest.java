@@ -60,8 +60,8 @@ class VanillaBowsContentTest {
         // 2026-12-07 (the seat's Q2; Ben: "unlink the Quiver from Bows and link it to the player"). It was 8, on the bow.
         assertEquals(0, bow.quiverSize());
         assertEquals(io.github.butterflysmp.rpg.core.weapon.RoundStore.PLAYER_QUIVER, bow.roundStore());
-        assertEquals(160, bow.reloadTicks());                  // Ben, 2026-12-08: "Increase the base quiver reload time to 8s"
-        assertEquals("arrow", bow.ammo());
+        assertEquals(0, bow.reloadTicks());                    // RESTATED 2026-12-23: Ben, "Bows no longer reload." It was 160
+        assertFalse(bow.hasReload());
         assertEquals(Optional.of("bow"), bow.craftResult());   // Ben: "Vanilla crafting recipe ... convert"
         // THE BOW ENGINE (the Ranger rework, PR C, 2026-12-05): no longer vanilla's shot. Its draw is ours.
         assertTrue(bow.vanillaShotTrigger().isEmpty(), "the Bow binds no shot");

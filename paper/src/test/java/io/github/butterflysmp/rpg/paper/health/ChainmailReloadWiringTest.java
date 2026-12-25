@@ -69,7 +69,9 @@ class ChainmailReloadWiringTest {
             }
         }
         assertTrue(scanned > 100, "the control: the source was walked (" + scanned + ")");
-        assertEquals(4, calls.size(), "the control: Quivers x2, the stats sheet, /rpg's message " + calls);
+        // RESTATED 2026-12-23 (u8/e-bow-refill; Ben: "Bows no longer reload."): 4 -> 3. The one gone is Quivers' second, the
+        // player's own reload; the magazine's, the sheet's and /rpg's are the same three calls.
+        assertEquals(3, calls.size(), "the control: Quivers, the stats sheet, /rpg's message " + calls);
         assertTrue(calls.stream().allMatch(s -> s.endsWith(": percent")), calls.toString());
     }
 }

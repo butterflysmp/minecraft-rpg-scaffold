@@ -35,6 +35,9 @@ import java.util.OptionalInt;
  * the two lines are absent unless {@link Builder#quiver(int, int)} is called -- and that one call
  * takes BOTH, because a sheet showing a capacity with no reload (or the reverse) is a state nothing
  * should be able to express.
+ *
+ * <p>Since 2026-12-23 a BOW has no reload (Ben: "Bows no longer reload."): with one in hand the pair is a size and a REFILL
+ * RATE, set together by {@link Builder#refillingQuiver(int, int, String)}. Exactly one of the two second halves is present.
  */
 public final class StatsSheetValues {
 
@@ -48,6 +51,8 @@ public final class StatsSheetValues {
     private final double critDamageBonus;
     private final OptionalInt quiverSize;
     private final OptionalInt reloadTicks;
+    /** B7 (2026-12-23): his quiver's refill rate in arrows a second, present only with a bow in hand, INSTEAD of a reload. */
+    private final OptionalInt refillPerSecond;
 
     /** N3 (2026-12-05): the size line's label, the held weapon's (RangerType.sizeLabel): "Quiver" or "Magazine Size". */
     private final String quiverLabel;
@@ -70,6 +75,7 @@ public final class StatsSheetValues {
         this.critDamageBonus = b.critDamageBonus;
         this.quiverSize = b.quiverSize;
         this.reloadTicks = b.reloadTicks;
+        this.refillPerSecond = b.refillPerSecond;
         this.quiverLabel = b.quiverLabel;
         this.cooldownReduction = b.cooldownReduction;
         this.maxSouls = b.maxSouls;
@@ -122,8 +128,11 @@ public final class StatsSheetValues {
      */
     public OptionalInt resolvedQuiverSize() { return quiverSize; }
 
-    /** The RESOLVED reload duration in ticks, or empty when no quiver weapon is held. */
+    /** The RESOLVED reload duration in ticks, or empty when nothing that reloads is held (a bow does not). */
     public OptionalInt resolvedReloadTicks() { return reloadTicks; }
+
+    /** The refill rate in arrows a second, or empty unless a bow is held. */
+    public OptionalInt refillPerSecond() { return refillPerSecond; }
 
     /** True when the quiver pair is present, so the sheet's two extra lines are rendered. */
     public boolean hasQuiver() { return quiverSize.isPresent(); }
@@ -165,6 +174,7 @@ public final class StatsSheetValues {
         private double critDamageBonus;
         private OptionalInt quiverSize = OptionalInt.empty();
         private OptionalInt reloadTicks = OptionalInt.empty();
+        private OptionalInt refillPerSecond = OptionalInt.empty();
         private String quiverLabel = StatsSheetLines.QUIVER_SIZE_LABEL;
         private double cooldownReduction;
         private double maxSouls;
@@ -216,12 +226,27 @@ public final class StatsSheetValues {
         public Builder quiver(int capacity, int reloadTicks) {
             this.quiverSize = OptionalInt.of(capacity);
             this.reloadTicks = OptionalInt.of(reloadTicks);
+            this.refillPerSecond = OptionalInt.empty();
             return this;
         }
 
         /** N3: the pair under the held weapon's own label ({@code RangerType.sizeLabel}). */
         public Builder quiver(int capacity, int reloadTicks, String label) {
             quiver(capacity, reloadTicks);
+            this.quiverLabel = label;
+            return this;
+        }
+
+        /**
+         * A BOW'S PAIR (B7, 2026-12-23): his quiver's size and how fast it refills itself, in one call for {@link #quiver}'s
+         * reason. A bow has no reload, so this clears one and {@link #quiver} clears this.
+         *
+         * @param refillPerSecond arrows a second, {@code QuiverRefill.rate}
+         */
+        public Builder refillingQuiver(int capacity, int refillPerSecond, String label) {
+            this.quiverSize = OptionalInt.of(capacity);
+            this.reloadTicks = OptionalInt.empty();
+            this.refillPerSecond = OptionalInt.of(refillPerSecond);
             this.quiverLabel = label;
             return this;
         }

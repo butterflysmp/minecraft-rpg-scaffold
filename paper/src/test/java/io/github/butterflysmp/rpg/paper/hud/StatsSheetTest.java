@@ -223,6 +223,20 @@ class StatsSheetTest {
                         + "second-of-pair line");
     }
 
+    /** B7 (2026-12-23; Ben: "Bows no longer reload."): with a BOW in hand the second line is the refill rate, not a reload. */
+    @Test
+    void aBowsPairIsItsSizeAndItsRefill() {
+        List<Component> held = StatsSheet.build(StatsSheetValues.builder()
+                .maxHealth(100).healthRegenPerSecond(HealthRegen.BASE_PER_SECOND).maxMana(100)
+                .manaRegenPerSecond(ManaRegen.perSecond(MANA_PER_TICK)).defense(0).damage(HitDamage.hitBase(0, 0, 0))
+                .critChance(Crit.BASE_CHANCE).critDamageBonus(Crit.BASE_DAMAGE)
+                .refillingQuiver(42, 5, "Quiver").build());
+        assertEquals(11, held.size());
+        assertEquals("⚔ Quiver       42", plain(held.get(9)));
+        assertEquals("  Refill       5/s", plain(held.get(10)));
+        for (Component line : held) assertFalse(plain(line).contains("Reload"), plain(line));
+    }
+
     /**
      * THE RELOAD LINE SHOWS BOTH UNITS, AND CLAMPS A NEGATIVE FOR DISPLAY ONLY.
      *

@@ -20,7 +20,7 @@ package io.github.butterflysmp.rpg.core.weapon;
  */
 public enum RoundStore {
 
-    /** The player's quiver: a bow. The count is his, never the item's; the reload is his too. */
+    /** The player's quiver: a bow. The count is his, never the item's; it refills itself and never reloads (2026-12-23). */
     PLAYER_QUIVER,
     /** The weapon's own magazine, stamped on the item. */
     ITEM,
@@ -52,7 +52,7 @@ public enum RoundStore {
         return this == PLAYER_QUIVER;
     }
 
-    /** Uses a store at all: a shot spends a round, left-click reloads, a reload has a duration. */
+    /** Uses a store at all: a shot spends a round. Only {@link #onItem()} reloads. */
     public boolean usesStore() {
         return this != NONE;
     }

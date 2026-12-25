@@ -5,7 +5,7 @@
 #
 # bow.yml WITH ONLY THESE DIFFERENCES (GildedWeaponsContentTest holds every other field equal): its id and name, rarity
 # uncommon, attack_damage 36, and no craft_result (a crafted or dropped vanilla bow still becomes the plain Bow). It
-# draws, fires through the bow engine, reloads the PLAYER's quiver and wears as the Bow does (that file's header is the
+# draws, fires through the bow engine, spends the PLAYER's quiver and wears as the Bow does (that file's header is the
 # account). No recipe: reached by `rpg give` until the loot pass.
 #
 # ITS LOOK (pack/b-gilded-bow-skin, 2026-12-13): BEN'S SKIN, rpg:bow/gilded_bow, his four pictures at rest and through
@@ -21,8 +21,8 @@ ranger_type: bow
 draw_ticks: 20                 # BEN: "Draw time 1.0s" (the Bow's 20)
 material: bow
 attack_damage: 36              # BEN: "Damage 36" (the Bow's 23)
-reload_ticks: 160              # the Bow's (Ben, 2026-12-08: "Increase the base quiver reload time to 8s")
-ammo: arrow
+# reload_ticks and ammo: REMOVED 2026-12-23 (u8/e-bow-refill). Ben: "Bows no longer reload." "The quiver refills itself: 2
+# arrows a second." "Bows do not need arrows in the inventory." The loader refuses either key on a bow. They were 160 and arrow.
 triggers:
   draw:
     cast:

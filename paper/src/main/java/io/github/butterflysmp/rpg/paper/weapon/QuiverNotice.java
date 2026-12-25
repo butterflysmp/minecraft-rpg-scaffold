@@ -80,14 +80,10 @@ public final class QuiverNotice {
     private static final float SOUND_VOLUME = 1.0f;
     private static final float SOUND_PITCH = 1.0f;
 
-    /** The magazine is spent. Says what to DO, because a refusal with no remedy reads as a bug. */
-    public static void empty(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar) {
-        empty(player, cooldowns, bar, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
-    }
-
     /**
-     * T2 OF THE RANGER REWORK (2026-12-05): the same refusal under the store's own name, {@code "Your magazine is
-     * empty"} on a crossbow. {@code storeName} is {@code WeaponDefinition.storeName()}.
+     * ITS STORE IS EMPTY, SAID ONE WAY (the seat's A2.3, 2026-12-23): under the store's own name, {@code "Your magazine is
+     * empty"} on a crossbow (T2 of the Ranger rework, 2026-12-05). {@code storeName} is {@code WeaponDefinition.storeName()},
+     * and every caller names it. The form that named no store told a "quiver" to left-click, and is gone.
      */
     public static void empty(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, String storeName) {
         if (!throttled(player, cooldowns, EMPTY_KEY)) return;
@@ -109,9 +105,14 @@ public final class QuiverNotice {
                 .orElse(io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
     }
 
-    /** T2: "Your quiver is empty" on a bow, "Your magazine is empty" on a crossbow. Pure, so the wording is a unit row. */
+    /**
+     * T2: "Your magazine is empty -- left-click to reload." on a crossbow. ON A BOW (B7, 2026-12-23; Ben: "Bows no longer
+     * reload. Left-click does nothing on a bow."): "Your quiver is empty.", and nothing to press: it refills itself. SEAT
+     * PLACEHOLDER 2026-12-23, OPEN FOR BEN. Pure, so the wording is a unit row.
+     */
     static String emptyText(String storeName) {
-        return "Your " + storeName.toLowerCase(java.util.Locale.ROOT) + " is empty -- left-click to reload.";
+        boolean reloads = !storeName.equals(io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
+        return "Your " + storeName.toLowerCase(java.util.Locale.ROOT) + " is empty" + (reloads ? " -- left-click to reload." : ".");
     }
 
     /**
@@ -142,7 +143,10 @@ public final class QuiverNotice {
         return noAmmoText(ammo, io.github.butterflysmp.rpg.core.weapon.RangerType.BOW.storeName());
     }
 
-    /** T2: the arrow sentence names the store, "a quiver" or "a magazine"; every other ammunition's sentence is unchanged. */
+    /**
+     * T2: the arrow sentence names the store, "a quiver" or "a magazine"; every other ammunition's sentence is unchanged. NO
+     * BOW REACHES IT since 2026-12-23: only a reload asks for ammunition, and a bow has none.
+     */
     static String noAmmoText(String ammo, String storeName) {
         if (io.github.butterflysmp.rpg.core.weapon.WeaponDefinition.DEFAULT_AMMO.equals(ammo)) {
             return "You have no arrows -- plain Arrows load a " + storeName.toLowerCase(java.util.Locale.ROOT) + ".";
@@ -175,7 +179,7 @@ public final class QuiverNotice {
     public static void reloading(Player player, CooldownTracker cooldowns, io.github.butterflysmp.rpg.paper.hud.ActionBarNotices bar, long ticksRemaining) {
         if (!throttled(player, cooldowns, RELOADING_KEY)) return;
         // A COOLDOWN LINE since 2026-12-12 (the cooldown-lines brief, L1 and L2): held 10 ticks or what remains, counting
-        // down. READ: the reload's end is a tick STAMPED when it starts (QuiverState / PlayerQuiver completesAt) on
+        // down. READ: the reload's end is a tick STAMPED when it starts (QuiverState's completesAt; only a magazine has one) on
         // Bukkit's current tick, the door's clock, and ticksRemaining is completesAt minus THIS tick; nothing moves a
         // running reload's end. So completesAt minus the refresh's tick IS what really remains.
         long completesAt = bar.now() + ticksRemaining;

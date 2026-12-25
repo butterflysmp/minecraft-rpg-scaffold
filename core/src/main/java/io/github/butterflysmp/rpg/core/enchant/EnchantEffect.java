@@ -255,6 +255,9 @@ public enum EnchantEffect {
      * Shortens the HELD weapon's reload by a PERCENT of its authored {@code reload_ticks}: Deft Hands
      * (PLAN-deft-hands.md; Ben, 2026-11-06: reload TIME x0.9 / 0.8 / 0.7). Content token {@code reload_time}.
      *
+     * <p>ON A BOW it cuts nothing, since a bow has no reload (Ben, 2026-12-23: "Deft Hands on a bow: +1/2/3 arrows a
+     * second."): the enchant's {@code bow_refill_by_level} speeds the player's quiver instead ({@code QuiverRefill}).
+     *
      * <p><b>A PERCENT, NOT FLAT TICKS, and the arithmetic half passes where Expanded Quiver's did not:</b> the
      * authored reloads that reach it are 60, 40 and 34, and the smallest tier cut is 4 ticks, never zero. It is
      * converted to whole ticks ONCE, against the authored value, by {@code ReloadTime.percentCut}, and then joins

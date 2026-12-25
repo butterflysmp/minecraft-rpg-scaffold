@@ -121,9 +121,10 @@ public final class WeaponLeftClickListener implements Listener {
         // stamp, which only a melee weapon takes and no summoner weapon is.
         if (summons != null && summons.takeDismissedSwing(player)) return;
 
-        // THE RELOAD, AND IT IS TRIED BEFORE THE SWING. Left-click is the reload input for a quiver
-        // weapon, and WeaponDefinition refuses a weapon that declares both a quiver and a left_click
-        // trigger, so these two can never both apply to one item.
+        // THE RELOAD, AND IT IS TRIED BEFORE THE SWING. Left-click is the reload input for a weapon
+        // with a magazine, and WeaponDefinition refuses a weapon that declares both a quiver and a left_click
+        // trigger, so these two can never both apply to one item. A BOW gets neither: it has no reload, and it
+        // may bind no left_click (Ben, 2026-12-23: "Left-click does nothing on a bow.").
         //
         // beginReload returns true only on a REAL TRANSITION, which is what makes it safe on this
         // path: a held button keeps mining a block raises this event once per tick (on 26.3 as on 26.1.2,

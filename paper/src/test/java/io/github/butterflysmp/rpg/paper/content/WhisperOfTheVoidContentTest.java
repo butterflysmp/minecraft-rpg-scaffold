@@ -94,8 +94,7 @@ class WhisperOfTheVoidContentTest {
         assertEquals("bow", w.material());
         assertEquals(40.0, w.attackDamage(), "SEAT PLACEHOLDER 2026-12-18: round(23 x 50 / 28.5) = round(40.3508...)");
         assertEquals(20, w.drawTicks());
-        assertEquals(160, w.reloadTicks());
-        assertEquals("arrow", w.ammo());
+        assertEquals(0, w.reloadTicks(), "RESTATED 2026-12-23 (Ben: \"Bows no longer reload.\"): it was 160");
         assertEquals(0, w.quiverSize(), "a bow: the player's quiver pays");
         assertEquals(List.of(), w.flavor(), "FLAIR LINES ARE BEN'S ALONE: none");
         assertEquals(java.util.Optional.empty(), w.craftResult(), "not craftable");
@@ -123,8 +122,7 @@ class WhisperOfTheVoidContentTest {
         WeaponDefinition w = all.find(WHISPER).orElseThrow();
         assertEquals(bow.triggers().getFirst().ability().cast(), w.triggers().getFirst().ability().cast());
         assertEquals(bow.drawTicks(), w.drawTicks());
-        assertEquals(bow.reloadTicks(), w.reloadTicks());
-        assertEquals(bow.ammo(), w.ammo());
+        assertEquals(bow.reloadTicks(), w.reloadTicks());   // 0 on both since 2026-12-23
         assertEquals(bow.roundStore(), w.roundStore());
         assertEquals(bow.triggers().getFirst().ability().onHit().get(1), w.triggers().getFirst().ability().onHit().get(1),
                 "the knockback: the Bow's 0.1");

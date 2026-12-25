@@ -9,7 +9,7 @@
 # ours): an Epic bow, material BOW, damage 44 to 56 at level 1 against the plain bow's 22 to 35; its ability was named
 # "Voidpiercer" (a bounce chain), which Ben has REPLACED with the pull below.
 #
-# bow.yml's DRAW, FLIGHT, QUIVER AND RELOAD, line for line (that file's header is the account: vanilla draws it, the bow
+# bow.yml's DRAW, FLIGHT AND QUIVER, line for line (that file's header is the account: vanilla draws it, the bow
 # engine flies our arrow, the PLAYER's quiver pays, wear by our rule). What differs: its id and name, rarity epic,
 # element void, attack_damage, no craft_result, and the void pull in its on_hit.
 #
@@ -37,8 +37,8 @@ material: bow
 # bow's: 23 x (50 / 28.5), where 50 = (44 + 56) / 2 and 28.5 = (22 + 35) / 2. EXECUTED (jshell): 40.35087719298245; the
 # nearest whole number is 40.
 attack_damage: 40
-reload_ticks: 160              # the plain Bow's (Ben, 2026-12-08: "Increase the base quiver reload time to 8s")
-ammo: arrow                    # the plain Bow's
+# reload_ticks and ammo: REMOVED 2026-12-23 (u8/e-bow-refill). Ben: "Bows no longer reload." "The quiver refills itself: 2
+# arrows a second." "Bows do not need arrows in the inventory." The loader refuses either key on a bow. They were 160 and arrow.
 triggers:
   draw:
     cast:

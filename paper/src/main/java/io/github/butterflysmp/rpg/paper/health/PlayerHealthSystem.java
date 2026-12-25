@@ -558,22 +558,22 @@ public final class PlayerHealthSystem implements HealthListener {
             }
 
 
-            // QUIVER SIZE: whole arrows added to the held weapon's authored magazine. SILENT and
-            // VOID, like health regen -- but for a different reason, and the difference is worth
-            // one line because the usual one does not apply.
+            // QUIVER SIZE: whole arrows added to the PLAYER'S QUIVER (a bow's, since 2026-12-07; never a
+            // crossbow's magazine). SILENT and VOID, like health regen -- but for a different reason,
+            // and the difference is worth one line because the usual one does not apply.
             //
             // Mana regen returns boolean because the pool accrues LAZILY, so a rate change re-prices
-            // elapsed ticks and the caller must pin. A quiver accrues nothing: its count is a stored
-            // integer that changes only when something writes it. And the DECREASE-CLAMP is not here
-            // either -- it is at QuiverItems.setLoaded, which holds the new capacity and the count in
-            // one call with Quiver.clamp between them. A clamp on this path would be a second
-            // enforcement site for one capacity, which is the defect the whole quiver slice was
-            // reorganised to make unrepresentable, and it would be an in-play write with no render,
-            // which is boot row V1's defect in a new location.
+            // elapsed ticks and the caller must pin. His quiver's count is a stored integer that the refill
+            // pass steps once a tick (QuiverRefillSystem, 2026-12-23), so a new size re-prices nothing.
             //
-            // So capacity is as of the wielder's last shot or reload, which is the ENDORSED
-            // consequence rather than a gap: you pack your quiver, and what you packed is what you
-            // carry.
+            // THE DECREASE-CLAMP IS NOT HERE, AND EACH STORE HAS ITS OWN:
+            //   THE PLAYER'S QUIVER: the refill pass removes what no longer fits at its next tick, so within
+            //   a tick of this reconcile, and it redraws the Nexus slot (PlayerQuiver.tick).
+            //   A MAGAZINE, on a crossbow's item: QuiverItems.setLoaded, which holds the new capacity and the
+            //   count in one call with Quiver.clamp between them. Its size is its authored rounds and its own
+            //   Extended Mag, never this stat, and is as of its last write (a shot, a reload, a mint).
+            // A clamp on this path would be a second enforcement site for one capacity, and an in-play
+            // write with no render, which is boot row V1's defect in a new location.
             //
             // TWO SOURCES, ONE RECONCILE CALL -- and it is the same rule the max-health pair above
             // states, arriving at the stat this file's own comment predicted it would. The quiver
@@ -603,6 +603,9 @@ public final class PlayerHealthSystem implements HealthListener {
             // quiver_size_percent is its only source, and since C2 (2026-12-07) no shipped set declares one (chainmail moved
             // to the reload, below). It sizes the PLAYER's quiver (PlayerQuiver.capacity), never a crossbow's magazine.
             stats.reconcileQuiverSizePercentModifiers(id, fromSet.quiverPercent());
+            // B5a (u8/e-bow-refill, 2026-12-23): BOTH of his quiver's size terms now read what he wears, so the refill pass may
+            // clamp and fill it. After the two reconciles and never before: until this line a join or a respawn reads 24.
+            stats.quiverSizeConverged(id);
             // C1 (2026-12-07): the reload's PERCENT term, its own stat and its own ONE reconcile; the chainmail set is its only
             // source. Combined with the flat reload term in ReloadTime.resolve(authored, flat, percent), never here.
             stats.reconcileReloadTimePercentModifiers(id, fromSet.reloadPercent());

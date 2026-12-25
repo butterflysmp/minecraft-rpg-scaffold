@@ -601,6 +601,16 @@ public final class WeaponLoader {
         // is a key on the weapon. Refused here, by name, when a Ranger weapon declares none: the record holds each type's
         // shapes (WeaponDefinition.validateRanger), and RangerSpec's javadoc says why the missing type is refused here.
         Optional<io.github.butterflysmp.rpg.core.weapon.RangerSpec> ranger = rangerSpec(id, weaponClass, s);
+        // B6 (u8/e-bow-refill, 2026-12-23; Ben: "Bows no longer reload." "Bows do not need arrows in the inventory."): a bow
+        // may not NAME a reload or an ammunition, at any value: a key that does nothing would read as one that does.
+        if (ranger.isPresent() && ranger.get().type() == io.github.butterflysmp.rpg.core.weapon.RangerType.BOW) {
+            for (String key : List.of("reload_ticks", "ammo")) {
+                if (s.contains(key)) {
+                    throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares " + key + ": " + s.get(key)
+                            + "; a bow has no reload and takes no ammo, the player's quiver refills itself");
+                }
+            }
+        }
         // THE BLAST FUNGUS ITEM PIECE (2026-12-20): a weapon with no ranger_type may name its own pack model, worn as
         // rpg:weapon/<model> (WeaponModel). With a ranger_type, model: is the slingshot's borrowed one, read above.
         Optional<String> model = ranger.isEmpty() && s.contains("model")

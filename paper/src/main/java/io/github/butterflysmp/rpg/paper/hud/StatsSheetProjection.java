@@ -138,16 +138,23 @@ public final class StatsSheetProjection {
 
         WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all"
-                .ifPresent(weapon -> values.quiver(
-                        // Q10 (2026-12-07): with a bow held, HIS resolved capacity (QuiverSize.PLAYER_BASE through the same
-                        // resolver, PlayerQuivers.capacity). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
-                        weapon.roundStore().players() ? adapters.quivers().capacity(id)
-                                : QuiverSize.magazine(weapon.quiverSize(),   // E3: no player quiver stat; M2: the held crossbow's Extended Mag
-                                        io.github.butterflysmp.rpg.paper.weapon.QuiverItems.magazinePercent(
-                                                player.getInventory().getItemInMainHand(), adapters)),
-                        ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id), stats.reloadTimePercentValue(id)),   // C1
-                        weapon.storeType().sizeLabel()));   // N3: "Magazine Size" on a crossbow
+                .filter(WeaponDefinition::usesRounds)   // Q3 (2026-12-07): "uses a store at all"
+                .ifPresent(weapon -> {
+                    // Q10 (2026-12-07): with a bow held, HIS resolved capacity (QuiverSize.PLAYER_BASE through the same
+                    // resolver, PlayerQuivers.capacity). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
+                    int size = weapon.roundStore().players() ? adapters.quivers().capacity(id)
+                            : QuiverSize.magazine(weapon.quiverSize(),   // E3: no player quiver stat; M2: the held crossbow's Extended Mag
+                                    io.github.butterflysmp.rpg.paper.weapon.QuiverItems.magazinePercent(
+                                            player.getInventory().getItemInMainHand(), adapters));
+                    String label = weapon.storeType().sizeLabel();   // N3: "Magazine Size" on a crossbow
+                    if (weapon.roundStore().players()) {
+                        // B7 (2026-12-23): a bow has no reload; the line is how fast his quiver refills, by the refill's own rate.
+                        values.refillingQuiver(size, io.github.butterflysmp.rpg.paper.weapon.QuiverRefillSystem.rate(player, adapters), label);
+                    } else {
+                        values.quiver(size, ReloadTime.resolve(weapon.reloadTicks(), stats.reloadTimeBonusValue(id),
+                                stats.reloadTimePercentValue(id)), label);   // C1
+                    }
+                });
 
         return Optional.of(values.build());
     }

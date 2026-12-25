@@ -21,7 +21,8 @@ import java.util.Map;
  *
  * <p><b>The percent becomes ticks HERE, ONCE, against the held weapon's AUTHORED {@code reload_ticks}</b>
  * ({@code ReloadTime.percentCut}, Ben's ruling (a)), so it does not compound with the dev instrument's flat ticks:
- * the two ADD in {@link #mergedSources}. A held weapon with no reload contributes nothing.
+ * the two ADD in {@link #mergedSources}. A held weapon with no reload contributes nothing: since 2026-12-23 that is every
+ * BOW (Ben: "Bows no longer reload."), whose Deft Hands speeds the quiver's refill instead ({@code QuiverRefillSystem.rate}).
  *
  * <p><b>THE GATE IS {@code ReloadTime.declares}, {@code != NONE}.</b> Every contribution this produces is NEGATIVE,
  * so {@code QuiverSize.boosts}' {@code > NONE} would declare nothing and the enchant would do nothing, silently --

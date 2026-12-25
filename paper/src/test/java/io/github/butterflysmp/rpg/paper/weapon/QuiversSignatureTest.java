@@ -656,10 +656,12 @@ class QuiversSignatureTest {
         assertEquals(
                 // 2026-12-07 (the seat's Q8): + settlePlayerQuiver, THE ONE READ of a bow's rounds (the PLAYER'S quiver). It
                 // COMMITS -- it settles a matured reload -- and its verb says so.
-                List.of("beginReload", "resolveForShot", "settleMaturedReload", "settlePlayerQuiver", "spendRoundOnShot",
+                // 2026-12-23 (u8/e-bow-refill; Ben: "Bows no longer reload."): settlePlayerQuiver -> playerQuiver. A bow has no
+                // reload to settle, so the read commits nothing, and its name no longer says it does.
+                List.of("beginReload", "playerQuiver", "resolveForShot", "settleMaturedReload", "spendRoundOnShot",
                         "spendRounds", "stateOf", "tryReloadHeldWeapon"),
                 publicMethods,
-                "Quivers' public surface changed. Every member but stateOf commits, so a new one "
+                "Quivers' public surface changed. Every member but stateOf and playerQuiver commits, so a new one "
                         + "needs a verb name that says so -- and a new PURE one belongs beside "
                         + "stateOf in the javadoc that points callers at it.");
     }

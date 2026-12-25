@@ -275,8 +275,8 @@ public final class EnchantRollItems {
     }
 
     /**
-     * THE QUANTITIES THIS GEAR HAS (the seat's ruling H, 2026-11-22): a reload when reload_ticks is above 0, a quiver when
-     * quiver_size is; a wielder's hit unless every trigger is a summon or an order to one (ruling K, 2026-12-01); S2's
+     * THE QUANTITIES THIS GEAR HAS (the seat's ruling H, 2026-11-22): a reload when reload_ticks is above 0 or it is a bow
+     * (whose rounds, the player's quiver, refill themselves: 2026-12-23), a quiver when quiver_size is; a wielder's hit unless every trigger is a summon or an order to one (ruling K, 2026-12-01); S2's
      * summon that can be ridden (Soul Bond, 2026-12-08), as {@code rides} answers for the weapon's id
      * ({@code RideableWeapons.Late}, bound at enable).
      *
@@ -296,7 +296,8 @@ public final class EnchantRollItems {
         boolean durability = durable && !GearItems.unbreakable(definition);
         if (definition instanceof io.github.butterflysmp.rpg.core.weapon.WeaponDefinition weapon) {
             // M5 (Mark, 2026-12-21): + a summon it casts and can order; no weapon digs, so no mining loot.
-            return new EnchantRoll.Has(weapon.hasReload(), weapon.hasQuiver(), weapon.hasWielderHit(),
+            // The first is "it uses rounds" (2026-12-23): Deft Hands shortens a magazine's reload and speeds a bow's refill.
+            return new EnchantRoll.Has(weapon.usesRounds(), weapon.hasQuiver(), weapon.hasWielderHit(),
                     rides.test(weapon.id()), durability, false, weapon.hasDirectedSummon());
         }
         // MINING LOOT (the seat's ruling on F1, 2026-12-21): a tool's quantities come from core's one decision, so the

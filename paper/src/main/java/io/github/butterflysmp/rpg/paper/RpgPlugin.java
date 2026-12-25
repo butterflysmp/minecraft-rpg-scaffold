@@ -1286,6 +1286,8 @@ public final class RpgPlugin extends JavaPlugin {
                 fightFixtures, summons);
         // S2/S4 (2026-12-06): the slingshot's release reads the ammunition loaded above.
         listeners.bindAmmo(ammo);
+        // The player's quiver refills itself (u8/e-bow-refill; Ben, 2026-12-23): one loop a player, join to quit.
+        listeners.bindQuiverRefill(new io.github.butterflysmp.rpg.paper.weapon.QuiverRefillSystem(scheduler, adapters));
         // Ben's void ruling (PLAN-world-damage.md): one VoidHits shared by the handler that marks and the HURT line that
         // takes, so a selftest row's void tick reads cause=void.
         io.github.butterflysmp.rpg.paper.health.VoidHits voidHits = new io.github.butterflysmp.rpg.paper.health.VoidHits();
@@ -1882,7 +1884,8 @@ OLD
         // and unwritten profiles are lost progress.
         // S5: every seated player's souls into his cached profile first, so the save below carries them.
         if (souls != null) souls.saveAll();
-        // HIS QUIVER (the seat's Q6, 2026-12-07): a running reload settled in full into the count, cached, BEFORE the save.
+        // HIS QUIVER (the seat's Q6, 2026-12-07): its count as it stands, cached, BEFORE the save. It has no reload to settle
+        // (2026-12-23), and the credit towards his next arrow is dropped.
         if (adapters != null) adapters.quivers().saveAll();
         if (profiles != null) {
             try {

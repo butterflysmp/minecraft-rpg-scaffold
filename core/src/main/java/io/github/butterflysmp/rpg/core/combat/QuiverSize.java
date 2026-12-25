@@ -4,7 +4,7 @@ import io.github.butterflysmp.rpg.core.weapon.Quiver;
 import io.github.butterflysmp.rpg.core.weapon.QuiverState;
 
 /**
- * Quiver size: whole arrows gear adds to a weapon's authored magazine, and the one conversion
+ * Quiver size: whole arrows gear adds to the PLAYER'S QUIVER (a weapon's authored magazine until 2026-12-07), and the one conversion
  * between the {@code double} a {@code Stat} sums and the {@code int} a magazine is counted in.
  *
  * <h2>WHOLE ARROWS, AND THE UNIT IS A TYPE RATHER THAN A CONVENTION</h2>
@@ -174,6 +174,13 @@ public final class QuiverSize {
      * {@code resolve(PLAYER_BASE, flat, percent)}.
      */
     public static final int PLAYER_BASE = 24;
+
+    /**
+     * HOW FAST THE PLAYER'S QUIVER REFILLS ITSELF, in arrows a second, with no Deft Hands on a held bow. BEN, 2026-12-23:
+     * <i>"The quiver refills itself: 2 arrows a second."</i> The one place the number lives; {@code QuiverRefill} turns it
+     * into ticks and adds what the held bow's Deft Hands gives.
+     */
+    public static final int PLAYER_REFILL_PER_SECOND = 2;
 
     /** No percent: the additive-only resolve every caller had before 2026-11-25. */
     public static final double NO_PERCENT = 0.0;

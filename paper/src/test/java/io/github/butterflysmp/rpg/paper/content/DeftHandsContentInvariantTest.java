@@ -35,6 +35,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p><b>{@code hunters_bow} is exempt and CAN roll Deft Hands uselessly: a FINDING, not a special case</b> (the
  * seat's ruling, 2026-11-06). It is a dev weapon in the deletion set, as for Expanded Quiver.
+ *
+ * <p><b>RESTATED 2026-12-23 (u8/e-bow-refill, the seat's R1).</b> Ben: "Bows no longer reload." "Deft Hands on a bow: +1/2/3
+ * arrows a second." So the quantity the enchant moves is a reload on a weapon that has one, or, on a bow, the refill of the
+ * player's quiver; the pool holds exactly the weapons with either. WHICH weapons roll it has not changed.
  */
 class DeftHandsContentInvariantTest {
 
@@ -50,7 +54,7 @@ class DeftHandsContentInvariantTest {
     private static final int KNOWN_RANGER_WEAPONS = 13;   // 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 12 -> 13; the same grep). 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow (RESTATED, B7: 9 -> 12; the same grep). 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11); + slingshot (the same grep; no store, so the pool rows drop both enchants)
 
     /** The weapons the reload pattern matches: the ranger weapons above but the Crossbow, which has no reload. */
-    private static final int KNOWN_RELOADING_WEAPONS = 7;   // 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11), a copy of the Bow
+    private static final List<String> KNOWN_RELOADING_WEAPONS = List.of("boltor", "dragons_breath", "locust");   // 2026-12-23 (R1): 7 -> 3, the bows' reload_ticks removed (Ben: "Bows no longer reload."); by id. 2026-12-07: - dev_long_bow (deleted). 2026-12-06: + dev_long_bow (S11), a copy of the Bow
 
     /** {@code class: ranger} at column 0 -- the weapon's OWN class, never a nested one. */
     private static final Pattern RANGER_CLASS = Pattern.compile("(?m)^class:\\s*ranger\\s*$");
@@ -102,7 +106,7 @@ class DeftHandsContentInvariantTest {
             if (RELOAD_TICKS.matcher(body).find()) reloading.add(idOf(p));
         }
         assertEquals(KNOWN_RANGER_WEAPONS, ranger.size(), "ranger weapons found: " + ranger);
-        assertEquals(KNOWN_RELOADING_WEAPONS, reloading.size(),
+        assertEquals(KNOWN_RELOADING_WEAPONS, reloading.stream().sorted().toList(),
                 "weapons the reload pattern matched: " + reloading + " -- if it matches none, the gate below "
                         + "is measuring nothing");
         assertTrue(reloading.contains("boltor"), "the control: the Boltor authors reload_ticks 60");
@@ -114,6 +118,9 @@ class DeftHandsContentInvariantTest {
      * weapon authors a reload" until then, because the pool filtered on class alone. Now the pool itself applies the
      * enchant's declared requirement ({@code requires: reload}), so a ranger weapon with no reload (the Crossbow) passes
      * BECAUSE THE ENCHANT CANNOT REACH IT, not because it is excused. NO exemption list exists or may be added.
+     *
+     * <p>RESTATED 2026-12-23 (R1): "authors a reload, or its rounds are the player's quiver", and every weapon that rolls it
+     * by name, the six bows apart from the crossbows.
      */
     @Test
     void everyRangerWeaponThatCanRollDeftHandsAuthorsAReload() {
@@ -124,12 +131,19 @@ class DeftHandsContentInvariantTest {
             if (w.weaponClass() != io.github.butterflysmp.rpg.core.weapon.WeaponClass.RANGER) continue;
             boolean rolls = roll.after(w).contains("deft_hands");
             if (rolls) reached.add(w.id());
-            if (rolls != (w.reloadTicks() > 0)) offenders.add(w.id() + " reload_ticks=" + w.reloadTicks() + " rolls=" + rolls);
+            if (rolls != (w.reloadTicks() > 0 || w.roundStore().players())) offenders.add(w.id() + " reload_ticks=" + w.reloadTicks() + " rolls=" + rolls);
         }
         assertTrue(offenders.isEmpty(),
                 "deft_hands' pool and the reload disagree: " + offenders + " -- on a weapon with no reload it would "
                         + "render \"-N% Reload Time\" while granting ZERO; on one with a reload it was lost");
         assertTrue(reached.contains("boltor"), "CONTROL: the Boltor's pool holds deft_hands, so the row can see a hit");
+        java.util.Set<String> bows = new java.util.TreeSet<>();
+        for (var w : roll.weapons().all()) if (w.roundStore().players()) bows.add(w.id());
+        assertEquals(java.util.Set.of("bow", "dragons_plume", "gilded_bow", "short_bow", "whisper_of_the_void", "withered_shortbow"),
+                bows, "the six bows");
+        assertTrue(reached.containsAll(bows), "every bow rolls it: " + reached);
+        assertEquals(List.of("boltor", "breacher", "crossbow", "dragons_breath", "gilded_crossbow", "locust"),
+                reached.stream().filter(id -> !bows.contains(id)).sorted().toList(), "and these that are not bows");
     }
 
     /** The requirement is declared BESIDE THE ENCHANT, so the pool's filter is not silently absent. */

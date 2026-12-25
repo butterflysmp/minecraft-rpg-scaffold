@@ -124,12 +124,13 @@ public final class WeaponItems {
             // starts would be dropped by the next join, and every join re-mints. The reload path
             // stamps it too, which is what heals weapons minted before this existed.
             //
-            // Gated on hasReload() (hasQuiver() until 2026-12-07) and NOT on a comparison against the authored size. A sword has no
+            // Gated on usesRounds() (hasReload() until 2026-12-23) and NOT on a comparison against the authored size. A sword has no
             // magazine, can never own a reload, and must not carry a group it would never use -- but
             // WeaponDefinition owns that predicate in exactly one place, and QuiversSignatureTest
             // fails the build when a sixth file reads the authored number. IT CAUGHT THIS LINE.
-            // Q3 (2026-12-07): "uses a store at all": a bow reloads HIS quiver and its sweep is drawn on this group, as before.
-            if (weapon.hasReload()) {
+            // A BOW KEEPS THE GROUP TOO, AND SINCE 2026-12-23 (u8/e-bow-refill, the seat's R5) NOTHING OF A BOW USES IT: a bow
+            // has no reload to sweep. It stays so that no bow's stamp changes at a re-mint and no item already held changes shape.
+            if (weapon.usesRounds()) {
                 QuiverSweep.ensureGroup(meta, weapon.id(), keys);
             } else if (adapters.biteSweep().bites(weapon.id())) {
                 // S2 (the seat's fix-round brief, 2026-12-08): A WEAPON WHOSE SUMMON BITES CARRIES THE BITE SWEEP'S OWN GROUP,
