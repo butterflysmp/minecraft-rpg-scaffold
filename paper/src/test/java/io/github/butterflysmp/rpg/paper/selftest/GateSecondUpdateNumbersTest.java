@@ -371,9 +371,9 @@ class GateSecondUpdateNumbersTest {
     @Test
     void cl1_theHoldIsAtMost10_atEveryRemaining() {
         var beam = weapon("lapis_staff").trigger("right_click").orElseThrow().ability();
-        assertEquals(24, beam.cooldownTicks());
+        assertEquals(16, beam.cooldownTicks());   // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): was 24
         assertEquals(List.of(0L, 2L), ticksOf("CL1", "USE ", "USE "), "the two presses");
-        assertEquals(10, CooldownLine.holdTicks(24 - 2), "at the second press: 22 remain, 10 held");
+        assertEquals(10, CooldownLine.holdTicks(16 - 2), "at the second press: 14 remain, 10 held");   // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): was 24 - 2, 22 remain
         for (int remaining = 1; remaining <= beam.cooldownTicks(); remaining++) {
             int held = CooldownLine.holdTicks(remaining);
             assertTrue(held >= 1 && held <= 10, remaining + " -> " + held);

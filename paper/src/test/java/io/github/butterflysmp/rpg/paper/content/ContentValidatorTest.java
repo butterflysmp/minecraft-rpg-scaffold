@@ -718,7 +718,8 @@ class ContentValidatorTest {
         assertEquals("kinetic", staff.element(), "considered and chosen -- see the file");
 
         var trigger = staff.triggers().get(0);
-        assertEquals(24, trigger.ability().cooldownTicks(), "BEN 2026-12-12: 1.0s -> 1.2s (was 20, the old repo's 1000ms)");
+        // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): was 24
+        assertEquals(16, trigger.ability().cooldownTicks(), "BEN 2026-12-23: 1.2s -> 0.8s (was 24; the old repo's 1000ms was 20)");
         assertEquals(8, trigger.ability().cost().amount(), 1e-9, "BEN 2026-12-12: 10 -> 8");
 
         var cast = assertInstanceOf(CastSpec.Ray.class, trigger.ability().cast());

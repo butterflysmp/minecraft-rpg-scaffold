@@ -294,7 +294,7 @@
    "Lapis Beam" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Right-click to fire a blue beam." color=#AAAAAA O=. B=. S=. U=. I=F
    "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["34" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Cooldown: 1.2s | Mana Cost: 8" color=#555555 O=. B=. S=. U=. I=F
+   "Cooldown: 0.8s | Mana Cost: 8" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- living_lantern
@@ -1724,7 +1724,7 @@ armor.slotNoun(FEET) = Boots
    "Lapis Beam" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Right-click to fire a blue beam." color=#AAAAAA O=. B=. S=. U=. I=F
    "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["39.1" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Cooldown: 1.2s | Mana Cost: 8" color=#555555 O=. B=. S=. U=. I=F
+   "Cooldown: 0.8s | Mana Cost: 8" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Magic Weapon" color=#55FF55 O=. B=. S=. U=. I=F
 -- lapis_staff + lapis_crystal 3
@@ -1733,7 +1733,7 @@ armor.slotNoun(FEET) = Boots
    "Lapis Beam" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Right-click to fire a blue beam." color=#AAAAAA O=. B=. S=. U=. I=F
    "Magic Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["34" color=#FF5555 O=. B=. S=. U=. I=F ]
-   "Cooldown: 1.2s | Mana Cost: 8" color=#555555 O=. B=. S=. U=. I=F
+   "Cooldown: 0.8s | Mana Cost: 8" color=#555555 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
    "Lapis Crystal" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
    "Throws a lapis crystal" color=#AAAAAA O=. B=. S=. U=. I=F
