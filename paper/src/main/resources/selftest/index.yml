@@ -337,3 +337,6 @@ gates:
 # first, then TB2, BQ1, BQ3 to BQ7, BF1 to BF4, HZ1 to HZ5, GS1 to GS3, GS5, GS6, OG1 to OG4, OG6 to OG8, RS1, RC1 to RC3,
 # WB1, all driven. Typed alone: /rpg selftest eighth-update. Its document is docs/gates/GATE-eighth-update.md.
   - eighth-update
+# eighth-update-r (2026-12-24, gate/eighth-update-r): the re-run of one row of eighth-update, BF3, VOID (it gave him no soul
+# maximum): BF3R, driven, no ask. Typed alone: /rpg selftest eighth-update-r. Its document is docs/gates/GATE-eighth-update-R.md.
+  - eighth-update-r
