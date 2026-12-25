@@ -10242,3 +10242,34 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   `rpg-seat-scratch-backup\u8\boot9\` (BOOTER-RECORD.md, final-log.txt 420964 bytes).
 - **NEXT:** read the reader's commit from origin against the log; rule each clause not as predicted
   (gate-rows.md's failed-clause rule); then ask Ben for "good to merge" at the new head. **Nothing is merged.**
+
+### 2026-12-24, 21:43 (clock read). GATE-eighth-update's READINGS READ FROM ORIGIN (2bc7d5d4) AND ACCEPTED; THE SEAT'S RULINGS; BF3 IS VOID AND IS RE-RUN AS BF3R; THE RULINGS COMMIT AND THE R GATE ARE WITH A HELPER
+
+- *(The entry before this one is headed "### 421." by the seat's slip; it is the entry of 2026-12-24 about 21:30: Ben's
+  "Ready", the boot, R0, the run.)*
+- **As read from origin by the seat:** `gate/eighth-update` `2bc7d5d4d0b719e959640dd148b6725eb270f651`, parent
+  `33d99b71` (one commit, fast-forward), one file, +307 -1 (the one removed line is "NOT RUN."); lines 1 to 996 (to the
+  heading THE BOOT'S READINGS) byte-identical to 33d99b71 (`cmp`); 0 CR; CI success x2. The seat read all 309 lines.
+- **The tally as written by the reader:** 34 of 34 rows ran; 28 SAME; GS5 same in what it tests (the option is named
+  "Gunslinger Left"); BF3, HZ1, HZ2, HZ3, HZ4 for the seat's ruling. 0 HURT lines (control: 2 in an older log).
+- **THE SEAT'S RULINGS (checked by the seat against the log and the code; the full text is in
+  `rpg-seat-scratch-backup\u8\brief-gate-eighth-rulings-and-R.md` and goes into the gate word for word):**
+  - HZ1 to HZ4 `forgot=` (read 1, 2, 1, 1, 2 against 0, 1, 0, 0, 0): WRONG PREDICTION, the game right, closed by note.
+    READ: the aggro-on-hit in BukkitCombatant.applyNow sets any Mob he hits to target him; BlinkTomes.forgetAround counts
+    any Mob targeting him, dead or not; each victim's MOBREMOVE follows its HAZE start in the log.
+  - HZ3's killing hit (40.000 against 44.000): WRONG PREDICTION, the game right, closed by note. READ: a held weapon's
+    damage enchant reaches his stats by a 5-tick reconcile pass; the row fires 3 ticks after making Power active. The
+    same row reads 56.000 and 44.000 to the letter after. **Found, older, not built:** a damage enchant or a weapon swap
+    counts up to 5 ticks late (and lingers up to 5 ticks).
+  - **BF3: VOID.** `/rpg souls set 1` answered `current=0 max=0`: no Soul Bank armour was staged, so he never held a
+    soul and neither half was read. Re-run as BF3R, staged as GATE-revenant-repeater's RR2 (a Soul Bank III chestplate).
+    The omission was in the gate's staging, which the seat and its reviewer accepted.
+  - R0k stands (both say lines are logged after the replies; the feed is bounded by the 98 lines before it).
+- **OG3 for Ben:** first strike: sampled rise 0.512, ground carry 0.494 to its first rest; it then slides 0.792 more
+  before the second hit with no hit between, cause not shown by the log.
+- **Untested, not a clause:** the night margin (advance_time is off in this world).
+- **THE READER RESUMED (SendMessage) from that brief:** piece A, the rulings as one commit on gate/eighth-update; piece
+  B, a new branch `gate/eighth-update-r` with GATE-eighth-update-R (the one row BF3R, no ask, LIGHT), PR on
+  gate/eighth-update. It boots nothing.
+- **NEXT:** read both from origin; approve the R gate's boot; ask Ben for a second "ready" (a one-row session); read
+  BF3R; then ask for "good to merge". **Nothing is merged. Update 9 (the crossbow magazine rework) still waits.**
