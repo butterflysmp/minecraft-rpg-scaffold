@@ -10435,3 +10435,44 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **After the chain:** the notes PR (with the nit that GATE-eighth-update.md's first status sentence still reads
   "NOT RUN. NEVER APPROVED"), the seat's three PRs re-homed, the live bundle (jar AND pack: the pack changed in
   #695), memory. Then update 9's first piece, the crossbow magazine rework, which still waits on Ben's answers.
+
+### 2026-12-25, 02:34 (clock read). UPDATE 8 IS MERGED: 14 squashes, master 598a178a; bundle built (jar AND pack changed); notes PR #701 open; the seat's PRs re-homed; 14 branches deleted
+
+- **The chain ran once, 02:11:34 to 02:25:04, with no stop** (`merge9\chain.log`, backed up). 14 SQUASH lines, 14
+  `control: PASS`, 14 `ABSORBED at`, 14 verdicts posted in the PR conversations. #687 squashed on its own checks; the
+  other thirteen CI-carried (Ben's rule of 2026-12-17). Five heads FLATTENED (#689, #690, #691, #692, #693), each diff
+  sha EQUAL before and after; eight rebased with range-diff "=" on every commit.
+- **Read from the wire by the seat after it:** master 598a178acabfc966110d65004a1a9794f1db2448, tree
+  665b47e722a3c64f669783147a5e54986334b22d, EQUAL to the required final tree; 14 first-parent commits on c109fe74, 0
+  merge commits; all fourteen PRs MERGED; master's push run `completed success`.
+- **The squashes, in order:** #687 45ac4471, #688 c8bc5bd2, #689 aebebba0, #690 c3e7779f, #691 3fbbf920, #692 cfee4d63,
+  #694 acc30bb4, #695 eef839c9, #696 33bc7b6d, #697 87a0cd9c, #693 c685245b, #698 352adbaf, #699 2c6d3574, #700 598a178a.
+- **The squash bodies** were drafted by a helper (Opus; it wrote one scratch file and nothing else) from the PR bodies
+  and this file, and READ WHOLE by the seat before the chain; fifteen figures spot-checked against the sources. Its four
+  questions: the #687 byte figure was a CRLF working-tree size (the body gives none); "no source yet" for the Totem is
+  the seat's assumption (the body says so; Ben WAS told it in the seat's message of 2026-12-24); #699's PR body still
+  carries NOT RUN text (the squash body gives the final state); the trailer is the seat's, as in every merge.
+- **THE LIVE BUNDLE, built on 598a178a** (02:25:35 to 02:30:01, exit 0): plugin jar SHA-256
+  6b7b6e35f2d1cd8b5467b5eb42eeff8bc99aba1098cf6bafef9dcaca94713fd6 (4976188 bytes), CHANGED; pack sha1
+  4725ee412d558d1c06e3980fe278d5e9139d440b (33263 bytes), CHANGED; custom.jar and PacketEvents unchanged. READ in the
+  jar by the seat: the four weapons, haze.yml, gunslinger.yml (6 of 6, control 0); buckler.yml "Wooden Buckler";
+  rpg.command.cast `default: op`; one tattered_bow file in the pack. **Ben was told the five steps:** swap the jar,
+  upload the pack, set resource-pack-sha1, start, check `Build: 598a178a` and `PACK ... hash=match`.
+- **THE NOTES: PR #701** (docs/eighth-update-notes, 49ca1261, base master; LIGHT, docs only): 118 lines appended to
+  GATE-eighth-update.md under "NOTES AFTER THE MERGE OF UPDATE 8"; the blob's first 139551 bytes identical to master's;
+  0 CR in the blob. EXECUTED by the seat on the appended file: GateEighthUpdateCommandTest 12, NumbersTest 23,
+  GateDocumentSectionsTest 2, SelfTestScenariosTest 15, the R gate's two (9 and 10): 0 failures. The stale "NOT RUN.
+  NEVER APPROVED" sentence is recorded there and NOT edited. **#701 is update 9's base.**
+- **The seat's three PRs re-homed onto #701's branch** (`merge9\rehome-seat.sh`): docs/seat-handoff 0c754fea ->
+  d88f5a8c (426 of 426 "="), docs/merge-ci-carried -> 034d9824, docs/seat-helpers -> 9c8ee95e; #564's base reads
+  docs/eighth-update-notes. This entry is appended after that move.
+- **Cleanup.** Guard first, in its own command: no open PR was based on any of the fourteen branches, each read
+  ABSORBED with control PASS, each PR MERGED. Then the fourteen remote branches deleted (wire: 19 heads before, 5
+  after: master, the notes branch, the seat's three). **NOT cleaned, for a tidy:** the local branches and the helpers'
+  worktrees under `.claude\worktrees` (about 17) and older scratch worktrees; they hold nothing unmerged.
+- **Ben still owes nothing for update 8 but the upload.** His update-7 patch notes still say Endermen drop the Eye.
+- **NEXT: UPDATE 9, piece a, the crossbow magazine rework** (entry of 2026-12-24, 06:08; investigation in
+  `u9\crossbow-pull-investigation.md`). NOT briefed. It waits on Ben: the Revenant Repeater's weak-mode numbers, whether
+  a powered shot still costs a soul, and its reload time; whether a magazine refills while not in hand (the seat
+  recommends yes); his OK to change the Boltor's ruled magazine 8 to 24 in CLAUDE.md. The eight open questions in
+  #701's section C would each be an update 9 piece on a yes.
