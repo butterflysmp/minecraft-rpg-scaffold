@@ -16,8 +16,12 @@
 # exists for it, and the resource pack does not change. Its name is the only thing that tells the two apart.
 #
 # NO flavor: key. Flair lines are Ben's alone, and he gave none for the Buckler.
+#
+# RENAMED 2026-12-23. BEN: "change the name of the Buckler to Wooden Buckler". Only the name a player reads changed: the id
+# stays `buckler`, this file keeps its name, and /rpg give buckler is unchanged. The dated lines above keep the old name.
 
-display_name: "Buckler"
+# BEN, 2026-12-23 (was "Buckler").
+display_name: "Wooden Buckler"
 rarity: common
 
 # The only vanilla item that blocks; see shield.yml for why a wrong value fails silently.
