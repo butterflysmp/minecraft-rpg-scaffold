@@ -1302,3 +1302,66 @@ EXECUTED (perl, `sqrt(dx**2 + dz**2)` on the printed coordinates).
 | HZ3 | the killing hit's `sent=` | 44.000 | 40.000 |
 | HZ4 | the first `HAZE start`'s `forgot=` | 0 | 1 |
 | HZ4 | the second `HAZE start`'s `forgot=` | 0 | 2 |
+
+### THE SEAT'S RULINGS, 2026-12-24, ON THE READINGS OF THE BOOT OF `33d99b71`
+
+The seat read the readings commit (`2bc7d5d4`) from origin and checked BF3, HZ1 to HZ4, OG3 and TB2 against the saved log
+and the code itself. The readings are accepted as written. Each clause not as predicted is ruled below by `gate-rows.md`,
+**A FAILED CLAUSE IS RE-RUN ONLY WHEN THE GAME WAS WRONG OR THE ROW WAS VOID**. **No clause is a behaviour failure.**
+
+**1. GS5: accepted as the reader has it.** The option is named `Gunslinger Left` because the picker adds the slot's word to
+every option; the prediction left the word out. Nothing is re-run.
+
+**2. THE `forgot=` COUNT in HZ1, HZ2, HZ3 and HZ4 (five `HAZE start` lines): A WRONG PREDICTION, THE GAME RIGHT. Closed by
+this note; no new row.**
+- Predicted 0, 1, 0, 0 and 0. Read 1, 2, 1, 1 and 2.
+- **The source, READ by the seat at `33d99b71`:** `BukkitCombatant.applyNow`'s aggro-on-hit sets every `Mob` that a player's
+  hit lands on to target him, through `MobTargets.set`, whether or not the mob has its AI; and `BlinkTomes.forgetAround`,
+  which Haze calls, counts every `Mob` within its radius whose `getTarget()` is him and asks nothing about its health.
+- **And the log:** each killed zombie's `MOBREMOVE` line stands AFTER the `HAZE start` that its kill wrote: `945fbdbe` (HZ1),
+  `8f774a80` (HZ2), `5cb8f0c4` (HZ3), and in HZ4 both `84cfe049` and `bf0d86c3` after the second start at `t=86433`, 13
+  ticks after the first kill. So at each count the zombie he had just shot was still a body in the world with him as its
+  target, and it was counted: one more for each body shot and not yet removed. The prediction left the dying body out.
+- This answers the reader's open line ("why a NoAI zombie would hold him as its target was not traced"): his hit sets it.
+- A player feels nothing of it: a dying body that forgets him changes nothing. What each of the four rows is there to
+  prove (the grant and its length, mobs losing him, the +30% on the breaking shot, a breaking kill starting a new haze)
+  read as predicted.
+
+**3. HZ3, THE KILLING HIT'S `sent=`: A WRONG PREDICTION, THE GAME RIGHT. Closed by this note; no new row.**
+- Predicted 44.000 (Power II's 10 on 40). Read 40.000.
+- **The source, READ by the seat at `33d99b71`:** a held weapon's damage enchant reaches his stats only by
+  `PlayerHealthSystem`'s reconcile loop (`startReconcileLoop`: every `RECONCILE_PERIOD_TICKS`, 5 ticks, it calls
+  `stats.reconcileEnchantDamageModifiers`), and a hit reads `stats.enchantDamagePercentValue` (`BukkitCombatant`). The
+  scenario makes Power active and releases 3 ticks later (its own waits, 2 and then 1). So the first shot can leave before
+  any pass has carried Power's 10 in; the prediction assumed it could not.
+- The same row then reads Power's 10 with Haze's 30 on the breaking shot (56.000) and Power's 10 alone on the third hit
+  (44.000), both to the letter, with nothing staged between them. That is what HZ3 is there to prove, and it read.
+- That no pass fell inside those 3 ticks stays an INFERENCE, as the reader says: the log prints no line for a pass. The
+  row's own later figures agree with it.
+- **FOUND, older than this stack, not built:** a damage enchant made active, or a weapon taken in hand, counts for damage
+  up to 5 ticks late, and one put away counts for up to 5 ticks more.
+
+**4. BF3: A VOID ROW (the condition never arrived). RE-RUN as BF3R, in `GATE-eighth-update-R.md`.**
+- The row is there to read that the Revenant Repeater still costs one soul a shot. He never held a soul: `/rpg souls set
+  1` answered `current=0 max=0`, because the row stages no armour with Soul Bank and his maximum was 0. Both presses were
+  presses at 0 souls. Neither half of the row was read: the second press had no soul to spend, and the first press's
+  absences lost their control with it.
+- **Whose omission:** the row's staging, written with the gate and accepted by the seat and its reviewer. The earlier
+  gate's own row (`GATE-revenant-repeater.yml`, RR2) puts on a chestplate with Soul Bank III before it sets a soul; BF3
+  did not.
+- BF3R stages that chestplate, binds the reply that shows the soul was really set, and re-reads both presses.
+
+**5. R0k stands.** The reader saw that both `PARSECHECK` lines are logged after every reply. The replies are still this
+feed's and nothing else's: the log held 98 lines, none of them a reply, when the 131 lines were appended (the seat's
+record), and every line after them is one of the replies or one of the two bracket lines.
+
+**6. Not clauses, recorded:** the night's margin was not drawn on (`advance_time` is off in this world), so it is untested,
+as the reader says. The fall of his mana between the restore and the save is not traced, as in GATE-seventh-update.
+`minecraft:conduit` unlocked in his vanilla recipe book and his vanilla `Score` rose by 5; neither is ours.
+
+**THE COUNT AFTER THE RULINGS:** 34 rows ran. 28 SAME; GS5 the same in what it tests; HZ1 to HZ4 closed by the notes
+above; **BF3 VOID and owed as BF3R.** 0 behaviour failures. 0 damage to Ben. **This gate is not closed until BF3R is
+read.**
+
+**OG3's measurement goes to Ben as measured:** the first strike lifts a mob to a sampled 0.512 blocks and carries it
+0.494 along the ground to its first rest. He asked for "a bit (half block)".
