@@ -10273,3 +10273,32 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   gate/eighth-update. It boots nothing.
 - **NEXT:** read both from origin; approve the R gate's boot; ask Ben for a second "ready" (a one-row session); read
   BF3R; then ask for "good to merge". **Nothing is merged. Update 9 (the crossbow magazine rework) still waits.**
+
+### 2026-12-24, 22:09 (clock read). THE RULINGS ARE IN THE GATE (ee469c82); GATE-eighth-update-R READ FROM ORIGIN (#700, 4087ee38) AND ACCEPTED: THE SEAT APPROVES ITS BOOT; ITS FILES ARE FROZEN FROM HERE. WAITING FOR BEN'S SECOND "ready"
+
+- **Piece A, as read from origin by the seat:** `gate/eighth-update` `ee469c822bdb1169f6e315fc269ac2b319e7ea98`, parent
+  2bc7d5d4 (one commit, fast-forward), one file, +63 -0; everything before the addition byte-identical to 2bc7d5d4; the
+  rulings section word for word the seat's (`diff` of the brief's text against the pushed text: no difference); CI
+  success x2. PR #699's title now ends "(RUN 2026-12-24: 34 of 34 rows ran; 33 read, BF3 void and re-run as BF3R)".
+  The helper checked three of the rulings' facts itself and found each true (its word).
+- **Piece B, as read from origin by the seat:** `gate/eighth-update-r` `4087ee38a50731992d5dc6fda4c39eea6a6041d1`,
+  parent ee469c82 (one commit). **PR #700**, base gate/eighth-update, first body line `Tier: LIGHT`, MERGEABLE, CI
+  success x2. 13 files, +1039 -17: GATE-eighth-update-R.md (332 lines), selftest/GATE-eighth-update-r.yml (108),
+  index.yml +3, two new tests, eight count restatements. 0 CR in the document and scenario; 0 main Java; 0 content; 0
+  flavor. The seat read the document and the scenario whole.
+- **BF3R:** an iron chestplate with Soul Bank III is given, read in hand, worn, read on him; the Revenant Repeater at
+  100; three presses at NoAI rr (10 blocks), 30 ticks after each: at 0 souls nothing; `rpg souls set 1` must answer
+  `current=1 max=30` (else the row is VOID again); that press writes COOLDOWN base=16 and one PLAYERHIT sent=38.000,
+  then `current=0`; a third press at 0 writes nothing. No ask. Planned damage 0.000. Upper bound 414 ticks.
+  Ben types `/rpg selftest eighth-update-r`. R0f: 1037 scenarios across 105 gates. Parse table: 34 and the control.
+- **His armour:** the setup empties his four slots as the first gate's did; the first boot's log and his saved
+  equipment (300 lines, sorted diff 0) show the restore put his four golden pieces back. The R gate binds
+  `SELFTEST RUN RESTORED` with 0 `NOT-RESTORED` and compares his saved equipment before and after.
+- **EXECUTED by the seat at 4087ee38** (main checkout detached there, clean before and after): GateEighthUpdateRCommandTest
+  9, GateEighthUpdateRNumbersTest 10, SelfTestWornSlotsTest 5, SelfTestScenariosTest 15, GateDocumentSectionsTest 2,
+  ScenarioFileCaseTest 2: 0 failures, 0 errors, 0 skipped. **The builder's word, not re-run:** clean verify green (core
+  4653, storage 175, paper 5104), 18 mutations red, sweep 0 MIXED of 3263.
+- **THE SEAT APPROVES THE BOOT OF GATE-eighth-update-R AT 4087ee38.** LIGHT: the seat's one read; no separate reviewer.
+- **NEXT:** Ben's own typed "ready"; boot by booting.md and the R gate's C1 to C15 (a NEW backup folder
+  `<date>-pre-eighth-update-r`); read BF3R; have its readings written; then ask for "good to merge" for #687's line:
+  #688 to #698, #699, #700. **Nothing is merged.**
