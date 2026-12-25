@@ -80,6 +80,19 @@ public interface TargetGuard {
             this.to = guard;
         }
 
+        /**
+         * ONE MORE NAMED RULE of the same guard, asked after those already bound, through {@link TargetGuard#all} (Haze, the
+         * seat's H3, 2026-12-23). After {@link #bind}, which would overwrite one added earlier: with nothing bound this throws
+         * (A1.8).
+         */
+        public void also(TargetGuard rule) {
+            TargetGuard bound = to;
+            if (bound == null) {
+                throw new IllegalStateException("TargetGuard: bind first, then also(...): a rule added before the bind would be lost");
+            }
+            this.to = all(bound, rule);
+        }
+
         @Override
         public boolean hides(Entity entity) {
             TargetGuard g = to;

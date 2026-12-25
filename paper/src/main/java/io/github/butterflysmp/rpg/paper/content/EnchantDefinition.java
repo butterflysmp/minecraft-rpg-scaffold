@@ -478,6 +478,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case SOUL_SIPHON -> Gate.MAIN_HAND_ONLY;
             // MANA SIPHON (the seat's brief of 2026-12-22): read off the MAIN HAND at the kill, so a fighting class (it ships mage).
             case MANA_SIPHON -> Gate.MAIN_HAND_ONLY;
+            // HAZE (the seat's brief of 2026-12-23): read off the MAIN HAND at the kill and at the firing (it ships ranger).
+            case HAZE -> Gate.MAIN_HAND_ONLY;
             // THE TOOL ENCHANTS (the seat's brief of 2026-12-17): carried as vanilla's own enchantment by a tool of ours,
             // written by the tool's render (ToolItems.applyLore) and by nothing else, so only class: tool can carry them.
             case SILK_TOUCH, FORTUNE, EFFICIENCY -> Gate.TOOL_ONLY;
@@ -498,6 +500,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             case MENDING -> true;
             case DAMAGE, BASE_DAMAGE, PIERCE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, RADIANT_PULSE, PULSAR, OVERFLOW, REFUND, BLINK, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SOUL_SIPHON, SUMMON_MARK, SUMMON_BATTERY, MANA_SIPHON, SUMMON_FIREBALL, SUMMON_TRAIN, SUMMON_SWARM, SUMMON_TERRITORIAL -> true;
             case DURABILITY, SHOCKWAVE, AIRBURST, SHATTER, CLUSTER_BOMBS, FOCUSED_BEAM, GRANT_TRIGGER, CAST_TUNE, HIT_CHAIN, SCORCH_BOOST, DRUMMING_BEAT, VOID_PULL, ONE_OF_US, LUNGE                                  -> false;
+            case HAZE -> true;             // 2026-12-23: the ticks of invisibility; every entry above 0 (requireHazeTicks)
             case FRAGMENTATION -> false;   // 2026-12-21: its fragmentation: block owns its numbers
             case SMELTING_TOUCH -> false;  // 2026-12-21: one level, no number to curve (NAME THE QUANTITY: smelting_touch.yml)
         };
@@ -507,6 +510,7 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
         if (curved) {
             requireCurve(id, effect, maxLevel, valueByLevel);
             requireVanillaLevels(id, effect, valueByLevel);
+            if (effect == EnchantEffect.HAZE) requireHazeTicks(id, valueByLevel);
         } else {
             requireNoCurve(id, effect, valueByLevel);
         }
@@ -835,6 +839,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             // MANA SIPHON (2026-12-22): its mana_siphon: block carries the chance, one for every level, as Soul Siphon's does.
             case MANA_SIPHON -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.ManaSiphon
                     ? maxLevel : -1;
+            // HAZE (2026-12-23): its haze: block carries the bonus, one for every level.
+            case HAZE -> behaviour instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Haze ? maxLevel : -1;
             case SILK_TOUCH, FORTUNE, EFFICIENCY, LOOTING, MENDING -> null;
             case SMELTING_TOUCH -> null;   // 2026-12-21: no behaviour block
             case DURABILITY, DAMAGE, BASE_DAMAGE, PIERCE, LUNGE, BLOCK_DR, REFLECT, DEFENSE, MAX_HEALTH, MAX_MANA, MANA_REGEN, HEALTH_REGEN, COOLDOWN_REDUCTION, MAX_SOULS, QUIVER_SIZE, RELOAD_TIME, MAGAZINE_SIZE, CRIT_CHANCE, ONE_OF_US, PULSAR, OVERFLOW, REFUND, MIRAGE, BLINK_RANGE, SUMMON_DAMAGE, SUMMON_HEALTH, SOUL_BOND, SUMMON_MARK, SUMMON_BATTERY, SUMMON_FIREBALL, SUMMON_TRAIN, SUMMON_SWARM, SUMMON_TERRITORIAL -> null;
@@ -859,6 +865,16 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
     /** True when this enchant DOES something on a hit or cast (B1) rather than adding to a stat. */
     public boolean isBehavioural() {
         return behaviour != null;
+    }
+
+    /** HAZE (H1, 2026-12-23): ticks of invisibility; the shared curve rules admit a 0, which would be a level that does nothing. */
+    private static void requireHazeTicks(String id, List<Integer> valueByLevel) {
+        for (int i = 0; i < valueByLevel.size(); i++) {
+            if (valueByLevel.get(i) <= 0) {
+                throw new IllegalArgumentException("enchant '" + id + "' has effect: haze, so every value_by_level entry (ticks)"
+                        + " must be above 0, was " + valueByLevel.get(i) + " at level " + (i + 1));
+            }
+        }
     }
 
     /** The other half of the same rule: an effect with no curve may not author one. */

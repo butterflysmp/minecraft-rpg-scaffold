@@ -530,6 +530,17 @@ public final class EnchantLoader {
                         : new IllegalArgumentException("enchant '" + id + "' mana_siphon: " + ex.getMessage(), ex);
             }
         }
+        // haze (the seat's brief of 2026-12-23, H1): damage_percent REQUIRED, named when missing, validated by the record
+        // (above 0). The ticks of invisibility are the file's value_by_level.
+        if (name.equals("haze")) {
+            try {
+                return new io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Haze(
+                        requiredDouble(b, "damage_percent", id));
+            } catch (IllegalArgumentException ex) {
+                throw ex.getMessage().startsWith("enchant '") ? ex
+                        : new IllegalArgumentException("enchant '" + id + "' haze: " + ex.getMessage(), ex);
+            }
+        }
         // radiant_pulse (the Healing Tome's, the seat's T1, 2026-12-01): radius and interval_ticks REQUIRED and validated by
         // the record (radius > 0, interval >= 1), named here when missing; the look optional, each particle a real one. No
         // element and no weapon: it sits on an accessory. Its heal is the file's value_by_level.
@@ -792,7 +803,7 @@ public final class EnchantLoader {
     private static final java.util.List<String> BEHAVIOUR_BLOCKS = java.util.List.of("shockwave", "airburst", "shatter",
             "focused_beam", "grant_trigger", "cast_tune", "hit_chain", "scorch_boost", "cluster_bombs", "drumming_beat",
             "radiant_pulse", "blink", "void_pull", "soul_siphon", "fragmentation",
-            "mana_siphon");
+            "mana_siphon", "haze");
 
     /**
      * FRAGMENTATION'S WEAPON, refused by name (the seat's brief of 2026-12-21): weapon-specific, a weapon this loader can

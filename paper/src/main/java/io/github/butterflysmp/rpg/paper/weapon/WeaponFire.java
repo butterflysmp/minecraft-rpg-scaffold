@@ -280,10 +280,16 @@ public final class WeaponFire {
         // caster's attack speed is frozen -- the swing's cadence is decided from it a moment later,
         // and reading the store after the hop would be the cross-thread read this split prevents.
         // A SLINGSHOT SHOT adds its ammunition's crit chance and its score-scaled damage, for this cast only (S5).
-        CombatantSnapshot caster = sling == null
+        CombatantSnapshot unarmed = sling == null
                 ? BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys())
                 : BukkitCombatant.snapshot(player, adapters.stats(), adapters.keys(), sling.shot().critBonus(),
                         sling.shot().attackBonus());
+        // HAZE'S BONUS (the seat's H4, 2026-12-23): asked HERE, before the fire below, whose accept ends the haze. It rides the
+        // snapshot every hit of this one firing is priced from, beside the percent damage enchants (core's Hazes.arm).
+        io.github.butterflysmp.rpg.core.combat.Hazes.Armed armed = io.github.butterflysmp.rpg.core.combat.Hazes.arm(
+                adapters.hazed(), io.github.butterflysmp.rpg.paper.haze.HazeItems.mainHand(player, adapters.keys(), weapons,
+                        adapters.enchants()), unarmed);
+        CombatantSnapshot caster = armed.caster();
 
         // A SUMMON CAST (3b, D6) is decided by the summon service BEFORE it is charged: weaponService.fire is the charge
         // (mana and cooldown), and it is called only when SummonCap allows. The engine never runs one.
@@ -314,6 +320,10 @@ public final class WeaponFire {
                 // every refusal has already returned -- so inputs minus fires is exactly what the
                 // gates took. A single number could not say WHICH gate, which is why there are two.
                 cadence.record(player.getUniqueId(), input, FireCadence.Kind.FIRE, weapon.id());
+                if (armed.bonusPercent() > 0) {   // Haze's H7: only a firing that went off
+                    adapters.log().info(io.github.butterflysmp.rpg.core.combat.Hazes.bonusLine(player.getName(),
+                            org.bukkit.Bukkit.getCurrentTick(), weapon.id(), armed.bonusPercent()));
+                }
 
                 // THE BLINK'S K5 MOVED (the seat's B4, 2026-12-01): a trigger that fired ends a blinked state through
                 // AbilityService's ONE accept path (its cast-accepted listener, bound in RpgPlugin), which a stone's cast

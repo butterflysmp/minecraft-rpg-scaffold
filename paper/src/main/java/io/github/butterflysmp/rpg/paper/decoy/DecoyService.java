@@ -606,11 +606,14 @@ public final class DecoyService implements TargetGuard {
     /**
      * A Blink still running that applied NO invisibility of its own (ours was long enough, {@code Blinks.invisibilityAtBlink}):
      * it needs his invisibility for its remaining ticks, so ours ending early gives that back (O4). 0 otherwise.
+     * HAZE (its H3, 2026-12-23) is a third owner: a running haze needs its remaining ticks the same way (0 when none runs,
+     * and then this is what it was). The longer of the two.
      */
     private int blinkNeeds(UUID id, int now) {
-        return adapters.blinked().state(id)
+        int blink = adapters.blinked().state(id)
                 .filter(b -> !b.invisibility().apply())
                 .map(b -> (int) Math.max(0, b.endTick() - now)).orElse(0);
+        return Math.max(blink, adapters.hazed().state(id).map(h -> h.left(now)).orElse(0));
     }
 
     private static void apply(Player player, PotionEffectType type, Blinks.InvisibilityAtEnd act) {

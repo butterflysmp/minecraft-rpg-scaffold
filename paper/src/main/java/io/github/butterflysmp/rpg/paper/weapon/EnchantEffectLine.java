@@ -598,6 +598,17 @@ public final class EnchantEffectLine {
                 long mana = Math.round(EnchantCurve.valueAt(definition.valueByLevel(), level));   // authored whole mana
                 yield number(m.chancePercent()) + "% chance on a kill: +" + mana + " mana";
             }
+            // HAZE (the seat's brief of 2026-12-23, H6): the level's seconds and the block's percent, from the file. One line,
+            // as every enchant's is (a hover level line is one line). WORDING, from Ben's sentence: SEAT PLACEHOLDER
+            // 2026-12-23, OPEN FOR BEN.
+            case HAZE -> {
+                if (!(definition.behaviour() instanceof io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour.Haze h)) {
+                    yield "unknown enchant -- grants nothing";
+                }
+                int ticks = (int) EnchantCurve.valueAt(definition.valueByLevel(), level);   // authored whole ticks
+                yield "Kills grant " + io.github.butterflysmp.rpg.core.accessory.RadiantPulse.seconds(ticks)
+                        + "s of invisibility. Attacking ends it; that attack deals +" + number(h.damagePercent()) + "% damage.";
+            }
             // FRAGMENTATION (the seat's brief of 2026-12-21, G6): the block's radius and the level's damage, as authored (the
             // gear score scales the damage in play, as it does the crystal's). CONDITIONAL: no stat line moves. WORDING, Ben's
             // words rearranged: SEAT PLACEHOLDER 2026-12-21, OPEN FOR BEN.

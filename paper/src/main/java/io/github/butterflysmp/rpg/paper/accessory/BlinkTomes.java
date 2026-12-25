@@ -317,12 +317,7 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         }
 
         // K7: every mob targeting him, read where he stood, forgets him on its own thread.
-        int forgot = 0;
-        for (Entity e : world.getNearbyEntities(from, FORGET_RADIUS, FORGET_RADIUS, FORGET_RADIUS)) {
-            if (!(e instanceof Mob m) || !player.equals(m.getTarget())) continue;
-            forgot++;
-            scheduler.onEntity(m, () -> forget(m, player));
-        }
+        int forgot = forgetAround(player, from, "BLINK");
 
         feedback(player, from, look);
         player.setFallDistance(0f);
@@ -346,8 +341,23 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
         return m instanceof Enemy || m.getPersistentDataContainer().has(keys.mobId) || m.getTarget() != null;
     }
 
+    /**
+     * THE FORGET PASS (K7), the Blink's and, since 2026-12-23, Haze's (its H3: "the Blink's forget pass, not a copy of it"):
+     * every mob within {@link #FORGET_RADIUS} of {@code from} whose target is him forgets him on its own thread. Returns how
+     * many. {@code owner} is the first word of the KEPT line, so a line says which state asked.
+     */
+    public int forgetAround(Player player, Location from, String owner) {
+        int forgot = 0;
+        for (Entity e : from.getWorld().getNearbyEntities(from, FORGET_RADIUS, FORGET_RADIUS, FORGET_RADIUS)) {
+            if (!(e instanceof Mob m) || !player.equals(m.getTarget())) continue;
+            forgot++;
+            scheduler.onEntity(m, () -> forget(m, player, owner));
+        }
+        return forgot;
+    }
+
     /** K7: on the mob's own thread. Logged when the target reading still names him (a brain-driven mob). */
-    private void forget(Mob m, Player him) {
+    private void forget(Mob m, Player him, String owner) {
         if (!m.isValid()) return;
         if (him.equals(m.getTarget())) m.setTarget(null);
         if (m instanceof Wolf w && w.isAngry()) w.setAngry(false);
@@ -360,7 +370,7 @@ public final class BlinkTomes implements TargetGuard, io.github.butterflysmp.rpg
             m.setMemory(MemoryKey.ANGRY_AT, null);
         }
         if (him.equals(m.getTarget()) && trace.getAsBoolean()) {
-            log.info("BLINK KEPT mob=" + m.getType().getKey().getKey() + " " + m.getUniqueId() + " tick=" + tick.getAsInt()
+            log.info(owner + " KEPT mob=" + m.getType().getKey().getKey() + " " + m.getUniqueId() + " tick=" + tick.getAsInt()
                     + " reason=brain");
         }
     }

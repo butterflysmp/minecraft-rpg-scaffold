@@ -1,0 +1,34 @@
+# HAZE -- the Elemental (slot 1) enchant of the Void Ranger weapons (the seat's brief of 2026-12-23, update 8).
+#
+# BEN, 2026-12-23, verbatim: "New elemental enchantment for Void Ranger weapons: Haze - Kills grant 2/3/4s of invisiblity.
+# (Attacking while invisibile removes the invisibility. Damage while invisibilty is increased by 30%)". Asked, he chose
+# "Mobs lose him" (mobs targeting him forget him and none may take him, as with the Blink Tome's invisibility), "The shot
+# that breaks it" (the one firing that ends it deals the +30%, when it lands), and "New weapons only" (a Plume or a Whisper a
+# player already holds never gains it: there is no conversion step).
+#
+# WHAT IT DOES (core Hazes): on a kill the souls code COUNTS (SoulKillRule: not a player, not a summon, not a summon's blow),
+# when the weapon in the main hand at the kill carries this enchant ACTIVE at level L, he is hazed for value_by_level[L]
+# ticks. A kill while hazed runs to the LATER of the running end and now plus this level's ticks: it never shortens and never
+# adds (SEAT PLACEHOLDER 2026-12-23, amendment A1.1). Any attack of his ends it. A spectator starts none. Logged as "HAZE ...".
+#
+# NAME THE QUANTITY, BOTH HALVES, the authored values first:
+#   value_by_level: TICKS of invisibility, whole and non-zero: 40 / 60 / 80 (2 / 3 / 4 s). Nothing scales or floors them.
+#   damage_percent: a percent of the WEAPON DAMAGE of one firing, summed with the percent damage enchants. One arrow at gear
+#   score 100, at full draw, EXECUTED in HazeContentTest (never predicted):
+#     whisper_of_the_void  attack_damage 40    without 40.0   with 52.0
+#     dragons_plume        attack_damage 34    without 34.0   with 44.2
+#   One firing is one bow release: the Whisper looses 1 arrow; the Plume 1, 3 or 5 at a charged one. Every arrow of it
+#   carries the bonus.
+#
+# ELIGIBILITY, UNDER U2 (element, then class): `element: void` and `class: ranger`. Three shipped weapons are void: the two
+# above, and knell_beam, which is a mage weapon. So exactly the two bows roll it (UniqueSlotContentTest and HazeContentTest),
+# and both author an attack_damage for the percent to move. A pool of one: every NEW Plume and Whisper offers it there.
+display_name: "Haze"                       # BEN
+icon: gray_dye                             # SEAT PLACEHOLDER 2026-12-23: a material no other enchant file uses
+max_level: 3                               # BEN: "2/3/4s", three levels
+effect: haze
+class: ranger                              # BEN: "Void Ranger weapons"
+element: void                              # BEN: "elemental enchantment"; makes it Elemental (slot 1)
+value_by_level: [40, 60, 80]               # BEN: "2/3/4s", in ticks
+haze:
+  damage_percent: 30                       # BEN: "increased by 30%", the same at every level

@@ -144,6 +144,8 @@ public final class BehaviourHits {
                 case EnchantBehaviour.SoulSiphon ignored -> { }
                 // Mana Siphon acts on a KILL too (paper souls/ManaKills, the credited kill), never on a hit.
                 case EnchantBehaviour.ManaSiphon ignored -> { }
+                // Haze acts on a KILL and at the FIRING (the snapshot its hits are priced from), never on a hit.
+                case EnchantBehaviour.Haze ignored -> { }
                 // Fragmentation acts at the IMPACT of its weapon's projectile (CastExecutor.launchOne, CrystalSplit), where
                 // the point of impact is known; this port is handed only the body. Its fragments are secondary, never hits.
                 case EnchantBehaviour.Fragmentation ignored -> { }
