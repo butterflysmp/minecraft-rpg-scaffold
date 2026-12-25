@@ -10333,3 +10333,31 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   inference).
 - **NEXT:** tell Ben; ask for a new "ready"; boot 4087ee38 again (a NEW backup folder, `…-pre-eighth-update-r-2`); he types
   `/rpg selftest eighth-update-r`. The R gate's files are unchanged and still frozen. Nothing is merged.
+
+### 2026-12-25, 00:35 (clock read). BF3R RAN ON THE THIRD BOOT (4087ee38, 2026-12-25): THE SEAT'S OWN READ IS "AS PREDICTED"; THE READINGS ARE WITH THE READER; NOTHING IS MERGED
+
+- **Ben typed "ready" himself, again** (after the seat told him the second boot had run the first gate's command). The seat
+  booted `4087ee38a50731992d5dc6fda4c39eea6a6041d1` again by booting.md and the R gate's C1 to C15. The record is
+  `rpg-seat-scratch-backup\u8\boot11\BOOTER-RECORD.md` (all EXECUTED or READ by the seat).
+- **Before:** wire 4087ee38 / ee469c82, HEAD the same, porcelain 0, CI x2 on both; a new sweep (`control: PASS`, `CLEAN`,
+  3263 files, 0 MIXED); java.exe 0, tail 0; NEW backup `rpg-run-backups\2026-12-25-pre-eighth-update-r-2` (world 196 /
+  207466396, Rpg 373 / 1493953, copies equal); profile bb4867d2…c2bc (souls 0, mana 230.0, quiver 24); builds 260870da…4447;
+  equipment 300 lines, four golden pieces; difficulty normal; `advance_time = 0b`; raining 1b.
+- **The boot:** "BOOTING NOW" its own message; start mark 00:27:07.017, jar 00:30:32.304, log first 00:30:33, Done 00:30:39;
+  **R0 read 00:30:54, 0 joined, all as predicted** (Build 4087ee38, 11 pairs EQUAL, 14 lines each 1, selftest line exact,
+  parse check: the control alone failed); "R0 PASSED" its own message after a 00:30:57 read.
+- **The run:** joined 00:32:17; `/rpg selftest eighth-update-r` 00:32:23; setup DONE ticks=28; BF3R DONE ticks=170; RUN
+  FINISHED; `/stop` 00:32:35. java.exe 0; feeder pid 499 killed, tail 0.
+- **BF3R, the seat's own read of the log (READ; the reader's readings are owed):** chestplate read in hand and on him
+  (`ARMOR slot=CHEST item=iron_chestplate`); `rpg souls set 0` → `current=0 max=30`; press 1: no COOLDOWN, no PLAYERHIT;
+  `rpg souls set 1` → `current=1 max=30` (the row is NOT void); press 2: `COOLDOWN start … base=16 reduction=0 ticks=16
+  kind=weapon tick=2168`, `HOMING hit … tick=2176`, one `PLAYERHIT … element=undead sent=38.000 crit=false
+  triggerScore=100`, then `current=0 max=30`; press 3: nothing, `current=0`. 3 DRIVE use, 1 COOLDOWN start, 1 PLAYERHIT.
+- **C15:** 0 of each absence, every control speaking (2 START; scratch lines 1 each; HURT 2 in 2026-12-18-1.log.gz); 0
+  HURT; `RUN CAPTURED armour=4 offhand=0`, `RUN RESTORED armour=4 offhand=0`, 0 NOT-RESTORED; whole log 0 warnings, 0
+  traces, 0 exceptions. **After:** profile moved only `lastSeenEpochMillis` and `mana` (230.0 → 110.26); builds identical;
+  saved equipment sorted diff 0 of 300; inventory 0 of 502; game rules identical as a set; no recipe unlocked.
+- **Delegated:** the reader (agent a4e6e0d1517cb1ff5) writes the readings as ONE commit on 4087ee38, with the seat's rulings
+  R-1 (the 2026-12-24 boot is not a reading), R-2 (night margin untested, advance_time off) and R-3 (GATE-eighth-update is
+  CLOSED) word for word. Brief: `rpg-seat-scratch-backup\u8\brief-gate-eighth-R-readings.md`.
+- **NEXT:** read that commit from origin; then ask Ben for "good to merge" for #687 to #700. Heads must not move after it.
