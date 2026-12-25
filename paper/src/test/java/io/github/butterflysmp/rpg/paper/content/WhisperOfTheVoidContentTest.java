@@ -202,7 +202,8 @@ class WhisperOfTheVoidContentTest {
         }
         assertEquals(Set.of(WHISPER), rolls);
         assertEquals(all.size() * EnchantRoll.SLOTS, asked, "CONTROL: every shipped weapon's every slot was asked");
-        assertEquals(45, all.size(), "ls content/weapons/*.yml | wc -l = 45 (RESTATED 2026-12-22: 44 -> 45, + beehive; RESTATED 2026-12-19: 45 -> 44, - voidren_eye, deleted; RESTATED 2026-12-18, K1: 44 -> 45, + skreel_spear; RESTATED 2026-12-18, R2: 43 -> 44, + voidren_eye)");
+        // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46
+        assertEquals(46, all.size(), "ls content/weapons/*.yml | wc -l = 46 (RESTATED 2026-12-22: 44 -> 45, + beehive; RESTATED 2026-12-19: 45 -> 44, - voidren_eye, deleted; RESTATED 2026-12-18, K1: 44 -> 45, + skreel_spear; RESTATED 2026-12-18, R2: 43 -> 44, + voidren_eye)");
     }
 
     /**

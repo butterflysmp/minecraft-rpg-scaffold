@@ -178,7 +178,8 @@ class RepairContentTest {
         // RESTATED 2026-12-20 (unbreakable gear, update 6; Ben: "Make every weapon and armor item that uses durability
         // unbreakable. This does not include tools and the elytra"): 99 -> 30 durable (the tools and the elytra), 23 -> 92.
         assertEquals(30, durable, "the durable shipped items, executed (DurabilityByRarityContentTest's 30; RESTATED 2026-12-19: 98 -> 99, + the elytra; RESTATED 2026-12-19: 94 -> 98, + the four voidren pieces)");
-        assertEquals(93, notDurable, "and the 93 with none");   // RESTATED 2026-12-22: + beehive, no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
+        // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): unbreakable, so no durability: 93 -> 94
+        assertEquals(94, notDurable, "and the 94 with none");   // RESTATED 2026-12-22: + beehive, no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), no durability: 24 -> 23
         TreeSet<String> allRows = new TreeSet<>(t.items().keySet());
         t.families().keySet().forEach(f -> allRows.add(f + "*"));
         // RESTATED 2026-12-20 (unbreakable gear): six rows name only gear that is unbreakable now. They are KEPT (CC's call,

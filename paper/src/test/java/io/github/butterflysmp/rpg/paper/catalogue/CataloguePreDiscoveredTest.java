@@ -153,5 +153,6 @@ class CataloguePreDiscoveredTest {
     // RESTATED 2026-12-19 (the Voidren set, V1): + the four voidren pieces, rare, listed: RARE 9 -> 13, TOTAL 112 -> 116.
     // RESTATED 2026-12-19 (the Voidren Eye weapon deleted): - voidren_eye, epic, was listed: EPIC 4 -> 3, TOTAL 116 -> 115.
     // RESTATED 2026-12-22 (the Beehive, uncommon, listed: no recipe, not a dev item): UNCOMMON 30 -> 31, TOTAL 116 -> 117.
-    private static final int COMMON = 66, UNCOMMON = 31, RARE = 14, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 117;   // RESTATED 2026-12-19 (the elytra, Rare: + 1): RARE 13 -> 14, TOTAL 115 -> 116
+    // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): common, listed (no recipe, not a dev item): COMMON 66 -> 67, TOTAL 117 -> 118
+    private static final int COMMON = 67, UNCOMMON = 31, RARE = 14, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 118;   // RESTATED 2026-12-19 (the elytra, Rare: + 1): RARE 13 -> 14, TOTAL 115 -> 116
 }

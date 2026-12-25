@@ -119,6 +119,8 @@ class FractureContentTest {
                 "iron_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "netherite_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 "netherite_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
+                // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): the swords' hit and no jump attack, READ off this run.
+                "rusty_sword hit=left_click:weapon_damage(kinetic x1.000) jump=none",
                 // RESTATED 2026-12-18 (K1: + skreel_spear): a melee weapon with the jab and no jump attack (its ability is
                 // the held-Shift sneak_charge, which this line does not list).
                 "skreel_spear hit=left_click:weapon_damage(kinetic x1.000) jump=none",

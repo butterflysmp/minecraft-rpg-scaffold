@@ -1,0 +1,39 @@
+# THE RUSTY SWORD (the seat's brief of 2026-12-23, update 8, piece h). Ben, 2026-12-23, verbatim: "New Common Kinetic Melee
+# Weapon, Rusty Sword. 1.7 attack speed and 22 Damage". Asked four things the same day, he chose: how players get it, "No
+# source yet"; its look, "Iron sword for now"; its swing, "Yes, like swords"; its own Unique enchant, "None".
+#
+# WHAT EACH KEY DOES HERE (shaped as iron_sword.yml):
+#   id rusty_sword        SEAT PLACEHOLDER 2026-12-23: his name for it, as an id.
+#   attack_damage 22      BEN. Scaled by the gear score as a sword's is: 22 x score / 100.
+#   attack_speed 1.7      BEN. The wielder's attack-speed attribute while it is held.
+#   sweep 0.5             BEN ("Yes, like swords"): the Iron Sword's share.
+#   material iron_sword   SEAT PLACEHOLDER 2026-12-23, BEN: "Iron sword for now". The plain iron sword's picture, until he
+#                         draws one. Like every weapon it is unbreakable (Ben, 2026-12-20), so it never wears.
+#   NO craft_result       it is not a tier sword: crafting an iron sword still mints the Iron Sword, and no smithing row
+#                         names this one, so the table refuses it.
+#   NO crit_chance, NO ability of its own, NO enchant of its own (BEN: "None").
+#   NO flavor             Ben has given none; a weapon loads cleanly without it.
+#
+# OBTAINED: ONLY BY /rpg give (BEN: "No source yet"). No drop rule, loot table, fight reward or recipe names it
+# (RustySwordContentTest). It is not a dev item: it is given on any server, as the Soul Knife is.
+#
+# Reach 3.0 and arc 120 are the swords' (SEAT PLACEHOLDER 2026-12-23).
+
+id: rusty_sword
+display_name: "Rusty Sword"
+element: kinetic
+rarity: common
+class: melee
+material: iron_sword      # SEAT PLACEHOLDER 2026-12-23, BEN: "Iron sword for now"
+attack_damage: 22
+attack_speed: 1.7
+sweep: 0.5
+triggers:
+  left_click:
+    cast:
+      type: melee
+      reach: 3.0          # SEAT PLACEHOLDER 2026-12-23: the swords'
+      arc_degrees: 120    # SEAT PLACEHOLDER 2026-12-23: the swords'
+    on_hit:
+      - type: weapon_damage
+        element: kinetic

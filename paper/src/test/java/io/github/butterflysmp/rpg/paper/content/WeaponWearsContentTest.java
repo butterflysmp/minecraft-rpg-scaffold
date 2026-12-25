@@ -81,7 +81,8 @@ class WeaponWearsContentTest {
             "diamond_spear/left_click", "diamond_sword/left_click", "dragons_plume/draw", "gilded_bow/draw",
             "gilded_crossbow/right_click", "gilded_slingshot/draw", "golden_spear/left_click", "golden_sword/left_click",
             "iron_spear/left_click", "iron_sword/left_click", "locust/right_click", "netherite_spear/left_click",
-            "netherite_sword/left_click", "revenant_repeater/right_click", "short_bow/draw", "skreel_spear/left_click",
+            // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 34 triggers, its left click a basic attack as the swords'
+            "netherite_sword/left_click", "revenant_repeater/right_click", "rusty_sword/left_click", "short_bow/draw", "skreel_spear/left_click",
             "slingshot/draw", "soul_knife/left_click", "stone_spear/left_click", "stone_sword/left_click",
             "whisper_of_the_void/draw", "withered_shortbow/draw", "wooden_spear/left_click", "wooden_sword/left_click");
 
@@ -194,7 +195,8 @@ class WeaponWearsContentTest {
             if (w.vanillaMeleeTrigger().map(CastExecutor::charges).orElse(false)) charged.add(w.id());
         }
         assertEquals(List.of("copper_spear", "copper_sword", "diamond_spear", "diamond_sword", "golden_spear",
-                "golden_sword", "iron_spear", "iron_sword", "netherite_spear", "netherite_sword", "skreel_spear",
+                // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 17 of them, it sits on the iron sword
+                "golden_sword", "iron_spear", "iron_sword", "netherite_spear", "netherite_sword", "rusty_sword", "skreel_spear",
                 "soul_knife", "stone_spear", "stone_sword", "wooden_spear", "wooden_sword"), List.copyOf(wornByVanilla));
         assertEquals(wornByVanilla, charged, "every one is charged by ours on a vanilla-driven hit");
     }
