@@ -1003,8 +1003,19 @@ public final class RpgPlugin extends JavaPlugin {
         this.healthSystem.bindSouls(souls);
         // U4 (the seat, 2026-11-29): a cast's souls (Hunger) through the same service, gained, capped and stored as a kill's.
         adapters.souls().bind(souls::grant);
-        // MANA SIPHON (the seat's brief of 2026-12-22, M4): the ONE credited-kill hook is now the two in a fixed order, the
-        // souls' first exactly as before, then Mana Siphon's, on the same thread; one's exception does not starve the other.
+        // HAZE (the seat's brief of 2026-12-23): built before the kill seam that calls it; its forget pass is the Blink's own.
+        // The decoys are asked lazily: that service is built just below.
+        io.github.butterflysmp.rpg.paper.haze.HazeService haze = new io.github.butterflysmp.rpg.paper.haze.HazeService(
+                scheduler, adapters.hazed(), adapters.blinked(),
+                id -> this.decoys == null ? java.util.Optional.empty() : this.decoys.states().state(id),
+                adapters.summons(), adapters.keys().summonOwner,
+                p -> io.github.butterflysmp.rpg.paper.haze.HazeItems.mainHand(p, adapters.keys(), this.weapons, this.adapters.enchants()),
+                p -> blinkTomes.forgetAround(p, p.getLocation(), "HAZE"),
+                io.github.butterflysmp.rpg.paper.haze.HazeService.Invisibility.BUKKIT, getLogger()::info, Bukkit::getCurrentTick);
+        this.healthSystem.bindHaze(haze);
+        // MANA SIPHON (the seat's brief of 2026-12-22, M4): the ONE credited-kill hook is now the three in a fixed order, the
+        // souls' first exactly as before, then Mana Siphon's, then Haze's (2026-12-23), on the same thread; one's exception does
+        // not starve the others.
         this.mobDeath.bindCreditedKill(io.github.butterflysmp.rpg.paper.health.CreditedKills.inOrder(getLogger(),
                 new io.github.butterflysmp.rpg.paper.souls.SoulKills(stats, adapters.summons(),
                         adapters.keys().summonOwner, souls, getLogger()::info, adapters.mobTrace(), Bukkit::getCurrentTick),
@@ -1012,7 +1023,7 @@ public final class RpgPlugin extends JavaPlugin {
                         io.github.butterflysmp.rpg.paper.mana.ManaKills.mainHand(adapters.keys(), () -> this.weapons,
                                 () -> this.adapters.enchants()),
                         resources, () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble(), getLogger()::info,
-                        Bukkit::getCurrentTick)));
+                        Bukkit::getCurrentTick), haze));   // HAZE (2026-12-23): the third hook, by the same two reads
 
         // ONE OF US (the seat's G2 as amended, G2a to G2f): a named rule of the ONE target guard (asked at the one listener,
         // RpgListeners.onHiddenTarget), and the Fire Resistance pass the reconcile loop runs. Traced under /rpg mobtrace.
@@ -1029,7 +1040,12 @@ public final class RpgPlugin extends JavaPlugin {
         // O8: every ACCEPTED cast ends his decoy unless a Summoner weapon's trigger fired it. The second accept listener,
         // which says whether a weapon fired the cast; the Blink's one above is untouched.
         this.abilityService.onCastAcceptedBy((caster, ability, weaponTrigger) -> decoys.onAcceptedCast(caster, weaponTrigger));
+        // HAZE (H3 and H4, 2026-12-23): a fifth named rule, a hazed player is refused to every mob, bosses included; and his
+        // attack ends it as it ends the Blink. The Blink FIRST: its end may give back what is left of Haze's effect, which
+        // Haze's end then takes off.
+        adapters.targetGuard().also(haze);
         adapters.attacks().bind(blinkTomes);
+        adapters.attacks().also(haze);
         // B4 (the seat, 2026-12-01): THE ONE PLACE A CAST ENDS THE INVISIBILITY: every cast the ability service ACCEPTS (a
         // weapon trigger or a stone, active or ultimate, a recast's follow-up), unless its cast type declares it does not (the
         // summon whistle's two, CastSpec.endsBlink). A refused cast is never told. On the caster's own thread; a mob's cast

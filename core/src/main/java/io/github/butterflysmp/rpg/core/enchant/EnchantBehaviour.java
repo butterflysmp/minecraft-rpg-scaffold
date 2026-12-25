@@ -14,7 +14,20 @@ public sealed interface EnchantBehaviour permits EnchantBehaviour.Shockwave, Enc
         EnchantBehaviour.Shatter, EnchantBehaviour.FocusedBeam, EnchantBehaviour.GrantTrigger, EnchantBehaviour.CastTune,
         EnchantBehaviour.HitChain, EnchantBehaviour.ScorchBoost, EnchantBehaviour.ClusterBombs,
         EnchantBehaviour.DrummingBeat, EnchantBehaviour.RadiantPulse, EnchantBehaviour.Blink, EnchantBehaviour.VoidPull,
-        EnchantBehaviour.SoulSiphon, EnchantBehaviour.Fragmentation, EnchantBehaviour.ManaSiphon {
+        EnchantBehaviour.SoulSiphon, EnchantBehaviour.Fragmentation, EnchantBehaviour.ManaSiphon, EnchantBehaviour.Haze {
+
+    /**
+     * {@code effect: haze}'s block (the seat's brief of 2026-12-23, H1): the BONUS beside its value_by_level (the ticks of
+     * invisibility). {@code damagePercent} is what the one firing that breaks the haze adds (Ben: "30%"), above 0, one for
+     * every level. The rules are {@code core.combat.Hazes}: it acts on a KILL and at a FIRING, never on a hit.
+     */
+    record Haze(double damagePercent) implements EnchantBehaviour {
+        public Haze {
+            if (!(damagePercent > 0 && Double.isFinite(damagePercent))) {
+                throw new IllegalArgumentException("haze damage_percent must be above 0, was " + damagePercent);
+            }
+        }
+    }
 
     /**
      * {@code effect: mana_siphon}'s block (the seat's brief of 2026-12-22, M1): the CHANCE beside its value_by_level (the

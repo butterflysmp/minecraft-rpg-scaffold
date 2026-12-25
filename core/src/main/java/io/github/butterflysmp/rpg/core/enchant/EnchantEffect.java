@@ -500,6 +500,15 @@ public enum EnchantEffect {
     MANA_SIPHON,
 
     /**
+     * HAZE (the seat's brief of 2026-12-23; Ben: <i>"Haze - Kills grant 2/3/4s of invisiblity. (Attacking while invisibile
+     * removes the invisibility. Damage while invisibilty is increased by 30%)"</i>). Content token {@code haze}. Its
+     * {@code value_by_level} is the ticks of invisibility a counted kill grants; its file's {@code haze:} block carries the
+     * bonus of the firing that breaks it ({@link EnchantBehaviour.Haze}). The rules are
+     * {@link io.github.butterflysmp.rpg.core.combat.Hazes}, read off the MAIN HAND at the kill and at the firing.
+     */
+    HAZE,
+
+    /**
      * FIREBALL (the seat's brief of 2026-12-22, W1 to W11; Ben: <i>"The left click while riding Fireball attack becomes this
      * enchant: Fireball - Fire a large fireball dealing 40/60/80 damage"</i>, <i>"This enchant is the guarenteed one"</i>).
      * Content token {@code summon_fireball}. The RIDDEN FIREBALL's damage at score 100, read once at the cast

@@ -211,6 +211,16 @@ public record CombatantSnapshot(UUID id, Vec3 position, double eyeHeight, boolea
         return position.add(new Vec3(0, bodyHeight * AIM_FRACTION, 0));
     }
 
+    /**
+     * This snapshot with {@code percent} added to its enchant damage percent (Haze's bonus, the seat's H4, 2026-12-23): the
+     * percent damage enchants SUM, so a conditional one joins them here, at the firing, and is frozen with them.
+     */
+    public CombatantSnapshot plusEnchantDamage(double percent) {
+        return new CombatantSnapshot(id, position, eyeHeight, alive, side, attackSpeed, attackDamage, classDamageBonus,
+                enchantDamagePercent + percent, critMultiplier, cooldownReductionPercent, passive, maxHealth, bodyHeight,
+                immovable);
+    }
+
     /** Is this combatant a PLAYER? Derived from its side (the Summoner slice's 2a: the boolean became a side). */
     public boolean player() {
         return side == io.github.butterflysmp.rpg.core.mob.MobHostility.Side.PLAYER;

@@ -412,8 +412,13 @@ class GateSeventhUpdateNumbersTest {
     void r0_theDevLoadedLines_atThisHead() throws Exception {
         List<String> dev = GateSecondUpdateNumbersTest.devOnLoadedLines();
         dev.forEach(l -> System.out.println("G7DEV " + l));
-        assertTrue(dev.getLast().contains(" 63 enchants, "), dev.getLast());
-        for (String l : dev) inDoc("`" + l + "`");
+        // RESTATED 2026-12-23 (u8/c-haze: + haze): this head's line is 64 enchants, asserted FIRST and whole. The gate's document
+        // is frozen at its own head's 63, so the live line is then read back at 63 for the document.
+        String live = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects,"
+                + " 45 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"
+                + " 4 vein sizes";
+        assertEquals(live, dev.getLast());
+        for (String l : dev) inDoc("`" + (l.equals(live) ? l.replace(" 64 enchants, ", " 63 enchants, ") : l) + "`");
     }
 
     @Test

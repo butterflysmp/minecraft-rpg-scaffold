@@ -3755,6 +3755,7 @@ public final class RpgListeners implements Listener {
         // His blink (the Blink Tome's K4): a blinked state ends on his quit, taking off only what it applied, while he is
         // still valid; and his check clock stops.
         healthSystem.blinkTomes().ifPresent(b -> b.onQuit(event.getPlayer()));
+        healthSystem.haze().ifPresent(h -> h.onQuit(event.getPlayer()));   // his haze likewise, after the Blink (its H3)
         // His decoy (Levitate, O9): ended on his quit, why=quit, while he is valid and BEFORE his data is saved, so no
         // effect or modifier of ours is written with him; its body removed.
         stoneCaster.decoys().onQuit(event.getPlayer());
@@ -3828,6 +3829,7 @@ public final class RpgListeners implements Listener {
         // as a respawn would reset it, because no respawn follows.
         // His blink ends on his death (the Blink Tome's K4), a fight's cancelled death (DOWN) included.
         healthSystem.blinkTomes().ifPresent(b -> b.onDeath(event.getPlayer()));
+        healthSystem.haze().ifPresent(h -> h.onDeath(event.getPlayer()));   // Haze's H3: likewise, after the Blink
         stoneCaster.decoys().onDeath(event.getPlayer());   // Levitate, O9: why=died, a fight's DOWN included
         if (fights.onPlayerDeath(event)) onDowned(event.getPlayer());
         // FIRST: return anything a menu is holding while the inventory still exists. The drops list

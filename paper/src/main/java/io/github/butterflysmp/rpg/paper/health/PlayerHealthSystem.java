@@ -153,6 +153,17 @@ public final class PlayerHealthSystem implements HealthListener {
         this.oneOfUs = guard;
     }
 
+    /** HAZE's wiring (the seat's brief of 2026-12-23), bound at enable, for its quit and death hooks. */
+    private volatile io.github.butterflysmp.rpg.paper.haze.HazeService haze;
+
+    public void bindHaze(io.github.butterflysmp.rpg.paper.haze.HazeService haze) {
+        this.haze = haze;
+    }
+
+    public java.util.Optional<io.github.butterflysmp.rpg.paper.haze.HazeService> haze() {
+        return java.util.Optional.ofNullable(haze);
+    }
+
     public void bindBlinkTomes(io.github.butterflysmp.rpg.paper.accessory.BlinkTomes blinkTomes) {
         this.blinkTomes = blinkTomes;
     }

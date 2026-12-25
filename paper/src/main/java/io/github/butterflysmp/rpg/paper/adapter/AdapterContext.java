@@ -97,6 +97,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.core.summon.SummonStore summons,
                              io.github.butterflysmp.rpg.core.combat.FusedChunks fused,
                              io.github.butterflysmp.rpg.core.accessory.BlinkedPlayers blinked,
+                             io.github.butterflysmp.rpg.core.combat.HazedPlayers hazed,
                              TargetGuard.Late targetGuard,
                              AttackSink.Late attacks,
                              io.github.butterflysmp.rpg.core.combat.PulseRuns pulseRuns,
@@ -152,9 +153,12 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 new io.github.butterflysmp.rpg.core.combat.FusedChunks(),
                 // EVERY BLINKED PLAYER (the Blink Tome's K4, 2026-11-26): the engine's own state, read on any mob's thread.
                 new io.github.butterflysmp.rpg.core.accessory.BlinkedPlayers(),
-                // WHO A MOB MAY NOT TARGET (K7): bound to the blink's wiring at enable; until then nobody is hidden.
+                // EVERY HAZED PLAYER (Haze, the seat's H3, 2026-12-23): held as the blinked state is, for its reasons.
+                new io.github.butterflysmp.rpg.core.combat.HazedPlayers(),
+                // WHO A MOB MAY NOT TARGET (K7): bound at enable to the Blink's wiring and the rules beside it, Haze's
+                // among them (2026-12-23); until then nobody is hidden.
                 new TargetGuard.Late(),
-                // HIS ATTACK (K5): the fire and the melee seams tell it; bound to the blink at enable.
+                // HIS ATTACK (K5): the fire and the melee seams tell it; bound at enable to the Blink, then Haze.
                 new AttackSink.Late(),
                 // EVERY CASTER'S PULSES STILL TO FIRE (Smolder, the seat's Z5, 2026-11-27): a run outlives its cast, so one
                 // per server, on the orb's pattern.

@@ -210,7 +210,8 @@ class GateSolarDivergenceNumbersTest {
     // RESTATED 2026-12-22 (Blaze Train, update 7: + blaze_train.yml): 59 enchants became 60.
     // RESTATED 2026-12-22 (Swarm, u7/bf-swarm: + swarm): 61 -> 62 enchants on this line
     // RESTATED 2026-12-22 (Territorial, u7/bg-territorial: + territorial): 62 -> 63 enchants on this line
-    static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 63 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+    // RESTATED 2026-12-23 (u8/c-haze: + haze): 63 -> 64 enchants on this line
+    static final String MAIN_DEV = "Loaded 34 abilities, 80 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments,"   // RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
             + " 7 aspects, 45 weapons, 2 shields, 37 armor, 29 tools, 10 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores,"   // RESTATED 2026-12-22 (the Beehive): 44 -> 45 weapons
             + " 4 vein sizes";
 
