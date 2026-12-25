@@ -10384,3 +10384,54 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **NEXT:** Ben's own typed "good to merge"; then `.claude/skills/merge-procedure`, the notes PR, the live bundle (the jar
   AND the new resource pack, sha1 4725ee412d558d1c06e3980fe278d5e9139d440b, 33263 bytes). Then update 9: the crossbow
   magazine rework.
+
+### 2026-12-25, 02:09 (clock read). BEN TYPED "good to merge" FOR UPDATE 8 (#687 TO #700). THE SEAT'S MERGE APPROVAL, THE TABLE, AND ONE NEW RULING: A MERGE-JOINED HEAD IS FLATTENED, NOT REBASED
+
+- **Ben's word, his own, after the ask.** Asked: "Good to merge update 8, pull requests #687 through #700, into
+  master?" He typed: "good to merge".
+- **The wire, re-read after his word (ls-remote + `gh pr list`):** master c109fe74 unmoved; all fourteen heads equal
+  the table in entry 426; every PR MERGEABLE with SUCCESS twice; every original head's runs read
+  `pull_request completed success | push completed success` (so Ben's CI-carried rule of 2026-12-17 applies).
+- **THE MERGE APPROVAL names each PR's ORIGINAL head and tree (order of the squashes):**
+
+| PR | branch | original head | tree |
+|---|---|---|---|
+| #687 | docs/eye-drop-off-notes | 4360f72380bfb7b6d11bfd5a9414f2ce186ba959 | cecd7cfadfbdc6e22da8e7cc2a85200da0540018 |
+| #688 | u8/b-fight-stats | 07c1d40116fedbb723c62267737e5c73368f3037 | 6127ea6c489fe596957e11b590963ced44d9c622 |
+| #689 | u8/d-wooden-buckler | 6af9e855c29e91be9d953c18d51551c650440ebb | a8331efac3811a25c3e5b10498964e54e1fc5a42 |
+| #690 | u8/c-haze | 6e7a2bf1ed8eccac7796ac33eaa6ee620a8f1d94 | 160afdf9f6627a29506e7c9548ff2f231de983a9 |
+| #691 | u8/e-bow-refill | 07174fa5a7b6dfc9c436f739b285906c9c140023 | a1ff291639d721221e81f533359cbeeb674e60f1 |
+| #692 | u8/f-free-reload | dca96e2a9416b04f8c00dc0cce87f3ee84fd025b | 6955a6e668c28aa519f39d8808706393d77f653e |
+| #694 | u8/h-rusty-sword | 02fe1d707b2ab95a8c5bd598e3867e9c40fafc30 | 5a76f49b6367af4d1a983fa1c8604e9870f7ae85 |
+| #695 | u8/i-tattered-bow | 40d0fa0fc827d8400ff2ff9fd15e173908a43af3 | f0fdc6c14feb33f22e10a0a5e2eba8feaf8e28fe |
+| #696 | u8/j-rotten-scepter | f46d2b1adaf975aa1921cdeaa07e5a358731f373 | 6c686dc712e4bfdfea9d285811c816ec15c50587 |
+| #697 | u8/k-overgrown-totem | 1d71f40f1bbb57a9ae64fb5eca85754a0ffffd12 | 1548f1083b02740e9acb73e68ad75978b4efeda0 |
+| #693 | u8/g-numbers | af3ce68bdea3760a15bf4420e3b6e89489a79863 | 10aede8a9c42d2fd2a2227cdec86156831eca734 |
+| #698 | u8/l-gunslinger | 23e60907ba92e12bbeb71ee72efc37271a88fe07 | 5778a315e5bda14fdbef5a1b1e153df38d79860a |
+| #699 | gate/eighth-update | ee469c822bdb1169f6e315fc269ac2b319e7ea98 | 1aa1a22b323fc1839f92f8daabebb3bc5af4a0c7 |
+| #700 | gate/eighth-update-r | 77c96d1f44fbf09ac5c4bbc40473faac1f27bf71 | 665b47e722a3c64f669783147a5e54986334b22d |
+
+- **The required final tree of master: 665b47e722a3c64f669783147a5e54986334b22d** (the tree of 77c96d1f, the head the
+  last boot's readings sit on; the booted commit 4087ee38 differs from it only in the two gate documents).
+- **Standing rulings 1 to 4 of the rule book's section 6 apply** (Maven-download re-run; the chain ends only on
+  "STOP:"; a scratch-tool fault; untracked files stay a STOP).
+- **THE NEW RULING (the seat's, 2026-12-25): A HEAD THAT JOINS THE LINE BY A MERGE COMMIT IS FLATTENED, NOT REBASED.**
+  Five heads are merge commits (#689, #690, #691, #692, #693: the two joins of this update). The chain's
+  `git rebase --onto` drops a merge commit and replays the piece onto a base it was never built on (docs/PLAYTEST.md
+  would conflict, and a join repair would be lost). So for those five the chain makes ONE commit on master's tip with
+  `git commit-tree <the original tree> -p <master's tip>` and pushes it with a lease, as it pushes a rebased head.
+  **Why it is sound:** master's tree at that moment is the tree of the head below (the chain checks it), so the one
+  commit's diff IS the PR's own diff. The chain checks that too: sha256 of `git diff <head below> <original head>`
+  equals sha256 of `git diff <master's tip> <the one commit>`, and the tree equals the table's. **EXECUTED by the
+  seat before the chain, on dangling objects with nothing pushed:** all five read EQUAL (#689 5a1831d893f75789,
+  #690 0e755f8626f32c55, #691 e8bfa10f7dbbe9a0, #692 466389ab91fdcb42, #693 45c9b2bdf7aaed38), and the control
+  (#689's diff against #690's tree) read DIFFER. The nine linear links are rebased and range-diffed as before.
+  The reviewed commits stay reachable from the PRs' own pages; no branch is deleted by the chain.
+- **The chain:** `merge9\chain.sh` (the previous chain with 8 scripted edits, 8 of 8 applied, `bash -n` clean, 0 CR).
+  All fourteen subjects pre-checked against the subject rule: none stops (the longest is #697's, 176 characters).
+- **The fourteen squash bodies are being drafted by a helper** (Opus, through the general helper; brief
+  `u8\brief-merge-bodies.md`, 121 lines; it writes one scratch file and touches nothing else). The seat reads them
+  before the chain starts. **Nothing is squashed yet.**
+- **After the chain:** the notes PR (with the nit that GATE-eighth-update.md's first status sentence still reads
+  "NOT RUN. NEVER APPROVED"), the seat's three PRs re-homed, the live bundle (jar AND pack: the pack changed in
+  #695), memory. Then update 9's first piece, the crossbow magazine rework, which still waits on Ben's answers.
