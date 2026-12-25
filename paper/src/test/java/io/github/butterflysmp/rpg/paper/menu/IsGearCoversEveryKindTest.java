@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * SUBCLASSES at runtime, so a sixth kind is a red here until it is mapped below -- and then a red again
  * until {@code isGear} asks its key.
  *
- * <p>A missing arm is not cosmetic: the crafting surface would consume the item as an ingredient,
- * and {@code QuiverAmmo}'s planning pass would not skip it.
+ * <p>A missing arm is not cosmetic: the crafting surface would consume the item as an ingredient.
+ * (Until 2026-12-23 a reload's planning pass asked it too; a reload takes nothing from the inventory now.)
  *
  * <p>The body is bounded STRUCTURALLY -- from the declaration to the first line that is exactly
  * {@code }} at the method's indentation -- never by a line count (the proximity-bound defect).

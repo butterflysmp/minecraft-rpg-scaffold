@@ -105,8 +105,8 @@ public final class QuiverItems {
      *
      * <p>Until 2026-12-05 this stamped the store FULL (it was {@code stampFull}), on the ruling recorded in the body: the
      * first magazine is the one the weapon was built with. The seat's T3 placeholder replaces it: a newly minted Ranger
-     * weapon starts with {@link #MINT_ROUNDS} rounds, and its first store costs arrows like every later one. A RE-mint is
-     * untouched: {@link #carry} writes the old count back over this one. The consequence the body's old note named is
+     * weapon starts with {@link #MINT_ROUNDS} rounds, and its first store is a reload like every later one (it cost arrows
+     * until 2026-12-23, and nothing since). A RE-mint is untouched: {@link #carry} writes the old count back over this one. The consequence the body's old note named is
      * now true: a recipe-browser icon or craft preview of a store weapon reads "Quiver: 0/N" or "Magazine: 0/N".
      */
     public static void stampAtMint(ItemMeta meta, WeaponDefinition weapon, Keys keys) {
@@ -116,7 +116,7 @@ public final class QuiverItems {
                 // is why Slice E's signature change left no second method for "full". Mint is the one
                 // caller that genuinely wants the whole magazine -- and it is RIGHT that it does, per
                 // the settled ruling: the first magazine is the one the weapon was built with, every
-                // later one costs arrows. Minting empty would also make every menu icon and recipe
+                // later one costs arrows (until 2026-12-23: a reload costs nothing now). Minting empty would also make every menu icon and recipe
                 // preview read "Quiver: 0/N", since mint serves those too.
                 keys.quiverLoaded, PersistentDataType.INTEGER,
                 // T3 (2026-12-05), SEAT PLACEHOLDER: the store is minted EMPTY (MINT_ROUNDS), not full. The note above is
@@ -208,10 +208,11 @@ public final class QuiverItems {
     }
 
     /**
-     * A matured reload: add the rounds that were PAID FOR to what the magazine already held.
+     * A matured reload: add the rounds STAMPED AT ITS START to what the magazine already held.
      *
-     * <p>Slice E's replacement for {@link #setFull} on the maturity path — reloads are PARTIAL now,
-     * so "full" is no longer the right answer unless the player paid for a full magazine.
+     * <p>Slice E's replacement for {@link #setFull} on the maturity path — reloads became PARTIAL
+     * then, paid for in arrows. Since 2026-12-23 a new reload always asks for the whole gap (F1), but an item stamped
+     * before that may carry a partial count, so "full" is still not the right answer here.
      *
      * <p><b>It lives here rather than at the caller because this is where the capacity already is.</b>
      * {@link #resolveCapacity} is private and stays private: its javadoc calls it <i>the one place the
@@ -220,7 +221,7 @@ public final class QuiverItems {
      * ({@link Quiver#reload}) is core's, the resolution is this file's, and neither moves.
      *
      * @param loaded what the magazine held when the reload began
-     * @param rounds what was paid for at the start — see {@code Keys.quiverReloadPending}
+     * @param rounds what was stamped at the start — see {@code Keys.quiverReloadPending}
      */
     public static void addRounds(ItemMeta meta, WeaponDefinition weapon, AdapterContext adapters,
                                  UUID wielder, int loaded, int rounds) {
@@ -345,7 +346,8 @@ public final class QuiverItems {
         // MIRROR of the relog-to-refill exploit this method's javadoc exists to prevent.
         //
         // All THREE move together, not two plus one: a deadline whose payload is gone is worse than
-        // no reload at all, because the arrows have already been spent.
+        // no reload at all, because the arrows have already been spent. (A reload costs nothing since 2026-12-23. The three
+        // still move together: without its payload the player waits out a reload that loads nothing.)
         Integer pending = source.get(keys.quiverReloadPending, PersistentDataType.INTEGER);
         if (startedAt != null && completesAt != null) {
             target.set(keys.quiverReloadStartedAt, PersistentDataType.LONG, startedAt);

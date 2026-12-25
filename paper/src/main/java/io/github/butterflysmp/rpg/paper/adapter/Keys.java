@@ -475,6 +475,10 @@ public final class Keys {
      *       refused, and does it invisibly: the tooltip would be right and the mechanic wrong.
      * </ul>
      *
+     * <p>(Since 2026-12-23 no reload takes arrows and the count stamped is always the whole gap: Ben, "Crossbows do not need
+     * arrows in the inventory." The key stays, and is still what finishes a reload: an item stamped before that day may carry
+     * a partial count. The paragraphs above are the record of why it exists.)
+     *
      * <p><b>ABSENCE IS NOT A DEFECT HERE</b>, unlike {@link #quiverLoaded}: an item with no running
      * reload carries no pending count, which is the normal resting state. It is read only on the
      * maturity path, where the two stamps have already established that a reload was running.

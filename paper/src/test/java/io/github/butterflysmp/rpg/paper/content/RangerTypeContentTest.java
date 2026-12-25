@@ -54,8 +54,8 @@ class RangerTypeContentTest {
         assertEquals(new TreeMap<>(Map.ofEntries(
                 Map.entry("bow", "BOW"), Map.entry("short_bow", "BOW"), Map.entry("withered_shortbow", "BOW"), Map.entry("dragons_plume", "BOW"), Map.entry("slingshot", "SLINGSHOT"), Map.entry("gilded_bow", "BOW"), Map.entry("gilded_slingshot", "SLINGSHOT"), Map.entry("whisper_of_the_void", "BOW"),
                 Map.entry("crossbow", "CROSSBOW"), Map.entry("boltor", "CROSSBOW"), Map.entry("locust", "CROSSBOW"), Map.entry("dragons_breath", "CROSSBOW"), Map.entry("gilded_crossbow", "CROSSBOW"),
-                Map.entry("revenant_repeater", "CROSSBOW/SOUL_FED"), Map.entry("breacher", "CROSSBOW/OTHER_AMMO"))), read,
-                "the fifteen Ranger weapons, each with its type and any declared exception (2026-12-18, R1: + whisper_of_the_void, a bow, RESTATED: fourteen -> fifteen; 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow, each its base's type, RESTATED, B7: eleven -> fourteen; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
+                Map.entry("revenant_repeater", "CROSSBOW/SOUL_FED"), Map.entry("breacher", "CROSSBOW"))), read,
+                "the fifteen Ranger weapons, each with its type and any declared exception (2026-12-23, F4: the breacher declares none, RESTATED, it was OTHER_AMMO; 2026-12-18, R1: + whisper_of_the_void, a bow, RESTATED: fourteen -> fifteen; 2026-12-12: + gilded_slingshot, + gilded_bow, + gilded_crossbow, each its base's type, RESTATED, B7: eleven -> fourteen; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
     }
 
     @Test
@@ -143,6 +143,10 @@ class RangerTypeContentTest {
         String exception = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w",
                 WeaponClass.RANGER, yaml("ranger_type: crossbow\nranger_exception: souls\n"))).getMessage();
         assertTrue(exception.contains("Unknown ranger_exception 'souls'"), exception);
+        // F4 (2026-12-23; Ben: "Breacher reloads for free, no cobblestone."): the Breacher's old exception is an unknown one now.
+        String otherAmmo = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w",
+                WeaponClass.RANGER, yaml("ranger_type: crossbow\nranger_exception: other_ammo\n"))).getMessage();
+        assertEquals("Unknown ranger_exception 'other_ammo' in weapon 'w'; expected soul_fed", otherAmmo);
         String orphan = assertThrows(IllegalArgumentException.class, () -> WeaponLoader.rangerSpec("w", WeaponClass.MAGE,
                 yaml("ranger_exception: soul_fed\n"))).getMessage();
         assertTrue(orphan.contains("declares ranger_exception but no ranger_type"), orphan);

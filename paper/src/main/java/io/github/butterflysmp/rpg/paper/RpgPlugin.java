@@ -1743,10 +1743,6 @@ OLD
         problems.addAll(validator.validateWeapons(weapons.all()));
         // A3 (2026-12-03): an armor set's strike dangles an element or a visual the same way.
         problems.addAll(validator.validateArmorStrikes(armor.all()));
-        // A weapon's ammo must name an item a player can carry (the seat's ruling 1, 2026-11-22). The same resolver the
-        // reload uses, QuiverAmmo.carriable, so the warning and the reload cannot disagree.
-        problems.addAll(io.github.butterflysmp.rpg.paper.content.ContentValidator.validateAmmo(weapons.all(),
-                name -> io.github.butterflysmp.rpg.paper.weapon.QuiverAmmo.carriable(name) != null));
 
         // An element name resolving is checked per REFERENCE by checkElement; this checks each
         // element against ITSELF -- the status it accrues and the glyph it marks its numbers with.

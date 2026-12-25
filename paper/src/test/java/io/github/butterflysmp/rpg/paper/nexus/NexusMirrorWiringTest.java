@@ -121,14 +121,8 @@ class NexusMirrorWiringTest {
         assertTrue(restore > 0 && redraw > restore, "restore at " + restore + ", redraw at " + redraw);
     }
 
-    /** Ruling 3 / A: a reload never plans or debits the mirror. */
-    @Test
-    void aReloadNeverPlansOrDebitsTheMirror() throws IOException {
-        holds("weapon/QuiverAmmo.java", "private static List<Cell> cells(",
-                "CraftMatrixScreen.neverAnIngredient(item, keys)));");
-        holds("weapon/QuiverAmmo.java", "public static void consume(",
-                "if (io.github.butterflysmp.rpg.paper.nexus.NexusItems.isNexus(stack, keys)) continue;");
-    }
+    // DELETED 2026-12-23 (u8/f-free-reload, F1; Ben: "Crossbows do not need arrows in the inventory."): aReloadNeverPlansOrDebitsTheMirror.
+    // A reload takes nothing from his inventory, so it cannot take the mirror (ReloadRulesTest.aReloadReadsNothingOfHisInventory).
 
     /** Rulings B and C: the shot guard asks core, and does each of its three answers. */
     @Test

@@ -152,22 +152,22 @@ public final class Quiver {
     /**
      * How many rounds a reload would have to supply to fill this quiver. Never negative.
      *
-     * <p><b>This is the number of ARROWS a reload COSTS</b>, and it is separate from {@link #reload}
-     * because the two are needed at different moments: this at the START, to decide what to take
-     * from the player, and {@code reload} at MATURITY, to decide what to write onto the item. Slice E
+     * <p><b>This is the number of rounds a reload ASKS FOR</b> (and, until 2026-12-23, what it cost him in arrows; it costs
+     * nothing now), and it is separate from {@link #reload}
+     * because the two are needed at different moments: this at the START, to stamp
+     * what the reload will load, and {@code reload} at MATURITY, to decide what to write onto the item. Slice E
      * put a whole reload duration between them.
      *
      * <p>Floored at zero rather than returning a negative, because an over-full quiver -- reachable
-     * when a capacity modifier is removed mid-reload -- must cost NOTHING rather than refunding
-     * arrows. A negative here would flow into {@code Math.min(needed, available)} and silently invert
-     * the debit.
+     * when a capacity modifier is removed mid-reload -- must ask for NOTHING, never for a
+     * negative count: it is stamped on the item as the pending rounds.
      */
     public static int roundsNeeded(int loaded, int capacity) {
         return Math.max(0, clamp(capacity, capacity) - Math.max(loaded, 0));
     }
 
     /**
-     * A completed reload: the rounds that were PAID FOR are added to what was already there.
+     * A completed reload: the rounds STAMPED AT ITS START are added to what was already there.
      *
      * <h2>THIS TOOK A SIGNATURE CHANGE RATHER THAN AN OVERLOAD, DELIBERATELY</h2>
      *
@@ -192,9 +192,8 @@ public final class Quiver {
      * which is what the mint path passes, and why no second method survives for it.
      *
      * @param loaded   what the quiver held when the reload began
-     * @param rounds   how many rounds were PAID FOR at the start. Not what the player holds NOW: by
-     *                 the time this is called the inventory has moved on, which is the whole reason
-     *                 the count is persisted on the item rather than re-derived.
+     * @param rounds   how many rounds were stamped at the start: the whole gap since 2026-12-23, or a partial count
+     *                 on an item stamped before that, when a reload was paid for in arrows.
      * @param capacity the resolved capacity to clamp against
      */
     public static int reload(int loaded, int rounds, int capacity) {

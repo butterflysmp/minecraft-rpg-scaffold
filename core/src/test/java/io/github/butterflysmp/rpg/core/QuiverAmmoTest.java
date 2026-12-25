@@ -10,18 +10,14 @@ import java.util.OptionalLong;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Slice E: arrows load quivers. The CORE half — what a reload costs, what it yields, and where the
- * no-ammo refusal sits in the verdict ladder.
+ * WHAT A RELOAD LOADS, and when one begins. The CORE half.
  *
- * <h2>THE STAGING IS CHOSEN SO NO TWO QUANTITIES COLLIDE</h2>
+ * <p>RESTATED 2026-12-23 (u8/f-free-reload; Ben: "Crossbows do not need arrows in the inventory. They still reload with
+ * left-click."). It was Slice E's file, arrows load quivers: what a reload cost, and where the no-ammo refusal sat in the
+ * verdict ladder. A reload costs nothing now, so the verdict takes no count of what he carries.
  *
- * The Boltor's <b>8</b>, a partial load of <b>7</b>, a top-up of <b>5</b> onto <b>3</b>. Every number
- * a row reads differs from every other it could be confused with, so a transposition between
- * {@code loaded} / {@code rounds} / {@code capacity} has nowhere to hide. In particular <b>no row
- * stages arrows equal to the rounds needed</b> — the case that passes whether the {@code min} exists
- * or not.
- *
- * <p>Each test names the mutation it forces red.
+ * <p>The numbers are chosen so no two collide: the Boltor's <b>8</b>, a load of <b>7</b>, a top-up of <b>5</b> onto <b>3</b>.
+ * Each test names the mutation it forces red.
  */
 class QuiverAmmoTest {
 
@@ -35,28 +31,26 @@ class QuiverAmmoTest {
                 OptionalLong.empty(), OptionalLong.empty());
     }
 
-    // --- What a reload COSTS ------------------------------------------------------------------------
+    // --- What a reload ASKS FOR-----------------------------------------------------------------------
 
     @Test
     void roundsNeededIsTheGapAndNeverNegative() {
-        assertEquals(8, Quiver.roundsNeeded(0, CAPACITY), "an empty 8-round quiver costs 8 arrows");
-        assertEquals(1, Quiver.roundsNeeded(7, CAPACITY), "7/8 costs exactly 1, not 8");
-        assertEquals(0, Quiver.roundsNeeded(8, CAPACITY), "a full quiver costs nothing");
+        assertEquals(8, Quiver.roundsNeeded(0, CAPACITY), "an empty 8-round magazine asks for 8 rounds");
+        assertEquals(1, Quiver.roundsNeeded(7, CAPACITY), "7/8 asks for exactly 1, not 8");
+        assertEquals(0, Quiver.roundsNeeded(8, CAPACITY), "a full magazine asks for nothing");
         assertEquals(0, Quiver.roundsNeeded(11, CAPACITY),
-                "OVER-full costs NOTHING rather than refunding -- reachable when a capacity modifier "
-                        + "is removed mid-reload, and a negative would invert the debit");
-        // Mutation: drop the Math.max(0, ...) -> the over-full row returns -3, which flows into
-        // min(needed, available) and makes the reload TAKE a negative number of arrows -> reddens.
+                "OVER-full asks for NOTHING, never a negative: it is stamped on the item as the pending count");
+        // Mutation: drop the Math.max(0, ...) -> the over-full row returns -3 -> reddens.
     }
 
     // --- What a reload YIELDS -----------------------------------------------------------------------
 
     @Test
-    void aPartialReloadLoadsWhatWasPaidForAndNoMore() {
-        // RULING 5, and the headline row: 7 arrows into an EMPTY 8-round Boltor loads 7.
-        assertEquals(7, Quiver.reload(0, 7, CAPACITY), "7 arrows, 8 rounds of room -> 7, not 8");
-        // Mutation: reload() ignoring `rounds` and returning capacity -> 8 here -> reddens. That is
-        // the pre-slice behaviour wearing the new signature, and this row is what refuses it.
+    void aReloadStampedBeforeThisPieceFinishesWithTheCountItWasStampedWith() {
+        // An item already mid-reload when the free reload landed (2026-12-23) may carry a PARTIAL count, paid for in arrows:
+        // 7 into an empty 8-round Boltor loads 7. No item he holds is rewritten, so this must stay true.
+        assertEquals(7, Quiver.reload(0, 7, CAPACITY), "7 rounds stamped, 8 of room -> 7, not 8");
+        // Mutation: reload() ignoring `rounds` and returning capacity -> 8 here -> reddens.
     }
 
     @Test
@@ -77,59 +71,53 @@ class QuiverAmmoTest {
         // overload was refused rather than tested against. The guard is the compile error, not a row.
     }
 
-    // --- WHERE the refusal sits ---------------------------------------------------------------------
+    // --- WHEN one begins, and that it fills -----------------------------------------------------------
 
+    /**
+     * F1 (Ben, 2026-12-23: "Crossbows do not need arrows in the inventory. They still reload with left-click."): A MAGAZINE
+     * WITH ROOM ALWAYS BEGINS, and the rounds it asks for fill it exactly. Every capacity to 25, every count below it.
+     *
+     * <p>REPLACES three rows of the paying reload: roomButNoArrowsIsNO_AMMOAndNeverALREADY_FULL,
+     * aFULLMagazineWithNoArrowsIsSTILLAlreadyFull and oneArrowIsEnoughToBEGIN.
+     */
     @Test
-    void roomButNoArrowsIsNO_AMMOAndNeverALREADY_FULL() {
-        // THE ROW THE WHOLE LADDER POSITION EXISTS FOR. 7/8 with nothing to load.
-        assertEquals(QuiverState.Reload.NO_AMMO, idle(7).reloadVerdict(NOW, 0),
-                "there is room, so it is NOT already full -- and a player shown 'already full' on a "
-                        + "weapon reading 7/8 files a bug report");
-        // Mutation: move the ammo check ABOVE the full/not-full test -> the row below reddens.
-        // Mutation: return ALREADY_FULL here -> this row reddens.
+    void aMagazineWithRoomAlwaysBeginsAndIsFilledExactly() {
+        int read = 0;
+        for (int capacity = 1; capacity <= 25; capacity++) {
+            for (int loaded = 0; loaded < capacity; loaded++) {
+                QuiverState state = QuiverState.loaded(loaded, capacity);
+                String at = loaded + "/" + capacity;
+                assertEquals(QuiverState.Reload.BEGIN, state.reloadVerdict(NOW), at);
+                assertEquals(capacity - loaded, state.roundsNeeded(), "asks for the whole gap at " + at);
+                assertEquals(capacity, Quiver.reload(loaded, state.roundsNeeded(), capacity), "and is full after, from " + at);
+                read++;
+            }
+            assertEquals(QuiverState.Reload.ALREADY_FULL, QuiverState.loaded(capacity, capacity).reloadVerdict(NOW),
+                    "full is full at " + capacity);
+        }
+        assertEquals(325, read, "1 + 2 + ... + 25 counts were read");
+        // Mutation: roundsNeeded() answering one fewer than the gap -> the second assertion reddens.
+    }
+
+    /** There is no refusal for want of anything he carries: the verdicts, named whole. */
+    @Test
+    void noVerdictIsAboutWhatHeCarries() {
+        assertEquals(java.util.List.of("BEGIN", "ALREADY_RELOADING", "RELOAD_MATURED", "ALREADY_FULL", "UNSTAMPED"),
+                java.util.Arrays.stream(QuiverState.Reload.values()).map(Enum::name).toList());
     }
 
     @Test
-    void aFULLMagazineWithNoArrowsIsSTILLAlreadyFull() {
-        // THE OTHER SIDE, and it is what pins the check BELOW the full test rather than above it.
-        // Nothing was going to be spent, so running dry is not the reason to refuse.
-        assertEquals(QuiverState.Reload.ALREADY_FULL, idle(CAPACITY).reloadVerdict(NOW, 0),
-                "full is full, whatever the player is carrying");
-        // Mutation: move the ammo check above the full test -> NO_AMMO here -> reddens.
-    }
-
-    @Test
-    void oneArrowIsEnoughToBEGIN() {
-        assertEquals(QuiverState.Reload.BEGIN, idle(7).reloadVerdict(NOW, 1),
-                "one arrow and one round of room -- a reload that loads exactly 1");
-        assertEquals(QuiverState.Reload.BEGIN, idle(3).reloadVerdict(NOW, 2),
-                "fewer arrows than room is still a BEGIN -- ruling 5 makes it a PARTIAL reload, "
-                        + "not a refusal");
-        // Mutation: gate on `roundsAvailable < roundsNeeded` instead of `<= 0` -> the second row
-        // becomes NO_AMMO, which is the all-or-nothing behaviour ruling 5 refused -> reddens.
-    }
-
-    @Test
-    void anUnstampedQuiverIsStillUNSTAMPEDWhateverTheAmmo() {
-        // The ladder's first rung is untouched by this slice, and a row says so: an item with no
-        // count is a DEFECT to repair on the firing path, not a reload question.
+    void anUnstampedQuiverIsStillUNSTAMPED() {
+        // The ladder's first rung: an item with no count is a DEFECT to repair on the firing path, not a reload question.
         QuiverState unstamped = QuiverState.from(OptionalInt.empty(), OptionalInt.of(CAPACITY),
                 CAPACITY, OptionalLong.empty(), OptionalLong.empty());
-        assertEquals(QuiverState.Reload.UNSTAMPED, unstamped.reloadVerdict(NOW, 0));
-        assertEquals(QuiverState.Reload.UNSTAMPED, unstamped.reloadVerdict(NOW, 64));
-        // Mutation: put the ammo check first -> the first row becomes NO_AMMO -> reddens.
+        assertEquals(QuiverState.Reload.UNSTAMPED, unstamped.reloadVerdict(NOW));
     }
 
     @Test
-    void aRunningReloadIsUNAFFECTEDByTheAmmoCountOnASECONDPress() {
-        // RULING 3's consequence inside the ladder: the arrows were taken at the START, so a press
-        // during the reload must not re-examine the inventory. ALREADY_RELOADING whatever is carried.
+    void aSECONDPressDuringAReloadChangesNothing() {
         QuiverState running = QuiverState.from(OptionalInt.of(2), OptionalInt.of(CAPACITY), CAPACITY,
                 OptionalLong.of(NOW), OptionalLong.of(NOW + 60));
-        assertEquals(QuiverState.Reload.ALREADY_RELOADING, running.reloadVerdict(NOW + 10, 0),
-                "out of arrows mid-reload changes nothing -- they are already spent");
-        assertEquals(QuiverState.Reload.ALREADY_RELOADING, running.reloadVerdict(NOW + 10, 64));
-        // Mutation: move the ammo check above the reloadStartedAt branch -> the first row becomes
-        // NO_AMMO, which would ABANDON a paid-for reload because the player ran dry -> reddens.
+        assertEquals(QuiverState.Reload.ALREADY_RELOADING, running.reloadVerdict(NOW + 10));
     }
 }

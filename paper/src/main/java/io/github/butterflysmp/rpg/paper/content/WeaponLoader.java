@@ -280,7 +280,7 @@ public final class WeaponLoader {
     static final java.util.Set<String> KNOWN_KEYS = java.util.Set.of(
             "id", "display_name", "element", "rarity", "class", "material",
             "attack_damage", "attack_speed", "sweep", "quiver_size", "reload_ticks",
-            "flavor", "triggers", "craft_result", "unscored", "ammo", "crit_chance", "soul_harvesting",
+            "flavor", "triggers", "craft_result", "unscored", "crit_chance", "soul_harvesting",
             "ranger_type", "ranger_exception", "draw_ticks", "charge_fan", "wind_ticks", "dev_item",
             // B3 (2026-12-12): a slingshot's BORROWED pack model (RangerSpec.model). Since 2026-12-20 also, on a weapon
             // with no ranger_type, its own pack model (WeaponDefinition.model).
@@ -429,6 +429,16 @@ public final class WeaponLoader {
         if (s.contains(STALE_MAX_DAMAGE)) {
             log.warning("weapon '" + id + "' declares max_damage:, which is ignored: every durable item's maximum is"
                     + " its rarity's, in content/durability.yml. Delete the line.");
+        }
+        // NO WEAPON HAS AN AMMUNITION (F3, 2026-12-23; Ben: "Crossbows do not need arrows in the inventory." "Breacher reloads for
+        // free, no cobblestone."): the key is refused on every weapon. One that did nothing would read as one that does. The
+        // slingshot's own ammunition is content/ammo, never a key on the weapon.
+        // WHAT IS REFUSED (A2.2, 2026-12-23): any value, an empty string and an empty list included. A key with NO value (ammo:,
+        // ~ or null) is not seen here, so that file loads as if the line were absent: accepted, it carries nothing.
+        // BEFORE THE LOOP BELOW (A2.1, 2026-12-23), which would first say the key "will be ignored".
+        if (s.contains("ammo")) {
+            throw new IllegalArgumentException("weapon '" + id + "' declares ammo: " + s.get("ammo")
+                    + "; no weapon reloads from the inventory, so remove the key");
         }
         // WARN, never skip. An unknown key is a typo in a file whose other fields are fine, and
         // refusing the whole weapon over one misspelling would be a worse trade than loading it and
@@ -582,12 +592,6 @@ public final class WeaponLoader {
         // norm; a blank value is refused by the record and named as a skipped file.
         Optional<String> craftResult = Optional.ofNullable(s.getString("craft_result"));
 
-        // THE AMMUNITION (the seat's ruling 1, 2026-11-22): the vanilla item a reload takes, one per round. Absent ->
-        // null -> the record's DEFAULT_AMMO, arrow, so every file written before the key reloads exactly as it did. A
-        // TOKEN here: resolving it to a Material needs the Bukkit registry, so whether it names an item a player can
-        // carry is ContentValidator.validateAmmo's, at boot, as every material check in this tree is.
-        String ammo = s.getString("ammo");
-
         // K2 (2026-11-25, the Broken Bottle): a FLAT crit chance the weapon grants while it is the one in hand, a probability
         // like an accessory's (0.10 is +10%). Absent -> 0 -> none, so no shipped file changes. WeaponDefinition refuses one
         // outside [0, 1]. Accepted on any weapon; only the bottle authors one.
@@ -601,14 +605,12 @@ public final class WeaponLoader {
         // is a key on the weapon. Refused here, by name, when a Ranger weapon declares none: the record holds each type's
         // shapes (WeaponDefinition.validateRanger), and RangerSpec's javadoc says why the missing type is refused here.
         Optional<io.github.butterflysmp.rpg.core.weapon.RangerSpec> ranger = rangerSpec(id, weaponClass, s);
-        // B6 (u8/e-bow-refill, 2026-12-23; Ben: "Bows no longer reload." "Bows do not need arrows in the inventory."): a bow
-        // may not NAME a reload or an ammunition, at any value: a key that does nothing would read as one that does.
+        // B6 (u8/e-bow-refill, 2026-12-23; Ben: "Bows no longer reload."): a bow may not NAME a reload, at any value: a key that
+        // does nothing would read as one that does. (Its ammo: is refused above, with every other weapon's.)
         if (ranger.isPresent() && ranger.get().type() == io.github.butterflysmp.rpg.core.weapon.RangerType.BOW) {
-            for (String key : List.of("reload_ticks", "ammo")) {
-                if (s.contains(key)) {
-                    throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares " + key + ": " + s.get(key)
-                            + "; a bow has no reload and takes no ammo, the player's quiver refills itself");
-                }
+            if (s.contains("reload_ticks")) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares reload_ticks: " + s.get("reload_ticks")
+                        + "; a bow has no reload and takes no ammo, the player's quiver refills itself");
             }
         }
         // THE BLAST FUNGUS ITEM PIECE (2026-12-20): a weapon with no ranger_type may name its own pack model, worn as
@@ -626,7 +628,7 @@ public final class WeaponLoader {
 
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material,
                 attackDamage, attackSpeed, sweep, quiverSize, reloadTicks, bindings, flavor,
-                craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem, model, riding(id, s, bindings),
+                craftResult, unscored, critChance, soulHarvesting, ranger, devItem, model, riding(id, s, bindings),
                 Optional.empty());
     }
 
@@ -674,7 +676,7 @@ public final class WeaponLoader {
                 io.github.butterflysmp.rpg.core.weapon.RangerException.fromName(rawException);
         if (exception == null) {
             throw new IllegalArgumentException("Unknown ranger_exception '" + rawException + "' in weapon '" + id
-                    + "'; expected soul_fed or other_ammo");
+                    + "'; expected soul_fed");
         }
         return Optional.of(new io.github.butterflysmp.rpg.core.weapon.RangerSpec(type, Optional.of(exception), drawTicks, chargeFan, windTicks, model));
     }

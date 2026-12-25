@@ -169,7 +169,7 @@ class ActionBarNoticesTest {
         notices.put("stone_no_loadout", () -> StoneNotice.noLoadout(ben, cooldowns, door));
         notices.put("stone_empty_slot", () -> StoneNotice.emptySlot(ben, cooldowns, door));
         notices.put("quiver_empty", () -> QuiverNotice.empty(ben, cooldowns, door, "Magazine"));
-        notices.put("quiver_no_ammo", () -> QuiverNotice.noAmmo(ben, cooldowns, door, "arrow", "Quiver"));
+        // REMOVED 2026-12-23 (u8/f-free-reload, F2; Ben: "Crossbows do not need arrows in the inventory."): quiver_no_ammo, eleven -> ten.
         notices.put("quiver_reload_started", () -> QuiverNotice.reloadStarted(ben, cooldowns, door));
         notices.put("quiver_reloading", () -> QuiverNotice.reloading(ben, cooldowns, door, 30));
         notices.put("plume_no_rounds", () -> PlumeNotice.noRounds(ben, cooldowns, door));
@@ -190,14 +190,13 @@ class ActionBarNoticesTest {
             colours.put(n.getKey(), h.message().children().isEmpty() ? h.message().color()
                     : h.message().children().get(h.message().children().size() - 1).color());
         }
-        assertEquals(11, words.size());
+        assertEquals(10, words.size());
         assertEquals(Map.ofEntries(
                 Map.entry("stone_cooldown", "Fireball -- ready in 5.0s"),
                 Map.entry("stone_not_enough", "Fireball -- needs 30 mana, you have 12"),
                 Map.entry("stone_no_loadout", "Choose a class and an element first: open the Nexus, then Build."),
                 Map.entry("stone_empty_slot", "Nothing is equipped in that slot."),
                 Map.entry("quiver_empty", "Your magazine is empty -- left-click to reload."),
-                Map.entry("quiver_no_ammo", "You have no arrows -- plain Arrows load a quiver."),
                 Map.entry("quiver_reload_started", "Reloading..."),
                 Map.entry("quiver_reloading", "Reloading -- 1.5s"),
                 // RESTATED 2026-12-23 (u8/e-bow-refill, B7a; Ben: "Bows no longer reload." "Bows do not need arrows in the
@@ -209,7 +208,7 @@ class ActionBarNoticesTest {
         colours.forEach((k, c) -> {
             if (!k.equals("stone_no_loadout")) assertEquals(NamedTextColor.GRAY, c, k);
         });
-        assertEquals(11, colours.size());
+        assertEquals(10, colours.size());
     }
 
     @Test

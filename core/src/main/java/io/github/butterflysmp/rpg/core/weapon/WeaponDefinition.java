@@ -38,7 +38,6 @@ public record WeaponDefinition(
         List<String> flavor,
         Optional<String> craftResult,
         boolean unscored,
-        String ammo,
         double critChance,
         double soulHarvesting,
         Optional<RangerSpec> ranger,
@@ -64,18 +63,18 @@ public record WeaponDefinition(
                             WeaponClass weaponClass, String material, double attackDamage,
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor,
-                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            Optional<String> craftResult, boolean unscored, double critChance,
                             double soulHarvesting, Optional<RangerSpec> ranger, boolean devItem,
                             Optional<String> model) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed, sweep, quiverSize,
-                reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem,
+                reloadTicks, triggers, flavor, craftResult, unscored, critChance, soulHarvesting, ranger, devItem,
                 model, List.of(), Optional.empty());
     }
 
     /** This weapon with the summon its cast names resolved (WeaponLoader, at load). */
     public WeaponDefinition withSummon(io.github.butterflysmp.rpg.core.summon.SummonDefinition resolved) {
         return new WeaponDefinition(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting,
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, critChance, soulHarvesting,
                 ranger, devItem, model, riding, Optional.of(resolved));
     }
 
@@ -97,10 +96,10 @@ public record WeaponDefinition(
                             WeaponClass weaponClass, String material, double attackDamage,
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor,
-                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            Optional<String> craftResult, boolean unscored, double critChance,
                             double soulHarvesting, Optional<RangerSpec> ranger, boolean devItem) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed, sweep, quiverSize,
-                reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting, ranger, devItem,
+                reloadTicks, triggers, flavor, craftResult, unscored, critChance, soulHarvesting, ranger, devItem,
                 Optional.empty());
     }
 
@@ -109,10 +108,10 @@ public record WeaponDefinition(
                             WeaponClass weaponClass, String material, double attackDamage,
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor,
-                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            Optional<String> craftResult, boolean unscored, double critChance,
                             double soulHarvesting, Optional<RangerSpec> ranger) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed, sweep, quiverSize,
-                reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance, soulHarvesting, ranger, false);
+                reloadTicks, triggers, flavor, craftResult, unscored, critChance, soulHarvesting, ranger, false);
     }
     /** The item a weapon renders as when its content does not say otherwise: a sword. */
     public static final String DEFAULT_MATERIAL = "iron_sword";
@@ -125,15 +124,6 @@ public record WeaponDefinition(
      * {@code attack_damage}, {@code attack_speed} and {@code sweep} already use on this record.
      */
     public static final int NO_QUIVER = 0;
-
-    /**
-     * The item a reload takes from the inventory when the content names none: a plain arrow.
-     *
-     * <p>THE AMMUNITION IS PER WEAPON (the seat's ruling 1, 2026-11-22, the Breacher's brief). One key, {@code ammo:},
-     * naming a vanilla item; absent, this default, so every weapon file shipped before the key existed reloads exactly
-     * as it did. A token, like {@link #material}: core never resolves it, paper does ({@code QuiverAmmo.ammoOf}).
-     */
-    public static final String DEFAULT_AMMO = "arrow";
 
     /** The trigger a vanilla-driven bow or crossbow binds its hit to (see {@link #validateShot}). No input names it. */
     public static final String SHOT_TRIGGER = "shot";
@@ -282,19 +272,6 @@ public record WeaponDefinition(
                         + "'; a decoy is cast only by the Ability Stone");
             }
         }
-        // THE AMMUNITION: absent (null) is the arrow, as every shipped file had it. Normalised like a material token
-        // (lower case, "minecraft:" dropped). An item to load with and NOTHING to load it into is the reload_ticks
-        // refusal above in another key: an authored mechanical value that could never act, so it is named.
-        String ammoToken = CraftResultToken.token(ammo);
-        if (ammoToken != null && ammoToken.isEmpty()) {
-            throw new IllegalArgumentException("weapon '" + id + "' declares a blank ammo; name an item or remove the key");
-        }
-        // (Not a bow: a bow loads the player's quiver, so its non-arrow ammo is refused by name in validateRanger.)
-        if (ammoToken != null && quiverSize == 0 && !bow && !ammoToken.equals(DEFAULT_AMMO)) {
-            throw new IllegalArgumentException("weapon '" + id + "' declares ammo '" + ammoToken
-                    + "' but no quiver_size, so nothing ever loads it");
-        }
-        ammo = ammoToken == null ? DEFAULT_AMMO : ammoToken;
         // K2: the held weapon's FLAT crit chance, a probability like an accessory's crit_chance (keen_charm.yml: 0.05).
         // 0 is absent. Outside [0, 1] is a content bug, refused by name: no roll can mean a chance above 1, and a
         // negative one would subtract from every other source of the stat. Written as !(in range) so NaN is refused too.
@@ -327,7 +304,7 @@ public record WeaponDefinition(
         validateJumpAttack(id, weaponClass, triggers);
         validateSneakCharge(id, weaponClass, triggers);
         ranger =ranger == null ? Optional.empty() : ranger;
-        validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, ammo, triggers, ranger);
+        validateRanger(id, weaponClass, material, attackDamage, quiverSize, reloadTicks, triggers, ranger);
         model = model == null ? Optional.empty() : model;
         validateModel(id, model, ranger);
         triggers = List.copyOf(triggers);
@@ -344,10 +321,10 @@ public record WeaponDefinition(
                             WeaponClass weaponClass, String material, double attackDamage,
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor,
-                            Optional<String> craftResult, boolean unscored, String ammo, double critChance,
+                            Optional<String> craftResult, boolean unscored, double critChance,
                             double soulHarvesting) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance,
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, critChance,
                 soulHarvesting, Optional.empty());
     }
 
@@ -379,19 +356,18 @@ public record WeaponDefinition(
      * <ul>
      *   <li>a type on a weapon whose class is not {@code ranger};</li>
      *   <li>a material other than the type's own ({@code bow}, {@code crossbow});</li>
-     *   <li>a bow with no store, or a bow declaring an exception (both exceptions are the crossbow standard's);</li>
-     *   <li>{@code soul_fed} on a weapon with a store, or on one whose {@code right_click} costs no souls;</li>
-     *   <li>{@code other_ammo} on a weapon whose ammunition is the arrow;</li>
-     *   <li>an ammunition other than the arrow WITHOUT {@code other_ammo} declared.</li>
+     *   <li>a bow with no store, or a bow declaring an exception (the exception is the crossbow standard's);</li>
+     *   <li>{@code soul_fed} on a weapon with a store, or on one whose {@code right_click} costs no souls.</li>
      * </ul>
      *
      * <p>The bow's draw and the crossbow's store and fire interval are refused where the content that meets them lands
      * (PRs D and F of the stack), so every shipped file loads at every commit.
      *
-     * @param ammo the NORMALISED ammunition token (the compact constructor's {@code ammo}, after its default)
+     * <p>(Until 2026-12-23 it also held {@code other_ammo} to a weapon reloading from something other than the arrow. Ben:
+     * "Breacher reloads for free, no cobblestone." No reload takes an item now, so both are gone.)
      */
     private static void validateRanger(String id, WeaponClass weaponClass, String material, double attackDamage,
-                                       int quiverSize, int reloadTicks, String ammo, List<TriggerBinding> triggers,
+                                       int quiverSize, int reloadTicks, List<TriggerBinding> triggers,
                                        Optional<RangerSpec> ranger) {
         if (ranger.isEmpty()) return;
         RangerSpec spec = ranger.get();
@@ -504,15 +480,6 @@ public record WeaponDefinition(
                         + " right_click costs no souls");
             }
         }
-        boolean otherAmmo = !DEFAULT_AMMO.equals(ammo);
-        if (spec.declares(RangerException.OTHER_AMMO) && !otherAmmo) {
-            throw new IllegalArgumentException("weapon '" + id + "' declares ranger_exception other_ammo but its ammo is"
-                    + " the arrow");
-        }
-        if (otherAmmo && !spec.declares(RangerException.OTHER_AMMO)) {
-            throw new IllegalArgumentException("weapon '" + id + "' reloads from '" + ammo + "', not the arrow, and"
-                    + " does not declare ranger_exception other_ammo");
-        }
     }
 
     /**
@@ -554,9 +521,9 @@ public record WeaponDefinition(
                             WeaponClass weaponClass, String material, double attackDamage,
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor,
-                            Optional<String> craftResult, boolean unscored, String ammo, double critChance) {
+                            Optional<String> craftResult, boolean unscored, double critChance) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, critChance,
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, critChance,
                 NO_SOUL_HARVESTING);
     }
 
@@ -568,22 +535,9 @@ public record WeaponDefinition(
                             WeaponClass weaponClass, String material, double attackDamage,
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor,
-                            Optional<String> craftResult, boolean unscored, String ammo) {
-        this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, ammo, NO_CRIT);
-    }
-
-    /**
-     * The canonical shape WITHOUT the {@code ammo} key (2026-11-22): every caller written before per-weapon ammunition,
-     * which reloads from arrows exactly as it did. The loader is the one caller that passes an ammo.
-     */
-    public WeaponDefinition(String id, String displayName, String element, Rarity rarity,
-                            WeaponClass weaponClass, String material, double attackDamage,
-                            double attackSpeed, double sweep, int quiverSize, int reloadTicks,
-                            List<TriggerBinding> triggers, List<String> flavor,
                             Optional<String> craftResult, boolean unscored) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, null);
+                sweep, quiverSize, reloadTicks, triggers, flavor, craftResult, unscored, NO_CRIT);
     }
 
     /**
@@ -595,7 +549,7 @@ public record WeaponDefinition(
                             double attackSpeed, double sweep, List<TriggerBinding> triggers,
                             List<String> flavor) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, NO_QUIVER, 0, triggers, flavor, Optional.empty(), false, DEFAULT_AMMO);
+                sweep, NO_QUIVER, 0, triggers, flavor, Optional.empty(), false);
     }
 
     /**
@@ -611,7 +565,7 @@ public record WeaponDefinition(
                             double attackSpeed, double sweep, int quiverSize, int reloadTicks,
                             List<TriggerBinding> triggers, List<String> flavor) {
         this(id, displayName, element, rarity, weaponClass, material, attackDamage, attackSpeed,
-                sweep, quiverSize, reloadTicks, triggers, flavor, Optional.empty(), false, DEFAULT_AMMO);
+                sweep, quiverSize, reloadTicks, triggers, flavor, Optional.empty(), false);
     }
 
     /** A sword-shaped MELEE weapon with no declared attack damage: the shape older tests use. */

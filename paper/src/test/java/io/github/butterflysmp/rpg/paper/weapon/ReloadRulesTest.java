@@ -1,13 +1,10 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
-import io.github.butterflysmp.rpg.core.weapon.QuiverState;
-import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * T3 OF THE RANGER REWORK (the seat, 2026-12-05): the reload, both types.
  *
  * <ul>
- *   <li>It loads {@code min(space, what he carries)}, executed through the real supply plan.</li>
- *   <li>With none to take it is refused ({@code NO_AMMO}), whose notice is the existing one's form
- *       ({@code StoreNameNoticeTest}).</li>
+ *   <li>RESTATED 2026-12-23 (u8/f-free-reload, F1; Ben: "Crossbows do not need arrows in the inventory. They still reload with
+ *       left-click."): it fills the magazine and takes nothing. It loaded {@code min(space, what he carries)} and was refused
+ *       with none to take. When one begins and what it asks for is EXECUTED in core's {@code QuiverAmmoTest}.</li>
  *   <li>A newly minted store starts EMPTY (SEAT PLACEHOLDER, OPEN FOR BEN).</li>
  * </ul>
  *
@@ -29,36 +26,71 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ReloadRulesTest {
 
-    private static List<QuiverAmmo.Cell> arrows(int... stacks) {
-        java.util.ArrayList<QuiverAmmo.Cell> cells = new java.util.ArrayList<>();
-        for (int i = 0; i < stacks.length; i++) cells.add(new QuiverAmmo.Cell(i, Material.ARROW, stacks[i], false));
-        return cells;
+    /** {@code Quivers.java} with its comments stripped, and (below) one method's body by balanced braces. */
+    private static String quivers() throws IOException {
+        return stripped("weapon", "Quivers.java");
     }
 
-    @Test
-    void aReloadLoadsTheLesserOfTheSpaceAndWhatHeCarries() {
-        // Space 8 throughout. Carrying more, exactly as much, less, and spread across slots.
-        assertEquals(8, QuiverAmmo.plan(true, arrows(20), Material.ARROW, 8).rounds());
-        assertEquals(8, QuiverAmmo.plan(true, arrows(8), Material.ARROW, 8).rounds());
-        assertEquals(3, QuiverAmmo.plan(true, arrows(3), Material.ARROW, 8).rounds());
-        assertEquals(5, QuiverAmmo.plan(true, arrows(2, 3), Material.ARROW, 8).rounds());
-        // What it takes is what it loads: the draws sum to the rounds, never more.
-        QuiverAmmo.Supply few = QuiverAmmo.plan(true, arrows(2, 3), Material.ARROW, 8);
-        assertEquals(5, few.draws().stream().mapToInt(d -> d.amount()).sum());
-        // Space 3 with 20 carried: three are taken, seventeen stay.
-        QuiverAmmo.Supply room = QuiverAmmo.plan(true, arrows(20), Material.ARROW, 3);
-        assertEquals(3, room.rounds());
-        assertEquals(3, room.draws().stream().mapToInt(d -> d.amount()).sum());
+    private static String stripped(String folder, String file) throws IOException {
+        String raw = Files.readString(Path.of("src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper", folder, file));
+        String code = raw.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
+        assertTrue(code.length() < raw.length(), "comment stripping removed nothing");
+        return code;
     }
 
+    private static String body(String code, String head) {
+        int at = code.indexOf(head);
+        assertTrue(at >= 0, "not found: " + head);
+        int depth = 0;
+        for (int i = code.indexOf('{', at); i < code.length(); i++) {
+            if (code.charAt(i) == '{') depth++;
+            if (code.charAt(i) == '}' && --depth == 0) return code.substring(at, i + 1);
+        }
+        throw new AssertionError("unbalanced: " + head);
+    }
+
+    /**
+     * F1, READ FROM SOURCE (UNGUARDABLE, NOT UNGUARDED, beyond it: a reload needs a live {@code Player}). Of his inventory,
+     * {@code Quivers} touches the main hand and nothing else, so a reload reads, counts and takes nothing; and it does not ask
+     * his game mode, so every mode is alike.
+     *
+     * <p>Since 2026-12-23 (A2.3) the reload's entry is read too, ALL of {@code WeaponLeftClickListener}: it reads neither for
+     * any purpose, so nothing is left out. {@code tryReloadHeldWeapon}, between the two, is in {@code Quivers}.
+     *
+     * <p>WHAT THESE SCANS STILL CANNOT SEE (2026-12-23): a helper in another class that either file calls and that reads or
+     * takes from his inventory. The gate's rows are what would show it.
+     */
     @Test
-    void withNoneToTakeTheReloadIsRefused() {
-        assertEquals(0, QuiverAmmo.plan(true, arrows(), Material.ARROW, 8).rounds());
-        assertEquals(0, QuiverAmmo.plan(true, List.of(new QuiverAmmo.Cell(0, Material.SPECTRAL_ARROW, 64, false)),
-                Material.ARROW, 8).rounds(), "plain arrows only (F11 (a)): a spectral stack loads nothing");
-        assertEquals(QuiverState.Reload.NO_AMMO, QuiverState.loaded(0, 8).reloadVerdict(0L, 0));
-        // The control: one arrow is enough to begin.
-        assertEquals(QuiverState.Reload.BEGIN, QuiverState.loaded(0, 8).reloadVerdict(0L, 1));
+    void aReloadReadsNothingOfHisInventory() throws IOException {
+        String code = quivers();
+        assertTrue(body(code, "public static boolean beginReload(").contains("player.getInventory().getItemInMainHand()"),
+                "CONTROL: the scan sees the inventory it allows");
+        String rest = code.replace("getInventory().getItemInMainHand()", "").replace("getInventory().setItemInMainHand(held)", "");
+        assertFalse(rest.contains("getInventory("), "his inventory is touched beyond the main hand");
+        assertFalse(code.contains("getGameMode("), "a reload asks his game mode");
+
+        String entry = stripped("listener", "WeaponLeftClickListener.java");
+        assertTrue(entry.contains("if (Quivers.tryReloadHeldWeapon(player, weapons, adapters, cooldowns)) {"),
+                "CONTROL: this is the file a reload enters by");
+        assertFalse(entry.contains("getInventory("), "the reload's entry reads his inventory");
+        assertFalse(entry.contains("getGameMode("), "the reload's entry asks his game mode");
+    }
+
+    /**
+     * F1, by the same scan: the count stamped at the start is the WHOLE gap; the finish still reads the stamped key and the
+     * count the magazine held. Exactly ONE write of the pending key in the file (A2.3, 2026-12-23), so no later write can
+     * replace the asserted one. A write from another class is not seen here.
+     */
+    @Test
+    void aReloadStampsTheWholeGapAndFinishesFromTheStamp() throws IOException {
+        String begin = body(quivers(), "public static boolean beginReload(").replaceAll("\\s+", " ");
+        assertTrue(begin.contains("set(keys.quiverReloadPending, PersistentDataType.INTEGER, state.roundsNeeded());"), begin);
+        assertEquals(1, java.util.regex.Pattern.compile("\\.set\\(\\s*keys\\.quiverReloadPending\\b").matcher(quivers()).results().count(),
+                "Quivers writes the pending count in one place");
+        String finish = body(quivers(), "private static void finishReload(").replaceAll("\\s+", " ");
+        assertTrue(finish.contains("int pending = pendingRounds(held, keys);"), finish);
+        assertTrue(finish.contains("int loaded = QuiverItems.loadedIn(held, keys).orElse(0);"), finish);
+        assertTrue(finish.contains("QuiverItems.addRounds(meta, weapon, adapters, player.getUniqueId(), loaded, pending);"), finish);
     }
 
     @Test

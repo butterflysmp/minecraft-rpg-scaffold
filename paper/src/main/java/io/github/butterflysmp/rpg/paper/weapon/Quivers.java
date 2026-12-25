@@ -378,23 +378,15 @@ public final class Quivers {
         ItemStack held = player.getInventory().getItemInMainHand();
         long now = Bukkit.getCurrentTick();
 
-        // SLICE E: WHAT THE RELOAD WOULD COST, AND WHAT THE PLAYER CAN PAY -- both read BEFORE the
-        // verdict, because the ammo rung needs the second one.
-        //
-        // The DECISION is core's and takes an int; the READ is here. That is the same split
-        // QuiverSize.resolve's javadoc argues for, and it is why no ItemStack goes near core.
+        // F1 (2026-12-23; Ben: "Crossbows do not need arrows in the inventory. They still reload with left-click."): NOTHING OF HIS
+        // INVENTORY IS READ, COUNTED OR TAKEN, in any game mode. The magazine's own state decides, and it is filled.
         QuiverState state = stateOf(held, keys, weapon);
-        // THE WEAPON'S OWN AMMUNITION (the seat's ruling 1, 2026-11-22): arrow unless its file names another. NULL when
-        // the token names no carriable item: nothing matches, the supply is zero, and the reload FAILS CLOSED with the
-        // no-ammo notice naming the token (QuiverAmmo.ammoOf). Creative still reloads free, as it always has.
-        org.bukkit.Material ammo = QuiverAmmo.ammoOf(weapon).orElse(null);
-        QuiverAmmo.Supply supply = QuiverAmmo.supply(player, keys, ammo, state.roundsNeeded());
 
         // Same split as resolveForShot: the verdict is core's, and each arm below is a core row.
         // ALREADY_RELOADING is the held-input case -- ~20 arm-swing packets a second, every one of
         // which would otherwise push the deadline another reload_ticks away and leave a weapon that
         // never comes back. ALREADY_FULL spares a habitual press three dead seconds.
-        switch (state.reloadVerdict(now, supply.rounds())) {
+        switch (state.reloadVerdict(now)) {
             case ALREADY_RELOADING, ALREADY_FULL -> { return false; }
             case RELOAD_MATURED -> {
                 finishReload(player, held, weapon, adapters);
@@ -403,14 +395,6 @@ public final class Quivers {
             case UNSTAMPED -> {
                 // Repaired on the firing path, which every quiver weapon reaches first; reloading a
                 // never-stamped item is not the place to invent a count.
-                return false;
-            }
-            case NO_AMMO -> {
-                // ROOM BUT NO ARROWS -- ruling 4. Its OWN notice, never the empty-magazine one:
-                // "already full" or "out of ammo" on a weapon reading 7/8 is the kind of thing a
-                // player screenshots. QuiverNotice keys it separately so two refusals cannot silence
-                // each other through one throttle.
-                QuiverNotice.noAmmo(player, cooldowns, adapters.notices(), weapon.ammo(), weapon.storeName());
                 return false;
             }
             case BEGIN -> { /* fall through to the write below */ }
@@ -445,18 +429,6 @@ public final class Quivers {
                 adapters.stats().reloadTimeBonusValue(player.getUniqueId()),
                 adapters.stats().reloadTimePercentValue(player.getUniqueId()));   // C1: the chainmail set's percent
 
-        // RULING 3: THE ARROWS ARE TAKEN AT THE START, NOT AT MATURITY. An interrupted reload costs
-        // them -- deliberate, unusual, and indistinguishable from a bug unless the record says it was
-        // chosen, so GATE-quiver-ammo.md row 3 predicts it in writing.
-        //
-        // TAKEN HERE, past every refusal arm above, because beginReload "returns true only on a REAL
-        // TRANSITION" and that property is what makes it safe to call from the swing path -- roughly
-        // twenty arm-swing packets a second. A debit above the switch would charge the player on
-        // every one of them.
-        //
-        // A no-op in creative: supply() returns no draws there, so no second mode check is needed.
-        QuiverAmmo.consume(player, keys, ammo, supply.draws());
-
         // ONE DEADLINE, COMPUTED ONCE. It is stamped on the item AND handed to the cue task, and the
         // two must be the same number: the task's only question at fire time is whether the item still
         // carries the deadline it was made for. Recomputing it in the scheduler call would be a second
@@ -474,11 +446,11 @@ public final class Quivers {
                     PersistentDataType.LONG, now);
             meta.getPersistentDataContainer().set(keys.quiverReloadCompletesAt,
                     PersistentDataType.LONG, completesAt);
-            // THE PENDING COUNT, written with the two stamps and removed with them. It exists because
-            // the amount was decided HERE, from an inventory that will have moved on by the time the
-            // reload matures -- see Keys.quiverReloadPending for why re-deriving is wrong twice over.
+            // THE PENDING COUNT, written with the two stamps and removed with them: the whole gap to the capacity this
+            // item carries (F1, 2026-12-23). It was what his arrows could pay for, and an item already mid-reload when
+            // that changed still finishes with the count it was stamped with -- see Keys.quiverReloadPending.
             meta.getPersistentDataContainer().set(keys.quiverReloadPending,
-                    PersistentDataType.INTEGER, supply.rounds());
+                    PersistentDataType.INTEGER, state.roundsNeeded());
             // THE COOLDOWN GROUP, STAMPED IN THE SAME EDIT AS THE DEADLINE, and that pairing is the
             // whole migration story: a weapon minted before the sweep existed carries no group, and
             // the first reload it starts gives it one. Nothing has to walk the world's inventories.
@@ -530,7 +502,7 @@ public final class Quivers {
     }
 
     /**
-     * Add the rounds that were PAID FOR and clear the reload trio. All three keys go together or none
+     * Add the rounds STAMPED AT THE START and clear the reload trio. All three keys go together or none
      * does.
      *
      * <h2>THE ONE FUNCTION BOTH MATURITY PATHS SHARE, AND THAT IS LOAD-BEARING</h2>
@@ -546,31 +518,25 @@ public final class Quivers {
      *
      * <h2>Why it reads the key rather than recomputing</h2>
      *
-     * <p>The amount was decided a whole reload duration ago, from an inventory that has since moved
-     * on. Re-reading it would refill by arrows the player never paid for; re-deriving from capacity
-     * would silently restore the all-or-nothing reload ruling 5 refused. See
-     * {@code Keys.quiverReloadPending}.
+     * <p>Since 2026-12-23 the amount is always the whole gap at the start (F1), but an item stamped before that may carry a
+     * PARTIAL count, bought with arrows, and it finishes with exactly that. See {@code Keys.quiverReloadPending}.
      *
      * <p><b>A missing pending count yields zero rounds</b>, not a full magazine: an item stamped by a
      * build before Slice E has the two timestamps and no third key, and the conservative answer there
      * is to add nothing rather than to grant a free magazine. The reload still CLEARS, so the weapon
-     * is usable again immediately and the player can simply reload once more — paying for it.
+     * is usable again immediately and the player can simply reload once more.
      *
-     * <h2>*** THE ARGUMENT PASSING BELOW IS UNWITNESSED, AND IT WAS MEASURED RATHER THAN ASSUMED ***</h2>
+     * <h2>WHAT READS THE ARGUMENT PASSING IN {@code finishReload}, AND WHAT DOES NOT (restated 2026-12-23)</h2>
      *
-     * <p><b>{@code MUT-PENDING} was RUN: replacing the stored count with the resolved capacity here —
-     * the exact defect this whole slice exists to prevent — reddened NOTHING across all 1612 rows.</b>
+     * <p><b>A source scan reads it:</b> {@code ReloadRulesTest} asserts the text that takes the stored pending count and the
+     * loaded count and hands both to {@code QuiverItems.addRounds}. The ARITHMETIC is executed: {@code MUT-RELOAD} on
+     * {@link Quiver#reload} reddens two core rows.
      *
-     * <p>The ARITHMETIC is guarded: {@code MUT-RELOAD} on {@link Quiver#reload} reddens two core rows.
-     * What nothing can reach is whether THIS method hands it the right numbers, because it needs a
-     * {@code Player} and an {@code ItemMeta} and no unit test in this project has either. Same shape
-     * as {@code stateOf}'s own note — <i>"a mutation passing OptionalInt.empty() in place of
-     * {@code stamped} would be green, because nothing here can be unit-tested"</i> — and the same
-     * remedy: the gate carries the row, and the green suite around this block is NOT coverage of it.
-     *
-     * <p><b>{@code GATE-quiver-ammo.md} row 1 is what catches it</b>, and it catches it precisely: a
-     * partial load of 7 into an 8-round Boltor reads {@code 7/8} when this is right and {@code 8/8}
-     * when it is wrong. Do not weaken that row, and do not read the suite total as protection here.
+     * <p><b>No executed test reaches it</b>, because it needs a {@code Player} and an {@code ItemMeta} and no unit test in this
+     * project has either. Before the scan, {@code MUT-PENDING} (the resolved capacity in place of the stored count) reddened
+     * nothing across all 1612 rows of its day. What a live reload does is the gate's to show. {@code GATE-quiver-ammo.md} row 1
+     * did (7 arrows into an 8-round Boltor read {@code 7/8}), but no new reload is partial since 2026-12-23, so that row can no
+     * longer be staged.
      */
     // ===================================== THE PLAYER'S QUIVER (2026-12-07) =====================================
     //

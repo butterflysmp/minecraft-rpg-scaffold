@@ -106,7 +106,7 @@ class CatalogueListingTest {
     void aDevWeaponIsNeverListed() {
         WeaponDefinition plain = weapon("real_bow", "Real Bow", Rarity.COMMON, WeaponClass.RANGER, "kinetic");
         WeaponDefinition dev = new WeaponDefinition("dev_bow", "Dev Bow", "kinetic", Rarity.COMMON, WeaponClass.RANGER,
-                "iron_sword", 10.0, 1.6, 0.0, 0, 0, plain.triggers(), List.of(), Optional.empty(), false, null, 0.0, 0.0,
+                "iron_sword", 10.0, 1.6, 0.0, 0, 0, plain.triggers(), List.of(), Optional.empty(), false, 0.0, 0.0,
                 Optional.empty(), true);
         List<CatalogueEntry> listed = CatalogueListing.of(List.of(dev, plain));
         assertEquals(List.of("real_bow"), listed.stream().map(CatalogueEntry::id).toList());

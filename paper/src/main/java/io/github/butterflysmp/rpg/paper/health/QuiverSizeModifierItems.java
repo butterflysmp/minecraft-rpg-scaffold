@@ -85,15 +85,9 @@ public final class QuiverSizeModifierItems {
     /**
      * The material this instrument is minted as.
      *
-     * <p><b>A NAMED CONSTANT SINCE SLICE E, AND THE REASON IS THAT SOMETHING NOW READS IT.</b> Arrows
-     * load quivers, and the ammo is {@code QuiverAmmo.AMMO} — plain {@link Material#ARROW}. This item
-     * is a SPECTRAL arrow, so a reload must never consume it: <b>a family match would eat the
-     * instrument that enlarges the magazine</b>, in the hands of the exact person testing quiver
-     * changes.
-     *
-     * <p>Inline it was a fact nothing could check. Named, {@code QuiverAmmoTest} asserts the two
-     * differ — so changing either to collide with the other reddens, instead of being discovered by a
-     * player whose gear vanished into their own quiver.
+     * <p>A spectral arrow, not a plain one: it was named in Slice E so a reload, which took plain arrows, could never eat the
+     * item that enlarges the store. A reload takes nothing since 2026-12-23 (Ben: "Crossbows do not need arrows in the
+     * inventory."), so nothing depends on the material any more; it is unchanged.
      */
     public static final Material INSTRUMENT_MATERIAL = Material.SPECTRAL_ARROW;
 

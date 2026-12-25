@@ -34,8 +34,8 @@ import java.util.Set;
  *       scroll -- {@link AccessoryType} holds the table).
  *   <li>A material outside {@link #MATERIALS}. The allowlist is the plan's §3.7: each is inert --
  *       not wearable, not ammunition, not food, not placeable, no use action, and not bought by any
- *       villager (measured in the 26.1.2 trade table). {@code ARROW} is therefore refused, which
- *       matters because {@code QuiverAmmo.consume} re-checks only the material.
+ *       villager (measured in the 26.1.2 trade table). {@code ARROW} is therefore refused. (That mattered to a reload, which
+ *       took plain arrows by material, until 2026-12-23; a reload takes nothing now.)
  *   <li>No modifiers, a zero or non-finite one, or {@link AccessoryStat#CLASS_DAMAGE} on an
  *       accessory that is not an Artifact (it names no class whose damage the stat would move).
  * </ul>

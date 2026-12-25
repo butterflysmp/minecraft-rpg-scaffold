@@ -29,15 +29,14 @@ class WeaponCritChanceTest {
     private static WeaponDefinition withCrit(double critChance) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.MELEE, "glass_bottle",
                 18, 2.0, SweepShare.NONE, WeaponDefinition.NO_QUIVER, 0, MELEE, List.of(), Optional.empty(), false,
-                null, critChance);
+                critChance);
     }
 
     /** Mutation: the convenience constructors pass anything but NO_CRIT. Every shipped weapon but one rides them. */
     @Test
     void aWeaponDeclaresNoCritChanceUnlessItSaysSo() {
         WeaponDefinition plain = new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.MELEE,
-                "iron_sword", 23, 1.6, 0.5, WeaponDefinition.NO_QUIVER, 0, MELEE, List.of(), Optional.empty(), false,
-                null);
+                "iron_sword", 23, 1.6, 0.5, WeaponDefinition.NO_QUIVER, 0, MELEE, List.of(), Optional.empty(), false);
         assertEquals(WeaponDefinition.NO_CRIT, plain.critChance());
         assertEquals(0.0, WeaponDefinition.NO_CRIT);
         assertEquals(0.10, withCrit(0.10).critChance());

@@ -129,8 +129,12 @@ class PlayerQuiverContentTest {
             WeaponRegistry refused = new WeaponLoader(log).loadAll(new File(dir.toString()));
             assertTrue(refused.find("bow").isEmpty(), line);
             assertTrue(refused.find("boltor").isPresent(), "a crossbow keeps its reload");
-            assertTrue(String.join("\n", warnings).contains("weapon 'bow.yml': weapon 'bow' is a bow and declares " + line
-                    + "; a bow has no reload and takes no ammo, the player's quiver refills itself"), String.join("\n", warnings));
+            // RESTATED 2026-12-23 (u8/f-free-reload, R3): the ammo row reads the one refusal every weapon gets, not a bow's own.
+            String refusal = line.startsWith("ammo:")
+                    ? "weapon 'bow.yml': weapon 'bow' declares " + line + "; no weapon reloads from the inventory, so remove the key"
+                    : "weapon 'bow.yml': weapon 'bow' is a bow and declares " + line
+                            + "; a bow has no reload and takes no ammo, the player's quiver refills itself";
+            assertTrue(String.join("\n", warnings).contains(refusal), String.join("\n", warnings));
         }
     }
 }

@@ -321,11 +321,9 @@ public final class MenuIcons {
      * leaves it. <b>Not a blocker, and written down so a future paginated submenu does not
      * rediscover it as a defect.</b>
      *
-     * <p><b>No interaction with {@code QuiverAmmo}</b>, whose {@code AMMO} is also
-     * {@code Material.ARROW} and whose scan asserts <i>"no minted item is Material.ARROW"</i>. That
-     * scan reads the PLAYER's inventory; menu icons live in a menu with no input slots, every click
-     * cancelled. The recipe browser has minted ARROW icons since before this ruling, so nothing here
-     * is new.
+     * <p><b>No interaction with ammunition</b>: these icons live in a menu with no input slots, every click cancelled, and no
+     * reload reads a player's inventory at all since 2026-12-23. The recipe browser has minted ARROW icons since before this
+     * ruling, so nothing here is new.
      *
      * <p><b>One consumer today</b>, the settings screen. {@link #placeholder}'s javadoc records this
      * class's precedent for that: a factory with few consumers is kept as a dated decision rather

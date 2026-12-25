@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * only appears when a player hits both inside one window -- so it is invisible to every test that
  * exercises one notice at a time, and invisible to a reader who is looking at one file.
  *
- * <p>{@code QuiverNotice.noAmmo} was given its own key in Slice E with the sequence written out:
+ * <p>{@code QuiverNotice.noAmmo} (deleted 2026-12-23) was given its own key in Slice E with the sequence written out:
  * <i>fire dry, get "empty", press reload, get "no arrows"</i>. {@link PlumeNotice} reaches the same
  * shape one weapon along and faster -- a release with nothing in the quiver, then a press that does not
  * draw (until 2026-12-23 a reload stood between them; a bow has none now). <b>A shared bucket would
@@ -84,7 +84,8 @@ class NoticeThrottleKeysTest {
      * DISTINCT. Editing both in one go would have produced the same green suite whether the scan
      * had found the key or not.</blockquote>
      */
-    private static final int KEYS_TODAY = 12;   // 8, plus StoneNotice's three (the Ability Stone slice), plus its empty-slot line (slice 2)
+    private static final int KEYS_TODAY = 11;   // 8, plus StoneNotice's three (the Ability Stone slice), plus its empty-slot line (slice 2)
+    // 12 -> 11 on 2026-12-23 (u8/f-free-reload, F2): QuiverNotice's no-ammunition key went with its notice.
 
     @Test
     void everyThrottleKeyInTheProjectIsItsOwn() {

@@ -156,7 +156,7 @@ class BlazeTrainContentTest {
                 lantern.sweep(), lantern.quiverSize(), lantern.reloadTicks(),
                 lantern.triggers().stream().filter(t -> !(t.ability().cast()
                         instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon)).toList(),
-                lantern.flavor(), lantern.craftResult(), lantern.unscored(), lantern.ammo(), lantern.critChance(),
+                lantern.flavor(), lantern.craftResult(), lantern.unscored(), lantern.critChance(),
                 lantern.soulHarvesting(), lantern.ranger(), lantern.devItem(), lantern.model(), lantern.riding(),
                 Optional.empty());
         assertEquals(Optional.empty(), bare.summonId(), "CONTROL: the fixture casts no summon");

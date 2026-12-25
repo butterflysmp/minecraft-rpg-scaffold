@@ -33,12 +33,7 @@ class StoreNameNoticeTest {
         }
     }
 
-    @Test
-    void theNoArrowsRefusalNamesTheStore() {
-        assertEquals("You have no arrows -- plain Arrows load a quiver.", QuiverNotice.noAmmoText("arrow", "Quiver"));
-        assertEquals("You have no arrows -- plain Arrows load a magazine.", QuiverNotice.noAmmoText("arrow", "Magazine"));
-        // Another ammunition's sentence names the item, never the store, and is unchanged.
-        assertEquals("You have no cobblestone -- Cobblestone loads this weapon.",
-                QuiverNotice.noAmmoText("cobblestone", "Magazine"));
-    }
+    // DELETED 2026-12-23 (u8/f-free-reload, F2; Ben: "Crossbows do not need arrows in the inventory." "Breacher reloads for free, no
+    // cobblestone."): theNoArrowsRefusalNamesTheStore, the sentences "You have no arrows -- plain Arrows load a magazine." (and
+    // "a quiver") and "You have no cobblestone -- Cobblestone loads this weapon." No reload is refused for want of an item.
 }
