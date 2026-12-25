@@ -728,6 +728,11 @@ public final class EnchantLoader {
             throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: a 'type: decoy' cast is cast only by"
                     + " the Ability Stone");
         }
+        // A RAPID FIRE IS THE ABILITY STONE'S TOO (Gunslinger, 2026-12-24).
+        if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.RapidFire) {
+            throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: a 'type: rapid_fire' cast is cast only by"
+                    + " the Ability Stone");
+        }
         // K7 (the seat's amendment 1, 2026-12-18): a granted trigger is a click, never a held Shift, so it may not launch a
         // pounce (WeaponDefinition refuses one off 'sneak_charge' for a weapon's own triggers; a granted one is not seen there).
         if (ability.cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Pounce) {

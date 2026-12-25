@@ -202,6 +202,15 @@ public final class AspectApplication {
                 refusals.add(who + "add_on_cast matches nothing -- the target is a decoy, so the engine never casts it");
             }
         }
+        // A rapid_fire (Gunslinger, 2026-12-24) is never executed by the engine either, so the same two appends would never run.
+        if (base.cast() instanceof CastSpec.RapidFire) {
+            if (mine.stream().anyMatch(a -> !a.addOnHit().isEmpty())) {
+                refusals.add(who + "add_on_hit matches nothing -- the target is a rapid_fire, so it never hits");
+            }
+            if (mine.stream().anyMatch(a -> !a.addOnCast().isEmpty())) {
+                refusals.add(who + "add_on_cast matches nothing -- the target is a rapid_fire, so the engine never casts it");
+            }
+        }
         return refusals;
     }
 

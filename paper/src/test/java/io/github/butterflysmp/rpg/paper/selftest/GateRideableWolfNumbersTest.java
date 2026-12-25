@@ -350,7 +350,8 @@ class GateRideableWolfNumbersTest {
         var loaded = new VisualLoader(quiet()).loadAll(CONTENT.resolve("visuals").toFile());
         // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): + its three visuals: 80 -> 83
-        assertEquals(83, loaded.size(), "this head's visuals (RESTATED 2026-12-22, Inferno: + inferno_trail, inferno_flash, 76 -> 78; RESTATED 2026-12-19, the Blaze Lantern polish: + the three blaze_lantern_fireball_* cues, 73 -> 76; RESTATED 2026-12-18, K1: + the five skreel_spear_* cues, 68 -> 73; 2026-12-18, R2: + voidren_eye_beam; 2026-12-08: + bone_club_fracture)");
+        // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger, + gunslinger_cast, + gunslinger_end), READ off this run: 34 -> 35 abilities, 83 -> 85 visuals
+        assertEquals(85, loaded.size(), "this head's visuals (RESTATED 2026-12-22, Inferno: + inferno_trail, inferno_flash, 76 -> 78; RESTATED 2026-12-19, the Blaze Lantern polish: + the three blaze_lantern_fireball_* cues, 73 -> 76; RESTATED 2026-12-18, K1: + the five skreel_spear_* cues, 68 -> 73; 2026-12-18, R2: + voidren_eye_beam; 2026-12-08: + bone_club_fracture)");
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_bite.yml").isFile());
         assertTrue(new File(CONTENT.resolve("visuals").toFile(), "bone_whistle_leap.yml").isFile());
     }

@@ -29,7 +29,7 @@ public record Loadout(String ultimate, String active1, String active2) {
         };
     }
 
-    /** Every equipped id -- the "castable" set a non-operator's {@code /rpg cast} is limited to. */
+    /** Every equipped id -- the "castable" set {@code /rpg cast} is limited to for a caster without the dev node. */
     public List<String> ids() {
         return List.of(ultimate, active1, active2);
     }

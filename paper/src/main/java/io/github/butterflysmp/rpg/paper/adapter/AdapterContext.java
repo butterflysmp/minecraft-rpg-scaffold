@@ -115,7 +115,8 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                              io.github.butterflysmp.rpg.core.ability.effect.Purification.Regimens purifyRegimens,
                              io.github.butterflysmp.rpg.core.combat.OrbitRuns orbitRuns,
                              io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService.BossBarSink orbitBars,
-                             io.github.butterflysmp.rpg.core.friend.Friendship.Late friendship) {
+                             io.github.butterflysmp.rpg.core.friend.Friendship.Late friendship,
+                             io.github.butterflysmp.rpg.core.ability.RapidFires rapidFires) {
 
     public AdapterContext(Scheduler scheduler, Keys keys, VisualRegistry visuals,
                           StatusRegistry statuses, ElementRegistry elements,
@@ -204,7 +205,9 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 new io.github.butterflysmp.rpg.paper.ultimate.UltimateWindowService.BossBarSink(elements),
                 // WHO IS WHOSE FRIEND (Friends piece 2, 2026-12-21): bound over the friend service's live book at enable;
                 // nobody is anybody's friend until then. Asked by the harm side only.
-                new io.github.butterflysmp.rpg.core.friend.Friendship.Late());
+                new io.github.butterflysmp.rpg.core.friend.Friendship.Late(),
+                // Gunslinger (2026-12-24): who has it on; the draws and the crossbow's cooldown ask it (a lambda: no server in a test)
+                new io.github.butterflysmp.rpg.core.ability.RapidFires(() -> org.bukkit.Bukkit.getCurrentTick()));
     }
 
     /**

@@ -81,7 +81,7 @@ class FriendSpareWiringTest {
         }
         assertTrue(made > 0 && bind > made, "bound AFTER the service exists: made=" + made + " bind=" + bind);
         assertTrue(has(src(PAPER, "adapter", "PaperCombatWorld.java"), "return ctx.friendship();"), "the engine's port");
-        assertTrue(has(src(PAPER, "adapter", "AdapterContext.java"), "new io.github.butterflysmp.rpg.core.friend.Friendship.Late());"),
+        assertTrue(has(src(PAPER, "adapter", "AdapterContext.java"), "new io.github.butterflysmp.rpg.core.friend.Friendship.Late(),"),   // RESTATED 2026-12-24 (u8/l-gunslinger): one more argument follows; was "Late());"
                 "one Late per server, NOBODY until bound");
     }
 

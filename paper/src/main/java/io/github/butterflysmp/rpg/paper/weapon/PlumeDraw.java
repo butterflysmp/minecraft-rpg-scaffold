@@ -1,5 +1,6 @@
 package io.github.butterflysmp.rpg.paper.weapon;
 
+import io.github.butterflysmp.rpg.core.ability.RapidFire;
 import io.github.butterflysmp.rpg.core.combat.CooldownTracker;
 import io.github.butterflysmp.rpg.core.combat.DrawCharge;
 import io.github.butterflysmp.rpg.core.combat.DrawFan;
@@ -229,7 +230,12 @@ public final class PlumeDraw {
      * <p>An INSTANCE field on a listener-owned object, never a static: player state in a static map
      * is the singleton this project refuses.
      */
-    private final Map<UUID, Integer> announced = new ConcurrentHashMap<>();
+    private final Map<UUID, Told> announced = new ConcurrentHashMap<>();
+
+    /** The step last sounded, and the rate of fire it was counted at (Gunslinger, 2026-12-24: 1.5 while it is on, else 1). */
+    private record Told(int step, double rate) {
+        static final Told NOTHING = new Told(0, RapidFire.NORMAL);
+    }
 
     public PlumeDraw(WeaponRegistry weapons, AdapterContext adapters, WeaponService weaponService,
                      CooldownTracker cooldowns, FireCadence cadence) {
@@ -347,17 +353,20 @@ public final class PlumeDraw {
         }
 
         // cap() reads for itself, so `held` is deliberately not passed -- see cap()'s own note.
+        // GUNSLINGER (2026-12-24): counted at his rate NOW, as a release on this tick would be. If it ends mid-draw the step falls
+        // back with it, and is sounded again when the draw earns it again.
+        double rate = adapters.rapidFires().rate(id);
         int ready = DrawCharge.affordableStep(
-                DrawCharge.stepsFor(player.getActiveItemUsedTime(), weapon.get().drawTicks()),
+                DrawCharge.stepsFor(RapidFire.counted(player.getActiveItemUsedTime(), rate), weapon.get().drawTicks()),
                 cap(weapon.get(), player));
 
-        int alreadyTold = announced.getOrDefault(id, 0);
+        int alreadyTold = announced.getOrDefault(id, Told.NOTHING).step();
         // ONE SOUND PER STEP GAINED, not per tick, and the loop covers a tick that crosses two
         // thresholds at once -- which a lagging server can produce.
         for (int n = alreadyTold + 1; n <= ready; n++) {
             player.playSound(player.getLocation(), TICK_SOUND, TICK_VOLUME, DrawCharge.pitchFor(n));
         }
-        announced.put(id, ready);
+        announced.put(id, new Told(ready, rate));
 
         adapters.scheduler().onEntityLater(player, () -> tick(player, ticksWatched + 1), 1);
     }
@@ -453,8 +462,8 @@ public final class PlumeDraw {
         Optional<WeaponDefinition> weapon = drawWeapon(released);
         if (weapon.isEmpty()) return;
 
-        Integer tracked = announced.remove(player.getUniqueId());
-        int tracker = tracked == null ? 0 : tracked;
+        Told tracked = announced.remove(player.getUniqueId());
+        Told tracker = tracked == null ? Told.NOTHING : tracked;
 
         // THE TWO MEASURES, CHECKED AGAINST EACH OTHER ONCE. The tracker is authoritative -- it is
         // the one carrying R3's cap -- and this only ever REPORTS. See DrawCharge.disagreement for
@@ -462,7 +471,7 @@ public final class PlumeDraw {
         // the step, so comparing arrows would check the conversion as much as the quantity.
         // Only a charge_fan bow has a tracker to compare (the Plume, whose N is 20: disagreement measures from 20).
         if (weapon.get().chargeFan()) {
-            DrawCharge.disagreement(tracker, ticksHeldFor)
+            DrawCharge.disagreement(tracker.step(), ticksHeldFor, tracker.rate())
                     .ifPresent(complaint -> adapters.log().warning("[plume] " + complaint));
         }
 
@@ -474,28 +483,33 @@ public final class PlumeDraw {
 
         // THE RELEASE'S CAP, read fresh: his quiver's count now.
         // THE BOW ENGINE (the Ranger rework, T4, 2026-12-05): the force of THIS bow's draw, its own N.
-        DrawRelease decided = DrawRelease.decide(ticksHeldFor, weapon.get().drawTicks(),
+        // GUNSLINGER (2026-12-24): his rate of fire AT THE RELEASE; every held tick counts at it (1 without it).
+        double rate = adapters.rapidFires().rate(player.getUniqueId());
+        DrawRelease decided = DrawRelease.decide(RapidFire.counted(ticksHeldFor, rate), weapon.get().drawTicks(),
                 cap(weapon.get(), player), weapon.get().chargeFan());
         // N6 (2026-12-05): THE RELEASE'S LINE, under /rpg mobtrace: what the hold was and what it decided, for a gate to read
         // by named field, whether the release was driven (selftest RELEASE) or his own.
         if (adapters.mobTrace().getAsBoolean()) {
-            adapters.log().info(releaseLine(player.getName(), weapon.get().id(), ticksHeldFor, weapon.get().drawTicks(),
+            adapters.log().info(releaseLine(player.getName(), weapon.get().id(), ticksHeldFor, rate, weapon.get().drawTicks(),
                     decided));
         }
         fire(player, weapon.get(), decided);
     }
 
-    /** N6: {@code BOWRELEASE player=<p> weapon=<id> ticks=<h> draw=<N> result=<shot|below_threshold|no_rounds> force=<f> arrows=<a>}. */
-    static String releaseLine(String player, String weaponId, int ticks, int drawTicks, DrawRelease decided) {
+    /**
+     * N6: {@code BOWRELEASE player=<p> weapon=<id> ticks=<h> draw=<N> result=<shot|below_threshold|no_rounds> force=<f>
+     * arrows=<a>}, and {@code rate=<r>} after it only while Gunslinger is on ({@code ticks=} stays the ticks he really held).
+     */
+    static String releaseLine(String player, String weaponId, int ticks, double rate, int drawTicks, DrawRelease decided) {
         String result = switch (decided) {
             case DrawRelease.Shot shot -> String.format(java.util.Locale.ROOT, "shot force=%.3f arrows=%d",
                     shot.force(), shot.arrows());
             case DrawRelease.Nothing nothing -> nothing.reason().name().toLowerCase(java.util.Locale.ROOT)
                     + " force=" + String.format(java.util.Locale.ROOT, "%.3f",
-                    io.github.butterflysmp.rpg.core.combat.BowForce.force(ticks, drawTicks)) + " arrows=0";
+                    io.github.butterflysmp.rpg.core.combat.BowForce.force(RapidFire.counted(ticks, rate), drawTicks)) + " arrows=0";
         };
         return "BOWRELEASE player=" + player + " weapon=" + weaponId + " ticks=" + ticks + " draw=" + drawTicks
-                + " result=" + result;
+                + " result=" + result + RapidFire.traced(rate);
     }
 
     /**

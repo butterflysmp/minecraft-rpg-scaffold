@@ -418,6 +418,24 @@ public sealed interface CastSpec {
     }
 
     /**
+     * FASTER RANGED WEAPONS FOR A TIME (YAML {@code type: rapid_fire}; Gunslinger, 2026-12-24). BEN: "Increases rate of fire of
+     * all ranged weapons by 50%", "lasts 6 seconds". For {@code durationTicks} his bows and slingshots draw {@code 1 + bonus}
+     * times as fast and his crossbows' shot cooldowns are divided by it ({@link RapidFire}). {@code castVisual} is presented
+     * at him at the cast and {@code endVisual} when it runs out (both optional visual ids, resolved by ContentValidator).
+     *
+     * <p><b>The engine never executes one</b>: the Ability Stone hands it to the rapid-fire service after the cast is charged
+     * ({@code StoneCaster}), as a decoy is; the engine's arm throws. Every number is the file's: none is in Java.
+     */
+    record RapidFire(int durationTicks, double bonus, String castVisual, String endVisual) implements CastSpec {
+        public RapidFire {
+            if (durationTicks <= 0) throw new IllegalArgumentException("a rapid_fire needs duration_ticks above 0, was " + durationTicks);
+            if (!(bonus > 0) || Double.isInfinite(bonus)) {
+                throw new IllegalArgumentException("a rapid_fire's bonus must be above 0 (0.5 is +50%), was " + bonus);
+            }
+        }
+    }
+
+    /**
      * THE SUMMON CAST (the Summoner slice, 3a; D2 and D6): {@code type: summon} with {@code summon: <id>}, naming a file in
      * {@code content/summons/}. <b>The engine never executes one.</b> A summon cast is decided by the summon service
      * BEFORE the cast is charged, because a refusal at the cap (D6) costs no mana and starts no cooldown; the engine's
@@ -1432,6 +1450,36 @@ public sealed interface CastSpec {
     }
 
     /**
+     * IS THIS A CAST ONLY THE ABILITY STONE RUNS (2026-12-24)? The stone hands these three to a service of their own and the
+     * engine throws for one, so whatever casts through the engine ({@code /rpg cast}) asks this BEFORE it charges. The engine
+     * also throws for {@link Summon}, {@link DirectSummon} and {@link Pounce}: those are a WEAPON trigger's, no ability carries
+     * one, and the stone could not cast it either. {@code StoneOnlyCastTest} holds this and the engine in step.
+     */
+    static boolean stoneOnly(CastSpec cast) {
+        return switch (cast) {
+            case Window ignored -> true;
+            case Decoy ignored -> true;
+            case RapidFire ignored -> true;
+            case Self ignored -> false;
+            case Melee ignored -> false;
+            case Vanilla ignored -> false;
+            case Ray ignored -> false;
+            case Projectile ignored -> false;
+            case Dash ignored -> false;
+            case Volley ignored -> false;
+            case Cone ignored -> false;
+            case Pulses ignored -> false;
+            case Orbit ignored -> false;
+            case Orb ignored -> false;
+            case ConsumedBurst ignored -> false;
+            case Devour ignored -> false;
+            case Summon ignored -> false;         // a weapon's trigger: see above
+            case DirectSummon ignored -> false;   // a weapon's trigger
+            case Pounce ignored -> false;         // a weapon's trigger
+        };
+    }
+
+    /**
      * The shortest cooldown this cast shape may be given, whatever its file authored.
      *
      * <p><b>THIS EXISTS BECAUSE A DERIVATION THAT LIVES IN A PLAN DOCUMENT IS NOT A MECHANISM.</b>
@@ -1499,6 +1547,7 @@ public sealed interface CastSpec {
             case Orbit orbit -> orbit.durationTicks();
             // One per player: a second accepted cast ends the first (O8 ends it at the accept) before the new one starts.
             case Decoy ignored -> 0;
+            case RapidFire ignored -> 0;      // one per player: a second replaces the first, nothing doubles up
         };
     }
 }

@@ -83,7 +83,9 @@ class AllPairsContentTest {
         // e9ba7265c4ca253d8799966397e64ef143715d4fc0d595fda1bf7435f99c278e.
         UNTOUCHED.put("builds/melee_fire.yml", "d4f878df106de7c1c430bd1aa6baf99419a5fcc1a151e154373c153f218f9ee6");
         UNTOUCHED.put("builds/melee_undead.yml", "afd140ef82f35d9a7b0abea720bf4d3ba95155e91e1d2d951540bb703541aaae");
-        UNTOUCHED.put("builds/ranger.yml", "0a5836fc680cb456a55e7bbac77c1994995334d42a3ace5012f986e24dbd1dbb");
+        // 2026-12-24 (u8/l-gunslinger): gunslinger joined the class-wide actives; nothing else moved. Was
+        // 0a5836fc680cb456a55e7bbac77c1994995334d42a3ace5012f986e24dbd1dbb.
+        UNTOUCHED.put("builds/ranger.yml", "d3b72f9a0fdc8f3c2356a01f9d1f37e531dfd3d3d430420fd6034e33a399d370");
         UNTOUCHED.put("builds/ranger_fire.yml", "6d759df4bb699226a7df7cad2cc76844fbfc8b75bf92d880339229f2433ed618");
         UNTOUCHED.put("abilities/active_placeholder_melee.yml", "1fc6d1cd44af5498225615ccb4c98974746dbad243bceb1fe76808b846794824");
         UNTOUCHED.put("abilities/ultimate_placeholder_melee.yml", "384af7d05d008c5bc5d40cc92a995564f367c6fda377e9dbcaf1e78b19b85af4");
@@ -123,7 +125,8 @@ class AllPairsContentTest {
         // 2026-12-15 (Solar Divergence part 3, S1): +1, solar_divergence. Was 34.
         // RESTATED 2026-12-21 (Levitate, update 7 piece o): + levitate, 32 became 33.
         // Joined 2026-12-22: 33 -> 34 abilities and 78 -> 80 visuals (Levitate on Inferno: + levitate, + levitate_cast, + levitate_end) at this position in the line
-        assertEquals(34, s.abilities().size(), "13 before this PR, and 18 placeholders, and solar_divergence (2026-12-15), and inferno (2026-12-22), and levitate (2026-12-21)");   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 35
+        // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger, + gunslinger_cast, + gunslinger_end), READ off this run: 34 -> 35 abilities, 83 -> 85 visuals
+        assertEquals(35, s.abilities().size(), "13 before this PR, and 18 placeholders, and solar_divergence (2026-12-15), and inferno (2026-12-22), and levitate (2026-12-21)");   // 2026-12-20 (Update 6 piece one: Kinetic is no longer a class element; its four cells and three placeholders are deleted; Ben: "Remove the Kinetic element and it's place holders"): was 35
     }
 
     @Test
@@ -214,7 +217,8 @@ class AllPairsContentTest {
                         assertEquals(List.of(), pool.aspects(), where);
                     }
                     case "ranger" -> {
-                        assertEquals(List.of(a, "recall"), pool.actives(), where + ": recall merged from ranger.yml");
+                        // RESTATED 2026-12-24 (u8/l-gunslinger: + gunslinger): was [a, recall].
+                        assertEquals(List.of(a, "recall", "gunslinger"), pool.actives(), where + ": both merged from ranger.yml");
                         assertEquals(new Loadout(ult, "recall", a), pool.defaultLoadout(), where);
                         List<String> six = new ArrayList<>(SHARED_FIVE);
                         six.add("fragment_ember_cache");

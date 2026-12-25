@@ -1,0 +1,35 @@
+# GUNSLINGER -- the Ranger's class-wide rate of fire (update 8 piece l, 2026-12-24). Ben, verbatim: "New Kinetic Ranger
+# Ability: Cowboy - Increases rate of fire of all ranged weapons by 50%", then "actually, change the name of Cowboy to
+# Gunslinger"; "Timed, press to use"; "lasts 6 seconds and has a 30 seconds cooldown, costs 40 mana"; and of what it
+# speeds up: "Bow and slingshot draw speed, crossbow rate of fire".
+# CLASS-WIDE: offered by builds/ranger.yml to every Ranger cell, beside Recall.
+#
+# THE CAST, type: rapid_fire (CastSpec.RapidFire). For duration_ticks from the cast, at 1 + bonus (core's RapidFire):
+#   - every tick a bow or a slingshot is held counts 1.5 ticks toward its draw (the Dragon's Plume's steps included), read
+#     at the RELEASE: SEAT PLACEHOLDER 2026-12-24;
+#   - a Ranger weapon's own shot (a crossbow) starts its cooldown divided by 1.5, to the nearest tick, before Chronos. A
+#     held crossbow fires on 4-tick steps, so most gain a little less than 50% (Ben: "Accept those steps").
+# Reloads, quiver refill, arrow speed and damage at full draw, and every other cooldown are unchanged. His death, his quit
+# and the server's stop end it; a weapon swap does not. The bow's pull picture is the pack's own and does not speed up.
+
+id: gunslinger
+display_name: "<white>Gunslinger</white>"   # SEAT PLACEHOLDER 2026-12-24: Kinetic's colour (elements/kinetic.yml), as Recall's
+element: kinetic
+cooldown_ticks: 600          # BEN: "30 seconds cooldown"; started at the cast
+
+# BEN's sentence; "for 6 seconds" is a SEAT PLACEHOLDER 2026-12-24, in Purify's form.
+description:
+  - "Increases rate of fire of all ranged weapons by 50% for 6 seconds."
+
+cost:
+  resource: mana
+  amount: 40                 # BEN: "costs 40 mana"
+
+cast:
+  type: rapid_fire
+  duration_ticks: 120        # BEN: "lasts 6 seconds"
+  bonus: 0.5                 # BEN: "by 50%"
+  cast_visual: gunslinger_cast   # SEAT PLACEHOLDER 2026-12-24 (visuals/gunslinger_cast.yml)
+  end_visual: gunslinger_end     # SEAT PLACEHOLDER 2026-12-24 (visuals/gunslinger_end.yml): only when it runs out
+
+on_hit: []

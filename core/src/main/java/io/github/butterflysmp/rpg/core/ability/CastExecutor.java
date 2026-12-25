@@ -456,6 +456,9 @@ public final class CastExecutor {
             // cast is charged (StoneCaster). One arriving here is a wiring defect, named.
             case CastSpec.Decoy d -> throw new IllegalStateException("a decoy cast reached the engine; the Ability Stone"
                     + " hands it to the decoy service after the cast is charged");
+            // A RAPID FIRE NEVER REACHES THE ENGINE (Gunslinger, 2026-12-24): the stone hands it to its own service likewise.
+            case CastSpec.RapidFire r -> throw new IllegalStateException("a rapid_fire cast reached the engine; the Ability"
+                    + " Stone hands it to the rapid-fire service after the cast is charged");
             // A POUNCE NEVER REACHES THE ENGINE (the Skreel Spear, K2, 2026-12-18): the held-Shift charge launches it after
             // the trigger is charged (PounceCharges), and only its LANDING comes here, as blastAt. One arriving here is a
             // wiring defect, named.
@@ -2382,6 +2385,7 @@ public final class CastExecutor {
             case CastSpec.Devour ignored -> throw new IllegalStateException(notRepeatable("devour"));
             case CastSpec.Window ignored -> throw new IllegalStateException(notRepeatable("window"));
             case CastSpec.Decoy ignored -> throw new IllegalStateException(notRepeatable("decoy"));
+            case CastSpec.RapidFire ignored -> throw new IllegalStateException(notRepeatable("rapid_fire"));
             case CastSpec.Pounce ignored -> throw new IllegalStateException(notRepeatable("pounce"));
             case CastSpec.Orbit ignored -> throw new IllegalStateException(notRepeatable("orbit"));
         }

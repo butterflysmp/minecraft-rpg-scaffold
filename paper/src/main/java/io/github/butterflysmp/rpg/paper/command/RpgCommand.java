@@ -184,7 +184,7 @@ public final class RpgCommand {
                                 // Suggest only what this caster can actually cast. A list that offers
                                 // abilities that answer "not in your loadout" is worse than no list.
                                 // Ruling 10: a dev player can cast ANY ability, so they are offered all
-                                // of them; everyone else, their cell's loadout.
+                                // of them; anyone else holding the node (requires, above), their cell's loadout.
                                 .suggests((ctx, builder) -> {
                                     if (ctx.getSource().getExecutor() instanceof Player player) {
                                         if (player.hasPermission(Permissions.DEV)) {
@@ -507,7 +507,7 @@ public final class RpgCommand {
                                         DoubleArgumentType.getDouble(ctx, "bonus")))))
                 // The stat sheet: the eight build stats, read-only, self-only. The ONE player-facing
                 // command in this arc -- everything else here is a dev instrument -- so it is gated
-                // on its own node, granted to everyone, beside cast and class.
+                // on its own node, granted to everyone (cast's is op-only since 2026-12-24).
                 //
                 // SELF-ONLY, and that is a threading decision rather than a scope one. Stat.modifiers
                 // is a plain LinkedHashMap and Stat.value() iterates it; only the outer states map is
@@ -2517,18 +2517,21 @@ public final class RpgCommand {
         player.sendMessage(Component.text("  raw: " + raw, NamedTextColor.DARK_GRAY));
     }
 
-    private static int cast(Player player, String abilityId, AbilityService abilityService,
+    /** Package-private for {@code CastCommandStoneOnlyTest}, which runs it. */
+    static int cast(Player player, String abilityId, AbilityService abilityService,
                             AdapterContext adapters, ProfileService profiles) {
 
         // RULING 10: A DEV PLAYER'S /rpg cast IS A DEV TOOL -- ANY ability, at any time, with NO cost and
         // NO cooldown. The split is on rpg.command.dev (default: op), the node every other dev
-        // instrument checks; rpg.command.cast stays the gate on the command itself. castUnchecked skips
+        // instrument checks; rpg.command.cast stays the gate on the command itself, and since 2026-12-24 it is
+        // default: op too (Ben: "Just make it OP only"). castUnchecked skips
         // AbilityService.resolve entirely, which is where the cooldown and the mana live, so a dev
         // cast neither spends nor blocks anything -- a stone press right after it is not on cooldown.
         // No profile needed: the dev path gates on nothing the profile holds.
         boolean dev = player.hasPermission(Permissions.DEV);
 
-        // Everyone else: the gate's input is THE LOADOUT of their cell (PLAN-build-system.md section
+        // Everyone else who holds rpg.command.cast -- an op without rpg.command.dev, or a player granted the
+        // node by a permissions plugin: the gate's input is THE LOADOUT of their cell (PLAN-build-system.md section
         // 2.5.1) -- the same castable set the Ability Stone uses. unlockedAbilities is no longer read
         // (retired in slice 2). If the profile is not loaded yet we cannot know the cell, so we refuse
         // rather than guess -- casting is not urgent enough to risk letting an unloaded player through.
@@ -2540,6 +2543,19 @@ public final class RpgCommand {
         Set<String> castable = dev ? Set.of() : adapters.stones().equippedFor(player.getUniqueId(), Optional.of(profile))
                 .map(loadout -> Set.copyOf(loadout.ids()))
                 .orElse(Set.of());
+
+        // AN ABILITY ONLY THE STONE RUNS (2026-12-24): refused HERE, before the cooldown and the mana, or it would be
+        // charged and then thrown out by the engine. After "unknown" and "not in your loadout", which still answer first
+        // (such an id falls through to them); before "on cooldown" and "not enough", since waiting would not help.
+        var stoneOnly = adapters.stones().abilities().find(abilityId)
+                .filter(a -> dev || castable.contains(a.id()))
+                .filter(a -> io.github.butterflysmp.rpg.core.ability.CastSpec.stoneOnly(a.cast()));
+        if (stoneOnly.isPresent()) {
+            player.sendMessage(Component.text("", NamedTextColor.YELLOW)
+                    .append(MiniMessage.miniMessage().deserialize(stoneOnly.get().displayName()))
+                    .append(Component.text(" is cast with the Ability Stone.")));   // SEAT PLACEHOLDER 2026-12-24
+            return 0;
+        }
 
         Location eye = player.getEyeLocation();
         // ViewAim, so /rpg cast is a faithful test instrument for a spread too -- the same

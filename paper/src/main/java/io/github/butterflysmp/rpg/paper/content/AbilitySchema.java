@@ -236,6 +236,10 @@ final class AbilitySchema {
                     reqInt(s, "jump_boost_level"), reqDouble(s, "lure_radius"), reqInt(s, "lure_period_ticks"),
                     reqDouble(s, "ground_drop"),   // AMENDMENT 1's A5 (2026-12-22)
                     s.getString("cast_visual"), s.getString("end_visual"));
+            // FASTER RANGED WEAPONS FOR A TIME (Gunslinger, 2026-12-24): both numbers REQUIRED (a default would be a number nobody
+            // ruled); the two visuals optional, resolved by ContentValidator. CastSpec.RapidFire judges the values, by name.
+            case "rapid_fire" -> new CastSpec.RapidFire(reqInt(s, "duration_ticks"), reqDouble(s, "bonus"),
+                    s.getString("cast_visual"), s.getString("end_visual"));
             default -> throw new IllegalArgumentException("Unknown cast type: " + type);
         };
     }
@@ -461,6 +465,8 @@ final class AbilitySchema {
                     "it is one ring per caster, living ten seconds of its own; a volley of rings replaces itself");
             case CastSpec.Decoy ignored -> throw notRepeatable("decoy",
                     "it is one body per player for its duration; a volley of bodies is nothing anyone has ruled");
+            case CastSpec.RapidFire ignored -> throw notRepeatable("rapid_fire",
+                    "it is one run per player for its duration; each repeat would only replace the one before it");
         }
         return inner;
     }

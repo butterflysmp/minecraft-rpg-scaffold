@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * server; these are the shapes a gate row could only read in play:
  *
  * <ul>
- *   <li>the stone's cast and a non-op's /rpg cast pass the player's derive to {@code AbilityService.cast};</li>
+ *   <li>the stone's cast and a /rpg cast without the dev node pass the player's derive to {@code AbilityService.cast};</li>
  *   <li>an operator's dev cast does NOT -- it casts the base ability (ruling 10);</li>
  *   <li>the Build screen's equipped-ability lore is rendered from the DERIVED definition, the same derive the
  *       cast uses -- THE ROW THE "render the lore from the base definition" MUTATION REDDENS.</li>
@@ -62,7 +62,7 @@ class AspectWiringSignatureTest {
                 "CONTROL: the dev cast is found, and takes no derive (ruling 10)");
         assertTrue(command.contains(": abilityService.cast(caster, abilityId, aim, castable,")
                         && command.contains("adapters.stones().deriveFor(player.getUniqueId(), Optional.of(profile)),"),
-                "a non-op's /rpg cast goes through the player's derive");
+                "a /rpg cast without the dev node goes through the player's derive");
     }
 
     @Test

@@ -30,11 +30,12 @@ public sealed interface SlingshotRelease {
     record Shot(AmmoPick.Picked picked) implements SlingshotRelease {}
 
     /**
-     * @param heldTicks {@code PlayerStopUsingItemEvent.getTicksHeldFor()}, or the selftest RELEASE's ticks
+     * @param heldTicks {@code PlayerStopUsingItemEvent.getTicksHeldFor()}, or the selftest RELEASE's ticks, as it COUNTS for
+     *                  him ({@code RapidFire.counted}: itself, or 1.5 times itself while Gunslinger is on)
      * @param windTicks the slingshot's authored {@code wind_ticks}
      * @param picked    {@link AmmoPick#pick} over his slots at the release
      */
-    static SlingshotRelease decide(int heldTicks, int windTicks, Optional<AmmoPick.Picked> picked) {
+    static SlingshotRelease decide(double heldTicks, int windTicks, Optional<AmmoPick.Picked> picked) {
         if (heldTicks < windTicks) return new Nothing(Reason.BELOW_WIND);
         if (picked == null || picked.isEmpty()) return new Nothing(Reason.NO_AMMO);
         return new Shot(picked.get());

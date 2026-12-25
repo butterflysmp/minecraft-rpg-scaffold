@@ -61,7 +61,7 @@ class DecoyWiringTest {
                 "O6: the lure asks the event rules it bypasses");
         String disable = body(source("RpgPlugin.java"), "public void onDisable() {");
         assertTrue(disable.contains("if (decoys != null) decoys.onDisable();"), "O9: STOPPED");
-        assertTrue(rp.contains("new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones(), ultimateWindows, decoys);"));
+        assertTrue(rp.contains("new StoneCaster(abilityService, adapters, profiles, cooldowns, adapters.stones(), ultimateWindows, decoys, rapidFire);"));   // RESTATED 2026-12-24 (u8/l-gunslinger): + rapidFire
     }
 
     @Test
@@ -69,7 +69,10 @@ class DecoyWiringTest {
         // Line comments dropped, then whitespace collapsed: the arm carries a comment line.
         String caster = source("build/StoneCaster.java").replaceAll("//[^\n]*", "").replaceAll("\\s+", " ");
         assertEquals(1, count(caster, "} else if (success.ability().cast() instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Decoy decoy) {"
-                + " decoys.start(player, decoy); } else { run(player, eye, success); }"));
+                // RESTATED 2026-12-24 (u8/l-gunslinger): a rapid_fire arm between the decoy's and the run; was "...decoy); } else { run(...); }".
+                + " decoys.start(player, decoy); } else if (success.ability().cast() instanceof"
+                + " io.github.butterflysmp.rpg.core.ability.CastSpec.RapidFire faster) { rapidFire.start(player, faster); } else {"
+                + " run(player, eye, success); }"));
     }
 
     // --- O7/O8/O9: the listeners -------------------------------------------------------------------------------------

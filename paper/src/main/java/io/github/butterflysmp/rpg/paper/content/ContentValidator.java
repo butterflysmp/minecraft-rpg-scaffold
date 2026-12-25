@@ -881,6 +881,17 @@ public final class ContentValidator {
                     }
                 });
             }
+            // A RAPID FIRE (Gunslinger, 2026-12-24): its two optional visuals, presented at him at the cast and when it runs out.
+            case CastSpec.RapidFire faster -> {
+                java.util.Map<String, String> named = new java.util.LinkedHashMap<>();
+                named.put("cast_visual", faster.castVisual());
+                named.put("end_visual", faster.endVisual());
+                named.forEach((key, id) -> {
+                    if (id != null && visuals.find(id).isEmpty()) {
+                        problems.add(ownerLabel + " names rapid_fire " + key + " '" + id + "', which no visual defines");
+                    }
+                });
+            }
             // A CONSUMED BURST (Harvester, U3): its visual is presented once at the cast (a sound belongs there), and its
             // element is a damage effect's element, checked through the damage effect's own arm rather than a copy.
             case CastSpec.ConsumedBurst burst -> {

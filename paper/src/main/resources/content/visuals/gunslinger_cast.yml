@@ -1,0 +1,14 @@
+# GUNSLINGER STARTS (update 8 piece l, 2026-12-24), at his chest: one sound and a small white burst.
+# SEAT PLACEHOLDER 2026-12-24, OPEN FOR BEN: everything below. The sound's key is visuals/skreel_spear_full.yml's.
+steps:
+  - type: particle
+    particle: DUST
+    color: [255, 255, 255]
+    size: 1.0
+    count: 12
+    spread: 0.4
+    speed: 0.0
+  - type: sound
+    key: block.note_block.pling
+    volume: 1.0
+    pitch: 1.5

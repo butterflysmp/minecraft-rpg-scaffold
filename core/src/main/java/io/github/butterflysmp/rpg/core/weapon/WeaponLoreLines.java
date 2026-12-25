@@ -426,6 +426,7 @@ public final class WeaponLoreLines {
             // No weapon authors one today (Inferno is a stone ultimate), so no tooltip reads this.
             case CastSpec.Orbit orbit -> io.github.butterflysmp.rpg.core.combat.OrbitRing.damageTicks(orbit).size();
             case CastSpec.Decoy ignored -> 1;          // never on a weapon (WeaponDefinition refuses it); one body per press
+            case CastSpec.RapidFire ignored -> 1;      // never on a weapon (WeaponDefinition refuses it)
         };
     }
 

@@ -46,7 +46,7 @@ class KineticNamesContentTest {
         TextColor kinetic = colourOf(elements.find("kinetic").orElseThrow().displayName());
         assertNotNull(kinetic);
         assertEquals(TextColor.color(0xFFFFFF), kinetic, "Kinetic's own colour, read from elements/kinetic.yml");
-        for (String id : new String[] {"sunder", "recall"}) {
+        for (String id : new String[] {"sunder", "recall", "gunslinger"}) {   // 2026-12-24 (u8/l-gunslinger): + gunslinger
             AbilityDefinition def = abilities.find(id).orElseThrow(() -> new AssertionError(id + " is not shipped"));
             assertEquals("kinetic", def.element(), id + "'s element");
             assertEquals(kinetic, colourOf(def.displayName()), id + "'s name in Kinetic's colour");

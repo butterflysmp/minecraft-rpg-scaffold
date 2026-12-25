@@ -51,12 +51,13 @@ public sealed interface DrawRelease {
     /**
      * THE WHOLE RELEASE DECISION.
      *
-     * @param heldTicks       {@code PlayerStopUsingItemEvent.getTicksHeldFor()}
+     * @param heldTicks       {@code PlayerStopUsingItemEvent.getTicksHeldFor()}, as it COUNTS for him ({@code
+     *                        RapidFire.counted}: itself, or 1.5 times itself while Gunslinger is on)
      * @param drawTicks       the bow's authored {@code draw_ticks}
      * @param roundsRemaining the LIVE store, {@code QuiverState.roundsRemaining()}
      * @param chargeFan       does this bow author the 1/3/5 charge past full draw (only the Dragon's Plume does)
      */
-    static DrawRelease decide(int heldTicks, int drawTicks, int roundsRemaining, boolean chargeFan) {
+    static DrawRelease decide(double heldTicks, int drawTicks, int roundsRemaining, boolean chargeFan) {
         float force = BowForce.force(heldTicks, drawTicks);
         if (!BowForce.fires(force)) return new Nothing(Reason.BELOW_THRESHOLD);
         if (roundsRemaining < 1) return new Nothing(Reason.NO_ROUNDS);
