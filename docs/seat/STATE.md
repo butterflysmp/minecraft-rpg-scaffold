@@ -10302,3 +10302,34 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
 - **NEXT:** Ben's own typed "ready"; boot by booting.md and the R gate's C1 to C15 (a NEW backup folder
   `<date>-pre-eighth-update-r`); read BF3R; have its readings written; then ask for "good to merge" for #687's line:
   #688 to #698, #699, #700. **Nothing is merged.**
+
+### 2026-12-25, 00:05 (clock read). THE BOOT OF 4087ee38 RAN THE WRONG SCENARIO: BEN TYPED `/rpg selftest eighth-update`, SO BF3R IS STILL NOT RUN. A THIRD BOOT IS OWED, ON A NEW "ready"
+
+- **Ben typed "ready" himself** (2026-12-24, after the seat asked). The seat booted `gate/eighth-update-r` at
+  `4087ee38a50731992d5dc6fda4c39eea6a6041d1` by booting.md and the R gate's C1 to C11. All EXECUTED by the seat; the record
+  is `rpg-seat-scratch-backup\u8\boot10\`.
+- **Before the boot:** wire 4087ee38 (twice), HEAD the same, porcelain 0, CI x2 on #699 and #700; sweep `control: PASS`,
+  `CLEAN`, 3263 files, 0 MIXED; java.exe 0, tail 0; baseline log 420964 bytes (`Build: 33d99b71`); NEW backup folder
+  `rpg-run-backups\2026-12-24-pre-eighth-update-r` (world 196 files / 207466352 bytes, Rpg 373 / 1493954, copies equal);
+  profile SHA-256 a901a242…21d6, schemaVersion 6, souls 0, mana 112.15, quiver 24; builds 260870da…4447, schemaVersion 5,
+  no Soul Vessel in any cell; saved equipment 300 lines (golden helmet, chestplate, leggings, boots; no off hand);
+  difficulty normal; advance_time 0b; raining 0b; he is op.
+- **The boot:** "BOOTING NOW" its own message; start mark 23:35:42.135, jar 23:40:02.958, log first line 23:40:04, Done
+  23:40:13. **R0 read at 23:40:22 with 0 joined, all as predicted** (`r0-output.txt`): Build 4087ee38 (tree 87ebd15e), 11
+  pairs EQUAL, 14 content lines each 1, selftest line exact (1037 across 105, tail `eighth-update, eighth-update-r`), both
+  PACK lines, 0 warnings, parse check 2 brackets + the control's one error. "R0 PASSED" its own message after a 23:40:30
+  read (joined 0).
+- **What ran:** he joined 23:59:06; `[23:59:12] BaronVonYeetus issued server command: /rpg selftest eighth-update` (log
+  line 131 of the joined log). **0 lines of `SELFTEST eighth-update-r`.** The first gate's 34 rows ran again (35 START,
+  35 DONE); TB1's ask read `answer=NOT STATED after 1200 ticks`; `SELFTEST RUN FINISHED`; `/stop` at 00:04:28. **This
+  second run of GATE-eighth-update is NOT a gate reading:** nobody approved it, its ask was not answered, and its BF3 is the
+  same void row. Its log is kept (`whole-log.txt`: the log rolled at midnight, `2026-12-24-2.log.gz` joined to
+  `latest.log`; the rolled part begins with the R0 log byte for byte).
+- **After his /stop** (he first wrote "done" while the server was still up: java.exe 2; the second time java.exe 0): feeder
+  pid 86 killed, tail 0. 0 HURT, 0 warnings, 0 traces, 0 exceptions in the whole log; `RUN CAPTURED armour=4 offhand=0`,
+  `RUN RESTORED` with 0 NOT-RESTORED. Profile moved only `lastSeenEpochMillis` and `mana` (112.15 to 230.0); builds
+  identical; saved equipment sorted diff 0 of 300; inventory sorted diff 0 of 502; game rules identical as a set; clocks the
+  same; weather now `raining = 1b` (the rain timer ran out while the server sat 19 minutes before he joined; the seat's
+  inference).
+- **NEXT:** tell Ben; ask for a new "ready"; boot 4087ee38 again (a NEW backup folder, `…-pre-eighth-update-r-2`); he types
+  `/rpg selftest eighth-update-r`. The R gate's files are unchanged and still frozen. Nothing is merged.
