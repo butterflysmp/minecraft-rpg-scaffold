@@ -666,10 +666,11 @@ class GateSixthUpdateNumbersTest {
         // RESTATED 2026-12-22 (Swarm, u7/bf-swarm: + swarm): 61 -> 62 enchants on this line
         // RESTATED 2026-12-22 (Territorial, u7/bg-territorial: + territorial): 62 -> 63 enchants on this line
         // RESTATED 2026-12-23 (u8/c-haze: + haze): 63 -> 64 enchants on this line
-        inDoc("`" + last.replace(" 64 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 80 visuals, ", " 76 visuals, ")
+        // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 -> 48 weapons and 80 -> 83 visuals, read back to the gate's 44 (the next line) and 76
+        inDoc("`" + last.replace(" 64 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 83 visuals, ", " 76 visuals, ")
                 // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons, read back to the gate's 44
                 // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons, read back to the gate's 44
-                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 47 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 48 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     }
 
     @Test

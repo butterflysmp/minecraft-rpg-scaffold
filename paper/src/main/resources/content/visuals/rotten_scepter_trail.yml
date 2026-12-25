@@ -1,0 +1,37 @@
+# The Rotten Scepter's bolt, which IS this trail: it carries no item. Ben, 2026-12-23: "a slow moving bolt of light (White
+# with very small ammounts of cyan and light blue particles)". Every figure is a SEAT PLACEHOLDER 2026-12-23; the size and
+# spread are crystal_trail's.
+#
+# DRAWN ONCE A TICK, not once a block (ProjectileFlight.step), so the drawings are 0.7 blocks apart at its speed.
+# samples_per_block is read only by a beam. A count is a whole number and there is no chance key, so ONE of each colour a
+# drawing is the least this file can say.
+#
+# THE THREE COLOURS are this staff's alone, checked against every DUST colour in content/visuals/ on 2026-12-24.
+#
+# long_distance (CC'S CALL 2026-12-24, OPEN FOR BEN): without it the server sends a particle only within 32 blocks, and his
+# own bolt would go dark before the end of its 35. As solar_flare_trail.
+steps:
+  - type: particle
+    particle: DUST
+    color: [255, 255, 255]   # white
+    size: 1.0
+    count: 6
+    spread: 0.05
+    speed: 0.0    # inert for DUST
+    long_distance: true
+  - type: particle
+    particle: DUST
+    color: [22, 156, 156]    # cyan
+    size: 1.0
+    count: 1
+    spread: 0.05
+    speed: 0.0    # inert for DUST
+    long_distance: true
+  - type: particle
+    particle: DUST
+    color: [58, 179, 218]    # light blue
+    size: 1.0
+    count: 1
+    spread: 0.05
+    speed: 0.0    # inert for DUST
+    long_distance: true

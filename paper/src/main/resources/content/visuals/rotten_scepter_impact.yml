@@ -1,0 +1,32 @@
+# Where the Rotten Scepter's bolt lands (SEAT PLACEHOLDER 2026-12-23): a small burst of its trail's three colours, white over
+# the other two, and one sound. The size and spread are crystal_impact's, and so is the key. It also plays where an unspent
+# bolt fades, 35 blocks out, which is why it is long_distance as the trail is.
+steps:
+  - type: particle
+    particle: DUST
+    color: [255, 255, 255]   # white
+    size: 1.4
+    count: 12
+    spread: 0.3
+    speed: 0.0    # inert for DUST
+    long_distance: true
+  - type: particle
+    particle: DUST
+    color: [22, 156, 156]    # cyan
+    size: 1.4
+    count: 2
+    spread: 0.3
+    speed: 0.0    # inert for DUST
+    long_distance: true
+  - type: particle
+    particle: DUST
+    color: [58, 179, 218]    # light blue
+    size: 1.4
+    count: 2
+    spread: 0.3
+    speed: 0.0    # inert for DUST
+    long_distance: true
+  - type: sound
+    key: block.amethyst_block.break
+    volume: 0.8
+    pitch: 1.0

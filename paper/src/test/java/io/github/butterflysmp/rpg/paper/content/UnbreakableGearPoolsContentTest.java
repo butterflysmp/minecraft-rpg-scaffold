@@ -93,7 +93,8 @@ class UnbreakableGearPoolsContentTest {
                 offered.toString());
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 119 -> 120
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 120 -> 121
-        assertEquals(121, gear.size(), "CONTROL: the 121 shipped gear UniqueSlotContentTest counts");   // RESTATED 2026-12-22: + beehive, 118 -> 119
+        // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 121 -> 122
+        assertEquals(122, gear.size(), "CONTROL: the 122 shipped gear UniqueSlotContentTest counts");   // RESTATED 2026-12-22: + beehive, 118 -> 119
         // Mutation (EXECUTED 2026-12-20): drop "&& !GearItems.unbreakable(definition)" from EnchantRollItems.has -> red on
         // boltor. Dropping the unbreakable arm of GearItems.maximumAtMint leaves THIS test green (has() still answers from
         // the definition); RepairContentTest's count of 30 durable items is what reddens then.
