@@ -1369,3 +1369,121 @@ read.**
 **2026-12-25.** BF3R WAS READ ON 2026-12-25, ON THE BOOT OF `4087ee38`
 (`GATE-eighth-update-R.md`, its readings): the Revenant Repeater fired only with a soul to spend, and the shot took it.
 With that, every row of this gate is read or closed by a ruling above. THIS GATE IS CLOSED. (The seat, 2026-12-25.)
+
+## NOTES AFTER THE MERGE OF UPDATE 8 (#687 TO #700)
+
+*Appended 2026-12-25 by the seat (the lead session). Nothing above this heading is edited.*
+
+**A stale sentence above, left as it stands.** This document's first status sentence still reads "NOT RUN. NEVER
+APPROVED". It was true when the gate was written and is not true now: the boot was approved at `33d99b71`, the gate ran
+on 2026-12-24, its readings and the seat's rulings are above, and the dated note of 2026-12-25 closes it. The sentence
+was not corrected before the merge because the heads could not move after Ben's "good to merge", and it is not edited
+now because nothing above this heading is.
+
+### A. WHAT THE TWO GATES READ
+
+- **This gate** ran on `33d99b71` on Ben's "ready" (2026-12-24): all 34 rows ran. 28 read the same as predicted. GS5
+  read the same in what it tests. HZ1 to HZ4 are closed by the seat's notes: the predictions were wrong and the game was
+  right. BF3 was VOID, by a staging flaw the seat had accepted, and was re-run. No row found the game wrong. The run did
+  0 damage to Ben, and he answered "yes" to the one question (the Tattered Bow in his hand looks like a bow).
+- **`GATE-eighth-update-R.md`** (BF3R) was booted twice on `4087ee38`. The boot of 2026-12-24, 23:40, received this
+  gate's command, `/rpg selftest eighth-update`, so it read nothing for either gate (ruling R-1 there). The boot of
+  2026-12-25, 00:30, received `/rpg selftest eighth-update-r` and read every clause as predicted: the Revenant Repeater
+  fired nothing at 0 souls, fired once at 1 soul (`sent=38.000`) with the soul spent, and fired nothing at 0 again.
+
+### B. THE MERGE'S RECORD
+
+**Ben's word (2026-12-25).** Asked "Good to merge update 8, pull requests #687 through #700, into master?", he typed
+"good to merge". The wire was re-read after his word: master `c109fe74` unmoved, every head equal to the seat's table.
+
+**Fourteen squashes on `c109fe74`, in the line's order, each with exactly one parent and no merge commit:**
+
+| PR | what | squash | tree | head squashed |
+|---|---|---|---|---|
+| #687 | the notes after #685 and #686 | `45ac4471` | `cecd7cfa` | `4360f723` (its own head) |
+| #688 | the Dragon Fight's stats message | `c8bc5bd2` | `6127ea6c` | `df59a4c2` (rebased) |
+| #689 | the Wooden Buckler | `aebebba0` | `a8331efa` | `43643f0d` (flattened) |
+| #690 | Haze | `c3e7779f` | `160afdf9` | `355cb402` (flattened) |
+| #691 | bows refill themselves | `3fbbf920` | `a1ff2916` | `a8b232a8` (flattened) |
+| #692 | a reload takes nothing | `cfee4d63` | `6955a6e6` | `d02e3ddc` (flattened) |
+| #694 | the Rusty Sword | `acc30bb4` | `5a76f49b` | `f9566541` (rebased) |
+| #695 | the Tattered Bow | `eef839c9` | `f0fdc6c1` | `57c3dfd9` (rebased) |
+| #696 | the Rotten Scepter | `33bc7b6d` | `6c686dc7` | `4adb8a80` (rebased) |
+| #697 | the Overgrown Totem | `87a0cd9c` | `1548f108` | `21250e83` (rebased) |
+| #693 | the Lapis Staff's cooldown | `c685245b` | `10aede8a` | `eaae5c8c` (flattened) |
+| #698 | Gunslinger; `/rpg cast` for operators | `352adbaf` | `5778a315` | `95733765` (rebased) |
+| #699 | this gate | `2c6d3574` | `1aa1a22b` | `5bd4396a` (rebased) |
+| #700 | the re-run gate, BF3R | `598a178a` | `665b47e7` | `60284097` (rebased) |
+
+`master` is `598a178acabfc966110d65004a1a9794f1db2448`. Its tree, `665b47e722a3c64f669783147a5e54986334b22d`, equals
+the tree of `77c96d1f`, the required final tree. Every squash's tree equals its PR's original head's tree.
+
+**A new step in the chain, ruled by the seat before it ran: a head that joins the line by a merge commit is flattened,
+not rebased.** Five heads were merge commits (#689, #690, #691, #692, #693: this update's two joins). A rebase drops a
+merge commit and replays the piece onto a base it was never built on. So for those five the chain made one commit on
+master's tip that carries the original head's tree, and pushed it with a lease as it pushes a rebased head. Master's
+tree at that moment is the tree of the head below, so that one commit's diff is the PR's own diff; the chain checked
+this by the sha256 of the two diffs (#689 `5a1831d893f75789`, #690 `0e755f8626f32c55`, #691 `e8bfa10f7dbbe9a0`, #692
+`466389ab91fdcb42`, #693 `45c9b2bdf7aaed38`, each EQUAL before and after). The seat had executed the same five
+comparisons beforehand on unreferenced commits with nothing pushed, with a control that read DIFFER. The other eight
+rebased heads read range-diff "=" on every commit.
+
+**CI.** #687 was squashed on its own head's checks (`build COMPLETED SUCCESS` twice). The other thirteen were carried
+under Ben's rule of 2026-12-17: both runs on each original head read `completed success`, and each squashed head's
+tree was EQUAL to it. Master's push run on `598a178a` read `completed success`.
+
+**The chain ran once, 02:11:34 to 02:25:04, with no stop.** All fourteen PR conversations carry `control: PASS` and
+`ABSORBED at` their squash. The fourteen squash bodies were drafted by a helper from the PR bodies and the seat's state
+file, and read whole by the seat before the chain started.
+
+**The live bundle was built on `598a178a`** (2026-12-25, 02:25:35 to 02:30:01, exit 0). Plugin jar SHA-256
+`6b7b6e35f2d1cd8b5467b5eb42eeff8bc99aba1098cf6bafef9dcaca94713fd6` (4976188 bytes), CHANGED from the bundle of
+`c109fe74` (`dc9b2722`). **The pack CHANGED too** (#695, the Tattered Bow's definition): sha1
+`4725ee412d558d1c06e3980fe278d5e9139d440b` (33263 bytes), where it was `66ad5c7350423898a116248d98333e78a4ff758a`; the
+same sha1 both gate boots printed. `custom.jar` and PacketEvents are unchanged. Read in the jar itself by the seat: the
+four new weapon files, `enchants/haze.yml` and `abilities/gunslinger.yml` are present (6 of 6, with a control that
+found 0); `shields/buckler.yml` reads `display_name: "Wooden Buckler"`; `rpg.command.cast` reads `default: op`; the
+pack holds one `tattered_bow` file. **Ben was told what to swap:** the plugin jar, the pack file, and the
+`resource-pack-sha1` setting. The jar built on `c109fe74` was never put on the live server by any word the seat has;
+this one replaces it.
+
+### C. OPEN FOR BEN, OR OWED
+
+**What no boot read** is listed above under "UNREAD HERE, AND WHAT HOLDS EACH" and in each squash body. The largest
+items: the Dragon Fight's stats message (no fight was started); a player who is not an operator being refused
+`/rpg cast`; the quiver's count holding still through a real draw; Gunslinger's look and sounds and its end at a death;
+the Rotten Scepter's look; the Lapis Staff at its new cooldown (a number change, with no gate row by Ben's rule); a
+Buckler already owned taking its new name. `docs/PLAYTEST.md` has the list to try by hand.
+
+**Questions put to Ben and not answered (none blocked the merge; a yes is work for update 9):**
+
+1. A Blink begun over a running decoy can leave the player invisible after both have ended (older than Haze, found by
+   #690's tests). The seat recommends building the described fix.
+2. A Dragon Fight already told as failed can still be won by a burn in the 5-second wait. The seat recommends that it
+   should not be.
+3. Haze: a new kill never shortens a running haze. It is built so.
+4. A crossbow just given Extended Mag fills only to its old size on its first reload. The seat recommends fixing it.
+5. The four new weapons have no source, and the Catalogue lists them. Hide a weapon with no source, or leave it?
+6. A minted weapon on a smeltable base item can probably be smelted (inferred, not seen). The seat recommends a guard.
+7. The Overgrown Golem as built: it looks like the Mini Golem; it leaves a far mob only for one within 12 blocks of its
+   owner; the two golems cannot be out together; its first knock measured 0.512 up and 0.494 back, and the mob then slid
+   0.792 more for a reason the log does not show.
+8. Gunslinger ending in the middle of a draw: the whole draw then counts at normal speed. The seat recommends counting
+   the part drawn under it as fast.
+
+**Placeholders the seat set, each open for Ben,** are named in each squash body: wordings, names, sounds, particle
+amounts, pictures, and "no source yet" for the Overgrown Totem, which is the seat's assumption carried from his answers
+for the three weapons before it. No new item carries a flair line.
+
+**Owed to a tidy, none urgent:** the stale header of `soul_knife.yml`; a stale test method name in the Catalogue's
+arithmetic test (it now pins slot 7); `RAPIDFIRE end` printing an id where its other lines print a name; an ability
+file of a summon type would load and then throw on `/rpg cast`; a damage enchant or a weapon swap counts up to 5 ticks
+late and lingers up to 5 ticks; the fall of Ben's mana between a run's restore and the save, not traced; `advance_time`
+is off in the test world, so no gate's night margin is tested there.
+
+**Frozen rows this update makes stale** are listed above under "FROZEN ROWS THIS STACK MAKES STALE"; none was edited.
+A row that has a player who is not an operator type `/rpg cast` now needs that player to be an operator.
+
+**Update 9's first piece is recorded and not built:** Ben's crossbow magazine rework (2026-12-24). It waits on his
+answers about the Revenant Repeater with no souls, on whether a magazine refills while the crossbow is not in hand, and
+on his word to change the Boltor's ruled magazine of 8.
