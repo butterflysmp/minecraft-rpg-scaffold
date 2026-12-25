@@ -10361,3 +10361,26 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   R-1 (the 2026-12-24 boot is not a reading), R-2 (night margin untested, advance_time off) and R-3 (GATE-eighth-update is
   CLOSED) word for word. Brief: `rpg-seat-scratch-backup\u8\brief-gate-eighth-R-readings.md`.
 - **NEXT:** read that commit from origin; then ask Ben for "good to merge" for #687 to #700. Heads must not move after it.
+
+### 2026-12-25, 00:43 (clock read). BF3R'S READINGS READ FROM ORIGIN AND ACCEPTED (#700, 77c96d1f): UPDATE 8 IS FULLY READ. ASKING BEN FOR "good to merge" FOR #687 TO #700
+
+- **As read from origin by the seat:** `gate/eighth-update-r` `77c96d1f44fbf09ac5c4bbc40473faac1f27bf71`, parent 4087ee38
+  (one commit, fast-forward). 2 files, +131 -2: GATE-eighth-update-R.md (+127 -2: the status sentence and the old "NOT
+  RUN." only; everything else above the readings heading byte-identical, `diff`), GATE-eighth-update.md (+4: R-3 word for
+  word). 0 CR in both. #700 MERGEABLE, CI success x2, first body line `Tier: LIGHT`, title ends "(RUN 2026-12-25: BF3R
+  read, every clause as predicted)". `gate/eighth-update` ee469c82 and master c109fe74 unmoved.
+- **The readings (the reader's, read whole by the seat, 128 lines):** BF3R clauses 0 to 4 each SAME, with line numbers in
+  final-log.txt (261, 281, 289; 297, 305; 299; 307, 308, 311, 316; 319, 325); 3 DRIVE use, 1 COOLDOWN start, 1 PLAYERHIT;
+  C15 all 0 with controls; armour CAPTURED 4/0 and RESTORED 4/0; R0c to R0k SAME. They agree with the seat's own read
+  (entry 425). The seat's R-1 and R-2 are in word for word; **R-3 closes GATE-eighth-update.**
+- **The reader's notes, kept:** R-2's "No zombie burned (0 lines)" has no control (no line of ours reports a burning body);
+  no clause depends on it. The ticks between presses and the reason for a refusal are not log lines. Mana fell between the
+  restore and the save again (230.0 to 110.26), untraced. A stray MOBSEED for a stored drowned 237.75 blocks away is in the row.
+- **A nit for the notes PR, not fixed (the heads must not move now):** GATE-eighth-update.md's first status sentence still
+  reads "NOT RUN. NEVER APPROVED"; its readings heading, its rulings and R-3 say it ran and is closed.
+- **THE LINE, ALL MERGEABLE, CI success x2 on every head (read now):** #687 4360f723, #688 07c1d401, #689 6af9e855, #690
+  6e7a2bf1, #691 07174fa5, #692 dca96e2a, #694 02fe1d70, #695 40d0fa0f, #696 f46d2b1a, #697 1d71f40f, #693 af3ce68b, #698
+  23e60907, #699 ee469c82, #700 77c96d1f. Master c109fe74.
+- **NEXT:** Ben's own typed "good to merge"; then `.claude/skills/merge-procedure`, the notes PR, the live bundle (the jar
+  AND the new resource pack, sha1 4725ee412d558d1c06e3980fe278d5e9139d440b, 33263 bytes). Then update 9: the crossbow
+  magazine rework.
