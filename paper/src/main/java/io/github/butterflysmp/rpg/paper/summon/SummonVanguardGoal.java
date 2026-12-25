@@ -39,7 +39,8 @@ import java.util.UUID;
 /**
  * THE VANGUARD'S ONE GOAL (the Mini Golem Seeds brief's G3 to G6, 2026-12-01). The third goal: {@link SummonGoal} and
  * {@link SummonSentryGoal} are untouched. On each tick it runs (EVERY OTHER server tick, READ; every rule is time-based
- * against {@code now}) it asks {@link SummonGuard#decide} on {@link SummonVanguard#guardView} whom to hold (G3), then
+ * against {@code now}) it asks {@link SummonVanguard#decide} whom to hold (G3: {@link SummonGuard#decide} on
+ * {@link SummonVanguard#guardView}, and for a vanguard with no bolt the one rule more of 2026-12-24), then
  * {@link SummonVanguard} what the body does (G4), and executes.
  *
  * <p><b>THE BODY.</b> It WALKS (the seat read Ben's "hovers" as walks; an iron golem does not fly): every move is the
@@ -51,7 +52,9 @@ import java.util.UUID;
  * {@code applyKnockback} (READ: it adds {@code direction.normalize() x strength} to the victim's velocity on its own
  * thread; straight up is {@code (0, 1, 0)}), its strength the file's {@code knock_up}. READ, the difference from vanilla:
  * vanilla's golem scales its 0.4 by {@code 1 - knockback resistance}; {@code applyKnockback} reads no resistance, as for
- * every knockback in this project. One {@code SUMMON knockup} line per knock-up.
+ * every knockback in this project. One {@code SUMMON knockup} line per knock-up. Then, only when the file authors
+ * {@code knock_back} (the Overgrown Totem's brief, 2026-12-23, K2), THE PUSH AWAY, the same call again with the level
+ * direction from it to the mob, and one {@code SUMMON knockback} line.
  *
  * <p><b>THE SWING.</b> READ: vanilla's golem attack broadcasts entity event 4, which sets its arms' attack animation;
  * {@code EntityEffect.ENTITY_ATTACK} is that event (data 4), applicable to an iron golem, and {@code playEffect} refuses
@@ -60,7 +63,8 @@ import java.util.UUID;
  *
  * <p><b>THE BOLT (G5)</b> is the Blaze's, by the shared {@link SummonBolt}: from the SCALED eye (S1), at the target's
  * {@code bodyAimPoint()} as it leaves, for {@code bolt_range} blocks; its hit sends the summon's damage x the bolt
- * fraction. In SCREEN only, in sight ({@code LivingEntity#hasLineOfSight}, the call the Blaze uses), 60 apart.
+ * fraction. In SCREEN only, in sight ({@code LivingEntity#hasLineOfSight}, the call the Blaze uses), 60 apart. A vanguard
+ * whose file has no bolt never fires one ({@link SummonVanguard#bolt}).
  */
 public final class SummonVanguardGoal implements Goal<Mob> {
 
@@ -126,7 +130,8 @@ public final class SummonVanguardGoal implements Goal<Mob> {
         Vec3 him = vec(owner.getLocation());
         Vec3 at = vec(body.getLocation());
         Optional<UUID> directed = ctx.summons().directed(body.getUniqueId());
-        SummonGuard.Decision d = SummonGuard.decide(guardView, him, at, directed, current, candidates(owner, directed), now);
+        SummonGuard.Decision d = SummonVanguard.decide(v, guardView, him, at, directed, current, stance, stanceTarget,
+                candidates(owner, directed), now);
         if (d.clearDirected()) ctx.summons().clearDirected(body.getUniqueId());
         if (d.teleport()) {   // the guard's G4: beyond teleport_back of him, with nothing held
             body.teleport(owner.getLocation());
@@ -181,8 +186,8 @@ public final class SummonVanguardGoal implements Goal<Mob> {
         }
     }
 
-    /** G6: the melee hit, the wolf's call, and the knock-up through the existing knockback call. */
-    private void strike(LivingEntity victim, long now) {
+    /** G6: the melee hit, the wolf's call, and then the knock ({@link #knock}). Package-private, so a test runs it. */
+    void strike(LivingEntity victim, long now) {
         if (EntityEffect.ENTITY_ATTACK.isApplicableTo(body)) body.playEffect(EntityEffect.ENTITY_ATTACK);
         else body.swingMainHand();
         // MARK (2026-12-21, M3): priced at the strike; unmarked it is summon.damage() unchanged
@@ -192,8 +197,19 @@ public final class SummonVanguardGoal implements Goal<Mob> {
                 summon.owner(), CritState.NORMAL, DefenseRule.APPLIES, summon.element(), HitAccrual.weapon());
         ctx.log().info(SummonTrace.hit(summon, vec(body.getLocation()), victim.getUniqueId(), summon.authoredDamage(),
                 sent, summon.element(), now));
+        knock(ctx, summon, v, body, victim, now);
+    }
+
+    /** The hit's knock: straight up, then (K2, 2026-12-23) away from the body if the file authors it. Static, so a test runs it. */
+    static void knock(AdapterContext ctx, SummonStore.Summon summon, SummonDefinition.Vanguard v, LivingEntity body,
+                      LivingEntity victim, long now) {
+        Optional<Vec3> away = SummonVanguard.knockBackDirection(v, vec(body.getLocation()), vec(victim.getLocation()));
         BukkitCombatant.of(victim, ctx).handle().applyKnockback(UP, v.knockUp());
         ctx.log().info(SummonTrace.knockUp(summon, vec(body.getLocation()), victim.getUniqueId(), v.knockUp(), now));
+        if (away.isEmpty()) return;
+        double push = v.knockBack().getAsDouble();
+        BukkitCombatant.of(victim, ctx).handle().applyKnockback(away.get(), push);
+        ctx.log().info(SummonTrace.knockBack(summon, vec(body.getLocation()), victim.getUniqueId(), push, away.get(), now));
     }
 
     /**

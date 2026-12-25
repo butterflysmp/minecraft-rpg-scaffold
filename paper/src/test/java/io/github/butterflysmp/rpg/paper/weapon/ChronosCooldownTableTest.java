@@ -154,6 +154,8 @@ class ChronosCooldownTableTest {
             "mini_golem_seeds/left_click base=0 I=0 II=0 III=0 floor=0",
             "netherite_spear/left_click base=0 I=0 II=0 III=0 floor=0",
             "netherite_sword/left_click base=0 I=0 II=0 III=0 floor=0",
+            "overgrown_totem/right_click base=400 I=360 II=320 III=280 floor=0",   // 2026-12-24 (u8/k-overgrown-totem), READ off this run
+            "overgrown_totem/left_click base=0 I=0 II=0 III=0 floor=0",   // 2026-12-24 (u8/k-overgrown-totem), READ off this run
             "revenant_repeater/right_click base=16 I=14 II=13 III=11 floor=0",   // 2026-11-29
             "rotten_scepter/right_click base=24 I=22 II=19 III=17 floor=0",   // 2026-12-24 (u8/j-rotten-scepter), READ off this run
             "rusty_sword/left_click base=0 I=0 II=0 III=0 floor=0",   // 2026-12-23 (u8/h-rusty-sword), READ off this run

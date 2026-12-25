@@ -525,8 +525,10 @@ public record SummonDefinition(String id, String entity, String name, double hea
     }
 
     /**
-     * THE VANGUARD (the Mini Golem Seeds brief's G2 to G6; the seat, 2026-12-01): it SCREENS him from a threat with bolts,
-     * and CHARGES a threat that comes close or that he points at. Whose each number is:
+     * THE VANGUARD (the Mini Golem Seeds brief's G2 to G6; the seat, 2026-12-01): it SCREENS him from a far threat, standing
+     * between the two and throwing bolts if it has one, and CHARGES a threat that comes close or that he points at. Whose each
+     * number is, for the Mini Golem (another vanguard's file says its own; the bolt's figures are {@link VanguardBolt}'s, read
+     * through this record's accessors of the same names, which throw when there is no bolt):
      * <ul>
      *   <li>{@code guardRadius} 8 ("in 8 blocks"), {@code meleeRadius} 12 ("within 12 blocks of the player", from HIM),
      *       {@code boltEveryTicks} 60 ("every 3 seconds") and {@code boltFraction} 0.5 ("half that": a bolt deals the
@@ -539,11 +541,49 @@ public record SummonDefinition(String id, String entity, String name, double hea
      *       PLACEHOLDER, OPEN FOR BEN). {@code boltTrail} and {@code shotVisual}: visual ids, SEAT PLACEHOLDERS.</li>
      * </ul>
      * WHOM IT FIGHTS is the guard's decision with these numbers ({@link #asGuard}), reused, not copied (G3).
+     *
+     * <p><b>TWO OPTIONAL THINGS (the Overgrown Totem's brief, 2026-12-23, K1 and K2).</b> {@code bolt} is the whole bolt or
+     * none ({@link VanguardBolt}; an {@code Optional} is a box that holds one value or is empty): empty, it never throws.
+     * {@code knockBack} is a second push of the same melee hit, level and away from it, blocks a tick as {@code knockUp} is:
+     * empty, there is none.
      */
     public record Vanguard(double guardRadius, double meleeRadius, double meleeLeaveRadius, double screenDistance,
-                           double threatRadius, double boltRange, double boltSpeed, int boltEveryTicks,
-                           double boltFraction, int meleeCadenceTicks, double giveUpRange, double teleportBack,
-                           int damagedWindowTicks, double knockUp, String boltTrail, String shotVisual) implements Kind {
+                           double threatRadius, java.util.Optional<VanguardBolt> bolt, int meleeCadenceTicks,
+                           double giveUpRange, double teleportBack, int damagedWindowTicks, double knockUp,
+                           OptionalDouble knockBack) implements Kind {
+
+        public Vanguard {
+            if (bolt == null) throw new IllegalArgumentException("a vanguard's bolt must be present or empty, not null");
+            if (knockBack == null) throw new IllegalArgumentException("a vanguard's knock_back must be present or empty, not null");
+        }
+
+        /** A vanguard with a bolt and no push away: every vanguard before 2026-12-23. */
+        public Vanguard(double guardRadius, double meleeRadius, double meleeLeaveRadius, double screenDistance,
+                        double threatRadius, double boltRange, double boltSpeed, int boltEveryTicks,
+                        double boltFraction, int meleeCadenceTicks, double giveUpRange, double teleportBack,
+                        int damagedWindowTicks, double knockUp, String boltTrail, String shotVisual) {
+            this(guardRadius, meleeRadius, meleeLeaveRadius, screenDistance, threatRadius,
+                    java.util.Optional.of(new VanguardBolt(boltRange, boltSpeed, boltEveryTicks, boltFraction, boltTrail,
+                            shotVisual)),
+                    meleeCadenceTicks, giveUpRange, teleportBack, damagedWindowTicks, knockUp, OptionalDouble.empty());
+        }
+
+        /** Its bolt. A vanguard without one has no bolt figures: asking for one is a wiring defect, and throws. */
+        private VanguardBolt itsBolt() {
+            return bolt.orElseThrow(() -> new IllegalStateException("this vanguard has no bolt"));
+        }
+
+        public double boltRange() { return itsBolt().range(); }
+
+        public double boltSpeed() { return itsBolt().speed(); }
+
+        public int boltEveryTicks() { return itsBolt().everyTicks(); }
+
+        public double boltFraction() { return itsBolt().fraction(); }
+
+        public String boltTrail() { return itsBolt().trail(); }
+
+        public String shotVisual() { return itsBolt().shotVisual(); }
 
         /**
          * G3: the guard's numbers this kind's target choice reads, so {@link SummonGuard#decide} is called as it is: its
@@ -555,9 +595,16 @@ public record SummonDefinition(String id, String entity, String name, double hea
 
         /** How many ticks a bolt flies before it ends: the fewest whole ticks at {@code boltSpeed} that cover the range. */
         public int boltLifetimeTicks() {
-            return flightTicks(boltRange, boltSpeed);
+            return flightTicks(boltRange(), boltSpeed());
         }
     }
+
+    /**
+     * A VANGUARD'S BOLT, WHOLE (the Overgrown Totem's brief, 2026-12-23, K1): how far from it one reaches and its speed, the
+     * ticks between two, the share of the summon's damage it deals, its trail and what plays as it leaves. One value, so a
+     * vanguard has all six or none, never some. The range checks are {@link SummonDefinition}'s, which names the file.
+     */
+    public record VanguardBolt(double range, double speed, int everyTicks, double fraction, String trail, String shotVisual) {}
 
     /**
      * The fewest whole ticks at {@code speed} that cover {@code range} (the brief's M5: "ended after 24 blocks travelled
@@ -739,15 +786,18 @@ public record SummonDefinition(String id, String entity, String name, double hea
         positive(id, "melee_leave_radius", v.meleeLeaveRadius());
         positive(id, "screen_distance", v.screenDistance());
         positive(id, "threat_radius", v.threatRadius());
-        positive(id, "bolt_range", v.boltRange());
-        positive(id, "bolt_speed", v.boltSpeed());
-        positive(id, "bolt_every_ticks", v.boltEveryTicks());
-        positive(id, "bolt_fraction", v.boltFraction());
+        v.bolt().ifPresent(b -> {
+            positive(id, "bolt_range", b.range());
+            positive(id, "bolt_speed", b.speed());
+            positive(id, "bolt_every_ticks", b.everyTicks());
+            positive(id, "bolt_fraction", b.fraction());
+        });
         positive(id, "melee_cadence_ticks", v.meleeCadenceTicks());
         positive(id, "give_up_range", v.giveUpRange());
         positive(id, "teleport_back", v.teleportBack());
         positive(id, "damaged_window_ticks", v.damagedWindowTicks());
         positive(id, "knock_up", v.knockUp());
+        v.knockBack().ifPresent(push -> positive(id, "knock_back", push));   // K2 (2026-12-23): optional, never 0
         // The guard's own rules, on the numbers it will be called with (G3): give-up at least the threat radius, and the
         // snap-back beyond the guard radius.
         checkGuard(id, v.asGuard());
@@ -761,12 +811,14 @@ public record SummonDefinition(String id, String entity, String name, double hea
             throw new IllegalArgumentException("summon '" + id + "' screen_distance " + v.screenDistance()
                     + " is beyond its guard_radius " + v.guardRadius() + ": it would never stand there");
         }
-        if (v.boltTrail() == null || v.boltTrail().isBlank()) {
-            throw new IllegalArgumentException("summon '" + id + "' names no bolt_trail");
-        }
-        if (v.shotVisual() == null || v.shotVisual().isBlank()) {
-            throw new IllegalArgumentException("summon '" + id + "' names no shot_visual");
-        }
+        v.bolt().ifPresent(b -> {
+            if (b.trail() == null || b.trail().isBlank()) {
+                throw new IllegalArgumentException("summon '" + id + "' names no bolt_trail");
+            }
+            if (b.shotVisual() == null || b.shotVisual().isBlank()) {
+                throw new IllegalArgumentException("summon '" + id + "' names no shot_visual");
+            }
+        });
     }
 
     /** The vanguard's numbers. Another kind has none: asking is a wiring defect, said by name. */

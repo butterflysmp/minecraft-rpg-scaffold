@@ -61,7 +61,8 @@ class RideWolfNumbersTest {
     }
 
     private WeaponDefinition whistle() {
-        WeaponRegistry weapons = new WeaponLoader(log(), Set.of("bone_whistle_wolf", "blaze_lantern_blaze", "mini_golem", "voidren_eye_guardian", "beehive_hive")::contains)
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): + overgrown_golem, the summon the totem names
+        WeaponRegistry weapons = new WeaponLoader(log(), Set.of("bone_whistle_wolf", "blaze_lantern_blaze", "mini_golem", "voidren_eye_guardian", "beehive_hive", "overgrown_golem")::contains)
                 .loadAll(CONTENT.resolve("weapons").toFile());
         assertEquals(List.of(), warnings, "the shipped weapons load clean");
         return weapons.find("bone_whistle").orElseThrow();

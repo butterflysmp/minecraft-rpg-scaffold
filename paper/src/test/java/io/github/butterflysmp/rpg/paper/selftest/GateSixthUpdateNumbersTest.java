@@ -611,7 +611,8 @@ class GateSixthUpdateNumbersTest {
         // RESTATED 2026-12-22 (the Beehive: + beehive_hive): this head loads 5 summons; the frozen gates read 4, put back here
         // after asserting the live line whole.
         if (line.startsWith("Loaded ") && line.endsWith(" summon(s)")) {
-            assertEquals("Loaded 5 summon(s)", line);
+            // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): + overgrown_golem: this head loads 6 summons, still put back to the frozen gates' 4
+            assertEquals("Loaded 6 summon(s)", line);
             return "Loaded 4 summon(s)";
         }
         if (!line.startsWith("Loaded fight 'dragon': ")) return line;
@@ -670,7 +671,8 @@ class GateSixthUpdateNumbersTest {
         inDoc("`" + last.replace(" 64 enchants, ", " 54 enchants, ").replace("Loaded 34 abilities, ", "Loaded 32 abilities, ").replace(" 83 visuals, ", " 76 visuals, ")
                 // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons, read back to the gate's 44
                 // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons, read back to the gate's 44
-                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 48 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+                // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 48 -> 49 weapons, read back to the gate's 44
+                .replace(" 7 aspects, ", " 6 aspects, ").replace(" 49 weapons, ", " 44 weapons, ") + "`");   // RESTATED 2026-12-22 (the Beehive): + beehive, 44 -> 45 weapons, read back to the gate's 44. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     }
 
     @Test

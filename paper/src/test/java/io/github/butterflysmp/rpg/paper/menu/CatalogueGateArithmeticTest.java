@@ -54,7 +54,8 @@ class CatalogueGateArithmeticTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 117 -> 118
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 118 -> 119
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 119 -> 120
-        assertEquals(120, ALL.size());   // RESTATED 2026-12-22 (+ beehive): 116 -> 117; RESTATED 2026-12-19 (the elytra): 115 -> 116; RESTATED 2026-12-19 (- voidren_eye, deleted): 116 -> 115; RESTATED 2026-12-19 (the Voidren set: + the four voidren pieces): 112 -> 116; RESTATED 2026-12-18 (Ben: + buckler): 111 -> 112; RESTATED 2026-12-18 (K1): + skreel_spear (110 -> 111); 2026-12-18 (R2): + voidren_eye (RESTATED: 109 -> 110); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 108 -> 109); 2026-12-14: + the seven spears (RESTATED: 101 -> 108); 2026-12-12: + the three gilded weapons (RESTATED, B7: 98 -> 101); 2026-12-06: + slingshot; 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 120 -> 121
+        assertEquals(121, ALL.size());   // RESTATED 2026-12-22 (+ beehive): 116 -> 117; RESTATED 2026-12-19 (the elytra): 115 -> 116; RESTATED 2026-12-19 (- voidren_eye, deleted): 116 -> 115; RESTATED 2026-12-19 (the Voidren set: + the four voidren pieces): 112 -> 116; RESTATED 2026-12-18 (Ben: + buckler): 111 -> 112; RESTATED 2026-12-18 (K1): + skreel_spear (110 -> 111); 2026-12-18 (R2): + voidren_eye (RESTATED: 109 -> 110); 2026-12-18 (R1): + whisper_of_the_void (RESTATED: 108 -> 109); 2026-12-14: + the seven spears (RESTATED: 101 -> 108); 2026-12-12: + the three gilded weapons (RESTATED, B7: 98 -> 101); 2026-12-06: + slingshot; 2026-12-03: + the four wither_rot pieces (A1); GATE-catalogue read 93
         assertEquals(3, PageMath.pageCount(ALL.size(), CatalogueLayout.ENTRIES_PER_PAGE));
         assertEquals(45, PageMath.endIndex(0, CatalogueLayout.ENTRIES_PER_PAGE, ALL.size()));
         assertEquals("chainmail_boots", ALL.get(0).id(), "slot 0 (RESTATED 2026-12-23 (u8/d-wooden-buckler; Ben: \"change the name of the Buckler to Wooden Buckler\"): the list sorts by name within a rarity, so it leaves slot 0, READ off the run: buckler -> chainmail_boots; RESTATED 2026-12-18, Ben: + buckler, READ off the run: chainmail_boots -> buckler, which sorts first among the Armor entries)");
@@ -62,7 +63,8 @@ class CatalogueGateArithmeticTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 117 -> 118
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 118 -> 119
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 119 -> 120
-        assertEquals("Discovered 0 / 120",   // RESTATED 2026-12-22 (+ beehive: 116 -> 117); RESTATED 2026-12-19 (the elytra: 115 -> 116); RESTATED 2026-12-19 (- voidren_eye, deleted: 116 -> 115); RESTATED 2026-12-19 (+ the four voidren pieces: 112 -> 116); RESTATED 2026-12-18 (Ben: + buckler: 111 -> 112); RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 120 -> 121
+        assertEquals("Discovered 0 / 121",   // RESTATED 2026-12-22 (+ beehive: 116 -> 117); RESTATED 2026-12-19 (the elytra: 115 -> 116); RESTATED 2026-12-19 (- voidren_eye, deleted: 116 -> 115); RESTATED 2026-12-19 (+ the four voidren pieces: 112 -> 116); RESTATED 2026-12-18 (Ben: + buckler: 111 -> 112); RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of()), ALL.size()));
     }
 
@@ -75,7 +77,8 @@ class CatalogueGateArithmeticTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 117 -> 118
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 118 -> 119
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 119 -> 120
-        assertEquals("Discovered 1 / 120",   // RESTATED 2026-12-22 (+ beehive: 116 -> 117); RESTATED 2026-12-19 (the elytra: 115 -> 116); RESTATED 2026-12-19 (- voidren_eye, deleted: 116 -> 115); RESTATED 2026-12-19 (+ the four voidren pieces: 112 -> 116); RESTATED 2026-12-18 (Ben: + buckler: 111 -> 112); RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 120 -> 121
+        assertEquals("Discovered 1 / 121",   // RESTATED 2026-12-22 (+ beehive: 116 -> 117); RESTATED 2026-12-19 (the elytra: 115 -> 116); RESTATED 2026-12-19 (- voidren_eye, deleted: 116 -> 115); RESTATED 2026-12-19 (+ the four voidren pieces: 112 -> 116); RESTATED 2026-12-18 (Ben: + buckler: 111 -> 112); RESTATED 2026-12-18 (K1, + skreel_spear: 110 -> 111); RESTATED 2026-12-18 (R2, + voidren_eye: 109 -> 110); RESTATED 2026-12-18 (R1, + whisper_of_the_void: 108 -> 109); RESTATED 2026-12-14 (+ the seven spears: 101 -> 108); RESTATED 2026-12-12 (B7: 98 -> 101)
                 CatalogueMenu.countText(Discoveries.discoveredAmong(ALL, Set.of("iron_helmet")), ALL.size()));
         assertEquals("Iron Helmet", def("iron_helmet").displayName());
         assertEquals("Netherite Helmet", def("netherite_helmet").displayName());

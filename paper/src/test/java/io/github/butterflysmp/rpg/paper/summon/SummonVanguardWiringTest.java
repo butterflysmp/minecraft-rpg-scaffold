@@ -51,7 +51,14 @@ class SummonVanguardWiringTest {
     void whomItFights_isTheGuardsDecision_calledAsItIs() throws IOException {
         String goal = flat(PAPER.resolve("summon/SummonVanguardGoal.java"));
         assertTrue(goal.contains("this.guardView = SummonVanguard.guardView(def);"));
-        assertTrue(goal.contains("SummonGuard.decide(guardView, him, at, directed, current, candidates(owner, directed), now)"));
+        // RESTATED 2026-12-24 (the seat's amendment A1.1 to the Overgrown Totem's brief): the goal asks SummonVanguard.decide,
+        // which asks the guard's decision as it is and returns it untouched for a vanguard with a bolt
+        // (VanguardLeavesItsPostTest executes both, core). It was the guard's decision asked by the goal itself.
+        assertTrue(goal.contains("SummonVanguard.decide(v, guardView, him, at, directed, current, stance, stanceTarget,"
+                + " candidates(owner, directed), now)"));
+        assertTrue(!goal.contains("SummonGuard.decide("), "one question, asked once");
+        assertTrue(flat(CORE.resolve("summon/SummonVanguard.java")).contains("SummonGuard.Decision d = SummonGuard.decide(guardView,"
+                + " him, at, directed, held, candidates, now); if (v.bolt().isPresent()) return d;"));
         assertTrue(!goal.contains("SummonSentry."), "not the sentry's any-hostile rule (BEN: 6. A)");
     }
 

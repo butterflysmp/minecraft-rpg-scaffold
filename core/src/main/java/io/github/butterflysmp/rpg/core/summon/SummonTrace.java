@@ -99,6 +99,16 @@ public final class SummonTrace {
     }
 
     /**
+     * One push away (the Overgrown Totem's brief, 2026-12-23, K2), after its hit's knock-up line: the victim, the declared
+     * strength sent to the knockback call, and the level direction it was sent in ({@code away=x z}). Only a vanguard whose
+     * file authors {@code knock_back} writes one.
+     */
+    public static String knockBack(SummonStore.Summon s, Vec3 at, UUID victim, double strength, Vec3 away, long tick) {
+        return String.format(Locale.ROOT, "SUMMON knockback %s victim=%s strength=%.3f away=%.3f %.3f tick=%d", where(s, at),
+                victim, strength, away.x(), away.z(), tick) + item(s);
+    }
+
+    /**
      * ONE BEAM OF THE WATCHER (the seat's brief R2, part C, 2026-12-18): written as it fires, BEFORE its hit line. The
      * identity fields ({@code at=} its feet), the victim, WHY it was eligible ({@code targeting} or {@code damaged},
      * {@link SummonWatcher.Why}), the victim's distance from HIM, and the tick. Its damage follows as an ordinary

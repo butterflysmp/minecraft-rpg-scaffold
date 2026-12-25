@@ -38,7 +38,8 @@ class UnbreakingDurabilityContentTest {
             // RESTATED 2026-12-12 (W3): - slingshot, - gilded_slingshot: each stick now carries its own durability (SlingshotItems). Sorted.
             "crystal_shard_staff", "cursed_emerald", "flint_staff", "knell_beam", "lapis_staff",
             // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): a stick has no max_damage (ShippedDurability). Sorted
-            "living_lantern", "mini_golem_seeds", "rotten_scepter");   // 2026-12-18 (R2): + voidren_eye, popped_chorus_fruit has no max_damage (ShippedDurability). Sorted. RESTATED 2026-12-19: - voidren_eye, deleted
+            // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): a nautilus shell has no max_damage (ShippedDurability). Sorted
+            "living_lantern", "mini_golem_seeds", "overgrown_totem", "rotten_scepter");   // 2026-12-18 (R2): + voidren_eye, popped_chorus_fruit has no max_damage (ShippedDurability). Sorted. RESTATED 2026-12-19: - voidren_eye, deleted
 
     /** The normal slots a roll fills: {@code EnchantRoll.kindOf} names slots 2 and 3 NORMAL. */
     private static final int NORMAL_SLOTS = 2;
@@ -63,7 +64,8 @@ class UnbreakingDurabilityContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 119 -> 120
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 120 -> 121
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 121 -> 122
-        assertEquals(122, gear.size(), "CONTROL: the 122 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-22: 118 -> 119, + beehive; RESTATED 2026-12-19: 117 -> 118, + the elytra; RESTATED 2026-12-19: 118 -> 117, - voidren_eye, deleted; RESTATED 2026-12-19: 114 -> 118, + the four voidren pieces; RESTATED 2026-12-18, Ben: + buckler, 113 -> 114; RESTATED 2026-12-18, K1: 112 -> 113, + skreel_spear; RESTATED 2026-12-18, R2: 111 -> 112, + voidren_eye; RESTATED 2026-12-18, R1: 110 -> 111, + whisper_of_the_void; RESTATED 2026-12-14: 103 -> 110, + the seven spears; RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 122 -> 123
+        assertEquals(123, gear.size(), "CONTROL: the 123 shipped gear UniqueSlotContentTest counts loaded (RESTATED 2026-12-22: 118 -> 119, + beehive; RESTATED 2026-12-19: 117 -> 118, + the elytra; RESTATED 2026-12-19: 118 -> 117, - voidren_eye, deleted; RESTATED 2026-12-19: 114 -> 118, + the four voidren pieces; RESTATED 2026-12-18, Ben: + buckler, 113 -> 114; RESTATED 2026-12-18, K1: 112 -> 113, + skreel_spear; RESTATED 2026-12-18, R2: 111 -> 112, + voidren_eye; RESTATED 2026-12-18, R1: 110 -> 111, + whisper_of_the_void; RESTATED 2026-12-14: 103 -> 110, + the seven spears; RESTATED 2026-12-12, B7: 100 -> 103, + the three gilded weapons)");
         assertTrue(enchants.find("unbreaking").isPresent(), "CONTROL: unbreaking loaded");
         return new Loaded(gear, EnchantRollItems.roster(enchants.all()), ShippedRides.over(w));
     }
@@ -153,7 +155,8 @@ class UnbreakingDurabilityContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 119 -> 120, the gear counted at load()
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 120 -> 121, the gear counted at load()
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 121 -> 122, the gear counted at load()
-        assertEquals(122 - 6 - LOSE_UNBREAKING.size() - madeUnbreakable.size(), durableOffered,
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 122 -> 123, the gear counted at load()
+        assertEquals(123 - 6 - LOSE_UNBREAKING.size() - madeUnbreakable.size(), durableOffered,
                 "every other item has durability and keeps it: the 29 tools and the elytra");
         assertEquals(30, durableOffered);   // RESTATED 2026-12-19 (117 -> 118 gear, + the elytra, which has durability, 432 vanilla). RESTATED 2026-12-19 (118 -> 117 gear, - voidren_eye, deleted, which had no durability and was in LOSE_UNBREAKING, so durable is unchanged). RESTATED 2026-12-19 (114 -> 118 gear, + the four voidren pieces, diamond armour with durability, so durable +4). RESTATED 2026-12-18 (Ben: + buckler: 113 -> 114 gear, a shield with durability, so durable +1). RESTATED 2026-12-18 (K1: 112 -> 113 gear, + skreel_spear, a netherite_spear with durability, so durable +1). // RESTATED 2026-12-18 (R2: 111 -> 112 gear, + voidren_eye, no durability, so in LOSE_UNBREAKING: durable unchanged). // RESTATED 2026-12-18 (R1: 110 -> 111 gear, + whisper_of_the_void, a bow, durable). // RESTATED 2026-12-14 (103 -> 110 gear, + the seven spears, every one durable). // RESTATED 2026-12-12 (W3: 82 -> 84 durable, + the slingshot and the gilded slingshot, as LOSE_UNBREAKING loses them). // RESTATED 2026-12-12 (B7: 100 -> 103 gear; 80 -> 82 durable, + the gilded bow and crossbow)
     }

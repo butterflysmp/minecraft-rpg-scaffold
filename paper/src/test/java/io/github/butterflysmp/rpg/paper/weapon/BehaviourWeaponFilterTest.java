@@ -123,7 +123,8 @@ class BehaviourWeaponFilterTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): kinetic: 31 -> 32
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): kinetic: 32 -> 33
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): kinetic: 33 -> 34
-        assertEquals(34, checked, "CONTROL: every kinetic weapon was walked (RESTATED 2026-12-18, K1: + skreel_spear, 30 -> 31, grep -l '^element: kinetic' content/weapons/*.yml | wc -l = 31; 2026-12-14: + the seven spears, RESTATED: 23 -> 30, grep -l '^element: kinetic' content/weapons/*.yml | wc -l = 30; 2026-12-12: + the three gilded weapons, RESTATED, B7: 20 -> 23, grep -l '^element: kinetic' content/weapons/*.yml | wc -l = 23; 2026-12-08: + bone_whistle; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): kinetic: 34 -> 35
+        assertEquals(35, checked, "CONTROL: every kinetic weapon was walked (RESTATED 2026-12-18, K1: + skreel_spear, 30 -> 31, grep -l '^element: kinetic' content/weapons/*.yml | wc -l = 31; 2026-12-14: + the seven spears, RESTATED: 23 -> 30, grep -l '^element: kinetic' content/weapons/*.yml | wc -l = 30; 2026-12-12: + the three gilded weapons, RESTATED, B7: 20 -> 23, grep -l '^element: kinetic' content/weapons/*.yml | wc -l = 23; 2026-12-08: + bone_whistle; 2026-12-07: - dev_long_bow, deleted; 2026-12-06: + slingshot; + dev_long_bow)");
     }
 
     /** No minted weapon in hand (a null id): a weapon-specific behaviour reaches nothing; a unique one is not judged here. */

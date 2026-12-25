@@ -103,7 +103,8 @@ class DurabilityByRarityContentTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 93 -> 94
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 94 -> 95
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): a stick, so no durability: 95 -> 96
-        assertEquals(96, notDurable.size(), "the shipped items with no durability: 86 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-22: + beehive, a weapon with no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): a nautilus shell, so no durability: 96 -> 97
+        assertEquals(97, notDurable.size(), "the shipped items with no durability: 87 weapons, armour pieces and shields, and 10 accessories, executed");   // RESTATED 2026-12-22: + beehive, a weapon with no durability: 92 -> 93. RESTATED 2026-12-19: - voidren_eye (deleted), a weapon with no durability: 24 -> 23, 14 -> 13 weapons
         assertEquals(10, accessories, "CONTROL: every accessory file loaded, the dev ones included");
     }
 

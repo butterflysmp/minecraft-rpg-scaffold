@@ -135,7 +135,8 @@ class ArmorPoolsTest {
         // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 336 -> 340, READ off this run
         // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 340 -> 344, READ off this run
         // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 344 -> 348, READ off this run
-        assertEquals(348, asked, "the control: every shipped weapon, shield and armour piece's four pools were asked");
+        // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 348 -> 352, READ off this run
+        assertEquals(352, asked, "the control: every shipped weapon, shield and armour piece's four pools were asked");
         // Mutation: drop the roster's rollable filter -> chronos is a normal armour enchant again (it has no armor_slot) ->
         // reddens on the first armour piece.
     }

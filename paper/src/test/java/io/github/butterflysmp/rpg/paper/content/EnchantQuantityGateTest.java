@@ -48,6 +48,8 @@ class EnchantQuantityGateTest {
             // RESTATED 2026-12-22 (u7/be-bees, L2): its left click orders the bees (direct_summon), so it keeps mark.
             Map.entry("beehive", "soul_bond,unbreaking"),
             Map.entry("blaze_lantern", "unbreaking"), Map.entry("mini_golem_seeds", "soul_bond,unbreaking"),
+            // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): as the golem's seeds: no ride, and a nautilus shell has no durability.
+            Map.entry("overgrown_totem", "soul_bond,unbreaking"),
             // RESTATED 2026-12-18 (R2): + the Voidren Eye, as the golem's seeds: its eye has no ride, and popped chorus fruit no durability.
             // RESTATED 2026-12-19: - voidren_eye, deleted, and its row ("soul_bond,unbreaking") with it.
             // 2026-12-11 (U1; Ben: "Unbreaking shouldn't be available on magic weapons as they don't have durability"):

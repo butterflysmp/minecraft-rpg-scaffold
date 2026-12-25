@@ -190,7 +190,8 @@ class LiveLoadedLinesTest {
 
     /** The lines, in the order the plugin logs them. Re-measure by running this test and reading its L4 LIVE output. */
     static final List<String> LIVE_LINES = List.of(
-            "Loaded 5 summon(s)",   // RESTATED 2026-12-22 (the Beehive): 4 -> 5, + beehive_hive (ls content/summons/*.yml | wc -l = 5). RESTATED 2026-12-18 (R2): 3 -> 4, + voidren_eye_guardian (ls content/summons/*.yml | wc -l = 4)
+            // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): + overgrown_golem: 5 -> 6, ls content/summons/*.yml | wc -l = 6
+            "Loaded 6 summon(s)",   // RESTATED 2026-12-22 (the Beehive): 4 -> 5, + beehive_hive (ls content/summons/*.yml | wc -l = 5). RESTATED 2026-12-18 (R2): 3 -> 4, + voidren_eye_guardian (ls content/summons/*.yml | wc -l = 4)
             "Loaded 8 ammo type(s) covering 23 item(s)",
             // RESTATED 2026-12-19 (Ben: three a column): the 4-at-10% tier is gone; was "4 at 10.00% (truly 10.000%), 3 at 40.00% (truly 36.000%), 2 at 70.00% (truly 37.800%), 1 at 100.00% (truly 16.200%)".
             "Loaded enchant candidates: 3 at 40.00% (truly 40.000%), 2 at 70.00% (truly 42.000%), 1 at 100.00% (truly 18.000%)",
@@ -237,6 +238,7 @@ class LiveLoadedLinesTest {
             // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): 45 -> 46 weapons on this line
             // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): 46 -> 47 weapons on this line
             // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): 47 -> 48 weapons, and + its three visuals: 80 -> 83, on this line
-            "Loaded 34 abilities, 83 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects, 48 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");   // RESTATED 2026-12-22 (the Beehive): 44 -> 45 weapons. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
+            // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): 48 -> 49 weapons on this line
+            "Loaded 34 abilities, 83 visuals, 5 statuses, 7 elements, 64 enchants, 24 pools, 9 fragments, 7 aspects, 49 weapons, 2 shields, 37 armor, 29 tools, 4 accessories, 7 mobs, 1 mob elements, 10 recipes, 1 ores, 4 vein sizes");   // RESTATED 2026-12-22 (the Beehive): 44 -> 45 weapons. RESTATED 2026-12-22 (Inferno, update 7: + inferno, + inferno_trail, + inferno_flash): 32 -> 33 abilities, 76 -> 78 visuals
     static final String CUSTOM_RECIPES = "Custom recipes: 10 registered, 0 replaced, 0 refused, of 10 authored (10 minting gear)";
 }

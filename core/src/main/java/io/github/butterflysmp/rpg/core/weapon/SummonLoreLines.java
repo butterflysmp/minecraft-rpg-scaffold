@@ -53,7 +53,7 @@ public final class SummonLoreLines {
 
     /**
      * The stat block, top to bottom: health, damage (with the sentry's burst as {@code " x N"}, written as a volley's shot
-     * count is), the attack's period, and for a vanguard its bolt's damage and period.
+     * count is), the attack's period, and for a vanguard that has a bolt its damage and period.
      */
     public static List<Row> stats(SummonDefinition def, int score, SummonEnchants.AtCast enchants) {
         SummonStore.Summon s = asCast(def, score, enchants);
@@ -64,7 +64,7 @@ public final class SummonLoreLines {
                 ? " x " + sentry.shots() : "";
         rows.add(new Row(DAMAGE, WeaponLoreLines.damageNumber(s.damage()) + shots));
         rows.add(new Row(SPEED, WeaponLoreLines.cooldownLabel(attackTicks(def.kind()))));
-        if (def.kind() instanceof SummonDefinition.Vanguard v) {
+        if (def.kind() instanceof SummonDefinition.Vanguard v && v.bolt().isPresent()) {
             rows.add(new Row(BOLT_DAMAGE, WeaponLoreLines.damageNumber(SummonVanguard.boltAmount(v, s))));
             rows.add(new Row(BOLT_SPEED, WeaponLoreLines.cooldownLabel(v.boltEveryTicks())));
         }

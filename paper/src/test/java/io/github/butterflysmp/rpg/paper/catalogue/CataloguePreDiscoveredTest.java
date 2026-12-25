@@ -156,5 +156,6 @@ class CataloguePreDiscoveredTest {
     // RESTATED 2026-12-23 (u8/h-rusty-sword: + rusty_sword): common, listed (no recipe, not a dev item): COMMON 66 -> 67, TOTAL 117 -> 118
     // RESTATED 2026-12-24 (u8/i-tattered-bow: + tattered_bow): common, listed (no recipe, not a dev item): COMMON 67 -> 68, TOTAL 118 -> 119
     // RESTATED 2026-12-24 (u8/j-rotten-scepter: + rotten_scepter): common, listed (no recipe, not a dev item): COMMON 68 -> 69, TOTAL 119 -> 120
-    private static final int COMMON = 69, UNCOMMON = 31, RARE = 14, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 120;   // RESTATED 2026-12-19 (the elytra, Rare: + 1): RARE 13 -> 14, TOTAL 115 -> 116
+    // RESTATED 2026-12-24 (u8/k-overgrown-totem: + overgrown_totem): common, listed (no recipe, not a dev item): COMMON 69 -> 70, TOTAL 120 -> 121
+    private static final int COMMON = 70, UNCOMMON = 31, RARE = 14, EPIC = 3, LEGENDARY = 3, EXOTIC = 0, TOTAL = 121;   // RESTATED 2026-12-19 (the elytra, Rare: + 1): RARE 13 -> 14, TOTAL 115 -> 116
 }

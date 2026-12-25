@@ -352,6 +352,22 @@
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- overgrown_totem
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["200" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["25" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Raise the Overgrown Golem" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a small overgrown golem that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Its strikes knock mobs back and up a little." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 30" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Charge" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Sends your golem at the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- revenant_repeater
    "Undead" color=#00AA00 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -1828,6 +1844,38 @@ armor.slotNoun(FEET) = Boots
    "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.6" color=#FF5555 O=. B=. S=. U=. I=F ]
    "" color=- O=. B=. S=. U=. I=F
    "Uncommon Melee Weapon" color=#55FF55 O=. B=. S=. U=. I=F
+-- overgrown_totem + empower 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["200" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["28.75" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Raise the Overgrown Golem" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a small overgrown golem that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Its strikes knock mobs back and up a little." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 30" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Charge" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Sends your golem at the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
+-- overgrown_totem + thick_skin 3
+   "Kinetic" color=#FFFFFF O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Summon Health: " color=#AAAAAA O=. B=. S=. U=. I=F ["320" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Summon Damage: " color=#AAAAAA O=. B=. S=. U=. I=F ["25" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "Attack Speed: " color=#AAAAAA O=. B=. S=. U=. I=F ["1.5s" color=#FF5555 O=. B=. S=. U=. I=F ]
+   "" color=- O=. B=. S=. U=. I=F
+   "Raise the Overgrown Golem" color=#FFAA00 O=. B=. S=. U=. I=F [" Right-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Summons a small overgrown golem that fights beside you." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Its strikes knock mobs back and up a little." color=#AAAAAA O=. B=. S=. U=. I=F
+   "Cooldown: 20.0s | Mana Cost: 30" color=#555555 O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Charge" color=#FFAA00 O=. B=. S=. U=. I=F [" Left-Click" color=#FFFF55 O=. B=. S=. U=. I=F ]
+   "Sends your golem at the mob you point at." color=#AAAAAA O=. B=. S=. U=. I=F
+   "" color=- O=. B=. S=. U=. I=F
+   "Common Summoner Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 -- revenant_repeater + power 3
    "Undead" color=#00AA00 O=. B=. S=. U=. I=F
    "" color=- O=. B=. S=. U=. I=F
@@ -2008,4 +2056,4 @@ armor.slotNoun(FEET) = Boots
    "" color=- O=. B=. S=. U=. I=F
    "Common Melee Weapon" color=#FFFFFF O=. B=. S=. U=. I=F
 
-=== 236 renderings ===
+=== 239 renderings ===
