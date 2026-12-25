@@ -519,6 +519,7 @@ public final class FightFixtures {
         p.teleportAsync(entry);
         adapters.log().info(String.format(Locale.ROOT, "FIGHTWORLD entered player=%s world=%s return=%s mode=%s",
                 p.getName(), a.world().getName(), where(back), back.entryMode()));
+        a.fight().noteEntered(p); // update 8: his row in the fight's stats begins, and stays if he leaves
         done.accept(new Entry.Entered(a.fight().id(), entry.clone()));
         return "Entered the fight in " + a.world().getName() + ".";
     }
@@ -559,6 +560,7 @@ public final class FightFixtures {
                 p.getName(), a.fight().fightTick(), last == null ? "none" : last.getCause().name(),
                 at.getX() - a.site().centre().getX(), at.getY() - a.site().centre().getY(),
                 at.getZ() - a.site().centre().getZ()));
+        a.fight().noteDown(p); // update 8: one death in the fight's stats
         adapters.scheduler().onEntity(p, () -> spectate(p, a));
         a.fight().layCopy(p, at); // F9e a: his copy lies on the floor
         return true;
@@ -589,6 +591,7 @@ public final class FightFixtures {
                         + " health=%.3f/%.3f revives=%d mode=%s", p.getName(), by.getName(), a.fight().fightTick(),
                 at.getX() - c.getX(), at.getY() - c.getY(), at.getZ() - c.getZ(), adapters.stats().current(downId), max,
                 a.site().revives(downId), p.getGameMode()));
+        a.fight().noteRevived(by); // update 8: one revive for him who revived
         return true;
     }
 
@@ -1067,6 +1070,11 @@ public final class FightFixtures {
 
     public String probe() {
         return running() ? current.probe() : "No fight fixture is running.";
+    }
+
+    /** {@code stats} (dev; update 8): the running fight's FIGHTSTATS lines, now. */
+    public String stats() {
+        return running() ? current.statsNow() : "No fight fixture is running.";
     }
 
     /** Ends the dev command's fight, if any. */

@@ -581,6 +581,11 @@ final class FightWaves {
         return removed;
     }
 
+    /** Whether this body is one of this fight's waves', a mount or an adopted split child included (the fight's stats). */
+    boolean owns(UUID body) {
+        return roster.entry(body).isPresent();
+    }
+
     /** The probe's clause: the director's snapshot and what this fight owns. */
     String probeClause() {
         return WaveLines.probe(director.snapshot(), roster.size(), roster.mounts(), roster.angeredCount());

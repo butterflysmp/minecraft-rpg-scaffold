@@ -5,6 +5,9 @@ import io.github.butterflysmp.rpg.core.fight.DamageGate;
 import io.github.butterflysmp.rpg.core.fight.DragonAttacks;
 import io.github.butterflysmp.rpg.core.fight.DragonCrossings;
 import io.github.butterflysmp.rpg.core.fight.DragonParts;
+import io.github.butterflysmp.rpg.core.fight.FightStatLines;
+import io.github.butterflysmp.rpg.core.fight.FightStats;
+import io.github.butterflysmp.rpg.core.fight.FightStatsEnd;
 import io.github.butterflysmp.rpg.core.fight.MageCycle;
 import io.github.butterflysmp.rpg.core.fight.RandomLanding;
 import io.github.butterflysmp.rpg.core.fight.RingFixture;
@@ -209,6 +212,7 @@ public final class FightInstance {
                             ring.fightTick(), names(site.downed()), ring.outcome(), fight.arena().allDownSeconds() * 20));
                     port.tell("Everyone is down. The fight has failed; you go home in "
                             + fight.arena().allDownSeconds() + " seconds.");
+                    endStats("all-down-FAILED", true); // update 8: the stats, right after the line above
                 } else if (down == io.github.butterflysmp.rpg.core.fight.DownRoster.Check.RETURN_DUE) {
                     adapters.log().info("FIGHT all-down return t=" + ring.fightTick() + " outcome=" + ring.outcome());
                     ring.stop();
@@ -671,6 +675,7 @@ public final class FightInstance {
         if (finished) return;
         finished = true;
         logMageHealth("end");
+        endStats(why, false); // update 8: an ending nobody was told of still writes its log lines
         if (contacts != null) {
             // F9b fix A: an open window's suppressed count is told once, at the end, as every closed one was.
             for (UUID p : contacts.players()) {
@@ -711,6 +716,8 @@ public final class FightInstance {
         if (!running()) return;
         LivingEntity dead = event.getEntity();
         if (dead instanceof Player || FightCopies.isCopy(dead)) return; // F9e a: a copy is never a kill
+        // Update 8: the stats' kill, first: the win is told, a play ending finishes, and the waves forget the body below.
+        if (enemy(dead.getUniqueId())) noteKill(dead);
         if (dragon != null && dead.getUniqueId().equals(dragon.getUniqueId())) {
             onDragonDeath(event);
             return;
@@ -748,6 +755,7 @@ public final class FightInstance {
      * gate's line ({@code MAGEGATE} or {@code DRAGONGATE}), never this one.
      */
     public void onHealthChange(io.github.butterflysmp.rpg.core.combat.stat.HealthChange change) {
+        if (!finished) noteStats(change); // update 8: the stats, which log nothing here
         if (finished || change.kind() != io.github.butterflysmp.rpg.core.combat.stat.HealthChange.Kind.DAMAGE) return;
         String target;
         if (dragon != null && change.target().equals(dragon.getUniqueId())) target = "dragon";
@@ -959,6 +967,7 @@ public final class FightInstance {
         try { payRewards(); } catch (RuntimeException e) {
             adapters.log().warning("FIGHT rewards failed t=" + fixture.fightTick() + " -- " + e);
         }
+        endStats("win", true); // update 8: after the rewards' lines, whether they were paid or threw
         logMageHealth("win");
         removeMage();
         // F10 part 3 (SEAT PLACEHOLDER 2026-12-18, OPEN FOR BEN): the waves stop and every body goes the moment it dies.
@@ -969,6 +978,103 @@ public final class FightInstance {
             adapters.log().info("FIGHT win-return t=" + fixture.fightTick() + " after=" + after);
             finish("win");
         }, Math.max(1, after));
+    }
+
+    // --- update 8: the fight's stats ---------------------------------------------------------------------------------
+
+    /**
+     * THIS FIGHT'S STATS (update 8, 2026-12-23; Ben: "For the Dragon Fight, I want a chat message after the fight is over to
+     * show various stats including: Damage, Kills, Deaths"). Core's tally, in memory, gone with the fight.
+     *
+     * <p>THREADING (restated by amendment 1, A1.2). A plain object, not safe for two threads. Its feeds:
+     * <ul>
+     *   <li>{@link #noteEntered}, from {@code FightFixtures.join}: on the command's or the Rift's path, or in the global
+     *       task that starts an End arena;</li>
+     *   <li>{@link #noteStats}: on the struck body's thread, where the store changes;</li>
+     *   <li>{@link #noteKill} and the win's end: in the body's death event;</li>
+     *   <li>{@link #noteDown}: in the player's death event;</li>
+     *   <li>{@link #noteRevived} and the all-down failure's end: in the fight's loop, on the centre's region;</li>
+     *   <li>{@link #finish}'s end: in the loop, the win's delayed region task, a body's death event (play), a command (a
+     *       stop, or a new start that replaces it), or the plugin's disable;</li>
+     *   <li>{@link #statsNow}: on the command's path.</li>
+     * </ul>
+     * On Paper every one of these is the one main thread. ON FOLIA they are not one thread, nor all the thread that owns
+     * the centre: every feed but the loop's own would have to be queued to the loop, as {@link FightWaves} says of its own.
+     */
+    private final FightStats stats = new FightStats();
+
+    /** Whether this is one of this fight's enemies: its dragon, its Mage, a body of its waves (a mount included). */
+    private boolean enemy(UUID id) {
+        return dragon != null && id.equals(dragon.getUniqueId()) || mage != null && id.equals(mage.getUniqueId())
+                || waves != null && waves.owns(id);
+    }
+
+    /**
+     * One store change on an enemy, told to the tally. The player behind a hit is its dealer; a dealer that is a summon's
+     * body is its owner's hit, by the summon store's own owner (every summon's attack already credits its owner, READ: this
+     * is for a vanilla blow of a body's). A dealer who has a row is a player whether or not he is still here (his burn
+     * outlives his leaving); any other id must be an online player's, or the hit is nobody's.
+     */
+    private void noteStats(io.github.butterflysmp.rpg.core.combat.stat.HealthChange change) {
+        if (stats.closed() || !enemy(change.target())) return;
+        if (change.kind() != io.github.butterflysmp.rpg.core.combat.stat.HealthChange.Kind.DAMAGE) {
+            stats.health(change.target(), change.newCurrent());
+            return;
+        }
+        UUID by = change.dealer() == null ? null : adapters.summons().of(change.dealer())
+                .map(io.github.butterflysmp.rpg.core.summon.SummonStore.Summon::owner).orElse(change.dealer());
+        Player p = by == null ? null : org.bukkit.Bukkit.getPlayer(by);
+        if (by != null && p == null && !stats.knows(by)) by = null;
+        stats.hit(change.target(), by, p == null ? String.valueOf(by) : p.getName(),
+                change.amount(), change.newCurrent(), change.max(), change.reachedZero());
+    }
+
+    /**
+     * An enemy died. The kill is the zeroing hit's dealer's, which the tally already knows. A death no such hit was seen for
+     * (the void, {@code /kill}, a vanilla blow of a mob's) falls back to the ring's rule: vanilla's killer, taking part here.
+     */
+    private void noteKill(LivingEntity dead) {
+        Player k = dead.getKiller();
+        boolean counts = k != null && k.getWorld() == world && site.takesPart(k);
+        stats.died(dead.getUniqueId(), counts ? k.getUniqueId() : null, counts ? k.getName() : null);
+    }
+
+    /** He entered this fight. */
+    void noteEntered(Player p) { stats.entered(p.getUniqueId(), p.getName()); }
+
+    /** He went down in it. */
+    void noteDown(Player p) { stats.down(p.getUniqueId(), p.getName()); }
+
+    /** He restored a down player (never a practice copy). */
+    void noteRevived(Player by) { stats.revived(by.getUniqueId(), by.getName()); }
+
+    /**
+     * THE END OF THE STATS, ONCE ({@link FightStatsEnd}): the figures frozen, the chat message sent when {@code tell} (the
+     * win and the all-down failure only), and the log written whether or not the telling threw (A1.1). Nothing it does
+     * throws: the return, the rewards and the cleanup go on.
+     */
+    private void endStats(String why, boolean tell) {
+        // this::tellStats is a method reference: that method, passed as a value for core to call.
+        FightStatsEnd.end(stats, fixture.fightTick(), why, tell ? this::tellStats : null,
+                line -> adapters.log().info(line), line -> adapters.log().warning(line));
+    }
+
+    /**
+     * Sends the message through {@code port.tell}, so it reaches exactly whom the fight's own lines reach, in the same gold
+     * (SEAT PLACEHOLDER 2026-12-23, OPEN FOR BEN). Returns how many players that is.
+     */
+    private int tellStats(List<String> message) {
+        java.util.Set<UUID> reached = new java.util.HashSet<>(port.downWatchers()); // whom port.tell reaches
+        for (RingFixture.Participant p : port.participants()) reached.add(p.id());
+        for (String line : message) port.tell(line);
+        return reached.size();
+    }
+
+    /** {@code stats} (dev): the FIGHTSTATS lines for the running fight; it ends nothing and tells nobody. */
+    public String statsNow() {
+        long t = fixture.fightTick();
+        for (String line : FightStatLines.log(stats.rows(), t, "command", 0, stats.ticks(t))) adapters.log().info(line);
+        return "Wrote " + stats.rows().size() + " FIGHTSTATS row(s) to the log.";
     }
 
     // --- step F11: the reward ----------------------------------------------------------------------------------------

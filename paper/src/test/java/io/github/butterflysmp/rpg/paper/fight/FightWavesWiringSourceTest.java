@@ -99,7 +99,8 @@ class FightWavesWiringSourceTest {
             }
             assertTrue(line.contains("waves != null") || line.contains("waves == null ?"), "guarded: " + line.trim());
         }
-        assertEquals(8, calls, "fightStarted, tick, phaseChanged, adopt, onDeath, end x2, probeClause");
+        // RESTATED 2026-12-23 (update 8, the fight's stats): one more, owns, which only asks whose a body is; guarded above.
+        assertEquals(9, calls, "fightStarted, tick, phaseChanged, adopt, onDeath, end x2, probeClause, owns");
     }
 
     /**
