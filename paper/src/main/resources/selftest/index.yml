@@ -333,3 +333,7 @@ gates:
 # FR1, MS1, SL2, MK1, AB1, FB1, FB2, MB1, BT1, FG1, IN1, RG1, ST1, ST2, all driven. Typed alone: /rpg selftest
 # seventh-update. Its document is docs/gates/GATE-seventh-update.md.
   - seventh-update
+# eighth-update (2026-12-24, gate/eighth-update): update 8's one gate (#688 to #698; #688 and #693 have no row). TB1 (THE ASK)
+# first, then TB2, BQ1, BQ3 to BQ7, BF1 to BF4, HZ1 to HZ5, GS1 to GS3, GS5, GS6, OG1 to OG4, OG6 to OG8, RS1, RC1 to RC3,
+# WB1, all driven. Typed alone: /rpg selftest eighth-update. Its document is docs/gates/GATE-eighth-update.md.
+  - eighth-update

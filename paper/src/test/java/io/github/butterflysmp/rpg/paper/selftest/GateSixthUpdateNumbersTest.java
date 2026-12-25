@@ -722,8 +722,10 @@ class GateSixthUpdateNumbersTest {
         int scenarios = l.gates().values().stream().mapToInt(List::size).sum() - l.gates().size();
         // RESTATED 2026-12-22 (gate/seventh-update): the LIVE count moved to 1002 across 103 with update 7's gate. This gate's
         // document keeps its own count, as it was read; the document is unchanged.
-        assertEquals(1002, scenarios);
-        assertEquals(103, l.gates().size());
+        // RESTATED 2026-12-24 (gate/eighth-update): the LIVE count moved to 1036 across 104 with update 8's gate. This gate's
+        // document keeps its own count, as it was read; the document is unchanged.
+        assertEquals(1036, scenarios);
+        assertEquals(104, l.gates().size());
         inDoc("972 scenarios across 102 gates");
     }
 
