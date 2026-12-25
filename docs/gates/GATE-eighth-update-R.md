@@ -1,6 +1,6 @@
 # GATE — THE EIGHTH UPDATE, RE-RUN: BF3R, THE REVENANT REPEATER'S SOUL, WITH A SOUL TO SPEND (2026-12-24)
 
-**Status: NOT RUN.** Written 2026-12-24 on `gate/eighth-update-r`, before any boot, from the seat's ruling 4 on
+**Status: RUN 2026-12-25 on `4087ee38`: BF3R ran, and every clause read the same as predicted.** Written 2026-12-24 on `gate/eighth-update-r`, before any boot, from the seat's ruling 4 on
 GATE-eighth-update's readings (BF3: a VOID row, re-run as BF3R). Editable until the seat approves its boot; FROZEN from that
 approval (`gate-rows.md`). No boot without the seat's approval from origin and Ben's own "ready". The scenario is
 `paper/src/main/resources/selftest/GATE-eighth-update-r.yml`; **Ben types `/rpg selftest eighth-update-r`**.
@@ -329,4 +329,129 @@ and cooldown: `GateEighthUpdateRNumbersTest.bf3r_theRowWalked_onTheShippedConten
 
 ## THE BOOT'S READINGS
 
-NOT RUN.
+### THE BOOT OF `4087ee38`, 2026-12-25: RUN. BF3R RAN, AND EVERY CLAUSE (0 TO 4) READ THE SAME AS PREDICTED; 0 DAMAGE TO BEN
+
+**Which boot is read: the one of 2026-12-25, booted 00:30 on `4087ee38a50731992d5dc6fda4c39eea6a6041d1`.** An earlier boot of the
+same head, on 2026-12-24 at 23:40, read nothing: the server received the first gate's command (EXECUTED by the reader on that
+boot's whole log, `boot10\whole-log.txt`: `issued server command: /rpg selftest eighth-update` at line 131, and 0 lines holding
+`SELFTEST eighth-update-r`). Ruling R-1, below.
+
+The seat booted it; Ben typed the one command and `/stop`. These readings were written by a helper of the seat, not by the booter.
+Above the heading `## THE BOOT'S READINGS` only the status sentence was changed; the other lines there that speak of a run to come
+were true until this boot.
+
+**Whose word each claim is.** C1 to C14 are **the seat's record** (`BOOTER-RECORD.md`, kept with the boot's evidence) unless a line
+says otherwise. BF3R, C15 and what is marked READER are **READ or EXECUTED by the reader** on the saved log, `final-log.txt` (52030
+bytes, 384 lines); every line number below is that file's. In a quoted line `<name>` and `<uuid>` stand for his name and id, a body's
+id is cut to its first eight characters, and `…` marks a cut.
+
+#### CARRIED STATE, C1 to C15
+
+- **C1:** approved by the seat from origin; Ben typed "ready" again for this boot (the seat's record).
+- **C2:** `gate/eighth-update` `ee469c82`, `gate/eighth-update-r` `4087ee38`, each as diffed; CI green on both heads (READER: read again
+  with `gh`, push and pull_request success on each); HEAD equal, status 0 lines.
+- **C3:** `crlf.txt`: `control: PASS -- MIXED flagged, CRLF and LF both passed; …`; `swept 3263 files …: 69 LF, 3194 CRLF, 0 MIXED`;
+  `CLEAN -- no file in the sweep is mixed.`
+- **C4:** `java.exe` 0, `tail` 0.
+- **C5:** the baseline log copied, 393771 bytes each. It is the part of the previous boot's log after midnight and holds no `Build:`
+  line; that boot's, `[Rpg] Build: 4087ee38`, is in the rolled `run/logs/2026-12-24-2.log.gz`.
+- **C6:** a new backup folder, `2026-12-25-pre-eighth-update-r-2`: world 196 files, plugin data 373, copies the same. Profile SHA-256
+  `bb4867d2…`, builds `260870da…` (READER: both computed again on the saved copies, equal); `schemaVersion` 6 and 5; `souls` 0,
+  `lifetimeXp` 712711. His equipment kept in `equipment-before.txt` (300 lines): four golden pieces, no off hand.
+- **C7:** difficulty normal; `advance_time` 0b before and after, the overworld clock's `total_ticks` 25000 before and after (READER, from
+  the saved reads); raining before the run, and the restore put `weather=rain` back (line 345).
+- **C8:** `./scripts/dev-server.sh --refresh-content`. **C8b:** not needed, not read.
+- **C9:** "BOOTING NOW" in its own message, 40 s before the boot command.
+- **C10:** start mark 00:27:07.017; deployed jar 00:30:32.304; the log's first line 00:30:33; `Done (7.128s)!` 00:30:39.
+- **C11:** R0 read at 00:30:54 with 0 joined, "R0 PASSED" after a second read at 00:30:57; his first `joined the game` 00:32:17
+  (READER: line 119, the only one).
+- **C12:** he is an operator. READER: his Fire Ranger build on the `RUN CAPTURED` line (133) reads `frag=fragment_ember_cache|-|-|-`: no Soul
+  Vessel, so clause 1's `max=30` applies.
+- **C13:** READER: line 131, `[00:32:23] <name> issued server command: /rpg selftest eighth-update-r`.
+- **C14:** `/stop` 00:32:35 (line 348); `java.exe` 0, the feeder stopped, `tail` 0. **READER, EXECUTED on the before and after reads:** his
+  saved equipment identical (300 lines), the same four pieces and no off hand; inventory identical (502 lines); builds
+  byte-identical; the profile moved `lastSeenEpochMillis` and `mana` (230.0 to 110.26) and nothing else; food level, exhaustion,
+  `Score` and `Health` the same; his recipe book the same 396 recipes, in another order; the world moved `LastPlayed`, `Data.Time`
+  and the two weather timers. The restore wrote `mana=230.0` and the save two seconds later `current=110.260`: not traced, as on
+  the first gate's boot.
+- **C15, READER, EXECUTED over lines 134 (setup START) to 347 (the run's last line):**
+
+  | what | read | the control |
+  |---|---|---|
+  | `LOOP stopped name=.* dead=false` | 0 | 1 on a made-up line |
+  | `REGEN untracked player=` | 0 | 1 on a made-up line |
+  | `REGEN unpaid player=` | 0 | 1 on a made-up line |
+  | `reached the engine` | 0 | 1 on a made-up line |
+  | `HURT` | 0 | 1 on a made-up line; 2 in `run/logs/2026-12-18-1.log.gz` |
+  | `NOT-RESTORED` | 0 | 1 on a made-up line |
+  | `SELFTEST eighth-update-r ` and `START` | 2 (lines 134 and 202) | it is the control |
+
+  **His armour: SAME.** `SELFTEST RUN CAPTURED armour=4 offhand=0 …` (133), then one `SELFTEST RUN RESTORED … armour=4 offhand=0 …` (345).
+
+#### PART A, R0 (the seat's reads, `r0-output.txt`; the log to line 115)
+
+- **R0c: SAME.** `[Rpg] Build: 4087ee38`, once; tree `87ebd15e47b870e2694cf3199fbdedfd95211997` (READER: the same from `git rev-parse`).
+- **R0d: SAME.** 11 pairs EQUAL: the scenario (4750 bytes) and the ten classes.
+- **R0e: SAME.** 14 lines, each once; 0 `Skipping malformed`. REPORTED: key item 1; `163 smelting inputs read`; `loaded 0 friendships, 0
+  waiting requests, 1 known names`; `/friend registered as [friend, rpg:friend, f, rpg:f]`.
+- **R0f: SAME.** One line, `1037 scenarios across 105 gates [melee-cell, …, eighth-update, eighth-update-r]`.
+- **R0g: SAME.** The PACK line, and `PACK server=none required=false hash=absent`.
+- **R0i: SAME.** 0 of each kind before his join. The controls speak: after his join `COOLDOWN start` 1, `PLAYERHIT` 1, `SOULS player=` 4
+  (READER, EXECUTED); the `Refusing` line reads 1.
+- **R0k: SAME.** 2 `[Server]` lines, 1 parse reply, the control's `Expected double` (line 99); 0 of our rows a parse error.
+
+#### PART B, BF3R (READER; lines 202, START, to 337, `DONE ticks=170`)
+
+**0. THE CHESTPLATE IS ON HIM: SAME.**
+- 261: `HELDID slot=0 item=iron_chestplate offhand=gold_nugget`, before the `item replace` that wears it (272).
+- 281: `ARMOR slot=CHEST item=iron_chestplate damage=0 max=0 broken=false`.
+- 289: `HELDID slot=0 item=revenant_repeater offhand=gold_nugget`.
+- Beside it: his action bar at 287, before any soul was set, reads `⛨ 16` and `☠ 0/30`.
+
+**1. THE STAGING'S OWN WITNESS: SAME. THE ROW IS NOT VOID.**
+- 297, the reply to `rpg souls set 0` (296): `SOULS player=<name> current=0 max=30 harvesting=1 seeded=true`.
+- 305, the reply to `rpg souls set 1` (304): `SOULS player=<name> current=1 max=30 harvesting=1 seeded=true`.
+
+**2. THE FIRST PRESS, AT 0 SOULS, FIRES NOTHING: SAME.**
+- The press was made. 299: `DRIVE use PlayerInteractEvent RIGHT_CLICK_AIR HAND item=revenant_repeater …`.
+- **The absences' window, lines 202 to 305:** 0 `COOLDOWN start`, 0 `PLAYERHIT`. **The control:** the same search over lines 305 to 316
+  finds one of each (clause 3).
+
+**3. THE SECOND PRESS, AT 1 SOUL, FIRES ONCE AND TAKES IT: SAME.**
+- 307: `DRIVE use … item=revenant_repeater …`.
+- 308: `COOLDOWN start player=<name> key=revenant_repeater/right_click base=16 reduction=0 ticks=16 kind=weapon tick=2168`.
+- 311: `PLAYERHIT caster=<uuid> source=revenant_repeater/right_click target=cbafb491 zombie element=undead sent=38.000 crit=false
+  triggerScore=100`. `cbafb491` is rr (243, `MOBSEED cbafb491 zombie gs=100 source=rolled max=5000`).
+- 316, the reply to `rpg souls` (315): `SOULS player=<name> current=0 max=30 harvesting=1 seeded=true`.
+- **The ticks:** the cooldown line carries `tick=2168`. The `PLAYERHIT` line carries none; the line before it (310, `HOMING hit
+  shooter=<name> victim=zombie …`) carries `tick=2176`, 8 ticks after the press, the flight the gate gives.
+
+**4. THE THIRD PRESS, AT 0 AGAIN, FIRES NOTHING: SAME.**
+- 319: `DRIVE use … item=revenant_repeater …`.
+- **The absences' window, lines 316 to 337:** 0 `COOLDOWN start`, 0 `PLAYERHIT`. **The control:** clause 3's own two lines.
+- 325, the reply to the last `rpg souls` (324): `SOULS player=<name> current=0 max=30 harvesting=1 seeded=true`.
+
+**OVER THE ROW (EXECUTED, lines 202 to 337): 3 `DRIVE use`, 1 `COOLDOWN start`, 1 `PLAYERHIT`,** as predicted.
+
+**SAFETY, as executed:** planned 0.000, read 0 (`HURT`, C15). A second witness: from his level 1 staging to the row's end all 15 action
+bars read `100/100`; at the end `SELFTEST RUN HEALTH saved=620.000 customHP=620.000/620.000 wrote=620.000` (347).
+
+**WHAT COULD NOT BE READ:**
+- **The ticks between the presses.** Only the second press wrote a line with a tick. The file's own waits put the third 33 ticks after it;
+  the log shows only its seconds, 00:32:27, 00:32:28 and 00:32:30 for the three presses.
+- **Why the first and third presses were refused.** The refusal is silent, as the gate says; the reason (no soul) is the executed walk's,
+  not a line's.
+- **Whether rr burned.** The run's lines hold no word of burning, but no control for such a line exists, so that 0 is weak. rr stood
+  until the row's own `kill` (329, `Killed Zombie` at 331), and no clause reads its health.
+- **One line in the row is not the row's:** 278, a `MOBSEED` for a stored drowned 237.75 blocks from his stand.
+
+### THE SEAT'S RULINGS ON THIS BOOT
+
+**R-1.** THE BOOT OF 2026-12-24 (23:40) IS NOT A READING OF THIS GATE. The server received `/rpg selftest eighth-update`,
+the first gate's command, and no line of this gate's scenario was written. Nothing is read from that run for either gate:
+nobody approved a second run of GATE-eighth-update, its one ask was not answered, and its BF3 is the same void row. R0 of
+that boot was as predicted. Ben was unhurt and his saved profile, builds, equipment and inventory were unchanged but for
+`lastSeenEpochMillis` and `mana`. (The seat, 2026-12-25.)
+
+**R-2.** THE NIGHT MARGIN IS UNTESTED HERE TOO: the world's `advance_time` read OFF (0b) before and after, so the clock stood
+at the setup's 18000 for the whole run. No zombie burned (0 lines). (The seat, 2026-12-25.)
