@@ -30,7 +30,7 @@ class SlingshotTypeTest {
     private static WeaponDefinition weapon(String material, double baseDamage, int quiver, int reload,
                                            List<TriggerBinding> triggers, RangerSpec spec) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, material, baseDamage, 0.0, 0.0,
-                quiver, reload, triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.ofNullable(spec));
+                quiver, reload, triggers, List.of(), Optional.empty(), false, 0.0, 0.0, Optional.ofNullable(spec));
     }
 
     private static WeaponDefinition control() {
@@ -115,8 +115,9 @@ class SlingshotTypeTest {
 
     @Test
     void aSlingshotDeclaresNoException() {
+        // RESTATED 2026-12-23 (u8/f-free-reload, R2): the example was OTHER_AMMO, an exception that no longer exists. The rule is the same.
         String m = refused(() -> weapon("stick", 6.0, 0, 0, List.of(trigger("draw")),
-                new RangerSpec(RangerType.SLINGSHOT, Optional.of(RangerException.OTHER_AMMO), 0, false, 12)));
+                new RangerSpec(RangerType.SLINGSHOT, Optional.of(RangerException.SOUL_FED), 0, false, 12)));
         assertTrue(m.contains("is a slingshot and declares ranger_exception"), m);
     }
 

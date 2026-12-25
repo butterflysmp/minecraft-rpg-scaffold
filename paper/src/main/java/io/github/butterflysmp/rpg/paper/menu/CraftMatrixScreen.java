@@ -152,8 +152,8 @@ public final class CraftMatrixScreen {
                 || ArmorItems.armorId(item, keys).isPresent()
                 || ToolItems.toolId(item, keys).isPresent()
             // The fifth kind. Without this arm a crafting grid would consume an accessory as an
-            // ingredient, and QuiverAmmo's planning pass (which asks this method) would not skip
-            // one -- the latter is also why no accessory may be minted on ARROW at all.
+            // ingredient. (A reload's planning pass asked this method too, until 2026-12-23: a reload
+            // takes nothing from the inventory now.)
             || AccessoryItems.accessoryId(item, keys).isPresent();
     }
 }

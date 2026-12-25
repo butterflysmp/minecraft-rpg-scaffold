@@ -165,7 +165,7 @@ public class GildedWeaponsContentTest {
                 r.drawTicks(), r.chargeFan(), r.windTicks(), model));   // 2026-12-19: no max_damage any more (W2's 384 went to content/durability.yml)
         return new WeaponDefinition(id, name, base.element(), Rarity.UNCOMMON, base.weaponClass(), base.material(), damage,
                 base.attackSpeed(), base.sweep(), quiver, reload, triggers, base.flavor(), craftResult, base.unscored(),
-                base.ammo(), base.critChance(), base.soulHarvesting(), ranger, base.devItem());
+                base.critChance(), base.soulHarvesting(), ranger, base.devItem());
     }
 
     /** B2: uncommon, kinetic, no flair line, no craft_result, not a dev item, loaded on the live server. */

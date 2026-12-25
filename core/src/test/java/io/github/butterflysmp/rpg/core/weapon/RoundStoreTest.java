@@ -29,7 +29,7 @@ class RoundStoreTest {
     private static WeaponDefinition weapon(String material, int quiver, int reload, List<TriggerBinding> triggers,
                                            Optional<RangerSpec> spec) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, material, 0.0, 0.0, 0.0,
-                quiver, reload, triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, spec);
+                quiver, reload, triggers, List.of(), Optional.empty(), false, 0.0, 0.0, spec);
     }
 
     @Test
@@ -40,10 +40,10 @@ class RoundStoreTest {
         WeaponDefinition soulFed = weapon("crossbow", 0, 0, List.of(binding("right_click", 16, new ResourceCost("souls", 1))),
                 Optional.of(RangerSpec.of(RangerType.CROSSBOW, RangerException.SOUL_FED)));
         WeaponDefinition slingshot = new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "stick",
-                4.0, 0.0, 0.0, 0, 0, List.of(binding("draw", 0, null)), List.of(), Optional.empty(), false, null, 0.0, 0.0,
+                4.0, 0.0, 0.0, 0, 0, List.of(binding("draw", 0, null)), List.of(), Optional.empty(), false, 0.0, 0.0,
                 Optional.of(RangerSpec.slingshot(20)));   // a slingshot needs its base damage
         WeaponDefinition sword = new WeaponDefinition("s", "S", "kinetic", Rarity.COMMON, WeaponClass.MELEE, "iron_sword",
-                0.0, 0.0, 0.0, 0, 0, List.of(binding("right_click", 16, null)), List.of(), Optional.empty(), false, null,
+                0.0, 0.0, 0.0, 0, 0, List.of(binding("right_click", 16, null)), List.of(), Optional.empty(), false,
                 0.0, 0.0, Optional.empty());
 
         assertEquals(RoundStore.PLAYER_QUIVER, bow.roundStore());

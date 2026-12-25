@@ -32,7 +32,7 @@ class OrbBeamCheckTest {
     private static WeaponDefinition staff(String id, String beam) {
         return new WeaponDefinition(id, "Staff", "kinetic", Rarity.COMMON, WeaponClass.MAGE, "breeze_rod", 0.0, 0.0, 0.0,
                 0, 0, List.of(new TriggerBinding("right_click", ray(id + "/right_click", beam))), List.of(),
-                Optional.empty(), false, null);
+                Optional.empty(), false);
     }
 
     private static EnchantBehaviour.GrantTrigger crystal(String weaponId, boolean shot) {

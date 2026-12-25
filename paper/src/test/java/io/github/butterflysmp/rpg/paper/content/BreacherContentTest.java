@@ -88,7 +88,11 @@ class BreacherContentTest {
         assertEquals("crossbow", w.material(), "Ben: a crossbow, like the Boltor");
         assertEquals(2, w.quiverSize(), "Ben: quiver size 2");
         assertEquals(60, w.reloadTicks(), "Ben: 3 seconds");
-        assertEquals("cobblestone", w.ammo(), "Ben: cobblestone, not arrows");
+        // RESTATED 2026-12-23 (u8/f-free-reload, F4; Ben: "Breacher reloads for free, no cobblestone."): it read ammo() ==
+        // "cobblestone". It is a standard crossbow now: a magazine, a left-click reload, no exception, and no ammunition key.
+        assertTrue(w.hasReload(), "a magazine, reloaded by left-click");
+        assertEquals(Optional.of(io.github.butterflysmp.rpg.core.weapon.RangerSpec.of(
+                io.github.butterflysmp.rpg.core.weapon.RangerType.CROSSBOW)), w.ranger(), "a crossbow with no exception");
         assertEquals(Optional.empty(), w.craftResult(), "the recipe claims the weapon, never a craft_result");
         assertEquals(List.of("right_click"), w.triggers().stream().map(t -> t.input()).toList(), "one cast");
 

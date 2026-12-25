@@ -891,8 +891,6 @@ class WeaponLoaderTest {
                 rarity: common
                 class: ranger
                 ranger_type: crossbow
-                ranger_exception: other_ammo
-                ammo: cobblestone
                 material: crossbow
                 attack_damage: 0
                 attack_speed: 0
@@ -1034,6 +1032,10 @@ class WeaponLoaderTest {
         Set<String> declaredTopLevel = new java.util.TreeSet<>(WeaponLoader.KNOWN_KEYS);
         assertTrue(declaredTopLevel.remove("id"), "KNOWN_KEYS must carry 'id' -- files all author it");
 
+        // `ammo` is the one key parse reads only to REFUSE (F3, 2026-12-23), so it is no known key. Exempted by name, as `id` is.
+        assertTrue(readTopLevel.remove("ammo"), "parse must look for 'ammo', to refuse it");
+        assertFalse(declaredTopLevel.contains("ammo"), "and it is not a key a weapon may carry");
+
         assertEquals(declaredTopLevel, readTopLevel,
                 "KNOWN_KEYS and the top-level keys parse reads have diverged. Entries here but never "
                         + "read are STALE and silently re-open the hole this guard closes; keys read "
@@ -1148,44 +1150,71 @@ class WeaponLoaderTest {
                 "a shipped weapon declares itself unscored");
     }
 
-    // --- THE AMMUNITION KEY (the seat's ruling 1, 2026-11-22, the Breacher's brief) ------------------------------------
+    // --- THE AMMUNITION KEY IS GONE (u8/f-free-reload, F3, 2026-12-23) --------------------------------------------------
+    // Ben: "Crossbows do not need arrows in the inventory." DELETED with it: theAmmoKeyArrivesAndItsAbsenceIsTheArrow (the key
+    // round-tripped, absent was the arrow) and anAmmoNoItemAnswersToIsNamedAtBoot (ContentValidator.validateAmmo).
 
-    private static String quiverWeapon(String id, String ammoLine) {
+    private static String quiverWeapon(String id, String extraLine) {
         return "id: " + id + "\nelement: kinetic\nrarity: common\nclass: ranger\nmaterial: crossbow\n"
-                // T1 of the Ranger rework (2026-12-05): a Ranger weapon declares its type, and an ammunition other than
-                // the arrow is a declared exception.
-                + "ranger_type: crossbow\n" + (ammoLine.isEmpty() ? "" : "ranger_exception: other_ammo\n")
-                + "quiver_size: 2\nreload_ticks: 60\n" + ammoLine
+                + "ranger_type: crossbow\n" + "quiver_size: 2\nreload_ticks: 60\n" + extraLine
                 + "triggers:\n  right_click:\n    cooldown_ticks: 20\n    cast:\n      type: ray\n      range: 12\n"
                 + "    on_hit:\n      - type: damage\n        amount: 6\n        element: kinetic\n";
     }
 
-    /** {@code ammo:} round-trips, BOTH answers: a named item arrives, and an absent key is the arrow. */
+    /**
+     * A weapon file naming {@code ammo:} with a value is refused by file and key: the old default, an empty string and an
+     * empty list included. A key with no value at all is
+     * {@link #anAmmoWithNoValueIsNotRefusedAndLoadsAsIfTheLineWereAbsent}.
+     */
     @Test
-    void theAmmoKeyArrivesAndItsAbsenceIsTheArrow() throws IOException {
-        write("named.yml", quiverWeapon("named", "ammo: cobblestone\n"));
-        write("absent.yml", quiverWeapon("absent", ""));
-        WeaponRegistry registry = load();
-        assertEquals("cobblestone", registry.find("named").orElseThrow().ammo());
-        assertEquals("arrow", registry.find("absent").orElseThrow().ammo());
-        assertTrue(warnings.isEmpty(), "ammo is a known key: " + warningText());
+    void aWeaponNamingAnAmmoIsRefusedByFileAndKey() throws IOException {
+        write("control.yml", quiverWeapon("control", ""));
+        // The value as written in the file, and as the refusal prints it (rows "" and [] added 2026-12-23, A2.2).
+        for (String[] row : new String[][] {{"cobblestone", "cobblestone"}, {"arrow", "arrow"}, {"\"\"", ""}, {"[]", "[]"}}) {
+            String item = row[1];
+            warnings.clear();
+            write("named.yml", quiverWeapon("named", "ammo: " + row[0] + "\n"));
+            WeaponRegistry registry = load();
+            assertTrue(registry.find("control").isPresent(), "CONTROL: the same file without the key loads");
+            assertTrue(registry.find("named").isEmpty(), "refused: ammo: " + row[0]);
+            assertTrue(warningText().contains("weapon 'named.yml': weapon 'named' declares ammo: " + item
+                    + "; no weapon reloads from the inventory, so remove the key"), warningText());
+        }
     }
 
     /**
-     * {@code ContentValidator.validateAmmo} names, at boot, a token no carriable item answers to, and passes the rest.
-     * The predicate stands in for the registry ({@code QuiverAmmo.carriable} on a server), which no unit test can reach.
+     * A2.1 (2026-12-23): the refusal comes BEFORE the unknown-key loop, so the log never says "will be ignored" of a key the
+     * loader reads and refuses the file over.
      */
     @Test
-    void anAmmoNoItemAnswersToIsNamedAtBoot() throws IOException {
-        write("named.yml", quiverWeapon("named", "ammo: cobblestone\n"));
-        write("bogus.yml", quiverWeapon("bogus", "ammo: not_a_thing\n"));
-        write("absent.yml", quiverWeapon("absent", ""));
-        WeaponRegistry registry = load();
-        List<String> problems = ContentValidator.validateAmmo(registry.all(),
-                name -> name.equals("cobblestone") || name.equals("arrow"));
-        assertEquals(List.of("weapon 'bogus' names ammo 'not_a_thing', which is not an item a player can carry; "
-                + "every reload of it will be refused"), problems);
-        assertEquals(3, ContentValidator.validateAmmo(registry.all(), name -> false).size(),
-                "every quiver weapon's ammo is asked, the default arrow included: the check is not blind");
+    void aRefusedAmmoIsNeverAlsoCalledIgnored() throws IOException {
+        write("typo.yml", quiverWeapon("typo", "amo: arrow\n"));
+        load();
+        assertTrue(warningText().contains("unknown key 'amo'") && warningText().contains("will be ignored"),
+                "CONTROL: the capture sees that line for a key that IS ignored: " + warningText());
+        Files.delete(dir.resolve("typo.yml"));
+        warnings.clear();
+
+        write("named.yml", quiverWeapon("named", "ammo: arrow\n"));
+        assertTrue(load().find("named").isEmpty(), "refused");
+        assertTrue(warningText().contains("weapon 'named' declares ammo: arrow"), warningText());
+        assertFalse(warningText().contains("will be ignored"), "the refused key is also called ignored: " + warningText());
+    }
+
+    /**
+     * A KNOWN GAP, ACCEPTED BY THE SEAT (A2.2, 2026-12-23): {@code ammo:} with no value ({@code ammo:}, {@code ~} or
+     * {@code null}) is not refused. The weapon loads, with no log line, exactly as the same file without the line: a key that
+     * carries nothing asks for nothing. If this reddens because such a file is now refused, the gap was closed: say so here.
+     */
+    @Test
+    void anAmmoWithNoValueIsNotRefusedAndLoadsAsIfTheLineWereAbsent() throws IOException {
+        write("w.yml", quiverWeapon("w", ""));
+        WeaponDefinition without = load().find("w").orElseThrow();
+        for (String line : List.of("ammo:", "ammo: ~", "ammo: null")) {
+            warnings.clear();
+            write("w.yml", quiverWeapon("w", line + "\n"));
+            assertEquals(without, load().find("w").orElseThrow(), line);
+            assertTrue(warnings.isEmpty(), line + ": " + warningText());
+        }
     }
 }

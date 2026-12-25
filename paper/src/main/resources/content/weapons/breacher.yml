@@ -45,6 +45,10 @@
 #     44 / 46 on one pellet's popup, all legible (the "6" / "7" / "7" above was the old 6). Every other quantity is
 #     unchanged (quiver 2, reload 60, durability). The four enchants and both halves of the rule still pass.
 #   Punch is PARKED (no weapon can take it), so it cannot roll here.
+#
+# 2026-12-23 (u8/f-free-reload): IT RELOADS FOR FREE. Ben, verbatim: "Breacher reloads for free, no cobblestone." The keys
+# `ammo: cobblestone` and `ranger_exception: other_ammo` are gone, and it is a standard crossbow: 2 rounds, 60 ticks, nothing
+# taken from his inventory. It still SHOOTS cobblestone. Every line above about what a reload takes or costs is the record.
 
 id: breacher
 display_name: "Breacher"                   # BEN: "Name should just be "Breacher""
@@ -53,12 +57,11 @@ rarity: common                             # BEN
 class: ranger                              # BEN: the Iron tier ranger weapon
 # THE RANGER REWORK, T1 (the seat, 2026-12-05): a crossbow, and a DECLARED exception to the crossbow standard: its
 # magazine reloads from cobblestone, not arrows (Ben, 2026-12-05: "3. Keep cobblestone").
+# NO LONGER, 2026-12-23 (the header's last note): it declares no exception.
 ranger_type: crossbow
-ranger_exception: other_ammo
 material: crossbow                         # BEN: "Fine" to a crossbow, like the Boltor
 quiver_size: 2                             # BEN
 reload_ticks: 60                           # BEN: "3 seconds"
-ammo: cobblestone                          # BEN: "Instead of Arrows it uses cobblestone as ammunition". One per round
 
 flavor:                                    # SEAT PLACEHOLDER 2026-11-22
   - "Iron, gunpowder, string,"

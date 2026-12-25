@@ -9,18 +9,18 @@ import java.util.Locale;
  * <ul>
  *   <li>{@link #SOUL_FED}: no store at all; each shot costs a soul (the Revenant Repeater; Ben, 2026-12-05, "2. Yes", read
  *       by the seat as <i>stays soul-fed</i>, OPEN FOR BEN to reverse).</li>
- *   <li>{@link #OTHER_AMMO}: the store reloads from an item other than a plain arrow (the Breacher's cobblestone; Ben,
- *       2026-12-05, "3. Keep cobblestone").</li>
  * </ul>
+ *
+ * <p>{@code other_ammo}, the Breacher's cobblestone, was a second one until 2026-12-23 (Ben: "Breacher reloads for free, no
+ * cobblestone."). A file that declares it is refused as naming an unknown exception.
  *
  * <p>Declared both ways: a weapon whose shape needs one must declare it, and a weapon that declares one must have the
  * shape. So the exception is visible in the file that has it, and cannot be left behind when the shape changes.
  */
 public enum RangerException {
-    SOUL_FED,
-    OTHER_AMMO;
+    SOUL_FED;
 
-    /** The content token, {@code soul_fed} or {@code other_ammo}, or null for anything else. */
+    /** The content token, {@code soul_fed}, or null for anything else. */
     public static RangerException fromName(String raw) {
         if (raw == null) return null;
         for (RangerException exception : values()) {

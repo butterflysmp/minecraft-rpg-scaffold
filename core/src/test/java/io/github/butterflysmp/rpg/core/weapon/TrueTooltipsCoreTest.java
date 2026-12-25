@@ -139,7 +139,7 @@ class TrueTooltipsCoreTest {
     void critIsTheWeaponsOwnPlusItsEnchantsPoints() {
         WeaponDefinition bottle = new WeaponDefinition("broken_bottle", "B", "kinetic", Rarity.COMMON, WeaponClass.MELEE,
                 "glass_bottle", 18, 2.0, 0.0, 0, 0, weapon("x", emerald(List.of())).triggers(), List.of(),
-                Optional.empty(), false, null, 0.10);
+                Optional.empty(), false, 0.10);
         assertEquals(0.10, ItemEnchantTerms.NONE.critChance(bottle));
         assertEquals("+25%", WeaponLoreLines.critChanceLabel(new ItemEnchantTerms(List.of(), 0, 15, Map.of()).critChance(bottle)));
     }

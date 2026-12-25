@@ -83,7 +83,8 @@ class RevenantRepeaterContentTest {
         assertEquals(0, r.reloadTicks());
         assertFalse(r.hasQuiver(), "no magazine: StatsBarSystem.heldMagazine filters on this, so the HUD shows no quiver");
         assertFalse(r.hasReload());
-        assertEquals(WeaponDefinition.DEFAULT_AMMO, r.ammo(), "no ammo key: the default, which nothing loads");
+        // REMOVED 2026-12-23 (u8/f-free-reload, R1; Ben: "Crossbows do not need arrows in the inventory."): one assertion, that its
+        // ammo() was the default. No weapon has an ammunition now, so there is no default to read.
         assertEquals(Optional.empty(), r.craftResult(), "loot only: no vanilla craft mints it");
         assertEquals(List.of("It holds no bolts.", "It fires what it has kept."), r.flavor(), "SEAT PLACEHOLDER");
         assertTrue(weapons(new ArrayList<>()).find("boltor").orElseThrow().hasQuiver(), "CONTROL: the Boltor has one");

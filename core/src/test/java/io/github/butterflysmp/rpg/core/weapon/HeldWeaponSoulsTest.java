@@ -27,7 +27,7 @@ class HeldWeaponSoulsTest {
     private static WeaponDefinition with(String id, double soulHarvesting) {
         return new WeaponDefinition(id, "W", "undead", Rarity.RARE, WeaponClass.MELEE, "iron_sword",
                 71, 0.6, SweepShare.NONE, WeaponDefinition.NO_QUIVER, 0, MELEE, List.of(), Optional.empty(), false,
-                null, WeaponDefinition.NO_CRIT, soulHarvesting);
+                WeaponDefinition.NO_CRIT, soulHarvesting);
     }
 
     @Test
@@ -44,7 +44,7 @@ class HeldWeaponSoulsTest {
     void aWeaponDeclaresNoneUnlessItSaysSo() {
         WeaponDefinition plain = new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.MELEE,
                 "iron_sword", 23, 1.6, 0.5, WeaponDefinition.NO_QUIVER, 0, MELEE, List.of(), Optional.empty(), false,
-                null, WeaponDefinition.NO_CRIT);
+                WeaponDefinition.NO_CRIT);
         assertEquals(0.0, plain.soulHarvesting());
     }
 

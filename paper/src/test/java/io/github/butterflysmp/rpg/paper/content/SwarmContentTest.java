@@ -175,7 +175,7 @@ class SwarmContentTest {
                 hive.sweep(), hive.quiverSize(), hive.reloadTicks(),
                 hive.triggers().stream().filter(t -> !(t.ability().cast()
                         instanceof io.github.butterflysmp.rpg.core.ability.CastSpec.Summon)).toList(),
-                hive.flavor(), hive.craftResult(), hive.unscored(), hive.ammo(), hive.critChance(),
+                hive.flavor(), hive.craftResult(), hive.unscored(), hive.critChance(),
                 hive.soulHarvesting(), hive.ranger(), hive.devItem(), hive.model(), hive.riding(),
                 Optional.empty());
         assertEquals(Optional.empty(), bare.summonId(), "CONTROL: the fixture casts no summon");

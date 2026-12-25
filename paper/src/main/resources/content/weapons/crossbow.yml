@@ -36,6 +36,8 @@
 #     expanded_quiver can roll on it. Ruling H's "power and unbreaking only" was a consequence of having neither.
 # 2026-12-07 (the seat's E1, E3): Expanded Quiver rolls on LEGGINGS now, on no weapon, and a crossbow's magazine reads no
 # player quiver stat (QuiverSize.magazine). The lines above about it on this weapon are the RECORD of the old shape.
+# 2026-12-23 (u8/f-free-reload; Ben: "Crossbows do not need arrows in the inventory. They still reload with left-click."): the
+# reload fills the magazine and takes nothing. "From plain arrows" above is the RECORD of the old shape.
 
 id: crossbow
 display_name: "Crossbow"

@@ -74,8 +74,8 @@ class AccessoryDefinitionTest {
     }
 
     /**
-     * The §3.7 allowlist. ARROW is named because {@code QuiverAmmo.consume} re-checks only the
-     * material -- an arrow-material accessory would be eaten as ammunition.
+     * The §3.7 allowlist. ARROW is named because a reload used to take plain arrows by material, and would have eaten an
+     * arrow-material accessory. A reload takes nothing since 2026-12-23; the allowlist is unchanged.
      */
     @Test
     void onlyTheInertMaterialsLoad_andArrowIsRefused() {

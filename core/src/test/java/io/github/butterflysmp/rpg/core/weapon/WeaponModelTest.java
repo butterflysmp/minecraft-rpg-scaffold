@@ -26,7 +26,7 @@ class WeaponModelTest {
 
     private static WeaponDefinition mage(Optional<String> model) {
         return new WeaponDefinition("w", "W", "nature", Rarity.UNCOMMON, WeaponClass.MAGE, "popped_chorus_fruit", 0.0,
-                0.0, 0.0, 0, 0, List.of(rightClick()), List.of(), Optional.empty(), false, null, 0.0, 0.0,
+                0.0, 0.0, 0, 0, List.of(rightClick()), List.of(), Optional.empty(), false, 0.0, 0.0,
                 Optional.empty(), false, model);
     }
 
@@ -45,7 +45,7 @@ class WeaponModelTest {
         assertEquals(Optional.empty(), mage(null).model(), "null is absent, never null");
         WeaponDefinition before = new WeaponDefinition("w", "W", "nature", Rarity.UNCOMMON, WeaponClass.MAGE,
                 "popped_chorus_fruit", 0.0, 0.0, 0.0, 0, 0, List.of(rightClick()), List.of(), Optional.empty(), false,
-                null, 0.0, 0.0, Optional.empty(), false);
+                0.0, 0.0, Optional.empty(), false);
         assertEquals(Optional.empty(), before.model(), "the shape before model: wears none");
     }
 
@@ -71,12 +71,12 @@ class WeaponModelTest {
         TriggerBinding draw = new TriggerBinding("draw", new AbilityDefinition("w/draw", "Shot", "kinetic", 0, null,
                 null, List.of(), List.of()));
         String m = refused(() -> new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "stick",
-                6.0, 0.0, 0.0, 0, 0, List.of(draw), List.of(), Optional.empty(), false, null, 0.0, 0.0,
+                6.0, 0.0, 0.0, 0, 0, List.of(draw), List.of(), Optional.empty(), false, 0.0, 0.0,
                 Optional.of(slingshot), false, Optional.of("slingshot")));
         assertTrue(m.contains("is a Ranger weapon; its model: is its ranger spec's"), m);
         // CONTROL: the same slingshot with no model of its own loads.
         new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "stick", 6.0, 0.0, 0.0, 0, 0,
-                List.of(draw), List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.of(slingshot), false,
+                List.of(draw), List.of(), Optional.empty(), false, 0.0, 0.0, Optional.of(slingshot), false,
                 Optional.empty());
     }
 }

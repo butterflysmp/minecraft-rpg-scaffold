@@ -59,8 +59,8 @@ class NoticeSurfaceTest {
      */
     private static final List<String> QUIVER_FAMILY = List.of("PlumeNotice.java", "QuiverNotice.java");
 
-    /** Every action-bar send in the family. <b>The positive control</b>: 2 in PlumeNotice, 4 in QuiverNotice. */
-    private static final int ACTION_BAR_SENDS_TODAY = 6;
+    /** Every action-bar send in the family. <b>The positive control</b>: 2 in PlumeNotice, 3 in QuiverNotice. */
+    private static final int ACTION_BAR_SENDS_TODAY = 5;   // 6 -> 5, 2026-12-23 (u8/f-free-reload, F2): the no-ammunition notice is gone
 
     @Test
     void theQuiverFamilySpeaksOnTheActionBarAndNeverInChat() throws IOException {
@@ -126,7 +126,7 @@ class NoticeSurfaceTest {
         // wrong path, a stripper that ate the file, or a rename all land here.
         assertEquals(ACTION_BAR_SENDS_TODAY, actionBarSends,
                 "the scan found " + actionBarSends + " action-bar sends in the quiver family, not "
-                        + ACTION_BAR_SENDS_TODAY + " (PlumeNotice 2, QuiverNotice 4). If you ADDED a "
+                        + ACTION_BAR_SENDS_TODAY + " (PlumeNotice 2, QuiverNotice 3). If you ADDED a "
                         + "notice, edit this number. If the scan found FEWER and the chat assertions "
                         + "above passed, it has stopped seeing the sends -- those assertions were then "
                         + "passing over an empty read and prove nothing.");
