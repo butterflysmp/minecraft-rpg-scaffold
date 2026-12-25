@@ -646,14 +646,15 @@ public final class RpgCommand {
                         .then(Commands.argument("bonus", DoubleArgumentType.doubleArg(0.0, 100.0))
                                 .executes(ctx -> manaRegenBoost(ctx, adapters, resources,
                                         DoubleArgumentType.getDouble(ctx, "bonus")))))
-                // Mint a quiver_size_boost. NOT a _TEMP: A2 ships no quiver enchant, so after this
-                // slice this instrument is the ONLY thing that can move quiver size, and deleting it
-                // would remove the ability to re-gate the stat. See QuiverSizeModifierItems.
+                // Mint a quiver_size_boost. NOT a _TEMP: it moves quiver size by any amount, without an
+                // enchant (Expanded Quiver's leggings are the only other source, and are not rollable).
+                // See QuiverSizeModifierItems.
                 //
-                // The boot row it exists for: hold quiver_stone (deleted 2026-11), read "Quiver: 9/9", pick this up,
-                // FIRE ONCE -- the tooltip must read 8/28, not 8/9 and not 9/28. Capacity re-resolves
-                // at a WRITE, so the shot is what re-packs it; equipping alone changes nothing, which
-                // is the endorsed "capacity is as of your last shot or reload".
+                // IT SIZES THE PLAYER'S QUIVER, a bow's (2026-12-07): held or worn, his size follows at the
+                // next gear reconcile (5 ticks at most), with nothing to fire; put away, the refill pass
+                // removes the arrows that no longer fit within a tick of that (2026-12-23). A crossbow's
+                // MAGAZINE does not read it: that size is the authored rounds and its own Extended Mag, as of
+                // its last write.
                 //
                 // The upper bound is 200 rather than 100 so the resolved value can be driven past
                 // every authored capacity in content/ if a later row wants that.
@@ -666,8 +667,8 @@ public final class RpgCommand {
                 // SET THE HELD QUIVER WEAPON'S LOADED ROUNDS (the seat's follow-up 2(c), 2026-11-22). Dev server only,
                 // as /rpg mining is: a player-facing build must not hand out rounds. It exists so a gate can stage a
                 // quiver at 1 round (the mirror's LAST arrow) or at 0 (the empty quiver) without prompting a shot per
-                // round. The write is QuiverItems.setLoaded, the one door that writes AND re-renders, so it clamps to
-                // the capacity; the mirror is redrawn from it at once.
+                // round. A magazine's write is QuiverItems.setLoaded, the one door that writes AND re-renders, so it clamps to
+                // the capacity; the mirror is redrawn from it at once. With a bow it is his quiver, which then refills by itself.
                 .then(Commands.literal("rounds")
                         .requires(source -> MiningDevCommand.permitted(source.getSender().hasPermission(Permissions.DEV), devServer))
                         .then(Commands.argument("count", IntegerArgumentType.integer(0, 99))
@@ -1345,16 +1346,16 @@ public final class RpgCommand {
     /**
      * Mint a quiver_size_boost.
      *
-     * <p>Prints the RESOLVED capacity the wielder will pack at, not the bonus -- the discipline
+     * <p>Prints the RESOLVED capacity his quiver will have, not the bonus -- the discipline
      * {@code critBoost}, {@code healthRegenBoost} and {@link #manaRegenBoost} follow, because a gate
-     * should read what to expect before it starts watching. The number comes from
-     * {@code QuiverSize.resolve} against the held weapon's authored magazine, so the message composes
-     * base and bonus through THE SAME EXPRESSION the write path uses and cannot drift from it.
+     * should read what to expect before it starts watching. With a bow held the number comes from
+     * {@code PlayerQuiver.capacity}, the expression every read of his quiver's size uses, so the message
+     * cannot drift from it.
      *
-     * <p><b>It says "once packed", not "once held", and that is the whole feel of the stat.</b> The
-     * capacity on an item re-resolves only at a WRITE -- a shot or a reload -- so picking this up
-     * changes nothing until the player fires. Saying "once held" here would advertise a behaviour
-     * the code deliberately does not have, and a gate row timed against it would read as a bug.
+     * <p><b>It says his size is re-read, and nothing about firing</b>, because the PLAYER'S quiver has no
+     * packing: the size is read at every decision, and arrows that no longer fit are removed by the refill
+     * pass (2026-12-23). A crossbow's MAGAZINE does re-resolve only at a write (a shot, a reload, a mint),
+     * and never reads this stat.
      *
      * <p>Holding no quiver weapon is not an error: the instrument is still given, and the message
      * says the bonus alone rather than inventing a base to add it to.
@@ -1370,7 +1371,7 @@ public final class RpgCommand {
 
         String outcome = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all"
+                .filter(WeaponDefinition::usesRounds)   // Q3 (2026-12-07): "uses a store at all"
                 // Q4: a bow's is HIS quiver, BASE 24 through the same resolver, with the boost's arrows added to his flat stat.
                 .map(weapon -> weapon.roundStore().players()
                         ? String.format("%d -> %d arrows in your quiver", adapters.quivers().capacity(player.getUniqueId()),
@@ -1384,14 +1385,15 @@ public final class RpgCommand {
                 .orElse("no quiver weapon held -- hold one and fire to see it");
 
         player.sendMessage(Component.text(
-                String.format("Gave quiver_size_boost (+%d arrows: %s). Capacity re-resolves at your "
-                        + "next SHOT or RELOAD, not on pickup.", (int) amount, outcome),
+                String.format("Gave quiver_size_boost (+%d arrows: %s). Hold it or wear it: your quiver's "
+                        + "size is re-read four times a second.", (int) amount, outcome),
                 NamedTextColor.GREEN));
         return 1;
     }
 
     /**
-     * {@code /rpg rounds <count>} (the seat's follow-up 2(c), 2026-11-22; dev server only): set the held quiver weapon's
+     * {@code /rpg rounds <count>} (the seat's follow-up 2(c), 2026-11-22; dev server only): with a bow held, set the PLAYER'S
+     * quiver (Q12; clamped once his gear has been read), from which it goes on refilling. Otherwise set the held weapon's
      * loaded rounds through {@link QuiverItems#setLoaded}, which clamps to the capacity and re-renders the tooltip, then
      * redraw the Nexus mirror. A reload in progress is left as it is. The reply reads the item back, so a gate row sees the
      * value that was stored rather than the one typed: {@code Rounds: <loaded>/<capacity> (<weapon>)}.
@@ -1404,7 +1406,7 @@ public final class RpgCommand {
         }
         Optional<WeaponDefinition> weapon = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasReload);   // Q3 (2026-12-07): "uses a store at all"
+                .filter(WeaponDefinition::usesRounds);   // Q3 (2026-12-07): "uses a store at all"
         if (weapon.isEmpty()) {
             player.sendMessage(Component.text("Hold a quiver weapon.", NamedTextColor.RED));
             return 0;
@@ -1415,13 +1417,14 @@ public final class RpgCommand {
             java.util.UUID id = player.getUniqueId();
             int capacity = adapters.quivers().capacity(id);
             long now = org.bukkit.Bukkit.getCurrentTick();
-            if (!adapters.quivers().write(id, player.getName(), now, q -> q.set(count, capacity))) {
+            java.util.OptionalInt ready = adapters.quivers().readyCapacity(id);   // B5a: no clamp until his gear has been read
+            if (!adapters.quivers().write(id, player.getName(), now, q -> q.set(count, ready))) {
                 player.sendMessage(Component.text("Your quiver is not loaded yet.", NamedTextColor.RED));
                 return 0;
             }
             io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
             player.sendMessage(Component.text(String.format("Quiver: %d/%d (yours, holding %s)",
-                    adapters.quivers().read(id, player.getName(), now).map(r -> r.quiver().count()).orElse(-1),
+                    adapters.quivers().read(id, player.getName(), now).map(q -> q.count()).orElse(-1),
                     capacity, weapon.get().id()), NamedTextColor.GREEN));
             return 1;
         }
@@ -1462,7 +1465,7 @@ public final class RpgCommand {
 
         String outcome = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasReload)   // Q3 (2026-12-07): "uses a store at all": a bow reloads too
+                .filter(WeaponDefinition::hasReload)   // a magazine: since 2026-12-23 a bow has no reload to change
                 .map(weapon -> {
                     int resolved = ReloadTime.resolve(weapon.reloadTicks(),
                             adapters.stats().reloadTimeBonusValue(player.getUniqueId()) + amount,
@@ -1471,7 +1474,7 @@ public final class RpgCommand {
                             weapon.reloadTicks(), resolved,
                             weapon.reloadTicks() / 20.0, Math.max(resolved, 0) / 20.0);
                 })
-                .orElse("no quiver weapon held -- hold one and reload to see it");
+                .orElse("no weapon that reloads is held -- hold a crossbow and reload to see it");
 
         player.sendMessage(Component.text(
                 String.format("Gave reload_time_boost (%+d ticks, %s: %s). Takes effect on your NEXT "
@@ -2363,7 +2366,13 @@ public final class RpgCommand {
         String effectSuffix(EnchantDefinition enchantDef, int effectiveLevel, int pieceScore) {
             // The Defense rework (2026-12-20): a Protection tail says what the level adds on the held piece, at its score.
             return EnchantEffectLine.of(enchantDef, effectiveLevel, gearClass(), id -> java.util.Optional.empty(),
-                    io.github.butterflysmp.rpg.core.weapon.RangerType.BOW, pieceScore);
+                    storeType(), pieceScore);
+        }
+
+        /** The held weapon's store words (2026-12-23: Deft Hands says one thing on a bow and another on a crossbow). */
+        io.github.butterflysmp.rpg.core.weapon.RangerType storeType() {
+            return gear instanceof WeaponDefinition weapon ? weapon.storeType()
+                    : io.github.butterflysmp.rpg.core.weapon.RangerType.BOW;
         }
 
         /**
@@ -2503,7 +2512,7 @@ public final class RpgCommand {
                     + EnchantLoreLines.romanNumeral(active.level())
                     + EnchantEffectLine.of(adapters.enchants().find(active.enchantId()).orElse(null),
                             active.level(), gear.gearClass(), adapters.weapons()::find,
-                            io.github.butterflysmp.rpg.core.weapon.RangerType.BOW, pieceScore), NamedTextColor.GRAY));
+                            gear.storeType(), pieceScore), NamedTextColor.GRAY));
         }
         player.sendMessage(Component.text("  raw: " + raw, NamedTextColor.DARK_GRAY));
     }

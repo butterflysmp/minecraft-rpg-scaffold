@@ -94,7 +94,7 @@ class ProfileFlushTest {
     void setUp() {
         profiles = service(new FilePlayerRepository(folder, Runnable::run));
         souls = new SoulsService(stats, pool, profiles, line -> { }, () -> false, tick::get);
-        quivers = new PlayerQuivers(id -> 0.0, id -> 0.0, line -> { }, () -> false);
+        quivers = new PlayerQuivers(id -> 0.0, id -> 0.0, id -> true, line -> { }, () -> false);
         quivers.bind(PlayerQuivers.Profiles.over(profiles));
         profiles.bindFlushPulls(souls::pull, quivers::pull);
         profiles.onJoin(HIM);                       // no file: a fresh profile
@@ -110,7 +110,7 @@ class ProfileFlushTest {
         assertEquals(20, profiles.profile(HIM).orElseThrow().souls(), "the cache still says 20");
         int capacity = quivers.capacity(HIM);
         assertTrue(capacity >= 5, "capacity " + capacity);
-        assertTrue(quivers.write(HIM, "Ben", tick.get(), q -> q.set(5, capacity)), "his quiver set to 5, live only");
+        assertTrue(quivers.write(HIM, "Ben", tick.get(), q -> q.set(5, java.util.OptionalInt.of(capacity))), "his quiver set to 5, live only");
         assertTrue(profiles.profile(HIM).orElseThrow().quiver() != 5, "the cache does not hold 5");
         assertFalse(Files.exists(folder.resolve(HIM + ".json")), "nothing on disk before the flush");
     }

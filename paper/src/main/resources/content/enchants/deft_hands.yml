@@ -1,3 +1,8 @@
+# *** ON A BOW, SINCE 2026-12-23 (u8/e-bow-refill): bow_refill_by_level BELOW, AND NOTHING ELSE. *** Ben: "Bows no longer
+# reload." "Deft Hands on a bow: +1/2/3 arrows a second." "Deft Hands only counts while that bow is in my hand." A crossbow
+# is unchanged: value_by_level, the percent off its reload. The two are separate numbers and neither is converted.
+# So the bows named below (dragons_plume, short_bow, withered_shortbow) no longer have a reload_ticks: the record.
+#
 # DEFT HANDS -- the Ranger reload enchant (PLAN-deft-hands.md). Ben, 2026-11-06: "I'd like to pivot to adding a
 # new Enchantment, Deft hands, increases reload speed by 10/20/30% Ranger weapon exclusive", and on the open
 # question: "a" -- reload TIME x0.9 / 0.8 / 0.7.
@@ -10,9 +15,11 @@
 # here it takes the larger cut). The quantity, named: three authored reloads reach this enchant, and every tier is
 # a real cut (executed, and pinned in ReloadTimeTest):
 #
-#   reload_ticks 60 (boltor, locust, dragons_plume, short_bow, withered_shortbow)   54 / 48 / 42
+#   reload_ticks 60 (boltor, locust)   54 / 48 / 42
 #   reload_ticks 40 (dragons_breath)                                                 36 / 32 / 28
 #   reload_ticks 34 (quiver_stone (deleted 2026-11), a dev weapon)                                     30 / 27 / 23
+#
+# (Three bows stood in the first row until 2026-12-23. A bow has no reload now; it reads bow_refill_by_level below.)
 #
 # NEVER AN INSTANT RELOAD: the resolved reload stops at ReloadTime.MIN_TICKS (1 tick), the seat's ruling. Content
 # alone never gets there; stacking the dev reload instrument can, and the floor holds.
@@ -30,9 +37,13 @@ icon: feather
 max_level: 3
 effect: reload_time
 class: ranger
-# RULING H (the seat, 2026-11-22): this enchant rolls only on a weapon that has its quantity, reload_ticks above 0, so a
-# ranger weapon with none never offers it (2026-12-08: the Slingshot and the Revenant Repeater). The Crossbow was once
+# RULING H (the seat, 2026-11-22): this enchant rolls only on a weapon that has its quantity, a magazine's reload or (a bow,
+# 2026-12-23) the player's quiver's refill, so a ranger weapon with neither never offers it (2026-12-08: the Slingshot and the Revenant Repeater). The Crossbow was once
 # one; it has had a magazine and a reload since 2026-12-05, and offers it. Declared HERE, beside the enchant, never as a
 # weapon list.
 requires: reload
 value_by_level: [10, 20, 30]
+# Arrows a second added to the player's quiver's refill, by level, on top of 2 (QuiverSize.PLAYER_REFILL_PER_SECOND). Named
+# as a quantity: whole arrows a second, 3, 4 and 5 in all, each a real gain (QuiverRefillTest). One value a level, or the
+# loader refuses the file.
+bow_refill_by_level: [1, 2, 3]

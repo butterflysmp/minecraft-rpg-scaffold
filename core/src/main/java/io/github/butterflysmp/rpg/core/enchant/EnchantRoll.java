@@ -214,7 +214,10 @@ public final class EnchantRoll {
     public enum Requires {
         /** No requirement beyond the class. */
         NONE,
-        /** A reload: {@code reload_ticks} above 0 ({@code deft_hands}). */
+        /**
+         * It uses rounds: a magazine Deft Hands reloads faster, or (a bow, 2026-12-23) the player's quiver, which it refills
+         * faster ({@code deft_hands}). The token stays {@code reload}: the weapons it means have not changed.
+         */
         RELOAD,
         /** A quiver ON THE ITEM: {@code quiver_size} above 0 (expanded_quiver until 2026-12-07; no shipped user since, E1). */
         QUIVER,

@@ -134,7 +134,7 @@ public final class VanillaShots {
         if (plan.cancel()) event.setCancelled(true);
         if (broken) BrokenNotice.notify(player, cooldowns);   // refused, still in his hand: vanilla never wears it
         if (plan.spendRound()) Quivers.spendRoundOnShot(player, weapon, adapters, bow);
-        if (plan.emptyNotice()) QuiverNotice.empty(player, cooldowns, adapters.notices());
+        if (plan.emptyNotice()) QuiverNotice.empty(player, cooldowns, adapters.notices(), weapon.storeName());
         if (!plan.cancel()) {
             // OUR WEAR, BY OUR RULE (the seat's ruling I, Ben's): one use, our Unbreaking consulted, through the live bow.
             WeaponDurability.applyWearOnShot(player, keys, cooldowns, bow);

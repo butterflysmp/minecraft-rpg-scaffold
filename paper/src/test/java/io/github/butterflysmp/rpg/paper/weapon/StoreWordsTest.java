@@ -41,7 +41,10 @@ class StoreWordsTest {
                 throw new java.io.UncheckedIOException(e);
             }
         };
-        assertEquals(true, code.apply("hud/StatsSheetProjection.java").contains("weapon.storeType().sizeLabel()));"));
+        // RESTATED 2026-12-23 (u8/e-bow-refill, B7): one label, passed to both arms; it was the last argument of the one call.
+        String projection = code.apply("hud/StatsSheetProjection.java");
+        assertEquals(true, projection.contains("String label = weapon.storeType().sizeLabel();"));
+        assertEquals(2, projection.split(", label\\);", -1).length - 1, "a bow's pair and a magazine's both name the store");
         assertEquals(true, code.apply("hud/StatsSheet.java").contains("lines.add(line(StatsBarText.SWORDS, v.quiverLabel(),"));
         assertEquals(2, code.apply("menu/EnchantMenu.java").split("adapters.weapons\\(\\)::find, placedStoreType\\(\\)", -1)
                 .length - 1, "both of the enchant menu's effect lines name the placed weapon's store");

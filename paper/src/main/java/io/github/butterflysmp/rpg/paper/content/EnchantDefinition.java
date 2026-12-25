@@ -78,7 +78,32 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                                 io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
                                 List<String> abilityDescription,
                                 boolean rollable,
-                                List<GearClass> gearClasses) {
+                                List<GearClass> gearClasses,
+                                List<Integer> bowRefillByLevel) {
+
+    /**
+     * WHAT DEFT HANDS GIVES A BOW (u8/e-bow-refill, B4; YAML {@code bow_refill_by_level:}): arrows a second added to the
+     * player's quiver's refill, by level. Ben, 2026-12-23: <i>"Deft Hands on a bow: +1/2/3 arrows a second."</i> One enchant,
+     * two quantities: {@code value_by_level} is the percent off a crossbow's reload, this is a bow's, and neither is
+     * converted from the other. Empty for every other enchant, and refused on one. The loader refuses a {@code reload_time}
+     * file without it, since {@code requires: reload} rolls that enchant on bows.
+     *
+     * <p>At most {@link #MOST_BOW_REFILL}, so the base and the bonus together stay within one arrow a tick
+     * ({@code QuiverRefill}).
+     */
+    public static final int MOST_BOW_REFILL = io.github.butterflysmp.rpg.core.weapon.QuiverRefill.CREDIT_PER_ARROW
+            - io.github.butterflysmp.rpg.core.combat.QuiverSize.PLAYER_REFILL_PER_SECOND;
+
+    /** The shape before {@code bow_refill_by_level} (2026-12-23): none. */
+    public EnchantDefinition(String id, String displayName, int maxLevel, EnchantEffect effect, GearClass gearClass,
+                             List<Integer> valueByLevel, String icon,
+                             io.github.butterflysmp.rpg.core.enchant.EnchantRoll.Requires requires, String element,
+                             List<String> weapons, io.github.butterflysmp.rpg.core.enchant.EnchantBehaviour behaviour,
+                             boolean guaranteed, io.github.butterflysmp.rpg.core.weapon.ArmorSlot armorSlot,
+                             List<String> abilityDescription, boolean rollable, List<GearClass> gearClasses) {
+        this(id, displayName, maxLevel, effect, gearClass, valueByLevel, icon, requires, element, weapons, behaviour,
+                guaranteed, armorSlot, abilityDescription, rollable, gearClasses, List.of());
+    }
 
     /**
      * {@code class:} AS A LIST (the seat's brief of 2026-12-20, L1, for Looting): the classes an enchant may roll on when
@@ -408,6 +433,24 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             throw new IllegalArgumentException("enchant '" + id + "' requires an effect");
         }
         valueByLevel = valueByLevel == null ? List.of() : List.copyOf(valueByLevel);
+        // B4 (2026-12-23): only the reload enchant has a bow half, one value a level, each a real gain the refill can pay.
+        bowRefillByLevel = bowRefillByLevel == null ? List.of() : List.copyOf(bowRefillByLevel);
+        if (!bowRefillByLevel.isEmpty()) {
+            if (effect != EnchantEffect.RELOAD_TIME) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares bow_refill_by_level: and effect: "
+                        + token(effect) + "; only effect: reload_time speeds a bow's refill");
+            }
+            if (bowRefillByLevel.size() != maxLevel) {
+                throw new IllegalArgumentException("enchant '" + id + "' declares bow_refill_by_level: " + bowRefillByLevel
+                        + "; it needs one value for each of its " + maxLevel + " levels");
+            }
+            for (int perSecond : bowRefillByLevel) {
+                if (perSecond < 1 || perSecond > MOST_BOW_REFILL) {
+                    throw new IllegalArgumentException("enchant '" + id + "' declares bow_refill_by_level: " + bowRefillByLevel
+                            + "; each value is whole arrows a second, 1 to " + MOST_BOW_REFILL);
+                }
+            }
+        }
         // Blank as well as null: an empty material string resolves to no Material at all, and the
         // table would paint air where a candidate should be. Falling back beats rendering nothing.
         icon = (icon == null || icon.isBlank()) ? DEFAULT_ICON : icon;
@@ -452,8 +495,8 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
                  // RANGER_ONLY while a magazine was the held weapon's.
                  QUIVER_SIZE          -> Gate.ARMOR_ONLY;
             case DURABILITY -> Gate.UNIVERSAL_ONLY;
-            // DEFT HANDS: the RELOAD is the thing this effect modifies, and only a ranger weapon has one (a bow's reloads
-            // the player's quiver, a crossbow's its magazine). NOT universal: it would roll onto every sword, inert.
+            // DEFT HANDS: a crossbow's RELOAD is the thing this effect modifies, or a bow's REFILL (bowRefillByLevel,
+            // 2026-12-23), and only a ranger weapon has either. NOT universal: it would roll onto every sword, inert.
             case RELOAD_TIME -> Gate.RANGER_ONLY;
             // EXTENDED MAG (the seat's M1, 2026-12-07): a crossbow's MAGAZINE is what it moves, read off the crossbow's own item;
             // only a ranger weapon authors one. NOT universal, for the reason above. Its pool is narrowed further by requires: quiver.
@@ -677,9 +720,9 @@ public record EnchantDefinition(String id, String displayName, int maxLevel,
             }
             case RANGER_ONLY -> {
                 // Narrower than MAIN_HAND_ONLY by exactly one value: `universal` is REFUSED. The
-                // reload scan reads the main hand (quiver size did too until 2026-12-07), but what it moves is a RELOAD, and a
-                // weapon with no reload resolves nothing -- so a universal one would roll onto
-                // every sword in the game and grant nothing there.
+                // reload scan reads the main hand (quiver size did too until 2026-12-07), but what it moves is a RELOAD, or a
+                // bow's REFILL (2026-12-23), and a weapon with neither resolves nothing -- so a universal
+                // one would roll onto every sword in the game and grant nothing there.
                 //
                 // Stated as what the gate CAN be rather than what it cannot, which is the lesson
                 // MAIN_HAND_ONLY records above: `ANY_BUT_SHIELD` became a latent bug the moment

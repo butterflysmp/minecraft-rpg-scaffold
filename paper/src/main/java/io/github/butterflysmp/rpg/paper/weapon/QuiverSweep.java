@@ -37,7 +37,8 @@ import org.bukkit.inventory.meta.components.UseCooldownComponent;
  * {@code if (player.getCooldowns().isOnCooldown(stack)) return InteractionResult.PASS;} at bytecode
  * offset 22, <b>before</b> it calls {@code ItemStack.use} at offset 52. So while the sweep runs, the
  * bow <b>does not start drawing at all</b> -- no charge, no animation, and therefore no tap bands
- * either. For a weapon that is reloading, that is the behaviour we want; it is written down because
+ * either. (A bow has no reload and books no sweep since 2026-12-23, so nothing here stops one: the weapon
+ * is a crossbow now.) For a weapon that is reloading, that is the behaviour we want; it is written down because
  * nothing about {@code setCooldown} says it.
  *
  * <p><b>AND THE NOTICES SURVIVE IT, WHICH IS WHY THE TWO HALVES OF THIS SLICE COMPOSE.</b>
@@ -185,12 +186,8 @@ public final class QuiverSweep {
         quiverWeaponOf(previous, weapons, keys)
                 .ifPresent(weapon -> clear(player, weapon.id(), keys));
         quiverWeaponOf(current, weapons, keys).ifPresent(weapon -> {
-            // Q7 (2026-12-07): A BOW SHOWS HIS RELOAD, unsettled (this is DISPLAY ONLY: the remaining ticks are 0 either way
-            // once it has matured), on the group of the bow now in hand.
-            long remaining = weapon.roundStore().players()
-                    ? adapters.quivers().peek(player.getUniqueId()).map(q -> q.reloadTicksRemaining(now)).orElse(0L)
-                    : Quivers.stateOf(current, keys, weapon).reloadTicksRemaining(now);
-            show(player, weapon.id(), keys, remaining);
+            // A bow never reaches here: it has no reload to sweep (Ben, 2026-12-23: "Bows no longer reload.").
+            show(player, weapon.id(), keys, Quivers.stateOf(current, keys, weapon).reloadTicksRemaining(now));
         });
     }
 
@@ -200,8 +197,8 @@ public final class QuiverSweep {
      * <p>The magazine check is what keeps this off every other weapon: a sword has no magazine, so it
      * can never own a reload and must never be given a group.
      *
-     * <p><b>{@code hasReload()} ('uses a store at all', 2026-12-07: a bow's is the player's quiver; it read {@code hasQuiver()}
-     * until then) rather than a comparison against the authored size.</b> That predicate
+     * <p><b>{@code hasReload()} (a magazine on the item: since 2026-12-23 a bow has none) rather than a comparison against
+     * the authored size.</b> That predicate
      * lives in one place by {@code WeaponDefinition}'s own ruling, and the authored number may only be
      * READ in five named files -- {@code QuiversSignatureTest} fails the build for a sixth. The first
      * draft of this class re-expressed it and that guard is what said so.
@@ -211,6 +208,6 @@ public final class QuiverSweep {
         if (stack == null || !stack.hasItemMeta()) return java.util.Optional.empty();
         return WeaponItems.weaponId(stack, keys)
                 .flatMap(weapons::find)
-                .filter(WeaponDefinition::hasReload);   // Q3 (2026-12-07): "uses a store at all": a bow's sweep is his reload
+                .filter(WeaponDefinition::hasReload);
     }
 }

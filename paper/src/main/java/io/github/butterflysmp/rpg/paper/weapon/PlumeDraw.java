@@ -50,7 +50,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code ProjectileWeaponItem} and <b>0</b> in {@code CraftEventFactory}, against <b>2</b> in
  * {@code CrossbowItem}, which is what a working consume-flag path looks like.
  *
- * <p><b>So R5 -- one arrow in the off-hand, forever -- would have died on the first shot.</b> It does
+ * <p><b>So R5 -- one arrow in the off-hand, forever -- would have died on the first shot.</b> (R5 itself is gone: since
+ * 2026-12-23 no arrow of his own is asked for, and the one vanilla would eat is the Nexus slot's.) It does
  * not, because of what sits one layer up:
  *
  * <pre>
@@ -102,8 +103,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>A bow that ticks and does not shoot. <b>Every high-risk unknown in this weapon was in this
  * layer</b> -- does {@code getActiveItemUsedTime} behave live as the jar reads, does the release
- * event arrive when expected, does the off-hand arrow really satisfy the draw gate in play, does the
- * clear leave the arrow alone.
+ * event arrive when expected, does an arrow the player carries satisfy the draw gate in play (it was
+ * his own, in the off-hand, then; it is the Nexus slot's now), does the clear leave the arrow alone.
  *
  * <p><b>All four were answered by a bow that only ticks</b>, and H-3 answered the hardest of them.
  * Layering firing, homing, damage and round-spending on top first would have made the boot a
@@ -214,7 +215,8 @@ public final class PlumeDraw {
      *
      * <p>Not the step itself: the step is a pure function of the time held and the live magazine,
      * recomputed every tick, which is what makes R3's cap apply <b>as it climbs</b> rather than once
-     * at the end -- and what lets a reload completing mid-draw raise the cap and resume the ticks.
+     * at the end. (Nothing raises the cap mid-draw: a bow has no reload, and his quiver does not refill
+     * while he draws, 2026-12-23.)
      * This map remembers only what has already been ANNOUNCED, so a sound plays once per step
      * gained rather than once per tick.
      *
@@ -293,8 +295,11 @@ public final class PlumeDraw {
      *
      * <p><b>{@code hasActiveItem()} is false for both</b>, and they want opposite treatment: a draw
      * that ENDED is the ordinary way every release finishes and must be silent, while a draw that
-     * NEVER STARTED is R5 -- vanilla refused the bow for want of an arrow, and the refusal is
-     * completely silent because {@code BowItem.use} returned FAIL and no event was ever raised.
+     * NEVER STARTED was refused by vanilla for want of an arrow, and the refusal is completely
+     * silent because {@code BowItem.use} returned FAIL and no event was ever raised. <b>The arrow
+     * vanilla looks for is the Nexus slot's</b>, which shows his quiver's count as arrows and the
+     * star at 0 ({@code NexusMirror}), so a player needs none of his own (Ben, 2026-12-23: "Bows do
+     * not need arrows in the inventory.") and a bow that does not draw means his quiver is empty.
      *
      * <p><b>The first scheduled tick is the whole discriminator.</b> {@link #onDrawStarted} runs on
      * the interact, one tick BEFORE the draw can possibly be visible; so if the very next tick still
@@ -309,20 +314,21 @@ public final class PlumeDraw {
      * whose {@code Reason} carries {@code NO_ROUNDS} precisely so this class does not decide it.
      *
      * @param ticksWatched how many ticks this watch has already run. ZERO on the first, which is the
-     *                     only tick at which an absent draw means R5 rather than a finished one.
+     *                     only tick at which an absent draw means a refused one rather than a finished one.
      */
-    private void tick(Player player, int ticksWatched) {
+    private void tick(Player player, int ticksWatched) {   // see also refusedForWantOfARound, its one spoken refusal
         UUID id = player.getUniqueId();
         if (!player.isOnline() || !player.hasActiveItem()) {
             announced.remove(id);
-            // R5, AND ONLY ON THE FIRST TICK. The player right-clicked a Plume and the bow did not
-            // move: vanilla refused it for want of a plain arrow. Nothing else in the game says so.
+            // B7a, AND ONLY ON THE FIRST TICK: he right-clicked a bow and it did not draw. If his quiver is empty, that is why,
+            // and he is told. If it holds an arrow he is told NOTHING (refusedForWantOfARound is the decision).
             //
             // Gated on isOnline too -- a player who logged out between the interact and this tick
             // has not been refused anything, and sendMessage to an offline player is a write to
             // nobody that still stamps the throttle.
-            if (ticksWatched == 0 && player.isOnline()) {
-                PlumeNotice.noArrow(player, cooldowns, adapters.notices());
+            if (player.isOnline() && refusedForWantOfARound(ticksWatched, Quivers.playerQuiver(player, adapters)
+                    .map(q -> java.util.OptionalInt.of(q.count())).orElse(java.util.OptionalInt.empty()))) {
+                PlumeNotice.noDraw(player, cooldowns, adapters.notices());
             }
             return;
         }
@@ -334,15 +340,13 @@ public final class PlumeDraw {
         }
 
         // THE CHARGE TICKS ARE THE PLUME'S ALONE (the seat's F5, 2026-12-05): a bow that authors no charge_fan has no
-        // steps to announce, so it is watched (for R5's first tick) and stays silent.
+        // steps to announce, so it is watched (for the first tick's refusal) and stays silent.
         if (!weapon.get().chargeFan()) {
             adapters.scheduler().onEntityLater(player, () -> tick(player, ticksWatched + 1), 1);
             return;
         }
 
-        // cap() SETTLES a matured reload and then reads the hand itself, so `held` is deliberately not
-        // passed: it was read above and the settle would leave it stale. That is why the parameter is
-        // gone -- see cap()'s own note.
+        // cap() reads for itself, so `held` is deliberately not passed -- see cap()'s own note.
         int ready = DrawCharge.affordableStep(
                 DrawCharge.stepsFor(player.getActiveItemUsedTime(), weapon.get().drawTicks()),
                 cap(weapon.get(), player));
@@ -359,8 +363,18 @@ public final class PlumeDraw {
     }
 
     /**
-     * R3'S CAP, READ LIVE FROM THE HELD ITEM. Slice G built {@code roundsRemaining()}; this is its
-     * first caller.
+     * B7a (the seat's R4, 2026-12-23): DOES A DRAW THAT IS NOT RUNNING OWE HIM "Your quiver is empty."? Only when it never
+     * STARTED (the watch's first tick) and his quiver is at 0. With an arrow in it: silence. Not yet seeded (empty): silence,
+     * since nothing is known. Plain values, so it is a unit row.
+     */
+    static boolean refusedForWantOfARound(int ticksWatched, java.util.OptionalInt count) {
+        return ticksWatched == 0 && count.isPresent() && count.getAsInt() == 0;
+    }
+
+    /**
+     * R3'S CAP, READ LIVE: A BOW'S IS HIS QUIVER'S COUNT, which since 2026-12-23 has no reload in it to settle (Ben: "Bows
+     * no longer reload."). Everything below about settling is a magazine's, and the record of the bug it fixed. Slice G built
+     * {@code roundsRemaining()}; this is its first caller.
      *
      * <p>A weapon with no quiver is capped only by {@link DrawCharge#MAX_ARROWS} -- there is no
      * magazine to run out, so nothing is being promised that cannot be paid.
@@ -396,10 +410,10 @@ public final class PlumeDraw {
      * Same move as {@code QuiverState.reloadVerdict} taking no capacity: not forbidden, unexpressible.
      */
     private int cap(WeaponDefinition weapon, Player player) {
-        // Q9 (2026-12-07): A BOW'S CAP IS HIS ROUNDS, read through the one read (it settles a matured reload first, the
-        // #147 fix below in its new home). Not yet seeded (his profile has not loaded): 0, so nothing fires.
+        // Q9 (2026-12-07): A BOW'S CAP IS HIS ROUNDS, read through the one read. Not yet seeded (his profile has not
+        // loaded): 0, so nothing fires.
         if (weapon.roundStore().players()) {
-            return Quivers.settlePlayerQuiver(player, adapters).map(q -> q.roundsRemaining()).orElse(0);
+            return Quivers.playerQuiver(player, adapters).map(q -> q.count()).orElse(0);
         }
         if (!weapon.hasQuiver()) return DrawCharge.MAX_ARROWS;
         // BEFORE the read, and it is the whole fix. Idempotent, so the once-a-tick call from tick()
@@ -453,14 +467,12 @@ public final class PlumeDraw {
         }
 
         // THE MEASURED ROUTE, AND IT MUST STAY ABOVE THE DISPATCH. This is what stops vanilla's own
-        // releaseUsing running -- and therefore what stops the off-hand arrow being consumed (H-3).
+        // releaseUsing running -- and therefore what stops an arrow being consumed (H-3).
         // Firing first and clearing second would leave a window in which the bow has both fired ours
         // and kept vanilla's path alive.
         player.clearActiveItem();
 
-        // THE RELEASE'S CAP, AND THIS IS THE CALL THE BUG REPORT WAS ABOUT. cap() settles a matured
-        // reload before it reads, so a release that lands after the reload matured fires the rounds the
-        // player paid for instead of being refused as empty.
+        // THE RELEASE'S CAP, read fresh: his quiver's count now.
         // THE BOW ENGINE (the Ranger rework, T4, 2026-12-05): the force of THIS bow's draw, its own N.
         DrawRelease decided = DrawRelease.decide(ticksHeldFor, weapon.get().drawTicks(),
                 cap(weapon.get(), player), weapon.get().chargeFan());
@@ -502,8 +514,8 @@ public final class PlumeDraw {
      *
      * <p><b>THIS ARM WAS DELIBERATELY EMPTY IN b2b AND IS NOW FILLED</b> -- the {@code Reason} was
      * carried before the notice existed, and this class's previous javadoc said so rather than
-     * letting an unfinished arm read as a decision. R5's notice is NOT here: it fires from
-     * {@link #tick}, because there is no release to switch on when the bow never moved.
+     * letting an unfinished arm read as a decision. {@link PlumeNotice#noDraw} is NOT here: it fires
+     * from {@link #tick}, because there is no release to switch on when the bow never moved.
      */
     private void fire(Player player, WeaponDefinition weapon, DrawRelease release) {
         switch (release) {
@@ -531,7 +543,7 @@ public final class PlumeDraw {
      *
      * <p>With the clear working there is no vanilla arrow to cancel and this never runs. <b>It is
      * kept anyway, and it is LOUD, because if it ever fires the clear did not take and the player
-     * has just lost their off-hand arrow</b> -- which is R5's whole premise, and the one mechanism
+     * has just lost an arrow</b> -- one of his own, or the Nexus slot's -- and it is the one mechanism
      * in this weapon that nothing else can watch.
      *
      * <p><b>A silent cancel would hide exactly the failure it exists for.</b> A guard that logs when
@@ -548,8 +560,8 @@ public final class PlumeDraw {
                         + "' held by " + player.getName() + " -- THE RELEASE CLEAR DID NOT TAKE."
                         + " Vanilla reached BowItem.releaseUsing, which means draw() ran and AN"
                         + " ARROW HAS ALREADY BEEN CONSUMED from the player's inventory; the shot is"
-                        + " suppressed here but the arrow is gone. R5 (one arrow in the off-hand) is"
-                        + " broken on this build -- see PlumeDraw's release-route section.");
+                        + " suppressed here but the arrow is gone."
+                        + " See PlumeDraw's release-route section.");
         return true;
     }
 

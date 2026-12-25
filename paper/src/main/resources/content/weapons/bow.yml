@@ -9,7 +9,7 @@
 #   sent = 14 x score/100 x enchant + class bonus + level bonus, x force (the draw, 0.1 to 1), x crit
 # "14 x force" is linear in EntityShootBowEvent's force: SEAT PLACEHOLDER 2026-11-22.
 #
-# THE QUIVER IS THE PLAYER'S (Ben, 2026-12-07). reload_ticks 160 is how long this bow reloads it, 8 seconds: Ben, 2026-12-08: "Increase the base quiver reload time to 8s". One base on every bow (the 2026-11-22 SEAT PLACEHOLDER of 60, short_bow's, ends here).
+# THE QUIVER IS THE PLAYER'S (Ben, 2026-12-07), and it refills itself (Ben, 2026-12-23; at the end of the keys below).
 # With the star on, the Nexus slot shows the loaded rounds as arrows and vanilla draws on them (Ben's idea); with his own
 # arrows in a slot vanilla picks first, each one taken is given back and a round spent. A round spent is gone: its
 # arrow cannot be picked up (the seat's ruling B, SEAT PLACEHOLDER OPEN FOR BEN).
@@ -53,8 +53,8 @@ draw_ticks: 20                 # SEAT PLACEHOLDER 2026-12-05, OPEN FOR BEN: vani
 material: bow
 attack_damage: 23              # BEN 2026-12-12: "bow damage 14 -> 23" (was 14)
 # quiver_size: REMOVED 2026-12-07 (the seat's Q2). A bow's arrows are the PLAYER'S quiver (Ben: "unlink the Quiver from Bows and link it to the player"), 24 at base (QuiverSize.PLAYER_BASE); the loader refuses a quiver_size on a bow. It was 8.
-reload_ticks: 160
-ammo: arrow
+# reload_ticks and ammo: REMOVED 2026-12-23 (u8/e-bow-refill). Ben: "Bows no longer reload." "The quiver refills itself: 2
+# arrows a second." "Bows do not need arrows in the inventory." The loader refuses either key on a bow. They were 160 and arrow.
 craft_result: bow
 triggers:
   draw:

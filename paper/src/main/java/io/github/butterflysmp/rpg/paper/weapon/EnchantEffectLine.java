@@ -452,6 +452,13 @@ public final class EnchantEffectLine {
                     yield "inert: " + GearClassLabel.describeEnchant(definition.gearClass())
                             + " on " + GearClassLabel.describe(heldClass);
                 }
+                // DEFT HANDS ON A BOW (B7, 2026-12-23; Ben: "Deft Hands on a bow: +1/2/3 arrows a second."): a bow has no
+                // reload to shorten. Its own numbers, never converted from the percent. Wording SEAT PLACEHOLDER 2026-12-23.
+                if (storeType == io.github.butterflysmp.rpg.core.weapon.RangerType.BOW
+                        && !definition.bowRefillByLevel().isEmpty()) {
+                    int arrows = (int) EnchantCurve.valueAt(definition.bowRefillByLevel(), level);
+                    yield "+" + arrows + (arrows == 1 ? " Arrow" : " Arrows") + " a Second";
+                }
                 // DEFT HANDS, Ben's ruling (a): the reload TIME is cut by this percent, so the line says the time and
                 // a MINUS -- "-30% Reload Time", never "+30% Reload Speed", which is ruling (b) and was not chosen.
                 // "Reload" is the word the stats sheet already uses (StatsSheetLines.RELOAD_TIME_LABEL), the same

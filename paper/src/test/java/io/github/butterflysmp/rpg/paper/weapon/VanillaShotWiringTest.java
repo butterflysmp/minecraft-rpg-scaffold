@@ -86,7 +86,8 @@ class VanillaShotWiringTest {
         assertTrue(shot.contains("if (plan.cancel()) event.setCancelled(true);"), shot);
         assertTrue(shot.contains("if (plan.spendRound()) Quivers.spendRoundOnShot(player, weapon, adapters, bow);"), shot);
         // RESTATED 2026-12-12 (the notice-holds brief's H1): QuiverNotice.empty(player, cooldowns) now takes the one door.
-        assertTrue(shot.contains("if (plan.emptyNotice()) QuiverNotice.empty(player, cooldowns, adapters.notices());"), shot);
+        // RESTATED 2026-12-23 (the seat's A2.3): it names the weapon's own store, as every empty notice does.
+        assertTrue(shot.contains("if (plan.emptyNotice()) QuiverNotice.empty(player, cooldowns, adapters.notices(), weapon.storeName());"), shot);
         assertTrue(shot.contains("keys.quiverPaidShot, PersistentDataType.BYTE"), shot);
         assertTrue(shot.contains("stamp(player, weapon, event.getForce(), projectile);"), shot);
         assertTrue(shot.contains("NexusMirror.redraw(player, adapters);"), shot);

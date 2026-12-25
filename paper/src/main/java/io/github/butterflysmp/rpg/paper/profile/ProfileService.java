@@ -124,7 +124,7 @@ public final class ProfileService {
             return CompletableFuture.completedFuture(false);
         }
         pullSouls.accept(playerId);    // his live souls into the cache, as his quit's SoulsService.onQuit does
-        pullQuiver.accept(playerId);   // his quiver into the cache, settled in full, as his quit's PlayerQuivers.onQuit does
+        pullQuiver.accept(playerId);   // his quiver into the cache, as his quit's PlayerQuivers.onQuit does
         PlayerProfile current = profiles.get(playerId).getNow(null);   // re-read: the pulls replaced the entry
         if (current == null) return CompletableFuture.completedFuture(false);
 

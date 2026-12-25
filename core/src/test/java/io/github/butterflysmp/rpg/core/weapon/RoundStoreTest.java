@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * WHERE THE ROUNDS LIVE (the seat's Q1, 2026-12-07): one row per weapon shape, the store {@link RoundStore#decide}
  * names, and the three meanings the audit gives the old accessors ({@code hasQuiver} = on its own item,
  * {@code hasReload} = uses a store at all).
+ *
+ * <p>RESTATED 2026-12-23 (u8/e-bow-refill; Ben: "Bows no longer reload. Left-click does nothing on a bow."): a bow uses rounds
+ * and has no reload, so the second meaning is now two, {@code usesRounds} and {@code hasReload}.
  */
 class RoundStoreTest {
 
@@ -31,7 +34,7 @@ class RoundStoreTest {
 
     @Test
     void eachShapeHasOneStore() {
-        WeaponDefinition bow = weapon("bow", 0, 60, List.of(binding("draw", 0, null)), Optional.of(RangerSpec.bow(20, false)));
+        WeaponDefinition bow = weapon("bow", 0, 0, List.of(binding("draw", 0, null)), Optional.of(RangerSpec.bow(20, false)));
         WeaponDefinition crossbow = weapon("crossbow", 8, 60, List.of(binding("right_click", 16, null)),
                 Optional.of(RangerSpec.of(RangerType.CROSSBOW)));
         WeaponDefinition soulFed = weapon("crossbow", 0, 0, List.of(binding("right_click", 16, new ResourceCost("souls", 1))),
@@ -51,11 +54,14 @@ class RoundStoreTest {
 
         // The audit's meanings, read off the same five weapons.
         assertFalse(bow.hasQuiver(), "a bow has no rounds on its own item");
-        assertTrue(bow.hasReload(), "a bow uses a store: the player's");
+        assertTrue(bow.usesRounds(), "a bow uses a store: the player's");
+        assertFalse(bow.hasReload(), "and no left-click reloads it");
         assertTrue(crossbow.hasQuiver());
+        assertTrue(crossbow.usesRounds());
         assertTrue(crossbow.hasReload());
         for (WeaponDefinition none : List.of(soulFed, slingshot, sword)) {
             assertFalse(none.hasQuiver(), none.material());
+            assertFalse(none.usesRounds(), none.material());
             assertFalse(none.hasReload(), none.material());
         }
     }

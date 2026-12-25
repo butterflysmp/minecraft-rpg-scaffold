@@ -34,7 +34,7 @@ class RangerTypeTest {
     private static WeaponDefinition weapon(WeaponClass weaponClass, String material, int quiver, String ammo,
                                            ResourceCost cost, RangerSpec spec) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, weaponClass, material, 0.0, 0.0, 0.0,
-                quiver, quiver > 0 || isBow(spec) ? 60 : 0, triggersFor(cost, spec), List.of(), Optional.empty(), false, ammo, 0.0, 0.0,
+                quiver, quiver > 0 ? 60 : 0, triggersFor(cost, spec), List.of(), Optional.empty(), false, ammo, 0.0, 0.0,
                 Optional.ofNullable(spec));
     }
 
@@ -76,10 +76,6 @@ class RangerTypeTest {
         weapon(WeaponClass.RANGER, "minecraft:bow", 0, null, null, BOW);
     }
 
-    private static boolean isBow(RangerSpec spec) {
-        return spec != null && spec.type() == RangerType.BOW;
-    }
-
     private static WeaponDefinition bowAuthoring(int quiver, int reload, List<TriggerBinding> triggers) {
         return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, quiver,
                 reload, triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.of(BOW));
@@ -93,27 +89,35 @@ class RangerTypeTest {
     /**
      * Q2 (the seat, 2026-12-07; Ben: "unlink the Quiver from Bows and link it to the player"). THIS ROW WAS
      * {@code aBowCarriesAQuiver}, which refused a bow WITHOUT a quiver_size ("every bow carries a quiver"); the rule is
-     * reversed, so the row is. The control is {@link #theControlsLoad}'s bow: no quiver_size, reload_ticks 60.
+     * reversed, so the row is. The control is {@link #theControlsLoad}'s bow.
+     *
+     * <p>AND REVERSED AGAIN FOR THE RELOAD, 2026-12-23 (u8/e-bow-refill, B6; Ben: "Bows no longer reload."): this row was
+     * {@code aBowDeclaresNoQuiverSize_andMustDeclareAReload}, which refused a bow WITHOUT a reload_ticks. It now refuses one
+     * that has it.
      */
     @Test
-    void aBowDeclaresNoQuiverSize_andMustDeclareAReload() {
+    void aBowDeclaresNoQuiverSize_andNoReload() {
         String sized = assertThrows(IllegalArgumentException.class,
-                () -> bowAuthoring(8, 60, List.of(binding("draw")))).getMessage();
+                () -> bowAuthoring(8, 0, List.of(binding("draw")))).getMessage();
         assertTrue(sized.contains("is a bow and declares quiver_size; a bow's arrows are the player's quiver"), sized);
-        String noReload = assertThrows(IllegalArgumentException.class,
-                () -> bowAuthoring(0, 0, List.of(binding("draw")))).getMessage();
-        assertTrue(noReload.contains("is a bow and declares no reload_ticks"), noReload);
-        assertEquals(60, bowAuthoring(0, 60, List.of(binding("draw"))).reloadTicks(), "the control");
+        String reload = assertThrows(IllegalArgumentException.class,
+                () -> bowAuthoring(0, 60, List.of(binding("draw")))).getMessage();
+        assertTrue(reload.contains("is a bow and declares reload_ticks; a bow has no reload, the player's quiver refills"
+                + " itself"), reload);
+        assertEquals(0, bowAuthoring(0, 0, List.of(binding("draw"))).reloadTicks(), "the control");
     }
 
-    /** Q2: A BOW STILL MAY NOT BIND left_click, which reloads the player's quiver. The control is the draw alone. */
+    /**
+     * A BOW STILL MAY NOT BIND left_click. The control is the draw alone. (Restated 2026-12-23: its reason was the reload; it is
+     * now Ben's "Left-click does nothing on a bow.")
+     */
     @Test
     void aBowStillMayNotBindLeftClick() {
         String m = assertThrows(IllegalArgumentException.class,
-                () -> bowAuthoring(0, 60, List.of(binding("draw"), binding("left_click")))).getMessage();
-        assertTrue(m.contains("is a bow, whose left_click reloads the player's quiver, so it may not also declare a"
-                + " left_click trigger"), m);
-        bowAuthoring(0, 60, List.of(binding("draw")));
+                () -> bowAuthoring(0, 0, List.of(binding("draw"), binding("left_click")))).getMessage();
+        assertTrue(m.contains("is a bow, and a left-click does nothing on a bow, so it may not declare a left_click"
+                + " trigger"), m);
+        bowAuthoring(0, 0, List.of(binding("draw")));
     }
 
     /**
@@ -178,7 +182,7 @@ class RangerTypeTest {
     private static WeaponDefinition bowWith(String input, RangerSpec spec) {
         List<TriggerBinding> triggers = List.of(new TriggerBinding(input, new AbilityDefinition("w/" + input, "Draw",
                 "kinetic", 0, null, null, List.of(), List.of())));
-        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 60,
+        return new WeaponDefinition("w", "W", "kinetic", Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 0,
                 triggers, List.of(), Optional.empty(), false, null, 0.0, 0.0, Optional.of(spec));
     }
 
@@ -202,7 +206,7 @@ class RangerTypeTest {
                 new TriggerBinding("right_click", new AbilityDefinition("w/right_click", "Fire", "kinetic", 12, null, null,
                         List.of(), List.of())));
         String m = assertThrows(IllegalArgumentException.class, () -> new WeaponDefinition("w", "W", "kinetic",
-                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 60, both, List.of(), Optional.empty(), false,
+                Rarity.COMMON, WeaponClass.RANGER, "bow", 0.0, 0.0, 0.0, 0, 0, both, List.of(), Optional.empty(), false,
                 null, 0.0, 0.0, Optional.of(RangerSpec.bow(12, false)))).getMessage();
         assertTrue(m.contains("is a bow and binds a right_click trigger; a bow's right-click is its draw"), m);
     }

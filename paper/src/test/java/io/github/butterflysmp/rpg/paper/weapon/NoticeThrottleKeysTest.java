@@ -23,10 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>{@code QuiverNotice.noAmmo} was given its own key in Slice E with the sequence written out:
  * <i>fire dry, get "empty", press reload, get "no arrows"</i>. {@link PlumeNotice} reaches the same
- * shape one weapon along and faster -- release on an empty magazine, left-click as instructed, the
- * reload eats the loose arrows, and the next draw does not start. <b>A shared bucket would swallow
- * the second message, which is the one the player needs most</b>, and the bug would present as
- * "the reload broke my bow".
+ * shape one weapon along and faster -- a release with nothing in the quiver, then a press that does not
+ * draw (until 2026-12-23 a reload stood between them; a bow has none now). <b>A shared bucket would
+ * swallow the second message</b>, and the bug would present as a bow that ignores a press.
  *
  * <p><b>None of that was enforced by anything before this row.</b> The keys were three separate
  * private constants in three files, and merging two of them -- or copy-pasting a file and forgetting
@@ -115,37 +114,38 @@ class NoticeThrottleKeysTest {
     @Test
     void thePlumesTwoNoticesDoNotShareABucketWithEachOtherOrWithTheQuiversEmptyLine() throws Exception {
         String noRounds = keyValue(PlumeNotice.class, "NO_ROUNDS_KEY");
-        String noArrow = keyValue(PlumeNotice.class, "NO_ARROW_KEY");
+        String noDraw = keyValue(PlumeNotice.class, "NO_DRAW_KEY");   // NO_ARROW_KEY until 2026-12-23
         String quiverEmpty = keyValue(QuiverNotice.class, "EMPTY_KEY");
 
-        assertNotEquals(noRounds, noArrow,
-                "THE SEQUENCE THIS BREAKS: release on an empty magazine -> noRounds says "
-                        + "'left-click to reload' -> the reload EATS the player's loose arrows -> "
-                        + "the next draw does not start -> noArrow is the message that explains it, "
-                        + "and a shared bucket swallows it.");
+        assertNotEquals(noRounds, noDraw,
+                "THE SEQUENCE THIS BREAKS: a release with nothing in the quiver, then a press that does "
+                        + "not draw. Two presses, two answers, and a shared bucket swallows the second.");
 
         assertNotEquals(quiverEmpty, noRounds,
                 "the Plume refuses AFTER a three-second hold; every other quiver weapon refuses "
                         + "before the shot. Sharing EMPTY_KEY couples two surfaces whose trigger "
                         + "paths have nothing in common.");
-        assertNotEquals(quiverEmpty, noArrow);
+        assertNotEquals(quiverEmpty, noDraw);
     }
 
-    /** Both messages must name a REMEDY -- "a refusal with no remedy reads as a bug". */
+    /**
+     * NOTHING A BOW SAYS TELLS HIM TO RELOAD, OR TO CARRY AN ARROW (the seat's B7a; Ben, 2026-12-23: "Bows no longer reload."
+     * "Bows do not need arrows in the inventory."). RESTATED: this was {@code bothPlumeNoticesNameWhatToDoAboutIt}, which
+     * required "Left-click to reload." and "plain Arrow in your off-hand". Both remedies are gone; the one sentence is pinned
+     * whole, and it is the only text the class sends.
+     */
     @Test
-    void bothPlumeNoticesNameWhatToDoAboutIt() throws Exception {
+    void neitherPlumeNoticeTellsHimToReloadOrToCarryAnArrow() throws Exception {
         // Asserted through the source rather than by sending a message, because a Player cannot be
         // constructed here. The strings are what a player reads, so the check is on the strings.
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
                 "src", "main", "java", "io", "github", "butterflysmp", "rpg", "paper", "weapon",
-                "PlumeNotice.java"), java.nio.charset.StandardCharsets.UTF_8);
+                "PlumeNotice.java"), java.nio.charset.StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
 
-        assertTrue(source.contains("Left-click to reload."),
-                "noRounds must name the remedy, like every notice in this project");
-        assertTrue(source.contains("plain Arrow in your off-hand"),
-                "noArrow must name the item EXACTLY and the SLOT exactly -- 'you need arrows' would "
-                        + "read as broken to a player holding spectral arrows, and the off-hand is "
-                        + "the whole content of R5 rather than a hint");
+        assertEquals("Your quiver is empty.", PlumeNotice.QUIVER_EMPTY);
+        assertEquals(2, source.split("Component\\.text\\(QUIVER_EMPTY,", -1).length - 1, "both notices send it");
+        assertEquals(2, source.split("Component\\.text\\(", -1).length - 1, "and nothing else is sent");
     }
 
     private static List<String> allThrottleKeys() {

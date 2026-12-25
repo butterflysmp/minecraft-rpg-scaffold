@@ -226,20 +226,20 @@ public record WeaponDefinition(
         // exclusion list. Negative is a content bug.
         if (quiverSize < 0) throw new IllegalArgumentException("weapon '" + id + "' quiver_size must be >= 0, got: " + quiverSize);
         if (reloadTicks < 0) throw new IllegalArgumentException("weapon '" + id + "' reload_ticks must be >= 0, got: " + reloadTicks);
-        // Q2 (the seat, 2026-12-07): A BOW'S ROUNDS ARE THE PLAYER'S QUIVER (RoundStore), so a bow reloads with no
-        // quiver_size of its own. Read here, before validateRanger, because the two refusals below must exempt it.
+        // Q2 (the seat, 2026-12-07): A BOW'S ROUNDS ARE THE PLAYER'S QUIVER (RoundStore). Read here, before validateRanger, so
+        // a bow's own refusals name the bow's own reason (B1 and B6 of 2026-12-23: it has no reload at all).
         boolean bow = ranger != null && ranger.isPresent() && ranger.get().type() == RangerType.BOW;
         // A reload with nothing to reload can never fire, and a quiver with no reload empties once
         // and is inert forever. Both are silent no-ops on an authored mechanical axis, which is the
         // failure the attack_speed and sweep guards above exist for -- so they are named here on
         // exactly that precedent rather than left to be discovered in play.
-        // A BOW IS EXEMPT FROM THE FIRST, AND NOTHING ELSE IS (Q2): its reload_ticks is how long it reloads the player's
-        // quiver, which is a store, just not one on the item. validateRanger requires it of every bow.
+        // A BOW IS LEFT TO validateRanger, AND NOTHING ELSE IS: it refuses a bow's quiver_size and its reload_ticks, each in a
+        // bow's own words (2026-12-23), so neither of these two may answer first.
         if (reloadTicks > 0 && quiverSize == 0 && !bow) {
             throw new IllegalArgumentException("weapon '" + id
                     + "' declares reload_ticks but no quiver_size, so it can never reload");
         }
-        if (quiverSize > 0 && reloadTicks <= 0) {
+        if (quiverSize > 0 && reloadTicks <= 0 && !bow) {
             throw new IllegalArgumentException("weapon '" + id
                     + "' declares quiver_size but no reload_ticks, so its magazine could never be refilled");
         }
@@ -252,12 +252,12 @@ public record WeaponDefinition(
                     + "' declares a quiver, which binds left_click to the reload, so it may not also"
                     + " declare a left_click trigger");
         }
-        // Q2: A BOW STILL MAY NOT BIND left_click. Its left-click reloads the player's quiver, so the collision above is
-        // the same collision with no quiver_size on the weapon to trip it.
+        // A BOW STILL MAY NOT BIND left_click. Until 2026-12-23 its left-click reloaded the player's quiver, the collision
+        // above; now Ben's own words are the reason: "Left-click does nothing on a bow."
         if (bow && bindsInput(triggers, "left_click")) {
             throw new IllegalArgumentException("weapon '" + id
-                    + "' is a bow, whose left_click reloads the player's quiver, so it may not also"
-                    + " declare a left_click trigger");
+                    + "' is a bow, and a left-click does nothing on a bow, so it may not declare a"
+                    + " left_click trigger");
         }
         // P-2 (PLAN-summoner 11, R4; ruled 2026-11-25). A left click that ORDERS a summon is not a hit, and the
         // swing deals no damage of its own (D5). The minted item's attack is what keeps vanilla's attack from
@@ -415,9 +415,11 @@ public record WeaponDefinition(
                 throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares quiver_size; a bow's"
                         + " arrows are the player's quiver, not the weapon's");
             }
-            if (reloadTicks <= 0) {
-                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares no reload_ticks; a bow's"
-                        + " reload_ticks is how long it takes to reload the player's quiver");
+            // B6 (u8/e-bow-refill; Ben, 2026-12-23: "Bows no longer reload."). Until then this refused a bow WITHOUT one. The
+            // loader refuses the KEY, a 0 included, naming the file; this holds the same rule for a definition built in code.
+            if (reloadTicks > 0) {
+                throw new IllegalArgumentException("weapon '" + id + "' is a bow and declares reload_ticks; a bow has no"
+                        + " reload, the player's quiver refills itself");
             }
             // T4 (2026-12-05): the draw and its length come together. A draw with no length could not be priced; a length
             // with no draw is a number nothing reads.
@@ -838,14 +840,24 @@ public record WeaponDefinition(
     }
 
     /**
-     * Does this weapon reload at all? The QUANTITY deft_hands reads exists (the seat's ruling H, 2026-11-22). A presence
-     * question, not the duration: the duration is read only where {@code QuiversSignatureTest} lists.
+     * DOES IT USE ROUNDS AT ALL: a magazine on the item, or the player's quiver (a bow)? A shot spends one, so a shot may be
+     * refused for want of one. The QUANTITY {@code requires: reload} means, and so the weapons deft_hands may roll on (the
+     * seat's ruling H, 2026-11-22): on a magazine it shortens the reload, on a bow it speeds the refill. Asked of
+     * {@link #roundStore()}, never re-derived.
+     *
+     * <p>Until 2026-12-23 this was {@code hasReload}, when a bow reloaded too and the two questions had one answer.
+     */
+    public boolean usesRounds() {
+        return roundStore().usesStore();
+    }
+
+    /**
+     * DOES A LEFT-CLICK RELOAD IT: a magazine on the item, and nothing else. Never a bow (Ben, 2026-12-23: "Bows no longer
+     * reload. Left-click does nothing on a bow."), whose question is {@link #usesRounds()}. A presence question, not the
+     * duration: the duration is read only where {@code QuiversSignatureTest} lists.
      */
     public boolean hasReload() {
-        // Q1 (2026-12-07): USES A STORE AT ALL, asked of RoundStore: a magazine on the item or the player's quiver. The
-        // same answer reloadTicks > 0 gave, by validation: an item store and a bow both require reload_ticks, and nothing
-        // else may declare it.
-        return roundStore().usesStore();
+        return roundStore().onItem();
     }
 
     /** The binding fired by this input, if the weapon has one. */

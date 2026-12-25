@@ -121,6 +121,15 @@ final class SelfTestDrivers {
             }
             case PROBE_ENCHANTS -> probeEnchants(p, a);   // GATE-third-update (G11): read-only
             case RELOAD -> {
+                // A BOW NO LONGER RELOADS (u8/e-bow-refill; Ben, 2026-12-23): an old row that reloads one fails LOUDLY, here and
+                // in its verdict, instead of driving a left-click that does nothing and timing out as if the game were wrong.
+                boolean bow = io.github.butterflysmp.rpg.paper.weapon.WeaponItems.heldWeaponId(p, run.adapters().keys())
+                        .flatMap(run.adapters().weapons()::find).map(w -> w.roundStore().players()).orElse(false);
+                if (bow) {
+                    run.log("DRIVE reload REFUSED: held=" + itemId(p.getInventory().getItemInMainHand())
+                            + " is a bow, and bows no longer reload (2026-12-23); nothing was driven");
+                    yield Optional.of("RELOAD on a bow: bows no longer reload (2026-12-23), so this row needs restating");
+                }
                 run.log("DRIVE reload held=" + itemId(p.getInventory().getItemInMainHand()));
                 run.leftClick().accept(p);
                 yield Optional.empty();

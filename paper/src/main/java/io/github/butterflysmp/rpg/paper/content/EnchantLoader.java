@@ -202,7 +202,8 @@ public final class EnchantLoader {
                 s.getString("icon", EnchantDefinition.DEFAULT_ICON),
                 requires(s.getString("requires"), id),
                 element, weapons, behaviour(s, id, weapon), guaranteed(s, id),
-                armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id), rollable(s, id), classList);
+                armorSlot(s.getString("armor_slot"), id), abilityDescription(s, id), rollable(s, id), classList,
+                bowRefill(s, id));
         if (def.effect() == io.github.butterflysmp.rpg.core.enchant.EnchantEffect.SUMMON_FIREBALL) {
             summonFireballWeapon(id, def.weapons().get(0));   // the record has held it to exactly one weapon
         }
@@ -304,6 +305,28 @@ public final class EnchantLoader {
             throw new IllegalArgumentException("enchant '" + id + "' summon_train: weapon '" + weaponId + "''s summon '"
                     + weapon.summonId().get() + "' authors no ride.train, so there is no ridden dash to deal its damage");
         }
+    }
+
+    /**
+     * {@code bow_refill_by_level:} (u8/e-bow-refill, B4, 2026-12-23), refused by name. A {@code reload_time} enchant MUST
+     * author it: it rolls on bows ({@code requires: reload}), and without it would do nothing there. A list of whole numbers
+     * only: {@code getIntegerList} drops an entry it cannot read, which would refuse the file for a count nobody wrote.
+     * The record holds the rest (one value a level, each 1 to {@code MOST_BOW_REFILL}, no other effect).
+     */
+    private static java.util.List<Integer> bowRefill(ConfigurationSection s, String id) {
+        if (!s.contains("bow_refill_by_level")) {
+            if (effect(s.getString("effect"), id) != io.github.butterflysmp.rpg.core.enchant.EnchantEffect.RELOAD_TIME) {
+                return java.util.List.of();
+            }
+            throw new IllegalArgumentException("enchant '" + id + "' has effect: reload_time and no bow_refill_by_level:;"
+                    + " a bow has no reload, so it must say how many arrows a second each level adds to the quiver's refill");
+        }
+        java.util.List<?> raw = s.getList("bow_refill_by_level");
+        if (raw == null || raw.isEmpty() || !raw.stream().allMatch(v -> v instanceof Integer)) {
+            throw new IllegalArgumentException("enchant '" + id + "' declares bow_refill_by_level: "
+                    + s.get("bow_refill_by_level") + "; it must be a list of whole numbers, one a level");
+        }
+        return s.getIntegerList("bow_refill_by_level");
     }
 
     /**
@@ -639,8 +662,8 @@ public final class EnchantLoader {
      * SAME grammar a weapon's trigger uses ({@code AbilitySchema}): name, description, cooldown_ticks, cost, on_cast, cast,
      * on_hit. Its id is {@code <enchant id>/<input>} (its own cooldown); its element is the weapon's. Refused by name:
      * an enchant that is not weapon-specific; a weapon this loader cannot see; an input that is not left_click or
-     * right_click; a weapon that already binds that gesture; a weapon with a QUIVER (left click is its reload, and its
-     * right click its shot).
+     * right_click; a weapon that already binds that gesture; a weapon that uses rounds (a magazine's left click is its reload
+     * and its right click its shot; a bow's right click is its draw, and its left click does nothing).
      *
      * <pre>
      * grant_trigger:
@@ -670,10 +693,12 @@ public final class EnchantLoader {
             throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: weapon '" + weaponId
                     + "' already binds " + input);
         }
-        // Q3 (2026-12-07): "uses a store at all": a bow's left click reloads HIS quiver, so it is refused as a magazine is.
-        if (weapon.hasReload()) {
+        // Q3 (2026-12-07): "uses a store at all". A magazine's left click is its reload; a bow's does nothing, on Ben's word
+        // (2026-12-23: "Left-click does nothing on a bow."), so a bow is refused too, in its own words.
+        if (weapon.usesRounds()) {
             throw new IllegalArgumentException("enchant '" + id + "' grant_trigger: weapon '" + weaponId
-                    + "' has a quiver (left click is its reload), so no trigger may be granted to it");
+                    + (weapon.hasReload() ? "' has a quiver (left click is its reload), so no trigger may be granted to it"
+                            : "' is a bow (its shot is its draw, and its left click does nothing), so no trigger may be granted to it"));
         }
         ConfigurationSection a = b.getConfigurationSection("ability");
         if (a == null) {
@@ -1063,7 +1088,7 @@ public final class EnchantLoader {
 
     /**
      * THE QUANTITY THE ENCHANT NEEDS THE HELD WEAPON TO HAVE (the seat's ruling H, 2026-11-22): absent is none;
-     * {@code reload} (reload_ticks above 0) or {@code quiver} (quiver_size above 0); since then {@code wielder_hit} (K),
+     * {@code reload} (reload_ticks above 0, or a bow, whose quiver refills itself: 2026-12-23) or {@code quiver} (quiver_size above 0); since then {@code wielder_hit} (K),
      * {@code ride} (S2) and {@code durability} (U1, 2026-12-11: the item's material has a maximum durability above 0,
      * on ANY kind of gear). A MECHANICAL GATE, so an unknown value
      * is REFUSED by name, never defaulted: a misspelt requirement that fell back to none would roll the enchant onto the

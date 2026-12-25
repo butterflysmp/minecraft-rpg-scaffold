@@ -574,7 +574,9 @@ class EnchantLoaderTest {
     @Test
     void aReloadTimeEnchantOnAnyClassButRangerIsRefused(@TempDir Path dir) throws IOException {
         Path enchantsDir = bundledEnchants(dir);
-        String body = "display_name: \"Slow Hands\"\nmax_level: 3\neffect: reload_time\nvalue_by_level: [10, 20, 30]\n";
+        // 2026-12-23: + bow_refill_by_level, which a reload_time file must author (DeftHandsBowRefillTest).
+        String body = "display_name: \"Slow Hands\"\nmax_level: 3\neffect: reload_time\nvalue_by_level: [10, 20, 30]\n"
+                + "bow_refill_by_level: [1, 2, 3]\n";
         Files.writeString(enchantsDir.resolve("universal_reload.yml"), body + "class: universal\n");
         Files.writeString(enchantsDir.resolve("mage_reload.yml"), body + "class: mage\n");
         Files.writeString(enchantsDir.resolve("melee_reload.yml"), body + "class: melee\n");

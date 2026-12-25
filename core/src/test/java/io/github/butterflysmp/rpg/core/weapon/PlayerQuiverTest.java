@@ -3,11 +3,21 @@ package io.github.butterflysmp.rpg.core.weapon;
 import io.github.butterflysmp.rpg.core.combat.QuiverSize;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.OptionalInt;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** THE PLAYER'S QUIVER, its BASE, its one read and its clamp (the seat's Q4, Q6 to Q9 and Q12, 2026-12-07). */
+/**
+ * THE PLAYER'S QUIVER: its BASE, its seed, a spend and a set. Its refill and its clamp are {@code QuiverRefillTest}'s.
+ *
+ * <p>RESTATED 2026-12-23 (u8/e-bow-refill; Ben: "Bows no longer reload."). Three rows pinned the player's reload and went
+ * with it: that it completed by time at the one read, its verdicts, and a quit settling it in full. A fourth pinned the
+ * clamp at the next WRITE, which Ben has ruled out: "The quiver never holds more than its size."
+ */
 class PlayerQuiverTest {
 
     /** Q4: Ben's "24 arrows", one constant, resolved through QuiverSize with its ".5s round up". */
@@ -28,69 +38,34 @@ class PlayerQuiverTest {
     void aSeedIsNotClamped() {
         assertEquals(99, PlayerQuiver.of(99).count());
         assertEquals(0, PlayerQuiver.of(-3).count());
-        assertEquals(99, PlayerQuiver.of(99).read(1000, 24).count(), "a read never clamps");
+        assertEquals(0, PlayerQuiver.of(99).credit());
     }
 
-    /** Q7 and Q8: a reload completes BY TIME and the one read settles it; until then the count is unmoved. */
+    /** B1: there is no reload in it: nothing it can be asked or told names one. */
     @Test
-    void aReloadCompletesByTime_andTheOneReadSettlesIt() {
-        PlayerQuiver q = PlayerQuiver.of(4).beginReload(100, 60, 20);
-        assertTrue(q.isReloading(159));
-        assertEquals(4, q.read(159, 24).count());
-        assertEquals(20, q.read(159, 24).pending());
-        assertEquals(QuiverState.Fire.RELOADING, q.read(159, 24).fireVerdict(159));
-        assertEquals(1, q.reloadTicksRemaining(159));
-        PlayerQuiver done = q.read(160, 24);
-        assertEquals(24, done.count());
-        assertEquals(0, done.pending());
-        assertFalse(done.isReloading(160));
-        assertEquals(QuiverState.Fire.FIRE, done.fireVerdict(160));
-        // Without the read, the verdict says the reload matured: the read is what settles it.
-        assertEquals(QuiverState.Fire.RELOAD_MATURED, q.fireVerdict(160));
+    void itHasNoReload() {
+        List<String> methods = Arrays.stream(PlayerQuiver.class.getDeclaredMethods()).map(m -> m.getName().toLowerCase()).toList();
+        assertTrue(methods.contains("spend"), "the control: its methods were read");
+        assertTrue(methods.stream().noneMatch(m -> m.contains("reload") || m.contains("pending") || m.contains("settle")), methods.toString());
     }
 
-    /** Q7: the reload's verdicts, asked of the settled value, and what it asks of his inventory. */
+    /** B5: a spend takes what it spends and clamps nothing (it used to clamp to the capacity): the refill pass does that. */
     @Test
-    void theReloadVerdicts() {
-        assertEquals(20, PlayerQuiver.of(4).roundsNeeded(24));
-        assertEquals(0, PlayerQuiver.of(30).roundsNeeded(24), "never negative");
-        assertEquals(QuiverState.Reload.BEGIN, PlayerQuiver.of(4).reloadVerdict(0, 24, 5));
-        assertEquals(QuiverState.Reload.NO_AMMO, PlayerQuiver.of(4).reloadVerdict(0, 24, 0));
-        assertEquals(QuiverState.Reload.ALREADY_FULL, PlayerQuiver.of(24).reloadVerdict(0, 24, 5));
-        assertEquals(QuiverState.Reload.ALREADY_FULL, PlayerQuiver.of(30).reloadVerdict(0, 24, 5));
-        assertEquals(QuiverState.Reload.ALREADY_RELOADING,
-                PlayerQuiver.of(4).beginReload(0, 60, 5).reloadVerdict(10, 24, 5));
-        assertEquals(QuiverState.Fire.EMPTY, PlayerQuiver.of(0).fireVerdict(0));
+    void aSpendTakesItsRoundsAndNoMore() {
+        assertEquals(39, PlayerQuiver.of(40).spend(1).count());
+        assertEquals(38, PlayerQuiver.of(40).spend(2).count());
+        assertEquals(0, PlayerQuiver.of(1).spend(3).count(), "never below 0");
+        assertTrue(PlayerQuiver.of(1).spend(1).isEmpty());
+        assertFalse(PlayerQuiver.of(1).isEmpty());
     }
 
-    /** Q9: a spend is a WRITE and clamps to the capacity; a capacity under the count is felt only at that write. */
+    /** Q12: /rpg rounds with a bow sets the count, clamped to his capacity once that is ready. */
     @Test
-    void aCapacityBelowTheCountClampsAtTheNextWrite() {
-        PlayerQuiver held = PlayerQuiver.of(40);
-        assertEquals(40, held.read(0, 24).count(), "the read leaves it");
-        assertEquals(24, held.spend(1, 24).count(), "40 - 1 = 39, clamped to 24 at the write");
-        assertEquals(38, held.spend(2, 42).count(), "under the capacity, a plain spend");
-        assertEquals(0, PlayerQuiver.of(1).spend(3, 24).count(), "never below 0");
-        // A reload completing is a write: 20 pending onto 10 at a capacity that fell to 24 lands on 24.
-        assertEquals(24, PlayerQuiver.of(10).beginReload(0, 10, 20).read(10, 24).count());
-    }
-
-    /** Q12: /rpg rounds with a bow sets the count, clamped as a write clamps. */
-    @Test
-    void aStoreCommandIsAWrite() {
-        assertEquals(12, PlayerQuiver.of(0).set(12, 24).count());
-        assertEquals(24, PlayerQuiver.of(0).set(99, 24).count());
-        assertEquals(0, PlayerQuiver.of(5).set(-1, 24).count());
-    }
-
-    /** Q6: a quit settles a running reload IN FULL, whatever its time, unclamped; with none running it is the count. */
-    @Test
-    void aQuitSettlesARunningReloadInFull() {
-        PlayerQuiver running = PlayerQuiver.of(4).beginReload(100, 60, 20);
-        PlayerQuiver settled = running.settleInFull();
-        assertEquals(24, settled.count());
-        assertFalse(settled.isReloading(101));
-        assertEquals(0, settled.pending());
-        assertEquals(7, PlayerQuiver.of(7).settleInFull().count());
+    void aSetIsClampedToHisCapacity() {
+        OptionalInt capacity = OptionalInt.of(24);
+        assertEquals(12, PlayerQuiver.of(0).set(12, capacity).count());
+        assertEquals(24, PlayerQuiver.of(0).set(99, capacity).count());
+        assertEquals(0, PlayerQuiver.of(5).set(-1, capacity).count());
+        assertEquals(0, PlayerQuiver.of(5).set(-1, OptionalInt.empty()).count());
     }
 }

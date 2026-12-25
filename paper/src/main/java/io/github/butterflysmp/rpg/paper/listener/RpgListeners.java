@@ -1449,6 +1449,7 @@ public final class RpgListeners implements Listener {
         // Start this player's action-bar stats line.
         statsBar.onJoin(event.getPlayer());
         healthRegen.onJoin(event.getPlayer());        // start the passive regeneration loop
+        if (quiverRefill != null) quiverRefill.onJoin(event.getPlayer());   // his quiver refills itself (2026-12-23)
         // Exactly one Nexus star, in its locked slot. CONVERGES rather than mints-if-absent: the
         // refusals keep a correct state correct and cannot repair a wrong one, and a star stranded
         // in the backpack would be welded there by the same rule that guards the locked slot.
@@ -2566,6 +2567,13 @@ public final class RpgListeners implements Listener {
         // handler and goes no further; every other item goes to the bow's, which ignores what is not a managed bow.
         if (slingshotDraw.onRelease(player, released, ticksHeldFor)) return;
         plumeDraw.onRelease(player, released, ticksHeldFor);
+    }
+
+    /** The pass that refills every quiver (u8/e-bow-refill, 2026-12-23), bound once by {@code RpgPlugin}. */
+    private io.github.butterflysmp.rpg.paper.weapon.QuiverRefillSystem quiverRefill;
+
+    public void bindQuiverRefill(io.github.butterflysmp.rpg.paper.weapon.QuiverRefillSystem quiverRefill) {
+        this.quiverRefill = quiverRefill;
     }
 
     /** S2 (2026-12-06): the Slingshot's ammunition, bound once by {@code RpgPlugin} after content loads. */
@@ -3786,7 +3794,9 @@ public final class RpgListeners implements Listener {
         if (autosave != null) autosave.stop(playerId);
         // S5 (2026-11-28): his souls into his cached profile BEFORE the pool is cleared and the profile saved below.
         healthSystem.souls().ifPresent(s -> s.onQuit(playerId));
-        // Q6 (2026-12-07): HIS QUIVER into his cached profile, a running reload settled IN FULL, BEFORE the profile saves below.
+        // B2 (2026-12-23): the refill's loop ends BEFORE his quiver is taken, so no later step of it can seed him again.
+        if (quiverRefill != null) quiverRefill.onQuit(playerId);
+        // Q6 (2026-12-07): HIS QUIVER into his cached profile, BEFORE the profile saves below.
         adapters.quivers().onQuit(playerId, event.getPlayer().getName());
         // M6 (2026-12-05): the profile's save captures his LIVE MANA from the pool, so the pool is cleared AFTER it. Cleared
         // first, his pool reads FULL (an absent entry is full) and every quit would save full mana.
@@ -3915,6 +3925,7 @@ public final class RpgListeners implements Listener {
         // runs while he is online, and a death only makes it skip steps. This call ALWAYS cancels the loop he has and
         // starts a fresh one, so a respawn leaves exactly one loop whatever state the old handle was in.
         healthRegen.onRespawn(event.getPlayer());
+        if (quiverRefill != null) quiverRefill.onRespawn(event.getPlayer());   // a fresh loop; his count is not touched
         // NOT a leak fix -- a CORRECTNESS one. onQuit does not run on death and onEntityRemove filters
         // players out, so without this a player who died mid-window respawns still holding it and the
         // next environmental hit inside WINDOW_TICKS is absorbed. Respawning into lava or a wall is

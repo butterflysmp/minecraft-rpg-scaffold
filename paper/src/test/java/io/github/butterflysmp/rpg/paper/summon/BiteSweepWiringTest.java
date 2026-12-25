@@ -77,7 +77,7 @@ class BiteSweepWiringTest {
         at(k, "return new NamespacedKey(plugin, \"quiver_reload_\" + weaponId);");   // control: a different name
 
         List<String> w = lines("weapon", "WeaponItems.java");
-        int reload = at(w, "if (weapon.hasReload()) {");
+        int reload = at(w, "if (weapon.usesRounds()) {");   // 2026-12-23: was hasReload(), which a bow no longer answers
         int bite = at(w, "} else if (adapters.biteSweep().bites(weapon.id())) {");
         at(w, "io.github.butterflysmp.rpg.paper.summon.BiteSweep.ensureGroup(meta, weapon.id(), keys);");
         assertTrue(reload < bite);

@@ -173,7 +173,7 @@ class ActionBarNoticesTest {
         notices.put("quiver_reload_started", () -> QuiverNotice.reloadStarted(ben, cooldowns, door));
         notices.put("quiver_reloading", () -> QuiverNotice.reloading(ben, cooldowns, door, 30));
         notices.put("plume_no_rounds", () -> PlumeNotice.noRounds(ben, cooldowns, door));
-        notices.put("plume_no_arrow", () -> PlumeNotice.noArrow(ben, cooldowns, door));
+        notices.put("plume_no_draw", () -> PlumeNotice.noDraw(ben, cooldowns, door));
         notices.put("slingshot_no_ammo", () -> SlingshotNotice.noAmmo(ben, cooldowns, door));
 
         Map<String, String> words = new LinkedHashMap<>();
@@ -200,8 +200,10 @@ class ActionBarNoticesTest {
                 Map.entry("quiver_no_ammo", "You have no arrows -- plain Arrows load a quiver."),
                 Map.entry("quiver_reload_started", "Reloading..."),
                 Map.entry("quiver_reloading", "Reloading -- 1.5s"),
-                Map.entry("plume_no_rounds", "The draw was held for nothing -- your quiver is empty. Left-click to reload."),
-                Map.entry("plume_no_arrow", "This bow needs a plain Arrow in your off-hand to draw -- a reload cannot take it."),
+                // RESTATED 2026-12-23 (u8/e-bow-refill, B7a; Ben: "Bows no longer reload." "Bows do not need arrows in the
+                // inventory."): they told him to left-click, and to put a plain Arrow in his off-hand (plume_no_arrow).
+                Map.entry("plume_no_rounds", "Your quiver is empty."),
+                Map.entry("plume_no_draw", "Your quiver is empty."),
                 Map.entry("slingshot_no_ammo", SlingshotNotice.NO_AMMO_TEXT)), words);
         assertEquals(NamedTextColor.YELLOW, colours.get("stone_no_loadout"));
         colours.forEach((k, c) -> {
@@ -212,12 +214,12 @@ class ActionBarNoticesTest {
 
     @Test
     void h6_aTracedHoldsEndLineNamesItsNotice() {
-        PlumeNotice.noArrow(ben, cooldowns, door);
+        PlumeNotice.noDraw(ben, cooldowns, door);
         ActionBarHolds.Hold<Component> h = held();
         tick = 1030;
         ActionBarHolds.Beat<Component> end = door.holds().beat(BEN, tick);
         assertEquals(h, assertInstanceOf(ActionBarHolds.Beat.Released.class, end).hold());
-        assertEquals("HUD hold-end player=Ben reason=plume_no_arrow start=1000 until=1030 tick=1030",
+        assertEquals("HUD hold-end player=Ben reason=plume_no_draw start=1000 until=1030 tick=1030",
                 ActionBarHolds.endLine("Ben", h, tick));
     }
 

@@ -291,10 +291,7 @@ public final class Quivers {
      */
     public static void settleMaturedReload(Player player, WeaponDefinition weapon,
                                            AdapterContext adapters) {
-        if (weapon.roundStore().players()) {   // Q1, Q8: a bow settles HIS quiver, through the one read
-            settlePlayerQuiver(player, adapters);
-            return;
-        }
+        if (weapon.roundStore().players()) return;   // a bow has no reload to settle (Ben, 2026-12-23: "Bows no longer reload.")
         ItemStack held = player.getInventory().getItemInMainHand();
         QuiverState state = stateOf(held, adapters.keys(), weapon);
         if (state.fireVerdict(Bukkit.getCurrentTick()) == QuiverState.Fire.RELOAD_MATURED) {
@@ -327,7 +324,7 @@ public final class Quivers {
      */
     public static void spendRounds(Player player, WeaponDefinition weapon, AdapterContext adapters,
                                    int rounds) {
-        if (weapon.roundStore().players()) {   // Q9: each arrow spends one of HIS rounds, a write, clamped
+        if (weapon.roundStore().players()) {   // Q9: each arrow spends one of HIS rounds
             spendPlayerRounds(player, weapon, adapters, rounds);
             return;
         }
@@ -376,7 +373,7 @@ public final class Quivers {
      */
     public static boolean beginReload(Player player, WeaponDefinition weapon, AdapterContext adapters,
                                       CooldownTracker cooldowns) {
-        if (weapon.roundStore().players()) return beginPlayerReload(player, weapon, adapters, cooldowns);   // Q7
+        if (weapon.roundStore().players()) return false;   // Ben, 2026-12-23: "Left-click does nothing on a bow."
         Keys keys = adapters.keys();
         ItemStack held = player.getInventory().getItemInMainHand();
         long now = Bukkit.getCurrentTick();
@@ -526,7 +523,7 @@ public final class Quivers {
                                               AdapterContext adapters, CooldownTracker cooldowns) {
         return WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(weapons::find)
-                // Q3 (2026-12-07): "uses a store at all": a magazine on the item, or a bow and HIS quiver (Q7).
+                // A magazine on the item, and nothing else: never a bow (Ben, 2026-12-23: "Left-click does nothing on a bow.").
                 .filter(WeaponDefinition::hasReload)
                 .map(weapon -> beginReload(player, weapon, adapters, cooldowns))
                 .orElse(false);
@@ -582,89 +579,33 @@ public final class Quivers {
     // here touches the bow item's quiver keys (Q11). The verdicts and arithmetic are core's (PlayerQuiver).
 
     /**
-     * HIS QUIVER, SETTLED (the seat's Q8, 2026-12-07): the one read every decision about a bow's rounds takes. It seeds
-     * him from his profile on the first read, and SETTLES a matured reload into the count; on that completion the mirror is
-     * redrawn. Empty while his profile has not loaded: the caller treats that as "not ready". It COMMITS (a settle), so its
-     * verb says so.
+     * HIS QUIVER (the seat's Q8, 2026-12-07): the one read every decision about a bow's rounds takes. It seeds him from his
+     * profile on the first read. Empty while his profile has not loaded: the caller treats that as "not ready". There is
+     * nothing to settle since 2026-12-23: a bow has no reload, and {@link QuiverRefillSystem} writes each refilled arrow as
+     * it arrives.
      */
-    public static Optional<io.github.butterflysmp.rpg.core.weapon.PlayerQuiver> settlePlayerQuiver(Player player,
-                                                                                              AdapterContext adapters) {
-        Optional<PlayerQuivers.Reading> reading = adapters.quivers().read(player.getUniqueId(), player.getName(),
-                Bukkit.getCurrentTick());
-        if (reading.isPresent() && reading.get().completed()) {
-            io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
-        }
-        return reading.map(PlayerQuivers.Reading::quiver);
+    public static Optional<io.github.butterflysmp.rpg.core.weapon.PlayerQuiver> playerQuiver(Player player,
+                                                                                        AdapterContext adapters) {
+        return adapters.quivers().read(player.getUniqueId(), player.getName(), Bukkit.getCurrentTick());
     }
 
-    /** {@link #resolveForShot} for a bow: refused while his quiver is empty, reloading, or not yet seeded. */
+    /** {@link #resolveForShot} for a bow: refused while his quiver is empty or not yet seeded, and never for a reload. */
     private static Optional<CastResult> resolvePlayerShot(Player player, AdapterContext adapters) {
-        long now = Bukkit.getCurrentTick();
-        Optional<io.github.butterflysmp.rpg.core.weapon.PlayerQuiver> quiver = settlePlayerQuiver(player, adapters);
-        if (quiver.isEmpty()) return Optional.of(new CastResult.Empty());   // his profile has not loaded: nothing to spend
-        return switch (quiver.get().fireVerdict(now)) {
-            case FIRE -> Optional.empty();
-            case EMPTY, UNSTAMPED -> Optional.of(new CastResult.Empty());
-            case RELOADING -> Optional.of(new CastResult.Reloading(quiver.get().reloadTicksRemaining(now)));
-            // Unreachable: the read above settled it. Refused rather than fired, so a future change cannot fire on it.
-            case RELOAD_MATURED -> Optional.of(new CastResult.Empty());
-        };
+        boolean holdsOne = playerQuiver(player, adapters).map(q -> !q.isEmpty()).orElse(false);
+        return holdsOne ? Optional.empty() : Optional.of(new CastResult.Empty());
     }
 
-    /** {@link #spendRounds} for a bow (Q9): {@code rounds} of HIS rounds, a write, so clamped to his capacity. */
+    /** {@link #spendRounds} for a bow (Q9): {@code rounds} of HIS rounds. The refill pass clamps, a spend does not. */
     private static void spendPlayerRounds(Player player, WeaponDefinition weapon, AdapterContext adapters, int rounds) {
         long now = Bukkit.getCurrentTick();
         UUID id = player.getUniqueId();
-        int capacity = adapters.quivers().capacity(id);
-        if (!adapters.quivers().write(id, player.getName(), now, q -> q.spend(rounds, capacity))) return;
+        if (!adapters.quivers().write(id, player.getName(), now, q -> q.spend(rounds))) return;
         if (adapters.mobTrace().getAsBoolean()) {
-            adapters.quivers().read(id, player.getName(), now).ifPresent(r -> adapters.log().info("QUIVER spend player="
-                    + player.getName() + " weapon=" + weapon.id() + " rounds=" + rounds + " count=" + r.quiver().count()
-                    + " capacity=" + capacity + " tick=" + now));
+            playerQuiver(player, adapters).ifPresent(q -> adapters.log().info("QUIVER spend player="
+                    + player.getName() + " weapon=" + weapon.id() + " rounds=" + rounds + " count=" + q.count()
+                    + " capacity=" + adapters.quivers().capacity(id) + " tick=" + now));
         }
         io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
-    }
-
-    /**
-     * {@link #beginReload} for a bow (the seat's Q7): HIS quiver, from PLAIN arrows as {@link QuiverAmmo} takes them
-     * (partial reloads; none taken in creative), {@code capacity - count} asked for, for the HELD bow's
-     * {@code reload_ticks} through {@code ReloadTime.resolve}. The start, completion and pending count live in
-     * {@link PlayerQuivers}, in memory; it completes by time, whatever he then holds. The sweep and the cue are the held
-     * bow's, as a magazine's are.
-     */
-    private static boolean beginPlayerReload(Player player, WeaponDefinition weapon, AdapterContext adapters,
-                                             CooldownTracker cooldowns) {
-        Keys keys = adapters.keys();
-        UUID id = player.getUniqueId();
-        long now = Bukkit.getCurrentTick();
-        Optional<io.github.butterflysmp.rpg.core.weapon.PlayerQuiver> quiver = settlePlayerQuiver(player, adapters);
-        if (quiver.isEmpty()) return false;   // his profile has not loaded
-        int capacity = adapters.quivers().capacity(id);
-        org.bukkit.Material ammo = QuiverAmmo.ammoOf(weapon).orElse(null);
-        QuiverAmmo.Supply supply = QuiverAmmo.supply(player, keys, ammo, quiver.get().roundsNeeded(capacity));
-        switch (quiver.get().reloadVerdict(now, capacity, supply.rounds())) {
-            case ALREADY_RELOADING, ALREADY_FULL, RELOAD_MATURED, UNSTAMPED -> { return false; }
-            case NO_AMMO -> {
-                QuiverNotice.noAmmo(player, cooldowns, adapters.notices(), weapon.ammo(), weapon.storeName());
-                return false;
-            }
-            case BEGIN -> { /* fall through to the write below */ }
-        }
-        int reloadTicks = ReloadTime.resolve(weapon.reloadTicks(),
-                adapters.stats().reloadTimeBonusValue(id), adapters.stats().reloadTimePercentValue(id));   // C1
-        QuiverAmmo.consume(player, keys, ammo, supply.draws());
-        long completesAt = Quiver.reloadCompletesAt(now, reloadTicks);
-        adapters.quivers().write(id, player.getName(), now, q -> q.beginReload(now, reloadTicks, supply.rounds()));
-        if (adapters.mobTrace().getAsBoolean()) {
-            adapters.log().info(ReloadTime.line(id, weapon.id(), weapon.reloadTicks(), reloadTicks, now, completesAt));
-            adapters.log().info("QUIVER reload player=" + player.getName() + " weapon=" + weapon.id() + " count="
-                    + quiver.get().count() + " pending=" + supply.rounds() + " capacity=" + capacity + " tick=" + now
-                    + " completesAt=" + completesAt);
-        }
-        QuiverSweep.show(player, weapon.id(), keys, reloadTicks);
-        QuiverReloadCue.schedule(player, weapon, adapters, completesAt, reloadTicks);
-        io.github.butterflysmp.rpg.paper.nexus.NexusMirror.redraw(player, adapters);
-        return true;
     }
 
     private static void finishReload(Player player, ItemStack held, WeaponDefinition weapon,

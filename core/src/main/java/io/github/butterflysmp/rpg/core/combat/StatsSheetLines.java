@@ -102,6 +102,12 @@ public final class StatsSheetLines {
     public static final String RELOAD_TIME_LABEL = "Reload";
 
     /**
+     * B7 (u8/e-bow-refill, 2026-12-23): with a BOW in hand the line under "Quiver" is this one, not "Reload": his quiver's live
+     * refill rate, "2/s" to "5/s". Wording SEAT PLACEHOLDER 2026-12-23, OPEN FOR BEN.
+     */
+    public static final String REFILL_LABEL = "Refill";
+
+    /**
      * T6 (the seat, 2026-11-28): Chronos's line, shown ONLY when the stat is above 0 (CC'S CALL: a sheet with no Chronos
      * is the eight lines it is today; the alternative, always shown, reads "0%" for everyone). Longer than
      * {@link #LABEL_WIDTH}, so {@link #label} leaves it unpadded. Wording SEAT PLACEHOLDER 2026-11-28.
@@ -245,6 +251,11 @@ public final class StatsSheetLines {
     public static String reloadTime(int ticks) {
         int shown = Math.max(ticks, 0);
         return shown + "t (" + two(shown / TICKS_PER_SECOND) + "s)";
+    }
+
+    /** B7: his quiver's refill rate, whole arrows a second: {@code "2/s"}. SEAT PLACEHOLDER 2026-12-23. */
+    public static String refill(int arrowsPerSecond) {
+        return arrowsPerSecond + "/s";
     }
 
     /** Two decimals, {@code Locale.ROOT} so a comma-decimal locale cannot change what ships. */

@@ -136,8 +136,14 @@ public final class StatsSheet {
         if (v.hasQuiver()) {
             lines.add(line(StatsBarText.SWORDS, v.quiverLabel(),
                     StatsSheetLines.quiverSize(v.resolvedQuiverSize().getAsInt()), QUIVER_COLOR));
-            lines.add(line(null, StatsSheetLines.RELOAD_TIME_LABEL,
-                    StatsSheetLines.reloadTime(v.resolvedReloadTicks().getAsInt()), QUIVER_COLOR));
+            // B7 (2026-12-23): a bow's second line is its quiver's refill rate; a crossbow's is its reload, as before.
+            if (v.refillPerSecond().isPresent()) {
+                lines.add(line(null, StatsSheetLines.REFILL_LABEL,
+                        StatsSheetLines.refill(v.refillPerSecond().getAsInt()), QUIVER_COLOR));
+            } else {
+                lines.add(line(null, StatsSheetLines.RELOAD_TIME_LABEL,
+                        StatsSheetLines.reloadTime(v.resolvedReloadTicks().getAsInt()), QUIVER_COLOR));
+            }
         }
 
         // SOULS (the seat's S8, 2026-11-28): LAST, each line ONLY when its whole figure is above 0, so a player with no

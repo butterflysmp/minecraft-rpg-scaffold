@@ -174,7 +174,7 @@ public record AdapterContext(Scheduler scheduler, Keys keys,
                 // EVERY PLAYER'S QUIVER (the seat's Q5 to Q9, 2026-12-07): his count outlives a held bow, so one store per
                 // server; bound to his profile at enable. The stats are read lazily, at each decision.
                 new io.github.butterflysmp.rpg.paper.weapon.PlayerQuivers(id -> stats.quiverSizeBonusValue(id),
-                        id -> stats.quiverSizePercentValue(id), line -> log.info(line), mobTrace),   // a lambda: a unit test passes no log
+                        id -> stats.quiverSizePercentValue(id), id -> stats.quiverSizeReady(id), line -> log.info(line), mobTrace),   // a lambda: a unit test passes no log
                 // WHICH WEAPONS' SUMMONS BITE (the seat's S2, 2026-12-08): the mint stamps the bite sweep's group on them; bound at
                 // enable over the loaded weapons and summons.
                 new io.github.butterflysmp.rpg.paper.summon.BiteSweep.Late(),

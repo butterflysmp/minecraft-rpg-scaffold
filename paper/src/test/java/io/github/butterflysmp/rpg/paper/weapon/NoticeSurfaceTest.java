@@ -108,8 +108,8 @@ class NoticeSurfaceTest {
         // -- true, and it reads as the instrument breaking rather than as the notice moving. The most
         // specific diagnosis available goes first.
         assertFalse(chatSenders.contains("PlumeNotice.java"),
-                "PlumeNotice is back in chat. Its noRounds and noArrow fire in sequence within a few "
-                        + "seconds -- release dry, reload on that advice, draw with no arrow left -- so "
+                "PlumeNotice is back in chat. Its noRounds and noDraw fire in sequence within a few "
+                        + "seconds -- release dry, then press again at 0 arrows -- so "
                         + "chat collects two permanent lines about one fumble. Ben's action-bar pick, "
                         + "2026-09-23, covers these two.");
 

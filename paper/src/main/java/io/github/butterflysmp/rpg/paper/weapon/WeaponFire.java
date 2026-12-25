@@ -243,15 +243,15 @@ public final class WeaponFire {
         // interact handler cannot drift apart on what "empty" means.
         //
         // Not the double-spend race the class javadoc warns about, for the same reason durability
-        // is not: an empty quiver stays empty for the whole tick and a running reload stays running,
+        // is not: an empty store stays empty for the whole of this call and a running reload stays running,
         // so there is no check-then-fire window to slip through. The cooldown is what stops two
         // shots in one tick; this only decides whether a shot may happen at all.
         //
-        // LEFT-CLICK IS EXEMPT, because left-click is the RELOAD. Gating it here would make a weapon
+        // LEFT-CLICK IS EXEMPT, because on a magazine left-click is the RELOAD (a bow binds none). Gating it here would make a weapon
         // whose magazine is empty unable to do the one thing that refills it -- a deadlock whose
         // only symptom is a weapon that has stopped working.
         // Q3 (2026-12-07): "uses a store at all" -- a magazine on the item, or a bow and HIS quiver; Quivers branches.
-        if (weapon.hasReload() && !input.equals("left_click")) {
+        if (weapon.usesRounds() && !input.equals("left_click")) {
             Optional<CastResult> refusal = Quivers.resolveForShot(player, weapon, adapters);
             if (refusal.isPresent()) return refusal;
         }
@@ -346,7 +346,7 @@ public final class WeaponFire {
                 // because each call is a read-modify-write of a live ItemStack plus an
                 // updateInventory. The subtraction itself is core's; see Quivers.spendRounds.
                 // Q3 (2026-12-07): "uses a store at all" -- a magazine on the item, or a bow and HIS quiver; Quivers branches.
-                if (weapon.hasReload() && !input.equals("left_click")) {
+                if (weapon.usesRounds() && !input.equals("left_click")) {
                     Quivers.spendRounds(player, weapon, adapters,
                             yawOffsets == null ? 1 : yawOffsets.length);
                 }

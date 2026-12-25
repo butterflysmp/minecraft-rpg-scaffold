@@ -111,28 +111,69 @@ class PlayerQuiverWiringTest {
         assertTrue(code("RpgPlugin.java").contains("profiles.bindFlushPulls("), "inside the flush's binding");
     }
 
-    /** Q1: every WRITE of a bow's rounds goes through PlayerQuivers.write, called only from Quivers and /rpg rounds. */
+    /**
+     * Q1: every WRITE of a bow's rounds goes through PlayerQuivers.write, called only from Quivers and /rpg rounds, or
+     * (2026-12-23) through PlayerQuivers.refill, called only from the refill pass.
+     */
     @Test
     void everyWriteOfHisRoundsIsInQuiversOrTheRoundsCommand() throws IOException {
         TreeSet<String> writers = new TreeSet<>();
+        TreeSet<String> refillers = new TreeSet<>();
         try (var walk = Files.walk(MAIN)) {
             for (Path f : walk.filter(p -> p.toString().endsWith(".java")).toList()) {
                 String c = Files.readString(f, StandardCharsets.UTF_8)
                         .replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("//[^\\n]*", " ");
                 if (c.contains("quivers().write(")) writers.add(f.getFileName().toString());
+                if (c.contains("quivers().refill(")) refillers.add(f.getFileName().toString());
             }
         }
         assertEquals(new TreeSet<>(List.of("Quivers.java", "RpgCommand.java")), writers);
+        assertEquals(new TreeSet<>(List.of("QuiverRefillSystem.java")), refillers);
+    }
+
+    /**
+     * THE REFILL PASS IS WIRED (u8/e-bow-refill, B2, B3, B5a, B8; Ben, 2026-12-23), as text, because each needs a live player:
+     * a join and a respawn start it, a quit ends it BEFORE his quiver is saved and forgotten, his two hands are read where the
+     * rules say, the Nexus slot is redrawn on a change only, and the reconcile loop marks his size read after BOTH of its
+     * quiver terms and nowhere else.
+     */
+    @Test
+    void theRefillPassIsWired() throws IOException {
+        String listeners = code("listener/RpgListeners.java");
+        assertEquals(1, count(listeners, "quiverRefill.onJoin(event.getPlayer());"));
+        assertEquals(1, count(listeners, "quiverRefill.onRespawn(event.getPlayer());"));
+        String quit = body(listeners, "public void onQuit(");
+        int ends = quit.indexOf("quiverRefill.onQuit(playerId);");
+        assertTrue(ends >= 0 && ends < quit.indexOf("adapters.quivers().onQuit("), "the loop ends first: " + ends);
+        assertEquals(1, count(code("RpgPlugin.java"), "listeners.bindQuiverRefill("));
+
+        String system = code("weapon/QuiverRefillSystem.java");
+        assertTrue(system.contains("new OnlinePlayerTaskTarget(player, scheduler, adapters.log())"), "join to quit, deaths included");
+        assertTrue(system.contains("static final int REFILL_PERIOD_TICKS = 1;"));
+        assertTrue(system.contains("player.hasActiveItem() && isBow(definition(player.getActiveItem())"), "B3's read");
+        assertTrue(body(system, "public static int rate(").contains("getItemInMainHand()"), "B4: the main hand");
+        assertFalse(system.contains("OffHand"), "and only that");
+        assertTrue(system.contains("if (change != QuiverRefill.Change.NONE) NexusMirror.redraw(player, adapters);"), "B8");
+
+        String health = code("health/PlayerHealthSystem.java");
+        int flat = health.indexOf("stats.reconcileQuiverSizeModifiers(");
+        int percent = health.indexOf("stats.reconcileQuiverSizePercentModifiers(");
+        int marked = health.indexOf("stats.quiverSizeConverged(id);");
+        assertTrue(flat >= 0 && percent > flat && marked > percent, flat + " " + percent + " " + marked);
+        assertEquals(1, count(health, "quiverSizeConverged("));
+        assertTrue(code("adapter/AdapterContext.java").contains("id -> stats.quiverSizeReady(id)"));
     }
 
     /**
      * Q3 and Q7: the shot gate and the spend ask "uses a store at all", and Quivers branches each public method on the
-     * weapon's store before anything else reads the item.
+     * weapon's store before anything else reads the item. RESTATED 2026-12-23 (Ben: "Left-click does nothing on a bow."): the
+     * gate asks {@code usesRounds} (it was {@code hasReload}, which a bow no longer answers), and a bow's reload arms return
+     * at once.
      */
     @Test
     void theShotAndTheSpendAskUsesAStore_andQuiversBranchesFirst() throws IOException {
         String fire = code("weapon/WeaponFire.java");
-        assertEquals(2, count(fire, "if (weapon.hasReload() && !input.equals(\"left_click\")) {"));
+        assertEquals(2, count(fire, "if (weapon.usesRounds() && !input.equals(\"left_click\")) {"));
         assertEquals(0, count(fire, "weapon.hasQuiver() && !input.equals(\"left_click\")"), "the old gate is gone");
         String quivers = code("weapon/Quivers.java");
         for (String head : List.of("public static Optional<CastResult> resolveForShot(", "public static void settleMaturedReload(",
@@ -143,16 +184,21 @@ class PlayerQuiverWiringTest {
             assertTrue(branch >= 0 && item > branch, head + ": the store is asked before the item is read");
         }
         assertTrue(body(quivers, "public static boolean tryReloadHeldWeapon(").contains(".filter(WeaponDefinition::hasReload)"));
+        assertTrue(body(quivers, "public static boolean beginReload(").contains("if (weapon.roundStore().players()) return false;"),
+                "B1: a left-click begins nothing on a bow");
+        assertTrue(body(quivers, "public static void settleMaturedReload(").contains("if (weapon.roundStore().players()) return;"));
+        assertFalse(quivers.contains("beginPlayerReload"), "the player's reload is gone");
     }
 
     /**
      * Q11: A BOW'S OLD QUIVER KEYS ARE NEVER READ. The player's half of Quivers names no item key and no QuiverItems
-     * reader; the mirror asks the store before it reads a stamped count; the cue reads the player's deadline for a bow.
+     * reader; the mirror asks the store before it reads a stamped count. (Until 2026-12-23 the cue read the player's deadline
+     * for a bow; a bow books no cue now, so the cue and the sweep ask nothing of his quiver.)
      */
     @Test
     void aBowsOldQuiverKeysAreNeverRead() throws IOException {
         String quivers = code("weapon/Quivers.java");
-        String players = quivers.substring(quivers.indexOf("settlePlayerQuiver(Player player,"),
+        String players = quivers.substring(quivers.indexOf("playerQuiver(Player player,"),
                 quivers.indexOf("private static void finishReload("));
         assertTrue(players.contains("adapters.quivers()"), "the control: the player's half was found");
         assertFalse(players.contains("QuiverItems."), "the player's half reads an item key");
@@ -162,8 +208,9 @@ class PlayerQuiverWiringTest {
         int asks = mirror.indexOf("roundStore().players()");
         int stamped = mirror.indexOf("QuiverItems.loadedIn(");
         assertTrue(asks >= 0 && stamped > asks, "the mirror asks the store first");
-        String cue = code("weapon/QuiverReloadCue.java");
-        assertTrue(cue.contains("adapters.quivers().peek(player.getUniqueId())"), cue);
+        for (String magazines : List.of("weapon/QuiverReloadCue.java", "weapon/QuiverSweep.java")) {
+            assertFalse(code(magazines).contains("quivers()"), magazines);
+        }
     }
 
     /**
@@ -196,17 +243,21 @@ class PlayerQuiverWiringTest {
     @Test
     void theCapTheReadoutsAndTheRoundsCommandReadHisQuiverWithABowHeld() throws IOException {
         String cap = body(code("weapon/PlumeDraw.java"), "private int cap(WeaponDefinition weapon, Player player)");
-        assertTrue(cap.indexOf("Quivers.settlePlayerQuiver(player, adapters)") >= 0
-                && cap.indexOf("Quivers.settlePlayerQuiver(player, adapters)") < cap.indexOf("weapon.hasQuiver()"), cap);
+        assertTrue(cap.indexOf("Quivers.playerQuiver(player, adapters)") >= 0
+                && cap.indexOf("Quivers.playerQuiver(player, adapters)") < cap.indexOf("weapon.hasQuiver()"), cap);
         String bar = body(code("hud/StatsBarSystem.java"), "private Optional<Field> heldMagazine(Player player)");
-        assertTrue(bar.indexOf("Quivers.settlePlayerQuiver(player, adapters)") >= 0
-                && bar.indexOf("Quivers.settlePlayerQuiver(player, adapters)") < bar.indexOf("Quivers.stateOf("), bar);
+        assertTrue(bar.indexOf("Quivers.playerQuiver(player, adapters)") >= 0
+                && bar.indexOf("Quivers.playerQuiver(player, adapters)") < bar.indexOf("Quivers.stateOf("), bar);
         assertTrue(bar.contains("adapters.quivers().capacity(player.getUniqueId())"), bar);
         assertTrue(code("hud/StatsSheetProjection.java").contains(
                 "weapon.roundStore().players() ? adapters.quivers().capacity(id)"));
         String rounds = body(code("command/RpgCommand.java"), "private static int setRounds(");
-        assertTrue(rounds.indexOf("q -> q.set(count, capacity)") >= 0
-                && rounds.indexOf("q -> q.set(count, capacity)") < rounds.indexOf("QuiverItems.setLoaded("), rounds);
+        assertTrue(rounds.contains("ready = adapters.quivers().readyCapacity(id);"), rounds);
+        assertTrue(rounds.indexOf("q -> q.set(count, ready)") >= 0
+                && rounds.indexOf("q -> q.set(count, ready)") < rounds.indexOf("QuiverItems.setLoaded("), rounds);
+        // B7: the sheet's refill line is the refill's own rate, on the bow's branch.
+        String sheet = code("hud/StatsSheetProjection.java");
+        assertTrue(sheet.contains("values.refillingQuiver(size, io.github.butterflysmp.rpg.paper.weapon.QuiverRefillSystem.rate(player, adapters), label);"));
     }
 
     /**

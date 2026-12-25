@@ -335,13 +335,13 @@ public final class StatsBarSystem {
     private Optional<Field> heldMagazine(Player player) {
         Optional<WeaponDefinition> weapon = WeaponItems.heldWeaponId(player, adapters.keys())
                 .flatMap(adapters.weapons()::find)
-                .filter(WeaponDefinition::hasReload);   // Q3 (2026-12-07): "uses a store at all"
+                .filter(WeaponDefinition::usesRounds);   // Q3 (2026-12-07): "uses a store at all"
         if (weapon.isEmpty()) return Optional.empty();
-        // Q10 (2026-12-07): WITH A BOW HELD, HIS QUIVER: his count out of his capacity, through the one read (it SETTLES, as
-        // the magazine read below does, and for the reason this javadoc gives). SEAT PLACEHOLDER 2026-12-07, OPEN FOR BEN.
+        // Q10 (2026-12-07): WITH A BOW HELD, HIS QUIVER: his count out of his capacity, through the one read. SEAT PLACEHOLDER
+        // 2026-12-07, OPEN FOR BEN.
         // Not yet seeded (his profile has not loaded): no field this frame.
         if (weapon.get().roundStore().players()) {
-            return Quivers.settlePlayerQuiver(player, adapters)
+            return Quivers.playerQuiver(player, adapters)
                     .map(q -> new Field(q.count(), adapters.quivers().capacity(player.getUniqueId())));
         }
         try {

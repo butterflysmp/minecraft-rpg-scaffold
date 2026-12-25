@@ -174,11 +174,10 @@ public final class HealthState {
      *
      * <p><b>THE ONLY STAT SO FAR WHOSE DECREASE IS NOT CLAMPED HERE, AND THAT IS NOT AN OVERSIGHT.</b>
      * {@link #maxTarget} clamps current health when max falls, because the current lives in this
-     * object. A quiver's count lives ON THE ITEM, in its PDC, and this class has never seen an
-     * {@code ItemStack}. So the ruled decrease-clamps semantics are honoured at the item's own write
-     * funnel -- {@code QuiverItems.setLoaded}, which holds the new capacity and the count together
-     * and calls {@code Quiver.clamp} between them -- and the reconcile here is SILENT and returns
-     * void, like {@link #healthRegenTarget}'s. See {@link #quiverSizeTarget}.
+     * object. The count this sizes, the PLAYER'S quiver, lives in paper's {@code PlayerQuivers}, and
+     * the refill pass clamps it one tick after the size falls ({@code PlayerQuiver.tick}, 2026-12-23).
+     * So the reconcile here is SILENT and returns void, like {@link #healthRegenTarget}'s. See
+     * {@link #quiverSizeTarget}.
      */
     private final Stat quiverSizeBonus = new Stat(0.0);
 
@@ -190,6 +189,22 @@ public final class HealthState {
      * {@code QuiverSize.resolve}; silent and void, as the additive term is, for the same reason.
      */
     private final Stat quiverSizePercent = new Stat(0.0);
+
+    /**
+     * B5a (u8/e-bow-refill, 2026-12-23): whether BOTH quiver terms above have been converged from his gear since this object was
+     * made. A register makes a new object, so a join and a respawn read false again until the reconcile loop's first pass, and
+     * until then his capacity is the bare base, not what he wears: {@code PlayerQuiver}'s header is the account. Set by
+     * {@code CombatantStats.quiverSizeConverged}, never unset.
+     */
+    private boolean quiverSizeReady;
+
+    boolean quiverSizeReady() {
+        return quiverSizeReady;
+    }
+
+    void quiverSizeConverged() {
+        quiverSizeReady = true;
+    }
 
     /**
      * C1 (the seat, 2026-12-07): the RELOAD's percent term (50 = 50% off the authored reload), the chainmail set's. Its own
@@ -977,15 +992,14 @@ public final class HealthState {
      *
      * <p>{@link #maxTarget} clamps current health when max falls; {@code maxManaTarget} pins a
      * reading when the ceiling moves. Both can, because the value they protect is a field on this
-     * object. A quiver's count is an integer in an {@code ItemStack}'s PDC, which {@code core} has
-     * no way to reach and never will.
+     * object. The player's quiver is held elsewhere ({@code PlayerQuivers}, in paper).
      *
-     * <p>So the ruled semantics -- <i>increase is headroom, decrease clamps</i> -- are honoured at
-     * the item's own write funnel instead. {@code QuiverItems.setLoaded} is the one place a count is
-     * written, it resolves the capacity and writes both in the same call, and {@code Quiver.clamp}
-     * sits between them. <b>A decrease therefore clamps at the wielder's next shot or reload rather
-     * than at the reconcile tick</b>, which is the ENDORSED consequence recorded in
-     * {@code PLAN-quiver-a2.md}: <i>capacity is as of your last shot or reload.</i>
+     * <p>So the ruled semantics -- <i>increase is headroom, decrease clamps</i> -- are honoured where
+     * the count is. THE PLAYER'S QUIVER, which this stat sizes: the refill pass, one tick after the size
+     * falls ({@code PlayerQuiver.tick}, 2026-12-23; Ben: "The quiver never holds more than its size.").
+     * A MAGAZINE on a crossbow's item, which this stat does NOT size since 2026-12-07: at its own next
+     * write, {@code QuiverItems.setLoaded}, which is where {@code PLAN-quiver-a2.md}'s <i>capacity is as of
+     * your last shot or reload</i> still holds.
      *
      * <p>That also means a reconcile-loop clamp would be a SECOND place capacity is enforced, and
      * two enforcers is how a tooltip and a refusal come to disagree -- the defect this whole slice
