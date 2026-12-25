@@ -1,0 +1,108 @@
+# GATE-eighth-update-R (docs/gates/GATE-eighth-update-R.md; SelfTestScenariosTest.docOf pairs this name with it): THE RE-RUN
+# OF ONE ROW OF GATE-eighth-update, BF3, VOID (the seat's ruling 4, 2026-12-24). Typed by Ben ALONE:
+#   /rpg selftest eighth-update-r
+# SURVIVAL, on the pad, at night (18000), weather clear, difficulty normal, no natural spawns; each put back by the run's
+# restore. PLANNED DAMAGE TO HIM: 0.000. One NoAI zombie, 10 blocks east. NO ASK.
+#
+# WHY BF3 WAS VOID: it put on no armour with Soul Bank, so his maximum was 0 souls and `rpg souls set 1` gave him none. BF3R
+# puts on an iron chestplate with Soul Bank III first (staged as GATE-revenant-repeater.yml's RR2), and reads that he holds
+# the soul before it reads what the shot costs.
+#
+# THE FRAME is GATE-eighth-update's: his stand is F, the pad's middle block, facing east; a zombie summoned with max_health
+# base 1000 is seeded at 5000; the crit charm (`rpg critchance -1`, moved to the off hand) holds his crit chance at or below 0.
+setup:
+  - pad: ""
+  - preflight: "-2 -13 45 13"
+  - difficulty: normal
+  - trace: on
+  - cmd: "time set 18000"
+  - cmd: "weather clear"
+  - cmd: "gamerule spawn_mobs false"
+  - cmd: "gamerule spawn_phantoms false"
+  - close: ""
+  - cmd: "kill @e[type=minecraft:zombie,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:skeleton,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:spider,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[type=minecraft:creeper,distance=..64,tag=!selftest]"
+  - cmd: "kill @e[tag=selftest,distance=..64]"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - cmd: "p leave"
+  - wait: 20
+  - tell: "One row of the eighth update's gate is running again. Keep your hands off the keys and the mouse until it says it is done. There is no question this time. Nothing here is meant to hurt you."
+  - probe_self: ""
+
+# BF3R (#692; BF3 re-run): THE REVENANT REPEATER STILL COSTS A SOUL. An iron chestplate with Soul Bank III is held, read,
+# worn and read; the Repeater at 100; then three presses at NoAI rr (10, 0): at 0 souls nothing, at 1 soul one shot and one
+# soul gone, at 0 again nothing. Each press is followed by 30 ticks: past the shot's whole life (26) and its cooldown (16).
+BF3R:
+  - return: ""
+  - wait: 2
+  - clear_inventory: ""
+  - cmd: "item replace entity @s weapon.offhand with minecraft:air"
+  - clear_state: ""
+  - accessory: "clear"
+  - class: "ranger"
+  - cmd: "item replace entity @s armor.head with minecraft:air"
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "item replace entity @s armor.legs with minecraft:air"
+  - cmd: "item replace entity @s armor.feet with minecraft:air"
+  - cmd: "rpg playerxp set @s 1 levels"
+  - wait: 10
+  - cmd: "execute align xz positioned ~0.5 ~ ~0.5 run tp @s ~ ~ ~ -90 0"
+  - cmd: 'summon zombie ~10 ~ ~0 {NoAI:1b,PersistenceRequired:1b,IsBaby:0b,Silent:1b,Tags:["rr","selftest"],attributes:[{id:"minecraft:max_health",base:1000.0}],Health:1000.0f}'
+  - wait: 1
+  - cmd: "execute align xz positioned ~10.5 ~ ~0.5 run tp @e[tag=rr,distance=..48,limit=1] ~ ~ ~ 90 0"
+  - hold: empty
+  - cmd: "rpg critchance -1"
+  - wait: 2
+  - cmd: "item replace entity @s weapon.offhand from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - hold: empty
+  - cmd: "rpg give iron_chestplate"
+  - wait: 2
+  - probe_held: ""
+  - cmd: "rpg gearscore set 100"
+  - cmd: "rpg enchant clear"
+  - cmd: "rpg enchant candidate 0 soul_bank"
+  - cmd: "rpg enchant level 0 0 3"
+  - cmd: "rpg enchant active 0 0"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest from entity @s weapon.mainhand"
+  - cmd: "item replace entity @s weapon.mainhand with minecraft:air"
+  - wait: 10
+  - probe_armor: ""
+  - hold: empty
+  - cmd: "rpg give revenant_repeater"
+  - wait: 2
+  - hold: revenant_repeater
+  - probe_held: ""
+  - cmd: "rpg enchant clear"
+  - wait: 2
+  - cmd: "rpg gearscore set 100"
+  - wait: 10
+  - cmd: "rpg souls set 0"
+  - wait: 2
+  - aim: rr
+  - wait: 1
+  - use: ""
+  - wait: 30
+  - cmd: "rpg souls set 1"
+  - wait: 2
+  - aim: rr
+  - wait: 1
+  - use: ""
+  - wait: 30
+  - cmd: "rpg souls"
+  - wait: 2
+  - aim: rr
+  - wait: 1
+  - use: ""
+  - wait: 30
+  - cmd: "rpg souls"
+  - wait: 2
+  - cmd: "item replace entity @s armor.chest with minecraft:air"
+  - cmd: "kill @e[tag=rr,distance=..48]"

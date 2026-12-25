@@ -728,9 +728,11 @@ class GateEighthUpdateNumbersTest {
     void r0_theSelftestCount() throws IOException {
         var l = GateEighthUpdateCommandTest.loaded();
         int scenarios = l.gates().values().stream().mapToInt(List::size).sum() - l.gates().size();
-        assertEquals(1002 + 34, scenarios);
-        assertEquals(104, l.gates().size());
-        inDoc(scenarios + " scenarios across " + l.gates().size() + " gates");
+        // RESTATED 2026-12-24 (gate/eighth-update-r): the LIVE count moved to 1037 across 105 with BF3's re-run gate. This gate's
+        // document keeps its own count, as it was read; the document is unchanged.
+        assertEquals(1002 + 34 + 1, scenarios);
+        assertEquals(105, l.gates().size());
+        inDoc("1036 scenarios across 104 gates");
     }
 
     // ---- Ben's time ----

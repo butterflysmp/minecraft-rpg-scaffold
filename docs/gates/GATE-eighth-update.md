@@ -1365,3 +1365,7 @@ read.**
 
 **OG3's measurement goes to Ben as measured:** the first strike lifts a mob to a sampled 0.512 blocks and carries it
 0.494 along the ground to its first rest. He asked for "a bit (half block)".
+
+**2026-12-25.** BF3R WAS READ ON 2026-12-25, ON THE BOOT OF `4087ee38`
+(`GATE-eighth-update-R.md`, its readings): the Revenant Repeater fired only with a soul to spend, and the shot took it.
+With that, every row of this gate is read or closed by a ruling above. THIS GATE IS CLOSED. (The seat, 2026-12-25.)
