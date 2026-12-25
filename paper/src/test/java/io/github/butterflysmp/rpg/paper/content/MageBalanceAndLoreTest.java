@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Beam Balance: Mana Cost 13 -> 18 / 9. Blast Fungus Balance: Mana Cost 30 -> 20 / 11. Remove Flair Lines from the
  * following: Lapis Staff, Cursed Emerald, and Blast Fungus / 14. Potential Double space between ability names and the
  * cast key".
+ *
+ * <p>2026-12-23, after item 4 above (kept as the record): BEN: "Balance change, decrease the cooldown on the Lapis Staff
+ * from 1.2s to 0.8s".
  */
 class MageBalanceAndLoreTest {
 
@@ -81,7 +84,7 @@ class MageBalanceAndLoreTest {
 
         AbilityDefinition lapis = rightClick(w, "lapis_staff");
         assertEquals(8.0, lapis.cost().amount(), 0.0, "Ben 4: mana 10 -> 8");
-        assertEquals(24, lapis.cooldownTicks(), "Ben 4: 1.0s -> 1.2s");
+        assertEquals(16, lapis.cooldownTicks(), "Ben 2026-12-23: 1.2s -> 0.8s");   // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): was 24
         assertEquals(34.0, damage(lapis), 0.0, "Ben 4: damage 21 -> 34");
 
         AbilityDefinition lantern = rightClick(w, "living_lantern");
@@ -116,7 +119,7 @@ class MageBalanceAndLoreTest {
         ElementRegistry elements = new ElementLoader(Logger.getLogger("MageBalanceAndLoreTest")).loadAll(dir("elements"));
         assertEquals(List.of(
                         "crystal_shard_staff: Cooldown: 0.8s | Mana Cost: 4",
-                        "lapis_staff: Cooldown: 1.2s | Mana Cost: 8",
+                        "lapis_staff: Cooldown: 0.8s | Mana Cost: 8",   // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): was 1.2s
                         "living_lantern: Cooldown: 2.0s | Mana Cost: 10",
                         "cursed_emerald: Cooldown: 1.6s | Mana Cost: 15",
                         "knell_beam: Cooldown: 2.4s | Mana Cost: 18",

@@ -121,7 +121,7 @@ class CooldownLineContentTest {
             + "flint_staff right_click => Fire Bolt -- ready in 1.2s (24 ticks)\n"
             + "knell_beam right_click => Knell's Toll -- ready in 2.4s (48 ticks)\n"
             + "lapis_staff left_click (lapis_crystal) => Lapis Crystal -- ready in 30.0s (600 ticks)\n"
-            + "lapis_staff right_click => Lapis Beam -- ready in 1.2s (24 ticks)\n"
+            + "lapis_staff right_click => Lapis Beam -- ready in 0.8s (16 ticks)\n"   // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): was 1.2s (24 ticks)
             + "living_lantern right_click => Lantern's Breath -- ready in 2.0s (40 ticks)\n"
             + "mini_golem_seeds right_click => Raise the Golem -- ready in 20.0s (400 ticks)\n"
             + "overgrown_totem right_click => Raise the Overgrown Golem -- ready in 20.0s (400 ticks)\n"   // ADDED 2026-12-24 (u8/k-overgrown-totem), READ off this run

@@ -112,6 +112,8 @@ class GoldenLoreTest {
             expected = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
 
+        // RESTATED 2026-12-23 (BEN: "...cooldown on the Lapis Staff from 1.2s to 0.8s"): golden-lore.txt's three Lapis Staff
+        // cadence lines read 0.8s (were 1.2s).
         // Normalised so a CRLF checkout cannot redden a green refactor.
         assertEquals(expected.replace("\r\n", "\n"), actual.replace("\r\n", "\n"),
                 "A shipped tooltip changed. If this was NOT the intent, the refactor is wrong -- do"

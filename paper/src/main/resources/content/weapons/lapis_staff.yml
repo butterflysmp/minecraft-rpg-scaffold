@@ -18,6 +18,9 @@
 # 20 ticks vs 24, and 26 blocks of near-instant reach against 40 ticks of flight. Pricier per
 # shot, faster to repeat, and it arrives now instead of later. NEITHER IS REBALANCED -- these are
 # both cfde822's numbers, and the comparison is the design, not an accident to be smoothed out.
+#
+# > DATED NOTE, 2026-12-23: the "20 ticks vs 24" above is the port's (this staff's against the Flint Staff's). Today this
+# > staff's cooldown is 16 ticks, on Ben's word -- see `cooldown_ticks` below.
 
 id: lapis_staff
 display_name: "Lapis Staff"
@@ -67,7 +70,8 @@ triggers:
     name: "Lapis Beam"
     description:
       - "Right-click to fire a blue beam."
-    cooldown_ticks: 24     # BEN 2026-12-12: "Lapis Staff Balance: ... Cooldown 1.0s -> 1.2s" (24 ticks, on the 4-tick grid)
+    cooldown_ticks: 16     # BEN 2026-12-12: "Lapis Staff Balance: ... Cooldown 1.0s -> 1.2s" (24 ticks, on the 4-tick grid)
+                           # BEN 2026-12-23: "Balance change, decrease the cooldown on the Lapis Staff from 1.2s to 0.8s" (16 ticks, on the 4-tick grid; the line above is history)
     cost:
       resource: mana
       amount: 8            # BEN 2026-12-12: "Lapis Staff Balance: Mana Cost 10 -> 8"
