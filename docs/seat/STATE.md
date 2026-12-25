@@ -10209,3 +10209,36 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   the gate at `33d99b71` is read whole. **FROZEN from here:** `docs/gates/GATE-eighth-update.md` and
   `selftest/GATE-eighth-update.yml`. The boot is `./scripts/dev-server.sh --refresh-content` at the gate's head, by
   `.claude/rules/booting.md`, and needs Ben's own typed "ready". Ben's time about 7 minutes; ONE ask.
+
+### 421. 2026-12-24: BEN TYPED "Ready"; THE ONE BOOT OF GATE-eighth-update RAN AT 33d99b71; all 34 rows ran; a reader is writing THE BOOT'S READINGS
+
+- **Ben's own typed word, in the chat: "Ready"**, after the seat asked for it. Later, his own: "done, I stopped the server".
+- **THE BOOT (the seat booted it, by booting.md and the gate's C1 to C15).** Wire before: gate/eighth-update 33d99b71,
+  u8/l-gunslinger 23e60907, master c109fe74; CI green on both heads. Main checkout detached at 33d99b71, clean.
+  check-crlf CLEAN with its control line. java.exe 0, tail 0. Backup: a NEW folder
+  `C:\Users\Neb91\IdeaProjects\rpg-run-backups\2026-12-24-pre-eighth-update` (world 196 files, Rpg 361 files, byte counts
+  equal). World: difficulty normal, **advance_time OFF (0b)**, fall_damage on. dev-pack-on-join true. He is op.
+- "BOOTING NOW" was its own message; the boot command went 40 s later, in a later turn. Start mark 20:06:54.611, jar
+  20:10:09.635, log's first line 20:10:10, Done 20:10:17. Parse check fed (131 lines); **R0 read at 20:10:26 with 0
+  players online: every line as predicted** (Build 33d99b71; 11 jar pairs EQUAL; the 14 content lines each once; 1036
+  scenarios across 104 gates; pack sha1 4725ee41 33263 bytes; 0 warnings; the control's one parse error and no other).
+  "R0 PASSED" was its own message. **Ben joined at 21:20:42**, typed the command at 21:20:47, answered the one question
+  **"yes"** (the pack: ACCEPTED, DOWNLOADED, SUCCESSFULLY_LOADED), and typed /stop at 21:24:15.
+- **THE RUN (the seat's reading of the log):** the setup and all 34 rows have START and DONE; SELFTEST RUN FINISHED and
+  RESTORED (xp 712711, mage/fire, health 620). C15: the five absences read 0 with their controls (35 START, 7 SUMMON
+  spawn). The whole log: 0 WARN/Refusing/Skipping/SEVERE/ERROR lines, 0 traces. No line records damage to Ben (the
+  reader is to confirm the hurt line's name and a control).
+- **AFTER (C14):** java.exe 0; the feeder (the only tail) stopped, tail 0. Profile: only lastSeenEpochMillis, mana
+  (125.66 to 112.15) and quiver (0 to 24) moved. Builds file byte-identical. Game rules the same 59 values. His saved
+  inventory identical (502 lines). Moved besides: his position by a block, vanilla Score +5, food exhaustion, the
+  weather timers (still clear), and one vanilla recipe unlocked, minecraft:conduit (the seat's INFERENCE: the Totem's
+  nautilus shell; unchecked).
+- **OG3, THE MEASUREMENT FOR BEN (the seat's read of the AT lines; sqrt EXECUTED in perl):** the first strike lifts the
+  mob to a sampled peak 0.512 blocks above the floor (sampled every 2 ticks) and it first rests 0.494 blocks from where
+  it stood. It then keeps sliding while the golem closes on it; why is not read yet.
+- **ROW BY ROW: NOT YET READ BY THE SEAT.** A reader (Opus, own worktree) was launched from
+  `rpg-seat-scratch-backup\u8\brief-gate-eighth-readings.md` to read every row against its prediction and append THE
+  BOOT'S READINGS under that heading, one commit on gate/eighth-update, no ruling of its own. The evidence is kept in
+  `rpg-seat-scratch-backup\u8\boot9\` (BOOTER-RECORD.md, final-log.txt 420964 bytes).
+- **NEXT:** read the reader's commit from origin against the log; rule each clause not as predicted
+  (gate-rows.md's failed-clause rule); then ask Ben for "good to merge" at the new head. **Nothing is merged.**
