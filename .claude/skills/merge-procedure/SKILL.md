@@ -26,6 +26,35 @@ gh pr view <n> --json headRefOid,mergeStateStatus,statusCheckRollup \
 > broke. But a squash taken on a red or unfinished check is decided by luck, and on #222 nobody had looked. Recorded by
 > the seat's handoff of 2026-11-21 and added here in `feat/dev-weapons-owed`.
 
+### CI IS NOT AWAITED TWICE ON THE SAME FILES (Ben's rule, 2026-12-17)
+
+**In a stacked merge each PR is rebased onto the squash below it, and the rebased head is a new commit. When its TREE is
+byte-identical to a head every check already passed on, squash it without waiting for CI on the new commit.**
+
+1. Before each squash, compare the rebased head's tree with the tree of the head CI passed on:
+   `git rev-parse <rebased>^{tree}` and `git rev-parse <original>^{tree}`.
+2. **Identical, and every run on the original head reads `completed success`** (`gh run list --commit <original>
+   --json event,status,conclusion`, at least the push run, none failed, cancelled or still running): squash without
+   waiting. The report line and the squash body name the original head CI passed on.
+3. **Not identical, or CI never passed on it:** wait for CI on the new head, as the section above says. This is the
+   rebase that had to resolve a conflict, and the PR that reached the merge untested.
+4. **After the last squash, read CI on `master` itself** (`gh run list --commit <master's tip>`) **before any live bundle
+   is built.** Anything but `completed success` is a STOP.
+
+- The squash still passes `--match-head-commit <rebased>`, and GitHub must read that head as MERGEABLE first.
+- **Move the PR's base to `master` BEFORE pushing its rebased head** (`gh pr edit <n> --base master`, then the push).
+  Pushed while the PR still points at its old base branch, the head conflicts with that base, and GitHub starts no
+  pull_request run for it.
+- GitHub still starts CI on each rebased head. This rule only stops the merge waiting for it.
+
+> **WHY, 2026-12-17, THE MERGE OF #539 TO #558 (`GATE-second-update.md`'s notes, part B).** Twenty PRs, about two and a
+> half minutes of CI each, to re-prove files CI had already passed. Ben: *"What if we have a system for making sure CI
+> isn't run multiple times, that way if a PR gets to the merge point without CI ever being run, it runs at this stage,
+> while the rest of the PRs all skip."* He approved the four points above with *"yes i do"*. #545 to #558 were squashed
+> under it at about 25 seconds a PR, and `master`'s own run read `completed success` before the bundle. **The base-first
+> line is from the same merge:** #543's rebased head was pushed before its base was moved, no pull_request run started,
+> and the chain waited 30 minutes for a check that never came.
+
 ## A STEP THAT DOES NOT GO AS WRITTEN IS A STOP, AND A REPORT, BEFORE THE NEXT STEP (the seat's W3, 2026-11-29)
 
 **Any step of a merge that does not go as written (a rebase, a patch-id check, a push, a squash, a delete) is a STOP.
