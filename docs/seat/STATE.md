@@ -10528,3 +10528,15 @@ Held on the 4-tick grid (an odd 0.1 s step fires as the next 0.2 s): 49.0 / 41.0
 **SEAT PLACEHOLDERS (OPEN FOR BEN) on Dual Boltors:** the id stays `boltor`; each shot still deals 19; Extended Mag applies before the doubling; rounds above the single size are removed at once when the off hand becomes occupied (his own quiver rule, "never holds more than its size"); a shield in the off hand means a single Boltor.
 
 **LAUNCHED:** one read-only Opus investigator on the off-hand mechanism (a real guarded marker item, a client-only item, or one item drawn as two), from `598a178a`. It changes nothing. NOTHING IS BRIEFED OR BUILT for update 9.
+
+### 2026-12-26, 05:55 (clock read). UPDATE 9: THE OFF-HAND INVESTIGATION IS BACK; THE SEAT RULES A REAL INERT MARKER ITEM (ROUTE A)
+
+The read-only investigator launched in the entry above reported (its word throughout: READ or INFERRED, nothing executed, no client run). Kept by the seat, condensed, at `C:\Users\Neb91\IdeaProjects\rpg-seat-scratch-backup\u9\dual-boltor-offhand-investigation.md` (94 lines). No user input arrived between the two entries.
+
+**THE SEAT'S RULING (mechanism, the seat's to make):** the second Boltor is a REAL, tagged, INERT marker item in slot 40, with its own PDC key, NOT crossbow material and with NO `weapon_id` (an untagged crossbow there is minted into a real Crossbow by `ArrivalClaims`/`ArrivalConverter`), written by ONE idempotent reconcile, on the pattern `NexusMirror` and `NexusLock` already ship. Refused: a client-only item (every cancelled use resends the inventory and erases it) and one item drawn as two (third person hangs it all on one arm).
+
+**TWO THINGS BEN WILL SEE, to be told to him (investigator's READ; visibility INFERRED):**
+1. During a reload pull the client draws the main hand only, so the second Boltor vanishes in first person for the reload.
+2. It may blink on every shot, because the Nexus mirror's real ARROW lets the client predict a pull until our cancel resyncs it.
+
+**FOR THE BRIEF:** the escape-path table and the "selected" detection (`EntityEquipmentChangedEvent` as the catch-all; `PlayerItemHeldEvent` fires before the switch and not for pick-block) are in the kept file. `boltor.yml` carries the 2026-09-13 refusal note as well as CLAUDE.md. Nothing is briefed or built; the Locust questions L-1 to L-6, B-1 and the two older questions are still with Ben.
