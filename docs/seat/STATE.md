@@ -10476,3 +10476,55 @@ No STATE entry is appended while the chain runs (it rebases in the same reposito
   a powered shot still costs a soul, and its reload time; whether a magazine refills while not in hand (the seat
   recommends yes); his OK to change the Boltor's ruled magazine 8 to 24 in CLAUDE.md. The eight open questions in
   #701's section C would each be an update 9 piece on a yes.
+
+### 2026-12-26, 05:50 (clock read). UPDATE 9: BEN'S LINES FOR THE DUAL BOLTORS, THE BREACHER AND THE LOCUST, HIS EIGHT ANSWERS, AND WHAT IS STILL OPEN
+
+**Ben's words, 2026-12-25, exact (three blocks in one message):**
+
+> Dual Boltors: The Boltor becomes Dual Boltors. It takes one slot. While it is selected, the second Boltor is forced into the off hand and cannot be removed until the main Boltor is no longer selected. If the off hand already holds an item, he holds only the main Boltor and it fires at the normal rate. With both Boltors in hand: double fire rate, double magazine size.
+>
+> Breacher: The Breacher only ever has 2 shots. Nothing modifies it.
+>
+> Locust: The Locust gets a Unique Enchantment: its fire rate increases over continuous fire.
+
+**His answers to the seat's two dialogs (his real choices; typed answers quoted exactly):**
+
+1. Boltor magazine: "24 single, 48 dual".
+2. The Boltor's flair line ("Eight bolts, then three seconds / of being a person holding a crossbow."): "Remove it". This is his word for removing that `flavor:` key; no new line is written by anyone but him.
+3. Breacher: "No refill, reload only" (it never refills itself; reloaded only when empty).
+4. A held Breacher with Extended Mag: "Remove it at next login" (XP not returned, as the option said).
+5. Locust, top speed (TYPED): "Lower its initial speed to 2.0s per shot and it gets 0.1s every few shots".
+6. Locust, build-up (TYPED): "Increases rate of fire every 3/2/1 shots".
+7. Locust, reset: "On a pause or a reload" (the option read: back to normal after 1 second without firing, on a reload, or on a weapon switch).
+8. Locust, name and held: "I'll type the name; new only". THE NAME IS OWED BY BEN.
+
+**What the seat READ on master `598a178a` before asking:**
+- `boltor.yml`: uncommon, `quiver_size 8`, `reload_ticks 60`, `cooldown_ticks 16`, ray, 19 damage. `breacher.yml`: `quiver_size 2`, cooldown 20, unique enchant Shatter Caps. `locust.yml`: rare, nature, 26 damage, `quiver_size 12`, cooldown 12; no weapon-keyed enchant today.
+- Extended Mag is `class: ranger`, `requires: quiver`, so it can roll on a Breacher today (INFERRED from the two keys; no test read that pins it).
+- DUAL-WIELD WAS REFUSED ON 2026-09-13 (`.claude/rules/standing-decisions.md`: the operator's "it's not going to be Dual wielded."; the "multiples of 8" clause withdrawn for want of a subject). Ben's Dual Boltors lines REVERSE that for this one weapon. The rule-file change (CLAUDE.md's ruled Boltor numbers and that account) needs his explicit OK and is NOT yet asked in those words.
+- Double fire rate is `cooldown_ticks 16 -> 8`, on the 4-tick grid. CONSEQUENCE (the seat's arithmetic): Gunslinger divides by 1.5, 8 -> 5.33, which a held right-click fires at 8 again, so Gunslinger does nothing for held Dual Boltors; single it is 16 -> 12 as today. The standing account says the same of attack speed ("16 -> 8 dead to +77.8%").
+
+**THE LOCUST AS STATED, EXECUTED by the seat (perl, integer ticks: start 40, minus 2 per step, floor 4, magazine 32, 26 damage):**
+
+| | 32 shots take | last gap | damage a second while firing |
+|---|---|---|---|
+| today, flat 0.6 s | 18.6 s | 0.6 s | 43.3 |
+| level I (every 3 shots) | 47.5 s | 1.0 s | 17.2 |
+| level II (every 2 shots) | 39.5 s | 0.5 s | 20.8 |
+| level III (every shot) | 23.3 s | 0.2 s | 35.4 |
+
+Held on the 4-tick grid (an odd 0.1 s step fires as the next 0.2 s): 49.0 / 41.0 / 24.2 s, so 16.6 / 20.0 / 34.1. The 0.2 s floor is reached after 54 / 36 / 18 shots; a 32-round magazine reaches it only at level III, and a reload resets it. THE FLOOR IS THE SEAT'S ASSUMPTION (the fastest a held weapon fires); Ben has not given one.
+
+**OPEN, ALL FOR BEN (asked in the seat's next message):**
+- L-1. Is 2.0 s the Locust's speed for EVERY Locust, or only one carrying the enchant? With "new only", a held Locust would fire at 2.0 s with no build-up.
+- L-2. 0.1 s steps cannot all be felt held (every other step does nothing). 0.2 s steps, or keep 0.1?
+- L-3. The fastest it may get.
+- L-4. As stated it is weaker than today at every level (table above). Intended?
+- L-5. "1 second without firing" cannot be the pause when shots are 2.0 s apart. SEAT PLACEHOLDER: the build-up is lost when 1 second passes AFTER the next shot was ready and he has not fired it.
+- L-6. The enchant's name.
+- B-1. His OK to change the rule file (Boltor ruled numbers, the dual-wield refusal).
+- Still open from 2026-12-24: the Revenant Repeater's weak numbers, soul cost and reload; whether a magazine refills while not in hand.
+
+**SEAT PLACEHOLDERS (OPEN FOR BEN) on Dual Boltors:** the id stays `boltor`; each shot still deals 19; Extended Mag applies before the doubling; rounds above the single size are removed at once when the off hand becomes occupied (his own quiver rule, "never holds more than its size"); a shield in the off hand means a single Boltor.
+
+**LAUNCHED:** one read-only Opus investigator on the off-hand mechanism (a real guarded marker item, a client-only item, or one item drawn as two), from `598a178a`. It changes nothing. NOTHING IS BRIEFED OR BUILT for update 9.
